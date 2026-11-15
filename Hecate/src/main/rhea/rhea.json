@@ -1,0 +1,21 @@
+{
+  "namespace": "hecate_ui",
+  "fontId": "discipline",
+  "html": "discipline.html",
+  "width": 400,
+  "height": 549,
+  "renderScale": 6,
+  "bodyFontSize": 15,
+  "bodyFontOversample": 4,
+  "bodyFont": "assets/AlegreyaSans-Regular.ttf",
+  "bodyFontLicense": "assets/OFL-AlegreyaSans.txt",
+  "packVersion": [97, 1],
+  "pages": [
+    {"id":"en-0","locale":"en","selected":"0","labels":{"eyebrow":"ERETHON","title":"Disciplines","paths":"CHOOSE A DISCIPLINE","preview":"DISCIPLINE PREVIEW","abilities":"ABILITIES","hoverHint":"Hover to read","empty":"—"}},
+    {"id":"en-1","locale":"en","selected":"1","labels":{"eyebrow":"ERETHON","title":"Disciplines","paths":"CHOOSE A DISCIPLINE","preview":"DISCIPLINE PREVIEW","abilities":"ABILITIES","hoverHint":"Hover to read","empty":"—"}},
+    {"id":"en-2","locale":"en","selected":"2","labels":{"eyebrow":"ERETHON","title":"Disciplines","paths":"CHOOSE A DISCIPLINE","preview":"DISCIPLINE PREVIEW","abilities":"ABILITIES","hoverHint":"Hover to read","empty":"—"}},
+    {"id":"de-0","locale":"de","selected":"0","labels":{"eyebrow":"ERETHON","title":"Disziplinen","paths":"WÄHLE EINE DISZIPLIN","preview":"DISZIPLINVORSCHAU","abilities":"FÄHIGKEITEN","hoverHint":"Details beim Berühren","empty":"—"}},
+    {"id":"de-1","locale":"de","selected":"1","labels":{"eyebrow":"ERETHON","title":"Disziplinen","paths":"WÄHLE EINE DISZIPLIN","preview":"DISZIPLINVORSCHAU","abilities":"FÄHIGKEITEN","hoverHint":"Details beim Berühren","empty":"—"}},
+    {"id":"de-2","locale":"de","selected":"2","labels":{"eyebrow":"ERETHON","title":"Disziplinen","paths":"WÄHLE EINE DISZIPLIN","preview":"DISZIPLINVORSCHAU","abilities":"FÄHIGKEITEN","hoverHint":"Details beim Berühren","empty":"—"}}
+  ]
+}

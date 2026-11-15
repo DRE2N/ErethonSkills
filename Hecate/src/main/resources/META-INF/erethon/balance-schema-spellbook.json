@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "plugin": "Spellbook",
+  "contentTypes": [
+    {
+      "id": "spellbookSpells",
+      "label": "Spells",
+      "kind": "spell",
+      "extractors": ["spellbook"],
+      "dimensions": ["players", "entities"],
+      "parameters": {
+        "coefficients": {"category": "scaling", "unit": "coefficient", "precision": 3},
+        "cooldown": {"category": "cadence", "unit": "ticks", "precision": 0, "min": 0},
+        "duration": {"category": "duration", "unit": "ticks", "precision": 0, "min": 0},
+        "range": {"category": "range", "unit": "blocks", "precision": 1, "min": 0},
+        "energy": {"category": "resource", "unit": "points", "precision": 0, "min": 0}
+      },
+      "formulas": [
+        {"id": "coefficientOutput", "expression": "casterAttribute * coefficient", "requires": ["casterAttribute", "coefficient"]},
+        {"id": "cooldownOutput", "expression": "coefficientOutput / (cooldownTicks / 20)", "requires": ["coefficientOutput", "cooldownTicks"]}
+      ]
+    },
+    {"id": "spellbookTraits", "label": "Traits", "kind": "trait", "extractors": ["spellbook"], "dimensions": ["players", "entities"]},
+    {"id": "spellbookEffects", "label": "Effects", "kind": "effect", "extractors": ["spellbook"], "dimensions": ["players", "entities"]}
+  ]
+}

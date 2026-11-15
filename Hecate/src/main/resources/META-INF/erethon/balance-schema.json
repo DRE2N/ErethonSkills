@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "plugin": "Hecate",
+  "contentTypes": [
+    {"id": "hecateClasses", "label": "Classes", "kind": "class", "extractors": ["numeric"], "formulas": []},
+    {"id": "hecateTraitlines", "label": "Traitlines", "kind": "traitline", "extractors": ["numeric"], "formulas": []}
+  ]
+}

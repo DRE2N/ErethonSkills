@@ -1,0 +1,10 @@
+Paladin VFX art credits
+
+Kenney Particle Pack by Kenney: CC0 1.0. Images light_03, star_02,
+magic_03, twirl_03, spark_06, and circle_03 were recolored and resized.
+https://kenney.nl/assets/particle-pack
+
+Free Game FX by ashishlko11: CC BY 3.0. Animations 66, 67, 68, 69, 70,
+and 72 were recolored and resized for Guardian, Hierophant, and Inquisitor.
+https://opengameart.org/content/free-game-fx
+https://creativecommons.org/licenses/by/3.0/

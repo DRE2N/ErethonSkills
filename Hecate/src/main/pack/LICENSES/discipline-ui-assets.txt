@@ -1,0 +1,13 @@
+Discipline selector artwork and fonts
+
+Erethon website artwork: erethon-arvisburg.webp, erethon-forest.webp,
+erethon-brush-mask.png, and erethon-crest.png. Used with the site owner's
+permission. https://erethon.de
+
+Kenney Fantasy UI Borders: divider.png and frame.png. CC0 1.0.
+https://kenney.nl/assets/fantasy-ui-borders
+
+Cinzel and Alegreya Sans: SIL Open Font License 1.1. See the accompanying
+OFL-Cinzel.txt and OFL-body-font.txt files.
+
+No AI-generated artwork is used.
