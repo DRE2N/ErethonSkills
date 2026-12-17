@@ -2,10 +2,11 @@ package de.erethon.spellbook.spells.paladin.inquisitor;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -34,8 +35,7 @@ public class HolyFire extends InquisitorBaseSpell {
     private final double bonusHealPerJudgementStack = data.getDouble("bonusHealPerJudgementStack", 25);
 
     private float range;
-    private int visualTicks;
-    private TerrainRing boundary;
+    private Telegraph finale;
 
     public HolyFire(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -54,7 +54,7 @@ public class HolyFire extends InquisitorBaseSpell {
                         entity.damage(damage, caster);
                         entity.addEffect(caster, Spellbook.getEffectData("Weakness"), 60, 1);
                         SkillSignatureVfx.accent(entity.getLocation().add(0, 1.1, 0), getClass(),
-                                "wake", 1.8f, 16, false);
+                                "wake", 1.8f, 16);
                         entity.getWorld().playSound(entity.getLocation(), Sound.ENTITY_BLAZE_HURT, 0.8f, 1.2f);
                     } else if (entity != caster) {
                         entity.addEffect(caster, Spellbook.getEffectData("Regeneration"), 100, 1);
@@ -80,9 +80,7 @@ public class HolyFire extends InquisitorBaseSpell {
                     }
                 });
 
-        boundary = new TerrainRing(caster.getLocation(), range,
-                "terrain_band_inquisitor", 36, 0.42f);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "lead", range * 2.0f, 24, true);
+        finale = telegraphCircle(caster.getLocation(), range).volume(TelegraphVolume.PILLAR).charge(channelDuration).follow(caster).show();
 
         // The cast is useful to a solo Inquisitor even if the channel is interrupted.
         double healingPower = Math.min(100, Math.max(0,
@@ -95,18 +93,10 @@ public class HolyFire extends InquisitorBaseSpell {
     }
 
     @Override
-    protected void onTick() {
-        if (boundary != null && ++visualTicks % 3 == 0) boundary.move(caster.getLocation());
-
-        super.onTick();
-    }
-
-    @Override
     protected void onChannelFinish() {
         Location loc = caster.getLocation().clone();
         loc.setPitch(0);
         loc.add(0, 1, 0);
-        SkillSignatureVfx.accent(loc, getClass(), "main", range * 2.3f, 26, true);
 
         Set<LivingEntity> enemies = new HashSet<>();
         Set<LivingEntity> friends = new HashSet<>();
@@ -114,7 +104,7 @@ public class HolyFire extends InquisitorBaseSpell {
 
         loc.getWorld().playSound(loc, Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 1.0f);
         SkillSignatureVfx.accent(loc.clone().add(0, 1.2, 0), getClass(),
-                "wake", range * 2.0f, 26, false);
+                "wake", range * 2.0f, 26);
 
         // Resolve the impact now; AoE enter callbacks run on a later manager tick.
         for (LivingEntity entity : loc.getWorld().getNearbyLivingEntities(loc, range, 2, range)) {
@@ -128,7 +118,7 @@ public class HolyFire extends InquisitorBaseSpell {
                 double finalDamage = Spellbook.getVariedAttributeBasedDamage(data, caster, entity, true, Attribute.ADVANTAGE_MAGICAL);
                 entity.damage(finalDamage, caster);
                 SkillSignatureVfx.accent(entity.getLocation().add(0, 1.1, 0), getClass(),
-                        "wake", 2.4f, 20, false);
+                        "wake", 2.4f, 20);
             } else {
                 friends.add(entity);
                 TargetedParticles.spawnForOthers(Particle.HEART, entity, entity.getLocation().add(0, 2, 0), 5, 0.5, 0.5, 0.5);
@@ -177,7 +167,7 @@ public class HolyFire extends InquisitorBaseSpell {
 
     @Override
     protected void cleanup() {
-        if (boundary != null) boundary.close();
+        if (finale != null) finale.close();
         super.cleanup();
     }
 

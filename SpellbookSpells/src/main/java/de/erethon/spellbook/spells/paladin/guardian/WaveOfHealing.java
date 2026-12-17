@@ -4,6 +4,9 @@ import de.erethon.spellbook.utils.TargetedParticles;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.paladin.guardian.HealingGround;
+import de.erethon.spellbook.traits.paladin.guardian.OathBond;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -47,12 +50,18 @@ public class WaveOfHealing extends GuardianBaseSpell {
         double totalHealing = Math.max(0, baseHealing + healingPowerCoefficient * healingPower
                 + devotionSpent * healingPerDevotion);
 
+        HealingGround ground = DisciplineTrait.find(caster, HealingGround.class);
+        OathBond bond = DisciplineTrait.find(caster, OathBond.class);
+        double atOnce = ground == null ? totalHealing : totalHealing * ground.instant();
+
         Set<LivingEntity> healedEntities = new HashSet<>();
-        healTarget(caster, healedEntities, totalHealing);
+        healTarget(caster, healedEntities, atOnce);
         if (caster.getTargetEntity(range, true) instanceof LivingEntity ally
                 && ally != caster && !Spellbook.canAttack(caster, ally) && caster.hasLineOfSight(ally)) {
-            healTarget(ally, healedEntities, totalHealing);
+            healTarget(ally, healedEntities, atOnce);
+            if (bond != null) bond.bind(ally);
         }
+        if (ground != null) ground.spread(caster.getLocation(), totalHealing);
 
         caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.RECORDS, 1.0f, 0.8f);
 

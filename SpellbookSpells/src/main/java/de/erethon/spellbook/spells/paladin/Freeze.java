@@ -1,12 +1,13 @@
 package de.erethon.spellbook.spells.paladin;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
-import de.slikey.effectlib.effect.CircleEffect;
+import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
@@ -27,7 +28,7 @@ public class Freeze extends PaladinBaseSpell {
     private final AttributeModifier modifier = new AttributeModifier(key, -10000, AttributeModifier.Operation.ADD_NUMBER);
 
     private final Set<LivingEntity> frozen = new HashSet<>();
-    private final Set<CircleEffect> circles = new HashSet<>();
+    private final Set<Telegraph> circles = new HashSet<>();
 
     public Freeze(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -42,15 +43,8 @@ public class Freeze extends PaladinBaseSpell {
             living.setVelocity(new Vector());
             living.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(modifier);
             living.getAttribute(Attribute.JUMP_STRENGTH).addTransientModifier(modifier);
-            CircleEffect circle = new CircleEffect(Spellbook.getInstance().getEffectManager());
-            circle.radius = 1.2f;
-            circle.particle = Particle.SNOWFLAKE;
-            circle.particleCount = 8;
-            circle.duration = keepAliveTicks * 50;
-            circle.iterations = -1;
-            circle.setEntity(living);
-            circle.start();
-            circles.add(circle);
+            circles.add(telegraphCircle(living.getLocation(), 1.2).style(TelegraphStyle.FROST).volume(TelegraphVolume.DOME).aura()
+                    .follow(living).lasting(keepAliveTicks).show());
         }
         return super.onCast();
     }
@@ -61,9 +55,7 @@ public class Freeze extends PaladinBaseSpell {
             living.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(modifier);
             living.getAttribute(Attribute.JUMP_STRENGTH).removeModifier(modifier);
         }
-        for (CircleEffect circle : circles) {
-            circle.cancel();
-        }
+        circles.forEach(Telegraph::close);
     }
 
     @Override

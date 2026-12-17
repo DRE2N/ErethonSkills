@@ -26,7 +26,7 @@ public class ClassDisplay extends BaseDisplay implements Listener {
 
     @EventHandler
     private void onUnknownEntityInteract(PlayerUseUnknownEntityEvent event) {
-        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
+        if (event.getPlayer() != selection.player || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
             return;
         }
         if (event.getEntityId() != entityId) {

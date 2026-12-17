@@ -109,11 +109,7 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
     }
 
     protected void bladeFlash(Location location, String effectId, float scale, int ticks) {
-        SkillSignatureVfx.accent(location, getClass(), "wake", scale, ticks, false);
-    }
-
-    protected void bladeGroundFlash(Location location, String effectId, float scale, int ticks) {
-        SkillSignatureVfx.accent(location, getClass(), "wake", scale, ticks, true);
+        SkillSignatureVfx.accent(location, getClass(), "wake", scale, ticks);
     }
 
     protected void bladeImpact(LivingEntity target) {

@@ -3,12 +3,14 @@ package de.erethon.spellbook.spells.assassin.cutthroat;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.assassin.cutthroat.PackFrenzy;
 import de.erethon.spellbook.utils.TargetedParticles;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -50,11 +52,10 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
     private final EffectData speedBoostData = Spellbook.getEffectData("Speed");
 
-    private int visualTicks = 20;
     private int auraUpdateTicks = 40;
     private boolean dealingCleaveDamage;
     private double remainingHitHealing;
-    private TerrainRing terrainRing;
+    private Telegraph bloodAura;
 
     public BloodCraze(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -78,9 +79,14 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         caster.addEffect(caster, speedBoostData, speedDuration, 1);
         double healingPower = Math.min(80, Math.max(0, caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
         double castHealing = Math.min(caster.getMaxHealth() * 0.2, castHealBase + 0.3 * healingPower);
-        caster.heal(HealingContext.isPlayerCombat(caster) ? castHealing * playerHealingMultiplier : castHealing);
+        PackFrenzy pack = DisciplineTrait.find(caster, PackFrenzy.class);
+        if (pack == null) {
+            caster.heal(HealingContext.isPlayerCombat(caster) ? castHealing * playerHealingMultiplier : castHealing);
+            playHealingEffect();
+        } else {
+            pack.rouse(speedDuration);
+        }
         remainingHitHealing = Math.min(caster.getMaxHealth() * 0.25, 12 + 0.5 * healingPower);
-        playHealingEffect();
         playBloodCrazeActivation();
         createBloodAura();
         caster.getTags().add("assassin.blood_craze");
@@ -91,14 +97,12 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
     private void playBloodCrazeActivation() {
         Location casterLoc = caster.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "main", 7.0f, 28, true);
-        SkillSignatureVfx.accent(casterLoc, getClass(), "wake", 3.0f, 20, false);
+        SkillSignatureVfx.accent(casterLoc, getClass(), "wake", 3.0f, 20);
         caster.getWorld().playSound(casterLoc, Sound.ENTITY_WITHER_HURT, 0.6f, 1.5f);
     }
 
     private void createBloodAura() {
-        terrainRing = new TerrainRing(caster.getLocation(), bloodAuraRadius,
-                "terrain_band_cutthroat", 48, 0.4f);
+        bloodAura = telegraphCircle(caster.getLocation(), bloodAuraRadius).follow(caster).show();
     }
 
     @Override
@@ -110,7 +114,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        if (terrainRing != null) terrainRing.close();
+        if (bloodAura != null) bloodAura.close();
         super.cleanup();
         HandlerList.unregisterAll(this);
         caster.getTags().remove("assassin.blood_craze");
@@ -126,27 +130,15 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     @Override
     protected void onTick() {
         super.onTick();
-        visualTicks--;
         auraUpdateTicks--;
-
-        if (visualTicks <= 0) {
-            visualTicks = 20;
-            SkillSignatureVfx.accent(caster.getLocation(), getClass(), "wake", 4.5f, 20, true);
-        }
 
         if (auraUpdateTicks <= 0) {
             auraUpdateTicks = 40;
             createPulsingBloodEffect();
         }
-        animateBloodAura();
     }
 
     private void createPulsingBloodEffect() {
-    }
-
-    private void animateBloodAura() {
-        Location center = caster.getLocation();
-        if (terrainRing != null && currentTicks % 4 == 0) terrainRing.move(center);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -183,12 +175,12 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
     private void playHealingEffect() {
         SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0), getClass(),
-                "lead", 1.3f, 12, false);
+                "lead", 1.3f, 12);
     }
 
     private void playCleavingEffect(LivingEntity entity) {
         Location entityLoc = entity.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(entityLoc, getClass(), "wake", 1.9f, 14, false);
+        SkillSignatureVfx.accent(entityLoc, getClass(), "wake", 1.9f, 14);
         entity.getWorld().playSound(entityLoc, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.4f, 1.3f);
     }
 

@@ -1,19 +1,14 @@
 package de.erethon.hecate.charselection;
 
-import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.data.HPlayer;
-import de.erethon.hecate.data.dao.CharacterDao;
-import de.erethon.hecate.events.PlayerSelectedCharacterEvent;
-import io.papermc.paper.entity.TeleportFlag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -22,8 +17,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -39,11 +32,10 @@ public class CharacterSelection extends BaseSelection {
 
     private final HPlayer hPlayer;
     private final CharacterLobby lobby;
-    private final Set<TextDisplay> emptySlotDisplays = new HashSet<>();
     private final Set<TextDisplay> characterInfoDisplays = new HashSet<>(); // Separate collection for character info displays
-    private final Interaction[] interactions = new Interaction[9];
-    private boolean confirmed = false;
-    private boolean playerIsDone = false;
+    private final Interaction[] interactions;
+    private int confirmedSlot = -1;
+    private boolean ready;
     private UUID characterToDelete = null; // Track which character is pending deletion
     private long deleteRequestTime = 0; // Track when delete was requested
     private long lastSneakRightClickTime = 0; // Debounce mechanism to prevent double events
@@ -51,62 +43,61 @@ public class CharacterSelection extends BaseSelection {
     public CharacterSelection(Player player, CharacterLobby lobby) {
         super(player);
         this.lobby = lobby;
-        this.hPlayer = plugin.getDatabaseManager().getHPlayer(player);
-        if (hPlayer.getSelectedCharacter() != null && hPlayer.getSelectedCharacter().isInCastMode()) {
+        this.hPlayer = databaseManager.getHPlayer(player);
+        this.interactions = new Interaction[lobby == null ? 0 : lobby.getPedestalLocations().size()];
+        if (hPlayer == null || hPlayer.isSelectingCharacter() || hPlayer.isInCharacterLobby()
+                || lobby == null || !lobby.isUsable()) {
+            done();
+            player.sendMessage(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
+            return;
+        }
+        HCharacter selected = hPlayer.getSelectedCharacter();
+        if (selected != null && selected.isInCastMode()) {
+            done();
             player.sendMessage(Component.translatable("hecate.character.selection.combat_mode_error"));
             return;
         }
-        List<HCharacter> characters = hPlayer.getCharacters();
-        for (HCharacter character : characters) {
-            CharacterDisplay display = new CharacterDisplay(character, this);
-            displayed.add(display);
-        }
-        
-        // Only call setup once, either immediately or after saving
-        if (hPlayer.getSelectedCharacter() == null) {
+
+        if (selected == null) {
             setup();
         } else {
-            hPlayer.getSelectedCharacter().saveToDatabase().thenAcceptAsync(v -> {
-                try {
+            selected.setGamemode(player.getGameMode().name());
+            selected.saveToDatabase().whenCompleteAsync((ignored, error) -> {
+                if (playerIsDone || !player.isOnline()) return;
+                if (error != null) {
+                    failToOpen(error);
+                } else {
                     setup();
-                } catch (Exception e) {
-                    player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text(e.getMessage())));
-                    e.printStackTrace();
                 }
-            }, Bukkit.getScheduler().getMainThreadExecutor(Hecate.getInstance()));
+            }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
         }
     }
 
     protected void setup() {
-        // Clean up any existing entities before creating new ones
-        cleanupExistingEntities();
-
-        boolean tp = player.teleport(lobby.getOrigin(), PlayerTeleportEvent.TeleportCause.PLUGIN);
-        if (!tp) {
-            player.sendMessage("Character selection failed: could not teleport to lobby");
-            return;
-        }
         try {
-            List<Location> locations = lobby.getPedestalLocations();
-            for (int i = 0; i < locations.size(); i++) {
-                if (i >= hPlayer.getMaximumCharacters()) {
-                    spawnLockedSlotDisplay(locations.get(i));
-                    Interaction interaction = spawnInteractionEntity(locations.get(i));
-                    interactions[i] = interaction;
-                } else if (i < displayed.size()) {
-                    if (displayed.get(i) instanceof CharacterDisplay characterDisplay) {
-                        characterDisplay.display(player, locations.get(i));
-                        spawnCharacterInfoDisplay(characterDisplay.getCharacter(), locations.get(i));
-                    }
-                } else {
-                    spawnEmptySlot(locations.get(i), i);
-                }
+            if (!player.teleport(lobby.getOrigin(), PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                throw new IllegalStateException("Could not teleport to character lobby");
             }
-        } catch (Exception e) {
-            player.sendMessage(Component.text("Error: " + e.getMessage(), NamedTextColor.RED));
-            e.printStackTrace();
+            hPlayer.setInCharacterLobby(true);
+            for (HCharacter character : hPlayer.getCharacters()) {
+                displayed.add(new CharacterDisplay(character, this));
+            }
+            rebuildDisplayLayout();
+            ready = true;
+        } catch (RuntimeException error) {
+            failToOpen(error);
         }
+    }
 
+    private void failToOpen(Throwable error) {
+        done();
+        Hecate.log("Could not open character selection for " + player.getUniqueId() + ": " + error);
+        Component message = Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again.");
+        if (hPlayer.getSelectedCharacter() == null || hPlayer.isInCharacterLobby()) {
+            player.kick(message);
+        } else {
+            player.sendMessage(message);
+        }
     }
 
     private void cleanupExistingEntities() {
@@ -128,55 +119,30 @@ public class CharacterSelection extends BaseSelection {
         }
     }
 
-    private void leaveCharacterSelection(boolean newCharacter) {
-        for (BaseDisplay characterDisplay : displayed) {
-            characterDisplay.remove(player);
-        }
-        for (TextDisplay emptySlotDisplay : emptySlotDisplays) {
-            emptySlotDisplay.remove();
-        }
-        for (TextDisplay characterInfoDisplay : characterInfoDisplays) {
-            characterInfoDisplay.remove();
-        }
-        for (Interaction interaction : interactions) {
-            if (interaction == null) continue;
-            interaction.remove();
-        }
-        player.setInvisible(false);
-        if (newCharacter) {
-            player.showTitle(Title.title(
-                Component.translatable("hecate.character.selection.creating_new", NamedTextColor.GOLD, TextDecoration.BOLD),
-                Component.translatable("hecate.character.selection.choose_class")
-            ));
-            player.sendMessage(Component.translatable("hecate.character.selection.creating_new"));
-            player.sendMessage(Component.translatable("hecate.character.selection.choose_class"));
-
-            // Delay class selection to allow for proper cleanup
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    ClassSelection classSelection = new ClassSelection(player, lobby);
-                }
-            }.runTaskLater(plugin, 5L);
-        }
-        done();
+    @Override
+    public void done() {
+        cleanupExistingEntities();
+        super.done();
     }
 
     public void onLeftClick(BaseDisplay display) {
-        if (playerIsDone) {
-            return;
-        }
-        if (!(display instanceof CharacterDisplay characterDisplay)) {
-            return;
-        }
-        leaveCharacterSelection(false);
-        HCharacter character = characterDisplay.getCharacter();
-        plugin.getDatabaseManager().getHPlayer(player).setSelectedCharacter(character, true);
+        if (playerIsDone || !(display instanceof CharacterDisplay characterDisplay)) return;
+        select(characterDisplay.getCharacter(), false);
+    }
+
+    private void select(HCharacter character, boolean newCharacter) {
         playerIsDone = true;
-        MessageUtil.sendMessage(player, "<green>Selected character " + character.getCharacterID());
-        PlayerSelectedCharacterEvent event = new PlayerSelectedCharacterEvent(hPlayer, character, false);
-        Bukkit.getPluginManager().callEvent(event);
-        HandlerList.unregisterAll(this);
+        hPlayer.selectCharacter(character, true, newCharacter).whenComplete((selected, error) -> {
+            if (!player.isOnline()) return;
+            if (error != null || !Boolean.TRUE.equals(selected)) {
+                if (error != null) Hecate.log("Could not select " + character.getCharacterID() + ": " + error);
+                playerIsDone = false;
+                if (newCharacter) rebuildDisplayLayout();
+                return;
+            }
+            done();
+            hPlayer.openClassSelectionIfNeeded();
+        });
     }
 
     public void onRightClick(BaseDisplay display) {
@@ -233,67 +199,34 @@ public class CharacterSelection extends BaseSelection {
         Component className = character.getHClass() != null ?
                 character.getHClass().getDisplayName() :
                 Component.translatable("hecate.misc.no_class", NamedTextColor.GRAY);
-        displayed.remove(characterDisplay);
-        characterDisplay.remove(player);
-        hPlayer.getCharacters().remove(character);
-
-        if (hPlayer.getSelectedCharacter() != null &&
-            hPlayer.getSelectedCharacter().getCharacterID().equals(character.getCharacterID())) {
-            hPlayer.setSelectedCharacter(null, true);
-        }
-
-        // Use soft deletion instead of hard deletion
-        plugin.getDatabaseManager().softDeleteCharacter(character.getCharacterID(), player.getName())
-                .thenAccept(success -> {
-                    if (success) {
-                        player.sendMessage(Component.translatable("hecate.character.deletion.success"));
-                        player.sendMessage(Component.translatable("hecate.character.deletion.success_detail",
-                                className, Component.text(character.getLevel())));
-                        player.sendMessage(Component.translatable("hecate.character.deletion.restore_info"));
-                    } else {
-                        player.sendMessage(Component.translatable("hecate.character.deletion.failed"));
-                    }
-                })
-                .exceptionally(ex -> {
-                    player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text(ex.getMessage())));
-                    ex.printStackTrace();
-                    return null;
-                });
-
+        playerIsDone = true;
         characterToDelete = null;
         deleteRequestTime = 0;
+        databaseManager.softDeleteCharacter(character.getCharacterID(), player.getName())
+                .whenCompleteAsync((success, error) -> {
+                    if (!player.isOnline()) return;
+                    playerIsDone = false;
+                    if (error != null || !Boolean.TRUE.equals(success)) {
+                        player.sendMessage(Component.translatable("hecate.character.deletion.failed"));
+                        return;
+                    }
 
-        // Visual feedback
-        player.showTitle(Title.title(
-            Component.translatable("hecate.character.deletion.title_deleted"),
-            Component.translatable("hecate.character.deletion.title_removed", className)
-        ));
-
-        // Completely rebuild the display layout to shift characters left
-        rebuildDisplayLayout();
+                    displayed.remove(characterDisplay);
+                    characterDisplay.remove(player);
+                    HandlerList.unregisterAll(characterDisplay);
+                    player.sendMessage(Component.translatable("hecate.character.deletion.success"));
+                    player.sendMessage(Component.translatable("hecate.character.deletion.success_detail",
+                            className, Component.text(character.getLevel())));
+                    player.sendMessage(Component.translatable("hecate.character.deletion.restore_info"));
+                    player.showTitle(Title.title(
+                            Component.translatable("hecate.character.deletion.title_deleted"),
+                            Component.translatable("hecate.character.deletion.title_removed", className)));
+                    rebuildDisplayLayout();
+                }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 
     private void rebuildDisplayLayout() {
-        // Clear all existing displays and interactions
-        for (TextDisplay display : emptySlotDisplays) {
-            display.remove();
-        }
-        emptySlotDisplays.clear();
-
-        for (TextDisplay display : characterInfoDisplays) {
-            display.remove();
-        }
-        characterInfoDisplays.clear();
-
-        // Clear all interactions except those for existing characters
-        for (int i = 0; i < interactions.length; i++) {
-            if (interactions[i] != null && i >= displayed.size()) {
-                interactions[i].remove();
-                interactions[i] = null;
-            }
-        }
-
-        // Remove all existing character displays to reposition them
+        cleanupExistingEntities();
         for (BaseDisplay characterDisplay : displayed) {
             characterDisplay.remove(player);
         }
@@ -454,7 +387,7 @@ public class CharacterSelection extends BaseSelection {
 
     @EventHandler
     private void onEntityInteract(PlayerInteractEntityEvent event) {
-        if (playerIsDone) {
+        if (!ready || playerIsDone) {
             return;
         }
         if (event.getPlayer() != player) {
@@ -474,9 +407,9 @@ public class CharacterSelection extends BaseSelection {
         }
 
         if (event.getRightClicked() instanceof Interaction interaction) {
-            event.setCancelled(true); // Cancel the event to prevent other handlers
             for (int i = 0; i < interactions.length; i++) {
                 if (interactions[i] == interaction) {
+                    event.setCancelled(true);
                     if (i < displayed.size()) {
                         Hecate.log("CharacterSelection: Slot " + i + " has a character, ignoring interaction");
                         return; // the interaction is in the wrong place somehow
@@ -488,51 +421,35 @@ public class CharacterSelection extends BaseSelection {
                         return; // the slot is locked
                     }
                     // This slot is available for character creation
-                    if (!confirmed) {
+                    if (confirmedSlot != i) {
                         player.sendMessage(Component.translatable("hecate.character.selection.slot_empty"));
                         player.sendMessage(Component.translatable("hecate.character.selection.slot_empty_confirm"));
-                        confirmed = true;
+                        confirmedSlot = i;
                         return; // the slot is empty
                     }
-                    HCharacter newCharacter = new HCharacter(UUID.randomUUID(), hPlayer, 1, null, new Timestamp(System.currentTimeMillis()), new ArrayList<>());
-                    hPlayer.getCharacters().add(newCharacter);
-                    playerIsDone = true;
-
-                    // The previous character was saved before entering selection. Clear the live
-                    // player state so the new character's initial NBT cannot copy its inventory.
-                    player.getInventory().clear();
-                    player.getInventory().setArmorContents(new ItemStack[4]);
-                    player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
-                    player.setItemOnCursor(new ItemStack(Material.AIR));
-                    player.setLevel(0);
-                    player.setExp(0);
-                    player.setTotalExperience(0);
-
-                    // Save the player first to ensure it exists in the database, then save the character
-                    plugin.getDatabaseManager().savePlayerData(hPlayer).thenCompose(v -> {
-                        return newCharacter.saveToDatabase();
-                    }).thenAccept(v -> {
-                        hPlayer.setSelectedCharacter(newCharacter, true);
-                        player.showTitle(Title.title(Component.empty(), Component.translatable("hecate.character.selection.initializing")));
-                        BukkitRunnable runLater = new BukkitRunnable() {
-                            @Override
-                            public void run() {
-                                leaveCharacterSelection(true);
-                                PlayerSelectedCharacterEvent event = new PlayerSelectedCharacterEvent(hPlayer, newCharacter, true);
-                                Bukkit.getPluginManager().callEvent(event);
-                            }
-                        };
-                        runLater.runTaskLater(plugin, 20);
-                    }).exceptionally(ex -> {
-                        player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text(ex.getMessage())));
-                        ex.printStackTrace();
-                        playerIsDone = false; // Allow the player to try again
-                        return null;
-                    });
+                    createCharacter();
                     return;
                 }
             }
-            Hecate.log("CharacterSelection: Interaction entity not found in interactions array");
         }
+    }
+
+    private void createCharacter() {
+        confirmedSlot = -1;
+        playerIsDone = true;
+        HCharacter character = new HCharacter(UUID.randomUUID(), hPlayer, 1, null,
+                new Timestamp(System.currentTimeMillis()), new ArrayList<>());
+        hPlayer.createCharacter(character).whenCompleteAsync((ignored, error) -> {
+            if (!player.isOnline()) return;
+            if (error != null) {
+                Hecate.log("Could not create character for " + player.getUniqueId() + ": " + error);
+                player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text(error.getMessage())));
+                playerIsDone = false;
+                return;
+            }
+            hPlayer.getCharacters().add(character);
+            displayed.add(new CharacterDisplay(character, this));
+            select(character, true);
+        }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
     }
 }

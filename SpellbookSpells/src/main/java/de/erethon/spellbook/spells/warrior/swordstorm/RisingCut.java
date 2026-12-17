@@ -101,7 +101,7 @@ public class RisingCut extends SwordstormBaseSpell implements Listener {
 
     private void playRisingBlade(Location targetLocation) {
         SkillSignatureVfx.accent(targetLocation.clone().add(0, 1, 0), getClass(),
-                "main", 2.2f, 8, false);
+                "main", 2.2f, 8);
     }
 
     private void playLaunchCage(LivingEntity entity) {
@@ -125,7 +125,7 @@ public class RisingCut extends SwordstormBaseSpell implements Listener {
     private void playFollowUpBreak(LivingEntity entity) {
         if (launchMark != null && launchMark.isValid()) launchMark.remove();
         SkillSignatureVfx.accent(entity.getLocation().add(0, 1.5, 0), getClass(),
-                "main", 2.5f, 10, false);
+                "main", 2.5f, 10);
     }
     @Override
     protected void onTickFinish() {

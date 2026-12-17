@@ -138,18 +138,23 @@ public final class DisciplineDialog {
 
         boolean active = preview == equipped;
         boolean unlocked = level >= required(preview);
-        String equipLabel = active ? (german ? "Ausgerüstet" : "Equipped")
+        boolean traits = active && !preview.getTraitSlots().isEmpty();
+        String equipLabel = traits ? (german ? "Merkmale" : "Traits")
+                : active ? (german ? "Ausgerüstet" : "Equipped")
                 : unlocked ? (german ? "Auswählen" : "Equip discipline")
                 : (german ? "Gesperrt" : "Locked");
         String equipStatus = active ? (german ? "Deine aktive Disziplin" : "Your active discipline")
                 : unlocked ? (german ? "Bereit zum Ausrüsten" : "Ready to equip")
                 : (german ? "Freischaltung ab Stufe " : "Unlocks at level ") + required(preview);
         put(dialog, "equip-label", equipLabel,
-                unlocked && !active ? DisciplineText.LIGHT : DisciplineText.MUTED, false);
+                unlocked && !active || traits ? DisciplineText.LIGHT : DisciplineText.MUTED, false);
         put(dialog, "equip-status", equipStatus,
                 unlocked ? DisciplineText.MUTED : DisciplineText.LOCKED, false);
-        if (unlocked && !active) dialog.action("equip", clicked -> equip(clicked, preview.getId()));
-        dialog.hover("equip", Component.text(equipStatus, DisciplineText.GOLD));
+        if (traits) dialog.action("equip", clicked -> plugin.getTraitDialog().open(clicked));
+        else if (unlocked && !active) dialog.action("equip", clicked -> equip(clicked, preview.getId()));
+        dialog.hover("equip", Component.text(traits
+                ? (german ? "Wähle aus, wie du mit dieser Disziplin kämpfst" : "Choose how you fight with this discipline")
+                : equipStatus, DisciplineText.GOLD));
         dialog.show(player);
     }
 

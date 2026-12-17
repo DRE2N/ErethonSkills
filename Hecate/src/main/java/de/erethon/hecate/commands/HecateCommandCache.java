@@ -37,5 +37,11 @@ public class HecateCommandCache extends ECommandCache {
         addCommand(new DisciplineCommand());
         addCommand(new XpCommand());
         addCommand(new CombatLogCommand());
+        addCommand(new MasteryCommand());
+        addCommand(new MountCommand());
+        addCommand(new TraitsCommand());
+        addCommand(new LooksCommand());
+        addCommand(new PlacesCommand());
+        addCommand(new HintsCommand());
     }
 }

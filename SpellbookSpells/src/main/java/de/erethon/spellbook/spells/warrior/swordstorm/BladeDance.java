@@ -2,9 +2,9 @@ package de.erethon.spellbook.spells.warrior.swordstorm;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -39,7 +39,7 @@ public class BladeDance extends SwordstormBaseSpell {
     private final AttributeModifier jumpModifier = new AttributeModifier(NamespacedKey.fromString("spellbook:warrior_blade_dance_jump"), data.getDouble("jumpMultiplier", 1.2), AttributeModifier.Operation.ADD_SCALAR);
 
     private double secondaryDamageRadius;
-    private TerrainRing tranceRing;
+    private Telegraph tranceRing;
 
     public BladeDance(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -68,12 +68,6 @@ public class BladeDance extends SwordstormBaseSpell {
     }
 
     @Override
-    protected void onTick() {
-        updateTranceStructure();
-        super.onTick();
-    }
-
-    @Override
     public double onAttack(LivingEntity target, double damage, PDamageType type) {
         playRadialBladeWave(target);
         caster.getLocation().getWorld().playSound(caster.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.RECORDS, 0.2f, 0.5f);
@@ -89,19 +83,11 @@ public class BladeDance extends SwordstormBaseSpell {
     }
 
     private void createTranceStructure() {
-        tranceRing = new TerrainRing(caster.getLocation(), 1.75,
-                "terrain_band_swordstorm", 32, 0.28f);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "main", 2.8f, 20, true);
-    }
-
-    private void updateTranceStructure() {
-        if (tranceRing != null && currentTicks % 4 == 0)
-            tranceRing.move(caster.getLocation());
+        tranceRing = telegraphCircle(caster.getLocation(), 1.75).aura().follow(caster).show();
     }
 
     private void playRadialBladeWave(LivingEntity target) {
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "wake",
-                (float) (secondaryDamageRadius * 1.7), 10, true);
+        telegraphCircle(target.getLocation(), secondaryDamageRadius).volume(TelegraphVolume.SLASH).strike(10).show();
     }
     @Override
     protected void cleanup() {
@@ -124,8 +110,6 @@ public class BladeDance extends SwordstormBaseSpell {
     private void playTranceCollapse() {
         if (tranceRing != null) tranceRing.close();
         tranceRing = null;
-        if (caster != null && caster.isValid()) SkillSignatureVfx.accent(
-                caster.getLocation(), getClass(), "wake", 2.8f, 12, true);
     }
     @Override
     protected void addSpellPlaceholders() {

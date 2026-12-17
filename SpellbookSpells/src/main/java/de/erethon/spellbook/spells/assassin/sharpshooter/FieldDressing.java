@@ -1,6 +1,7 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
@@ -41,6 +42,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
     private double healingPerPulse;
     private double laterPulseMultiplier = 1.0;
     private int pulsesDelivered;
+    private Telegraph treatmentArea;
 
     public FieldDressing(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -94,8 +96,8 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
         }
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.8f, 1.1f);
-        SkillSignatureVfx.accent(treatmentTarget.getLocation(), getClass(),
-                "lead", 2.8f, 20, true);
+        treatmentArea = telegraphCircle(treatmentTarget.getLocation(), 1.4).aura().follow(treatmentTarget)
+                .lasting(keepAliveTicks).timer().show();
         return true;
     }
 
@@ -113,7 +115,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
         pulsesDelivered++;
         treatmentTarget.heal(amount);
         SkillSignatureVfx.accent(treatmentTarget.getLocation().add(0, 1, 0), getClass(),
-                "wake", 1.3f, 12, false);
+                "wake", 1.3f, 12);
         treatmentTarget.getWorld().playSound(treatmentTarget.getLocation(),
                 Sound.BLOCK_BREWING_STAND_BREW, 0.35f, 1.6f);
     }
@@ -128,6 +130,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
     @Override
     protected void cleanup() {
         HandlerList.unregisterAll(this);
+        if (treatmentArea != null) treatmentArea.close();
         if (treatmentTarget == caster) {
             var speed = caster.getAttribute(Attribute.MOVEMENT_SPEED);
             if (speed != null && speed.getModifier(SLOW_KEY) != null) {

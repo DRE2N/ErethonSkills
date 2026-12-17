@@ -10,27 +10,24 @@ import de.erethon.hecate.arenas.ArenaRatingChange;
 import de.erethon.hecate.arenas.ArenaTeamEntry;
 import de.erethon.hecate.arenas.GlickoConstants;
 import de.erethon.hecate.arenas.Rating;
+import de.erethon.hecate.charselection.CharacterLobby;
 import de.erethon.hecate.data.dao.BankDao;
 import de.erethon.hecate.data.dao.CharacterDao;
 import de.erethon.hecate.data.dao.PlayerDao;
-import de.erethon.hecate.events.PlayerSelectedCharacterEvent;
-import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.papyrus.events.PlayerDataRequestEvent;
 import de.erethon.papyrus.events.PlayerDataSaveEvent;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jdbi.v3.core.Handle;
 
 import java.io.ByteArrayInputStream;
@@ -49,12 +46,15 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 public class DatabaseManager extends EDatabaseManager implements Listener {
 
     private final Map<UUID, HPlayer> uuidToHPlayerMap = new ConcurrentHashMap<>();
 
+    private final Map<UUID, CompletableFuture<Void>> playerWrites = new ConcurrentHashMap<>();
+    private final Map<UUID, CompletableFuture<Void>> disconnectWrites = new ConcurrentHashMap<>();
     private final PlayerDao playerDao;
     private final CharacterDao characterDao;
     private final BankDao bankDao;
@@ -185,29 +185,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
 
     public CompletableFuture<Boolean> createOrUpdateCharacter(HCharacter character) {
-        if (!character.shouldSaveInventory()) {
-            return CompletableFuture.completedFuture(true);
-        }
-        byte[] playerData = character.serializePlayerDataToBlob(false); // Assume this method exists
-        String skillsString = String.join(",", character.getSkills());
-        String traitlineId = character.getTraitline() != null ? character.getTraitline().getId() : null;
-        Integer[] selectedTraitsArray = character.getSelectedTraits();
-        String gamemode = character.getGamemode() != null ? character.getGamemode() : "SURVIVAL";
-
-        return queryAsync(handle -> characterDao.upsertCharacter(
-                character.getCharacterID(),
-                character.getHPlayer().getPlayerId(),
-                character.getLevel(),
-                character.getClassId(),
-                playerData,
-                skillsString,
-                traitlineId,
-                selectedTraitsArray,
-                gamemode
-        ) > 0)
-        .exceptionally(ex -> {
-            Hecate.log("Error saving character " + character.getCharacterID() + " for player " + character.getHPlayer().getPlayerId() + ": " + ex.getMessage());
-            ex.printStackTrace();
+        return character.saveToDatabase().thenApply(ignored -> true).exceptionally(error -> {
+            Hecate.log("Error saving character " + character.getCharacterID() + ": " + error);
             return false;
         });
     }
@@ -225,19 +204,25 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             List<HCharacter> characters = new ArrayList<>();
             for (CharacterDao.FlatData flatData : charDataList) {
                 try {
-                    characters.add(mapFlatDataToHCharacter(flatData, hPlayer, handle)); // Pass handle for array conversion
-                } catch (Exception e) {
-                    Hecate.log("Error mapping character data for " + flatData.getCharacterId() + ": " + e.getMessage());
-                    e.printStackTrace();
+                    characters.add(mapFlatDataToHCharacter(flatData, hPlayer, handle));
+                } catch (SQLException e) {
+                    throw new IllegalStateException("Could not read character " + flatData.getCharacterId(), e);
                 }
             }
             hPlayer.setCharacters(characters);
-            hPlayer.setLastCharacter(playerDao.findLastCharacterId(playerId).orElse(null));
+            UUID lastCharacter = playerDao.findLastCharacterId(playerId).orElse(null);
+            if (characters.stream().anyMatch(character -> character.getCharacterID().equals(lastCharacter))) {
+                hPlayer.setLastCharacter(lastCharacter);
+                byte[] data = handle.attach(CharacterDao.class).findCharacterPlayerData(lastCharacter).orElse(null);
+                if (data != null) {
+                    try {
+                        hPlayer.setLoginData(HCharacter.decodePlayerData(data));
+                    } catch (IllegalStateException e) {
+                        Hecate.log("Could not decode login data for character " + lastCharacter + ": " + e);
+                    }
+                }
+            }
             return hPlayer;
-        }).exceptionally(ex -> {
-            Hecate.log("Error loading player data for " + playerId + ": " + ex.getMessage());
-            ex.printStackTrace();
-            return null;
         });
     }
 
@@ -311,7 +296,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
     public HCharacter getCurrentCharacter(Player player) {
         HPlayer hPlayer = getHPlayer(player);
-        return (hPlayer != null) ? hPlayer.getSelectedCharacter() : null;
+        return hPlayer != null && hPlayer.getPlayer() == player ? hPlayer.getSelectedCharacter() : null;
     }
 
     public Collection<HPlayer> getLoadedPlayers() {
@@ -394,42 +379,25 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     }
 
     public CompletableFuture<Void> savePlayerData(HPlayer hPlayer) {
-        if (hPlayer == null) {
-            Hecate.log("Attempted to save null HPlayer");
-            return CompletableFuture.completedFuture(null);
-        }
-        UUID lastCharId = hPlayer.getLastCharacter();
+        UUID playerId = hPlayer.getPlayerId();
+        UUID lastCharacter = hPlayer.getLastCharacter();
         Timestamp now = Timestamp.from(Instant.now());
-
-        // Check if the last character actually exists in the database before trying to save the reference.
-        // We might have new players who do not have any characters yet, or the last character was deleted.
-        if (lastCharId != null) {
-            return queryAsync(handle -> characterDao.findCharacterById(lastCharId).isPresent())
-                    .thenCompose(characterExists -> {
-                        UUID validLastCharId = characterExists ? lastCharId : null;
-                        if (!characterExists && lastCharId != null) {
-                            Hecate.log("Character " + lastCharId + " does not exist in database, saving player " + hPlayer.getPlayerId() + " without last_character reference");
-                            // Clear the invalid reference from the HPlayer object too
-                            hPlayer.setLastCharacter(null);
-                        }
-                        return executeAsync(handle -> playerDao.upsertPlayer(hPlayer.getPlayerId(), now, validLastCharId));
-                    })
-                    .exceptionally(ex -> {
-                        Hecate.log("Error saving player data for " + hPlayer.getPlayerId() + ": " + ex.getMessage());
-                        ex.printStackTrace();
-                        return null;
-                    }).thenApply(v -> null);
-        } else {
-            // No last character reference, proceed normally
-            return executeAsync(handle -> playerDao.upsertPlayer(hPlayer.getPlayerId(), now, null))
-                    .exceptionally(ex -> {
-                        Hecate.log("Error saving player data for " + hPlayer.getPlayerId() + ": " + ex.getMessage());
-                        ex.printStackTrace();
-                        return null;
-                    }).thenApply(v -> null);
-        }
+        CompletableFuture<Void> write = playerWrites.compute(playerId, (id, previous) -> {
+            CompletableFuture<Void> ready = previous == null ? CompletableFuture.completedFuture(null)
+                    : previous.handle((ignored, error) -> null);
+            return ready.thenCompose(ignored -> executeAsync(handle -> {
+                CharacterDao characters = handle.attach(CharacterDao.class);
+                UUID validCharacter = lastCharacter != null && characters.findCharacterById(lastCharacter).isPresent()
+                        ? lastCharacter : null;
+                handle.attach(PlayerDao.class).upsertPlayer(id, now, validCharacter);
+            }));
+        });
+        write.whenComplete((ignored, error) -> {
+            playerWrites.remove(playerId, write);
+            if (error != null) Hecate.log("Error saving player " + playerId + ": " + error);
+        });
+        return write;
     }
-
 
     public CompletableFuture<Boolean> lockCharacter(UUID characterId, String lockOwner) {
         return queryAsync(handle -> {
@@ -501,7 +469,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
     public CompletableFuture<Boolean> softDeleteCharacter(UUID characterId, String deletedBy) {
         return queryAsync(handle -> characterDao.softDeleteCharacter(characterId, deletedBy))
-                .thenApply(rowsAffected -> {
+                .thenApplyAsync(rowsAffected -> {
                     boolean success = rowsAffected > 0;
                     if (success) {
                         // If this character was someone's last selected character, clear it
@@ -525,7 +493,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                         Hecate.log("Failed to soft delete character " + characterId + " (not found or already deleted)");
                     }
                     return success;
-                })
+                }, Bukkit.getScheduler().getMainThreadExecutor(Hecate.getInstance()))
                 .exceptionally(ex -> {
                     Hecate.log("Error soft deleting character " + characterId + ": " + ex.getMessage());
                     ex.printStackTrace();
@@ -618,156 +586,116 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     }
     // --- Event Handlers ---
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     private void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
-        HPlayer hPlayer = uuidToHPlayerMap.get(uuid);
+        HPlayer hPlayer = getHPlayer(player);
+        if (hPlayer == null || hPlayer.getPlayer() != player) return;
 
-        if (hPlayer != null) {
-            hPlayer.setLastSeen(Timestamp.from(Instant.now()));
-            HCharacter character = hPlayer.getSelectedCharacter();
-            CompletableFuture<Void> saveFuture = savePlayerData(hPlayer);
-
-            if (character != null) {
-                if (character.shouldSaveInventory()) {
-                    // Save the current gamemode before saving the character
-                    String currentGamemode = player.getGameMode().toString();
-                    character.setGamemode(currentGamemode);
-                }
-
-                saveFuture = saveFuture.thenCompose(v -> createOrUpdateCharacter(character))
-                        .thenCompose(v -> unlockCharacter(character.getCharacterID()));
+        hPlayer.setLastSeen(Timestamp.from(Instant.now()));
+        HCharacter character = hPlayer.getSelectedCharacter();
+        CompletableFuture<Void> characterSave = CompletableFuture.completedFuture(null);
+        if (character != null) {
+            if (hPlayer.isInCharacterLobby()) {
+                characterSave = character.getPendingSave();
+            } else if (character.shouldSaveInventory()) {
+                character.setGamemode(player.getGameMode().name());
+                characterSave = character.saveToDatabase();
             }
-
-            saveFuture.whenComplete((result, throwable) -> {
-                if (throwable != null) {
-                    Hecate.log("Error during quit save/unlock for " + uuid + ": " + throwable.getMessage());
-                    throwable.printStackTrace();
-                }
-                uuidToHPlayerMap.remove(uuid);
-            });
-        } else {
-            Hecate.log("Player " + uuid + " not found in cache during quit event.");
+            characterSave = characterSave.whenComplete((ignored, error) -> unlockCharacter(character.getCharacterID()));
         }
+
+        CompletableFuture<Void> saved = CompletableFuture.allOf(savePlayerData(hPlayer), characterSave, hPlayer.getPendingCreation());
+        disconnectWrites.put(uuid, saved);
+        uuidToHPlayerMap.remove(uuid, hPlayer);
+        hPlayer.setPlayer(null);
+        saved.whenComplete((ignored, error) -> {
+            if (error != null) Hecate.log("Error saving disconnected player " + uuid + ": " + error);
+            disconnectWrites.remove(uuid, saved);
+        });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     private void onLogin(AsyncPlayerPreLoginEvent event) {
+        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
         UUID uuid = event.getUniqueId();
+        HPlayer active = getHPlayer(uuid);
+        if (active != null && active.getPlayer() != null) {
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("This account is already connected. Please try again."));
+            return;
+        }
 
         try {
-            HPlayer hPlayer = loadPlayerData(uuid).join(); // Block here, we need to wait until the data is loaded to proceed.
-            if (hPlayer == null) {
-                HPlayer newHPlayer = new HPlayer(uuid);
-                uuidToHPlayerMap.put(uuid, newHPlayer);
-
-            } else {
-                // Player data loaded successfully, cache it
-                uuidToHPlayerMap.put(uuid, hPlayer);
-            }
+            CompletableFuture<Void> pending = disconnectWrites.get(uuid);
+            if (pending != null) pending.get(10, TimeUnit.SECONDS);
+            HPlayer loaded = loadPlayerData(uuid).get(10, TimeUnit.SECONDS);
+            uuidToHPlayerMap.compute(uuid, (id, current) -> {
+                if (current != null && current.getPlayer() != null) return current;
+                return loaded == null ? new HPlayer(id) : loaded;
+            });
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Character data could not be loaded. Please reconnect."));
         } catch (Exception e) {
-            Hecate.log("Error loading HPlayer for " + uuid + ": " + e.getMessage());
-            e.printStackTrace();
+            Hecate.log("Error loading player " + uuid + ": " + e);
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Character data could not be loaded. Please reconnect."));
         }
     }
 
     @EventHandler
     private void onLogin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        UUID uuid = player.getUniqueId();
-        updateLastKnownName(player);
-        HPlayer hPlayer = uuidToHPlayerMap.get(uuid);
-
-        if (hPlayer == null) {
-            // This *shouldn't* happen if AsyncPlayerPreLoginEvent worked correctly
-            Hecate.log("HPlayer not found in cache for " + uuid + " during PlayerJoinEvent! Creating new.");
-            hPlayer = new HPlayer(uuid);
-            uuidToHPlayerMap.put(uuid, hPlayer);
-            savePlayerData(hPlayer);
+        HPlayer hPlayer = getHPlayer(player);
+        if (hPlayer == null || hPlayer.getPlayer() != null) {
+            player.kick(Component.text("Character data could not be loaded. Please reconnect."));
+            return;
         }
 
         hPlayer.setPlayer(player);
-
-        if (hPlayer.getLastCharacter() != null) {
-            CompletableFuture<HCharacter> characterFuture = getCharacterData(hPlayer.getLastCharacter());
-            HPlayer finalHPlayer = hPlayer;
-            characterFuture.thenAccept(character -> {
-                if (character != null) {
-                    try {
-                        finalHPlayer.setSelectedCharacter(character, false);
-                        BukkitRunnable mainTask = new BukkitRunnable() {
-                            @Override
-                            public void run() {
-                                PlayerSelectedCharacterEvent event = new PlayerSelectedCharacterEvent(finalHPlayer, character, false);
-                                Bukkit.getPluginManager().callEvent(event);
-                                player.removePotionEffect(PotionEffectType.BLINDNESS);
-                                Title title = Title.title(Component.empty(), Component.empty());
-                                player.showTitle(title);
-                                LevelUtil.displayCharLevel(finalHPlayer.getPlayer());
-                            }
-                        };
-                        mainTask.runTaskLater(Hecate.getInstance(), 20);
-                        MessageUtil.sendMessage(finalHPlayer.getPlayer(), "<green>Switched to last selected character.");
-                    } catch (Exception e) {
-                        MessageUtil.sendMessage(finalHPlayer.getPlayer(), "<red>Error switching character: " + e.getMessage());
-                        e.printStackTrace();
-                    }
-                }
-            });
-        } else {
-            if (hPlayer.getCharacters().isEmpty()) {
-                BukkitRunnable startCharacterSelection = new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            if (Hecate.getInstance().getLobbyInUse() == null) {
-                                player.sendMessage(Component.translatable("hecate.character.selection.no_lobby"));
-                                Hecate.log("Cannot start character selection for new player " + uuid + " - no lobby configured.");
-                                return;
-                            }
-
-                            player.sendMessage(Component.translatable("hecate.character.selection.welcome_new_player"));
-                            new de.erethon.hecate.charselection.CharacterSelection(player, Hecate.getInstance().getLobbyInUse());
-                        } catch (Exception e) {
-                            Hecate.log("Error starting character selection for new player " + uuid + ": " + e.getMessage());
-                            e.printStackTrace();
-                            player.sendMessage(Component.translatable("hecate.character.selection.error_starting"));
-                        }
-                    }
-                };
-                startCharacterSelection.runTaskLater(Hecate.getInstance(), 40L);
-            } else {
-                BukkitRunnable startCharacterSelection = new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            if (Hecate.getInstance().getLobbyInUse() == null) {
-                                player.sendMessage(Component.translatable("hecate.character.selection.no_lobby"));
-                                Hecate.log("Cannot start character selection for player " + uuid + " - no lobby configured.");
-                                return;
-                            }
-
-                            new de.erethon.hecate.charselection.CharacterSelection(player, Hecate.getInstance().getLobbyInUse());
-                        } catch (Exception e) {
-                            Hecate.log("Error starting character selection for player " + uuid + ": " + e.getMessage());
-                            e.printStackTrace();
-                            player.sendMessage(Component.translatable("hecate.character.selection.error_starting"));
-                        }
-                    }
-                };
-                startCharacterSelection.runTaskLater(Hecate.getInstance(), 40L);
-            }
+        updateLastKnownName(player);
+        HCharacter lastCharacter = hPlayer.getCharacters().stream()
+                .filter(character -> character.getCharacterID().equals(hPlayer.getLastCharacter()))
+                .findFirst().orElse(null);
+        CompoundTag loginData = hPlayer.getLoginData();
+        hPlayer.setLoginData(null);
+        if (lastCharacter == null || loginData == null) {
+            Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> openCharacterLobby(hPlayer, player));
+            return;
         }
+
+        hPlayer.selectCharacter(lastCharacter, true, false, loginData).thenAccept(selected -> {
+            if (!selected) {
+                openCharacterLobby(hPlayer, player);
+                return;
+            }
+            MessageUtil.sendMessage(player, "<green>Switched to last selected character.");
+            hPlayer.openClassSelectionIfNeeded();
+        });
+    }
+
+    private void openCharacterLobby(HPlayer hPlayer, Player player) {
+        if (hPlayer.getPlayer() != player || !player.isOnline()) return;
+        CharacterLobby lobby = Hecate.getInstance().getLobbyInUse();
+        if (lobby == null || !lobby.isUsable()) {
+            Hecate.log("Cannot open character selection for " + player.getUniqueId() + " - invalid lobby.");
+            player.kick(Component.translatable("hecate.character.selection.no_lobby", "The character lobby is unavailable. Please try again later."));
+            return;
+        }
+
+        if (hPlayer.getCharacters().isEmpty()) {
+            player.sendMessage(Component.translatable("hecate.character.selection.welcome_new_player", "Welcome to Erethon! Choose a slot to create your first character."));
+        }
+        lobby.createSelectionForPlayer(player);
     }
 
     // This handles the vanilla auto-save of player data.
     @EventHandler
     private void onPlayerDataSave(PlayerDataSaveEvent event) {
         HPlayer hPlayer = uuidToHPlayerMap.get(event.getPlayer().getUniqueId());
-        if (hPlayer != null) {
+        if (hPlayer != null && hPlayer.getPlayer() == event.getPlayer() && !hPlayer.isSelectingCharacter()) {
             savePlayerData(hPlayer);
-            if (hPlayer.getSelectedCharacter() != null) {
+            if (!hPlayer.isInCharacterLobby() && hPlayer.getSelectedCharacter() != null) {
                 HCharacter character = hPlayer.getSelectedCharacter();
                 if (character.shouldSaveInventory()) {
                     String currentGamemode = event.getPlayer().getGameMode().toString();
@@ -790,6 +718,10 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     private void onPlayerDataRequest(PlayerDataRequestEvent event) {
         UUID uuid = UUID.fromString(event.getUUID());
         HPlayer hPlayer = getHPlayer(uuid);
+        if (hPlayer != null && hPlayer.getPlayer() == null) {
+            event.setData(Optional.ofNullable(hPlayer.getLoginData()).map(CompoundTag::copy));
+            return;
+        }
         UUID lastCharacterId = hPlayer != null ? hPlayer.getLastCharacter() : null;
         if (lastCharacterId != null) {
             CompoundTag playerDataTag = getPlayerDataTag(lastCharacterId);
@@ -995,9 +927,12 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     @Override
     public void close() {
         Hecate.log("DatabaseManager is closing. Saving all player data...");
+        CompletableFuture<?>[] pendingSaves = disconnectWrites.values().toArray(CompletableFuture[]::new);
+        CompletableFuture.allOf(pendingSaves).handle((ignored, error) -> null).join();
         int players = getLoadedPlayers().size();
         int saved = 0;
         for (HPlayer hPlayer : getLoadedPlayers()) {
+            if (hPlayer.getPlayer() == null) continue;
             try {
                 saveLoadedPlayerForShutdown(hPlayer).join();
                 saved++;
@@ -1016,7 +951,10 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         CompletableFuture<Void> saveFuture = savePlayerData(hPlayer);
 
         if (character == null) {
-            return saveFuture;
+            return CompletableFuture.allOf(saveFuture, hPlayer.getPendingCreation());
+        }
+        if (hPlayer.isInCharacterLobby()) {
+            return CompletableFuture.allOf(saveFuture, hPlayer.getPendingCreation(), character.getPendingSave());
         }
 
         Player player = hPlayer.getPlayer();
@@ -1030,7 +968,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             return saveFuture.thenCompose(v -> unlockCharacter(character.getCharacterID()));
         }
 
-        return saveFuture.thenCompose(v -> createOrUpdateCharacter(character))
+        return CompletableFuture.allOf(saveFuture, character.saveToDatabase())
                 .thenCompose(v -> unlockCharacter(character.getCharacterID()));
     }
 }

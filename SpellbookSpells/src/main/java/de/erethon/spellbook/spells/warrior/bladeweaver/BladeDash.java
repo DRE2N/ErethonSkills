@@ -111,7 +111,7 @@ public class BladeDash extends BladeweaverBaseSpell {
 
     private void playDashStartEffect() {
         SkillSignatureVfx.accent(caster.getLocation().add(0, 0.9, 0), getClass(),
-                "wake", 2.4f, 12, false, dashDirection);
+                "wake", 2.4f, 12, dashDirection);
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.3f);
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 0.5f, 1.8f);
 
@@ -121,7 +121,7 @@ public class BladeDash extends BladeweaverBaseSpell {
 
     private void spawnFixedAfterimage() {
         SkillSignatureVfx.accent(caster.getLocation().add(0, 0.8, 0), getClass(),
-                "wake", 2.0f, 10, false, dashDirection);
+                "wake", 2.0f, 10, dashDirection);
     }
     private void spawnDashTrail() {
         Location loc = caster.getLocation().add(0, 0.5, 0);

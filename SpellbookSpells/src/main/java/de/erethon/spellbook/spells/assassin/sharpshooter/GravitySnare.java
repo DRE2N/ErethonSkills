@@ -6,10 +6,9 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.papyrus.PDamageType;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -124,7 +123,7 @@ public class GravitySnare extends SharpshooterBaseSpell {
         final int[] fieldTicks = {0};
         Set<UUID> bossTargets = new HashSet<>();
         createCircularAoE(snareCenter, snareRadius, 3.0, snareDuration)
-            .setParticlesEnabled(false)
+            .setTelegraphEnabled(false)
             .onEnter((aoe, entity) -> {
                 if (entity != caster && Spellbook.canAttack(caster, entity)) {
                     double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, entity, true, Attribute.ADVANTAGE_MAGICAL);
@@ -159,13 +158,7 @@ public class GravitySnare extends SharpshooterBaseSpell {
     }
 
     private void createGravityLattice(Location center) {
-        TerrainRing outer = new TerrainRing(center, snareRadius,
-                "terrain_band_sharpshooter", 48, 0.42f);
-        TerrainRing inner = new TerrainRing(center, snareRadius * 0.55,
-                "terrain_band_sharpshooter", 32, 0.3f);
-        SkillSignatureVfx.accent(center, getClass(), "main", (float) (snareRadius * 1.8), 24, true);
-        org.bukkit.Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),
-                () -> { outer.close(); inner.close(); }, snareDuration + 8L);
+        telegraphCircle(center, snareRadius).volume(TelegraphVolume.VORTEX).gather().charge(8).lasting(snareDuration).timer().show();
     }
     @Override
     protected void addSpellPlaceholders() {

@@ -71,10 +71,7 @@ character:
 # Klassenwahl
 class:
   selection:
-    title: "<gold><b>        ⚔ KLASSENWAHL ⚔</b>"
-    choose_starting: "<yellow>Wähle deine Startklasse:"
-    left_click_info: "<gray>• <green>Linksklick</green> um mehr über eine Klasse zu erfahren"
-    right_click_select: "<gray>• <green>Rechtsklick</green> um eine Klasse zu wählen"
+    prompt: "<yellow>Wähle deine Klasse. <gray>Linksklick für Infos, Rechtsklick zum Wählen."
     not_enough_pedestals: "<red>Warnung: Nicht genug Sockel für alle Klassen!"
     click_learn_more: "Klicken um mehr zu erfahren"
     right_click_to_select: "<green>Rechtsklick um diese Klasse zu wählen!"
@@ -82,10 +79,7 @@ class:
 
   selected:
     title: "Klasse gewählt!"
-    success_title: "<green><b>✓ Charakter erfolgreich erstellt!</b>"
-    class_label: "<yellow>Klasse: <arg:0>"
     traitline_label: "<yellow>Start-Eigenschaftslinie: <aqua><arg:0>"
-    welcome: "<green><i>Willkommen bei Erethon! Dein Abenteuer beginnt jetzt...</i>"
 
   already_has_class: "<red>Du hast bereits eine Klasse. Das sollte nicht möglich sein."
 

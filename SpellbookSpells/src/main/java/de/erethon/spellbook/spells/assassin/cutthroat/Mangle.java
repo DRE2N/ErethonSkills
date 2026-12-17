@@ -4,12 +4,15 @@ import de.erethon.spellbook.utils.SpellbookFeedback;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.assassin.cutthroat.SharedHunt;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -68,8 +71,8 @@ public class Mangle extends CutthroatBaseSpell {
 
     private void playMangleWindup() {
         Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "lead", 3.2f, 12, true);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "wake", 2.0f, 12, false);
+        telegraphCircle(target.getLocation(), 1.4).gather().charge(10).follow(target).show();
+        SkillSignatureVfx.accent(targetLoc, getClass(), "wake", 2.0f, 12);
         target.getWorld().playSound(targetLoc, Sound.BLOCK_GRINDSTONE_USE, 0.5f, 0.8f);
     }
 
@@ -119,6 +122,8 @@ public class Mangle extends CutthroatBaseSpell {
             target.addEffect(caster, silenceEffectData, 10, 1);
         }
         BossControl.apply(caster, target, 70);
+        SharedHunt hunt = DisciplineTrait.find(caster, SharedHunt.class);
+        if (hunt != null) hunt.share(target);
         playDevastatingEffects();
     }
 
@@ -129,13 +134,13 @@ public class Mangle extends CutthroatBaseSpell {
         BossControl.apply(caster, target, 25);
         Location targetLoc = target.getLocation().add(0, 1, 0);
         caster.getWorld().playSound(targetLoc, Sound.BLOCK_BAMBOO_BREAK, 1.0f, 0.5f);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "wake", 1.9f, 15, false);
+        SkillSignatureVfx.accent(targetLoc, getClass(), "wake", 1.9f, 15);
     }
 
     private void playDevastatingEffects() {
         Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "main", 3.6f, 24, false);
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "wake", 4.0f, 24, true);
+        SkillSignatureVfx.accent(targetLoc, getClass(), "main", 3.6f, 24);
+        telegraphCircle(target.getLocation(), 2).volume(TelegraphVolume.SLASH).strike(14).show();
         target.getWorld().playSound(targetLoc, Sound.ENTITY_WITHER_HURT, 0.6f, 1.2f);
     }
 }

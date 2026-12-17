@@ -7,6 +7,9 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.assassin.cutthroat.OpenCut;
+import de.erethon.spellbook.traits.assassin.cutthroat.ShadowReturn;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
@@ -93,10 +96,15 @@ public class BladeDash extends CutthroatBaseSpell {
     }
 
     private void playDashWindup(Location startLocation, Location endLocation, Vector direction) {
-        SkillSignatureVfx.accent(startLocation, getClass(), "lead", 2.4f, 13, true);
+        Vector path = endLocation.toVector().subtract(startLocation.toVector()).setY(0);
+        if (path.length() > 0.5) {
+            telegraphLane(startLocation, path, path.length(), damageWidth).charge(4).show();
+        }
         caster.getWorld().playSound(startLocation, Sound.ENTITY_ENDERMAN_TELEPORT, 0.3f, 2.0f);
     }
     private void executeDash(Location startLocation, Location endLocation, Vector dashVector) {
+        OpenCut openCut = DisciplineTrait.find(caster, OpenCut.class);
+        ShadowReturn shadowReturn = DisciplineTrait.find(caster, ShadowReturn.class);
         Set<LivingEntity> affectedTargets = new HashSet<>();
         BoundingBox dashPathBox = BoundingBox.of(startLocation, endLocation).expand(damageWidth / 2.0, 0.5, damageWidth / 2.0);
 
@@ -112,7 +120,7 @@ public class BladeDash extends CutthroatBaseSpell {
                     BossControl.apply(caster, living, 15);
                     int woundDuration = (int) Spellbook.getRangedValue(data, caster, living,
                             Attribute.ADVANTAGE_MAGICAL, woundDurationMin, woundDurationMax, "woundDuration");
-                    living.addEffect(caster, woundEffectData, woundDuration, 1);
+                    if (openCut == null) living.addEffect(caster, woundEffectData, woundDuration, 1);
                     affectedTargets.add(living);
                     playSlashEffect(living.getLocation());
                 }
@@ -132,32 +140,29 @@ public class BladeDash extends CutthroatBaseSpell {
         }.runTaskLater(Spellbook.getInstance().getImplementer(), 8L);
 
         int energyGain = Math.min(maximumEnergyReturn, (int) (affectedTargets.size() * energyPerTarget));
-        caster.setEnergy(caster.getEnergy() + energyGain);
+        if (shadowReturn == null) caster.setEnergy(caster.getEnergy() + energyGain);
+        if (shadowReturn != null) shadowReturn.dashed(caster.getLocation());
+        if (openCut != null) openCut.dashed(startLocation, endLocation);
 
         Vector velocity = dashVector.clone().normalize().multiply(dashSpeedMultiplier);
         caster.setVelocity(velocity);
 
         createDashTrail(startLocation, endLocation);
         playDashSounds(startLocation);
-        createDashImpact(endLocation, affectedTargets.size());
         triggerTraits(affectedTargets);
     }
 
     private void createDashTrail(Location start, Location end) {
         Vector direction = end.toVector().subtract(start.toVector());
         SkillSignatureVfx.accent(start.clone().add(direction.clone().multiply(0.5)),
-                getClass(), "wake", 3.0f, 17, false, direction);
+                getClass(), "wake", 3.0f, 17, direction);
     }
 
     private void playSlashEffect(Location hitLocation) {
         SkillSignatureVfx.accent(hitLocation.clone().add(0, 1, 0), getClass(),
-                "main", 2.2f, 16, false);
+                "main", 2.2f, 16);
     }
 
-    private void createDashImpact(Location endLocation, int targetsHit) {
-        SkillSignatureVfx.accent(endLocation, getClass(),
-                targetsHit > 0 ? "main" : "wake", 3.4f, 18, true);
-    }
     private void playDashSounds(Location location) {
         location.getWorld().playSound(location, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 1.2f);
         location.getWorld().playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.5f);

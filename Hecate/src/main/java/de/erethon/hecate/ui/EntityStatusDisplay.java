@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
+import java.util.*;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
@@ -21,6 +22,8 @@ import org.joml.Vector3f;
 
 public class EntityStatusDisplay {
 
+    // Display render distance is 64 blocks times this factor times the client entity-distance scale.
+    private static final float NAMEPLATE_VIEW_RANGE = 0.25f;
     private static final Color NAMEPLATE_BACKGROUND = Color.fromARGB(155, 18, 17, 23);
     private static final float HEALTH_BAR_CLEARANCE = 0.18f;
     private static final TextReplacementConfig MOB_LEVEL = TextReplacementConfig.builder()
@@ -33,90 +36,87 @@ public class EntityStatusDisplay {
 
     private final EntityStatusDisplayManager manager = Hecate.getInstance().getStatusDisplayManager();
 
-    public LivingEntity holder;
-    public TextDisplay entityNameTag;
-    public TextDisplay healthDisplay;
-    public TextDisplay statusDisplay;
-
-    private boolean removed = false;
+    public final LivingEntity holder;
+    private final PacketNameplates plates;
+    private boolean removed;
     private float healthBarOffset = Float.NaN;
     private Component lastHealthBar;
+    private Component status = Component.empty();
+    private Component name;
+    private java.util.function.Supplier<Set<UUID>> modelViewers;
+    private double modelHeight;
 
     public EntityStatusDisplay(LivingEntity holder) {
         this.holder = holder;
-        Location locWithOutRotation = holder.getLocation().clone().setDirection(new Vector());
-        locWithOutRotation.setPitch(0);
-        locWithOutRotation.setYaw(0);
-        holder.getWorld().spawn(locWithOutRotation, TextDisplay.class, textDisplay -> {
-            textDisplay.setAlignment(TextDisplay.TextAlignment.CENTER);
-            textDisplay.setBillboard(Display.Billboard.VERTICAL);
-            textDisplay.text(displayName());
-            textDisplay.setDefaultBackground(false);
-            textDisplay.setBackgroundColor(NAMEPLATE_BACKGROUND);
-            textDisplay.getPersistentDataContainer().set(EntityStatusDisplayManager.ENTITY_STATUS_KEY, PersistentDataType.BYTE, (byte) 0);
-            textDisplay.setPersistent(false);
-            textDisplay.setViewRange(0.1f);
-            textDisplay.setDisplayHeight(0.1f);
-            textDisplay.setDisplayWidth(0.1f);
-            textDisplay.setShadowed(false);
-            holder.addPassenger(textDisplay);
-            entityNameTag = textDisplay;
-        });
-        holder.getWorld().spawn(locWithOutRotation, TextDisplay.class, textDisplay -> {
-            textDisplay.setAlignment(TextDisplay.TextAlignment.CENTER);
-            textDisplay.setBillboard(Display.Billboard.VERTICAL);
-            lastHealthBar = getHealth(holder.getHealth(), holder.getMaxHealth());
-            textDisplay.text(lastHealthBar);
-            textDisplay.setBackgroundColor(Color.fromARGB(0, 1,1,1));
-            textDisplay.getPersistentDataContainer().set(EntityStatusDisplayManager.ENTITY_STATUS_KEY, PersistentDataType.BYTE, (byte) 1);
-            textDisplay.setPersistent(false);
-            textDisplay.setViewRange(0.1f);
-            textDisplay.setDisplayHeight(0.1f);
-            textDisplay.setDisplayWidth(0.1f);
-            textDisplay.setShadowed(false);
-            holder.addPassenger(textDisplay);
-            healthDisplay = textDisplay;
-        });
-        holder.getWorld().spawn(locWithOutRotation, TextDisplay.class, textDisplay -> {
-            textDisplay.setAlignment(TextDisplay.TextAlignment.CENTER);
-            textDisplay.setBillboard(Display.Billboard.VERTICAL);
-            textDisplay.setBackgroundColor(Color.fromARGB(0, 1,1,1));
-            textDisplay.text(Component.empty());
-            textDisplay.getPersistentDataContainer().set(EntityStatusDisplayManager.ENTITY_STATUS_KEY, PersistentDataType.BYTE, (byte) 1);
-            textDisplay.setPersistent(false);
-            textDisplay.setViewRange(0.1f);
-            textDisplay.setDisplayHeight(0.1f);
-            textDisplay.setDisplayWidth(0.1f);
-            textDisplay.setShadowed(false);
-            holder.addPassenger(textDisplay);
-            statusDisplay = textDisplay;
-        });
-        updateLayout();
-        if (holder instanceof Player player) {
-            player.hideEntity(Hecate.getInstance(), statusDisplay);
-            player.hideEntity(Hecate.getInstance(), healthDisplay);
-            player.hideEntity(Hecate.getInstance(), entityNameTag);
-        } else {
-            holder.setCustomNameVisible(false);
+        this.plates = new PacketNameplates(this);
+        if (!(holder instanceof Player)) holder.setCustomNameVisible(false);
+        name = displayName();
+        lastHealthBar = getHealth(holder.getHealth(), holder.getMaxHealth());
+    }
+
+    public void useModelAnchor(double height, java.util.function.Supplier<Set<UUID>> viewers) {
+        modelHeight = height;
+        modelViewers = viewers;
+    }
+
+    void syncViewers() {
+        if (removed) return;
+        if (modelViewers == null) plates.track(holder.getTrackedBy());
+        else {
+            Set<Player> audience = new HashSet<>();
+            for (UUID id : modelViewers.get()) {
+                Player player = org.bukkit.Bukkit.getPlayer(id);
+                if (player != null && player.getWorld() == holder.getWorld()) audience.add(player);
+            }
+            plates.track(audience);
         }
     }
 
-    void updateLayout() {
-        // Aether can detach the displays and supply an anchor above a custom model.
-        float offset = 0f;
-        if (holder.equals(healthDisplay.getVehicle())) {
+    public void moveModelAnchor() {
+        if ((holder.getTicksLived() & 3) == 0) syncViewers();
+        plates.move();
+    }
+    boolean detached() { return modelViewers != null; }
+    double anchorHeight() { return modelHeight + HEALTH_BAR_CLEARANCE; }
+    void untrack(Player player) { plates.hide(player); }
+    void refresh(Player player) { plates.refresh(player); }
+
+    TextDisplay createLine(int row) {
+        TextDisplay display = holder.getWorld().createEntity(holder.getLocation(), TextDisplay.class);
+        display.setAlignment(TextDisplay.TextAlignment.CENTER);
+        display.setBillboard(Display.Billboard.VERTICAL);
+        display.setDefaultBackground(false);
+        display.setBackgroundColor(row == 0 ? NAMEPLATE_BACKGROUND : Color.fromARGB(0, 1, 1, 1));
+        display.setViewRange(NAMEPLATE_VIEW_RANGE);
+        display.setDisplayHeight(0.1f);
+        display.setDisplayWidth(0.1f);
+        if (detached()) display.setTeleportDuration(1);
+        display.setShadowed(false);
+        return display;
+    }
+
+    Component text(int row) {
+        return switch (row) { case 0 -> name; case 1 -> lastHealthBar; default -> status; };
+    }
+
+    void layout(TextDisplay display, int row) {
+        float offset = 0;
+        if (!detached()) {
             var entity = ((CraftEntity) holder).getHandle();
-            var rider = ((CraftEntity) healthDisplay).getHandle();
+            var rider = ((CraftEntity) display).getHandle();
             double ridingY = entity.getPassengerRidingPosition(rider).y - rider.getVehicleAttachmentPoint(entity).y;
-            offset = (float) (entity.getBoundingBox().maxY - ridingY) + HEALTH_BAR_CLEARANCE;
+            offset = (float)(entity.getBoundingBox().maxY - ridingY) + HEALTH_BAR_CLEARANCE;
         }
-        if (Float.compare(healthBarOffset, offset) == 0) {
-            return;
+        position(display, offset + (row == 0 ? 0.31f : row == 2 ? 0.17f : 0),
+                row == 0 ? 0.5f : row == 1 ? 0.65f : 0.4f);
+    }
+
+    void updateLayout() {
+        float height = (float) holder.getHeight();
+        if (height != healthBarOffset) {
+            healthBarOffset = height;
+            plates.layoutChanged();
         }
-        healthBarOffset = offset;
-        position(healthDisplay, offset, 0.65f);
-        position(statusDisplay, offset + 0.17f, 0.4f);
-        position(entityNameTag, offset + 0.31f, 0.5f);
     }
 
     private void position(TextDisplay display, float y, float scale) {
@@ -125,7 +125,8 @@ public class EntityStatusDisplay {
     }
 
     public void updateDisplayName() {
-        entityNameTag.text(displayName());
+        Component next = displayName();
+        if (!next.equals(name)) { name = next; plates.changed(0); }
     }
 
     private Component displayName() {
@@ -139,14 +140,14 @@ public class EntityStatusDisplay {
         }
         Component bar = getHealth(holder.getHealth(), holder.getMaxHealth());
         if (lastHealthBar != bar) {
-            healthDisplay.text(bar);
             lastHealthBar = bar;
+            plates.changed(1);
         }
     }
 
     public void updateStatusDisplay() {
         if (holder.getEffects().isEmpty()) {
-            statusDisplay.text(Component.empty());
+            setStatus(Component.empty());
             manager.unmarkForTicking(this);
             return;
         }
@@ -154,18 +155,25 @@ public class EntityStatusDisplay {
             return;
         }
         Component[] formatted = EffectDisplayFormatter.formatEffects(holder.getEffects());
-        statusDisplay.text(EffectDisplayFormatter.combineEffects(formatted[0], formatted[1]));
+        setStatus(EffectDisplayFormatter.combineEffects(formatted[0], formatted[1]));
         manager.markForTicking(this);
     }
 
     public void showText(Component component, int duration) {
-        statusDisplay.text(component);
+        setStatus(component);
         new BukkitRunnable() {
             @Override
             public void run() {
                 updateStatusDisplay();
             }
         }.runTaskLater(Hecate.getInstance(), duration);
+    }
+
+    private void setStatus(Component next) {
+        if (!status.equals(next)) {
+            status = next;
+            plates.changed(2);
+        }
     }
 
     public void onTick() {
@@ -187,13 +195,12 @@ public class EntityStatusDisplay {
             return;
         }
         Component channelText = PrecomputedChannelDisplay.getComponentAt(current, max);
-        statusDisplay.text(channelText);
+        setStatus(channelText);
     }
 
     public void remove() {
-        statusDisplay.remove();
-        entityNameTag.remove();
-        healthDisplay.remove();
+        plates.close();
+        manager.unmarkForTicking(this);
         removed = true;
     }
 }

@@ -2,15 +2,16 @@ package de.erethon.spellbook.aoe;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.aoe.visual.AoEDisplayManager;
 import de.erethon.spellbook.aoe.visual.AoEBlockChangeManager;
 import de.erethon.spellbook.aoe.visual.AoEDisplayBuilder;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.LivingEntity;
@@ -25,6 +26,10 @@ import java.util.UUID;
  * Represents an active AoE in the world
  */
 public class AoE {
+
+    /** Shorter areas are a single blow. */
+    private static final int STRIKE_TICKS = 25;
+
     private final UUID id;
     private final SpellbookSpell sourceSpell;
     private final LivingEntity caster;
@@ -43,14 +48,14 @@ public class AoE {
     private AoELeaveCallback leaveCallback;
     private AoETickCallback tickCallback;
 
-    private final Particle.DustOptions friendlyDust;
-    private final Particle.DustOptions neutralDust;
-    private final Particle.DustOptions enemyDust;
-
     private final AoEDisplayManager displayManager;
     private final AoEBlockChangeManager blockChangeManager;
     private Material currentBlockMaterial;
-    private boolean particlesEnabled = true;
+
+    private boolean telegraphEnabled = true;
+    private TelegraphStyle telegraphStyle;
+    private TelegraphVolume telegraphVolume = TelegraphVolume.NONE;
+    private Telegraph telegraph;
 
     public AoE(SpellbookSpell sourceSpell, LivingEntity caster, Location center,
                AoEShape shape, AoEParameters parameters, Vector rotation, long duration) {
@@ -64,10 +69,6 @@ public class AoE {
         this.entitiesInside = new HashSet<>();
         this.creationTime = getCurrentTick();
         this.duration = duration;
-
-        this.friendlyDust = new Particle.DustOptions(Color.WHITE, 1.0f);
-        this.neutralDust = new Particle.DustOptions(Color.GRAY, 1.0f);
-        this.enemyDust = new Particle.DustOptions(Color.RED, 1.0f);
 
         // Initialize visual enhancement managers
         this.displayManager = new AoEDisplayManager();
@@ -425,6 +426,9 @@ public class AoE {
                 blockChangeManager.updatePosition(oldCenter, center, newGroundBlocks, currentBlockMaterial);
             }
         }
+        if (telegraph == null && telegraphEnabled) {
+            showTelegraph();
+        }
         // Update rate should match teleport duration set in AoEDisplayBuilder so it looks smooth
         if (getCurrentTick() % 4 == 0) {
             displayManager.updateDisplayPositions(center);
@@ -437,9 +441,51 @@ public class AoE {
         }
     }
 
-    public AoE setParticlesEnabled(boolean enabled) {
-        this.particlesEnabled = enabled;
+    /**
+     * Whether the area is drawn on the ground. Off for helper areas that share their spot with another one.
+     */
+    public AoE setTelegraphEnabled(boolean enabled) {
+        this.telegraphEnabled = enabled;
         return this;
+    }
+
+    /**
+     * Replaces the look that comes from the discipline of the spell
+     */
+    public AoE setTelegraphStyle(TelegraphStyle style) {
+        this.telegraphStyle = style;
+        return this;
+    }
+
+    /**
+     * Adds light that stands above the area
+     */
+    public AoE setTelegraphVolume(TelegraphVolume volume) {
+        this.telegraphVolume = volume;
+        return this;
+    }
+
+    /**
+     * Called with the first tick, when the spell has finished setting up this AoE
+     */
+    private void showTelegraph() {
+        TelegraphStyle style = telegraphStyle != null ? telegraphStyle
+                : sourceSpell != null ? TelegraphStyle.of(sourceSpell.getClass()) : TelegraphStyle.PLAIN;
+        telegraph = (switch (shape) {
+            case CIRCLE -> Telegraph.circle(center, parameters.getRadius());
+            case RECTANGLE -> Telegraph.rectangle(center, parameters.getWidth(), parameters.getLength(), rotation);
+            case CONE -> Telegraph.cone(center, parameters.getRadius(), parameters.getAngle(),
+                    rotation != null ? rotation : new Vector(0, 0, 1));
+        }).by(caster).style(style).volume(telegraphVolume).height(parameters.getHeight());
+        if (duration >= 0 && duration <= STRIKE_TICKS) {
+            telegraph.strike((int) duration);
+        } else {
+            telegraph.lasting(duration).timer();
+        }
+        if (followTarget != null) {
+            telegraph.follow(followTarget, followOffset);
+        }
+        telegraph.show();
     }
 
     private void updateEntitiesInside() {
@@ -466,19 +512,6 @@ public class AoE {
         return getCurrentTick() - creationTime >= duration;
     }
 
-    /**
-     * Displays particles for this AoE to nearby players
-     */
-    public void displayParticles() {
-        if (!particlesEnabled) return;
-        Set<Player> nearbyPlayers = getNearbyPlayers();
-
-        for (Player player : nearbyPlayers) {
-            Particle.DustOptions dust = getDustForPlayer(player);
-            spawnShapeParticles(player, dust);
-        }
-    }
-
     public void end() {
         Spellbook.getInstance().getAoEManager().removeAoE(id);
     }
@@ -489,6 +522,9 @@ public class AoE {
         // Clean up visual enhancements
         displayManager.cleanup();
         blockChangeManager.cleanup();
+        if (telegraph != null) {
+            telegraph.close();
+        }
 
         // Notify all entities inside that they're leaving
         for (LivingEntity entity : new HashSet<>(entitiesInside)) {
@@ -542,161 +578,6 @@ public class AoE {
             default:
                 return 10;
         }
-    }
-
-    private Particle.DustOptions getDustForPlayer(Player player) {
-        if (player.equals(caster)) {
-            return friendlyDust;
-        }
-
-        if (Spellbook.canAttack(caster, player)) {
-            return enemyDust;
-        }
-
-        return neutralDust;
-    }
-
-    private void spawnShapeParticles(Player player, Particle.DustOptions dust) {
-        switch (shape) {
-            case CIRCLE:
-                spawnCircleParticles(player, dust);
-                break;
-            case RECTANGLE:
-                spawnRectangleParticles(player, dust);
-                break;
-            case CONE:
-                spawnConeParticles(player, dust);
-                break;
-        }
-    }
-
-    private void spawnCircleParticles(Player player, Particle.DustOptions dust) {
-        double radius = parameters.getRadius();
-        int points = Math.max(8, (int) (radius * 4));
-
-        for (int i = 0; i < points; i++) {
-            double angle = 2 * Math.PI * i / points;
-            double x = center.getX() + radius * Math.cos(angle);
-            double z = center.getZ() + radius * Math.sin(angle);
-
-            Location particleLoc = getTerrainAdjustedLocation(x, center.getY(), z);
-
-            player.spawnParticle(Particle.DUST, particleLoc, 1, 0.1, 0.1, 0.1, 0, dust);
-        }
-    }
-
-    private void spawnRectangleParticles(Player player, Particle.DustOptions dust) {
-        double halfWidth = parameters.getWidth() / 2;
-        double halfLength = parameters.getLength() / 2;
-
-        Vector[] corners = {
-            new Vector(-halfWidth, 0, -halfLength),
-            new Vector(halfWidth, 0, -halfLength),
-            new Vector(halfWidth, 0, halfLength),
-            new Vector(-halfWidth, 0, halfLength)
-        };
-
-        if (rotation != null && rotation.lengthSquared() > 0) {
-            double yaw = Math.atan2(-rotation.getX(), rotation.getZ());
-            for (Vector corner : corners) {
-                rotateVector(corner, yaw);
-            }
-        }
-
-        for (int i = 0; i < 4; i++) {
-            Vector start = corners[i];
-            Vector end = corners[(i + 1) % 4];
-            drawTerrainFollowingLine(player, dust, start, end);
-        }
-    }
-
-    private void spawnConeParticles(Player player, Particle.DustOptions dust) {
-        Vector direction = rotation != null ? rotation.clone().normalize() : new Vector(0, 0, 1);
-        double halfAngle = Math.toRadians(parameters.getAngle() / 2);
-        double radius = parameters.getRadius();
-
-        int arcPoints = Math.max(4, (int) (parameters.getAngle() / 8));
-        for (int i = 0; i <= arcPoints; i++) {
-            double angle = -halfAngle + (2 * halfAngle * i / arcPoints);
-            Vector arcDirection = rotateVectorY(direction, angle);
-            Vector arcPoint = arcDirection.clone().multiply(radius);
-
-            double x = center.getX() + arcPoint.getX();
-            double z = center.getZ() + arcPoint.getZ();
-            Location particleLoc = getTerrainAdjustedLocation(x, center.getY(), z);
-
-            player.spawnParticle(Particle.DUST, particleLoc, 1, 0.1, 0.1, 0.1, 0, dust);
-        }
-
-        Vector leftEnd = rotateVectorY(direction, -halfAngle).multiply(radius);
-        Vector rightEnd = rotateVectorY(direction, halfAngle).multiply(radius);
-
-        drawTerrainFollowingLine(player, dust, new Vector(0, 0, 0), leftEnd);
-        drawTerrainFollowingLine(player, dust, new Vector(0, 0, 0), rightEnd);
-    }
-
-    /**
-     * Draws a line that follows terrain contours
-     */
-    private void drawTerrainFollowingLine(Player player, Particle.DustOptions dust, Vector start, Vector end) {
-        Vector direction = end.clone().subtract(start);
-        double distance = direction.length();
-        direction.normalize();
-
-        int steps = Math.max(2, (int) (distance * 2)); // Reduced from distance*8 to distance*2
-        for (int i = 0; i <= steps; i++) {
-            Vector point = start.clone().add(direction.clone().multiply(distance * i / steps));
-            double x = center.getX() + point.getX();
-            double z = center.getZ() + point.getZ();
-
-            Location particleLoc = getTerrainAdjustedLocation(x, center.getY(), z);
-            player.spawnParticle(Particle.DUST, particleLoc, 1, 0.05, 0.05, 0.05, 0, dust);
-        }
-    }
-
-    /**
-     * Gets a location adjusted to follow terrain contours within reasonable bounds
-     */
-    private Location getTerrainAdjustedLocation(double x, double baseY, double z) {
-        Location testLoc = new Location(center.getWorld(), x, baseY, z);
-
-        for (int yOffset = 0; yOffset >= -2; yOffset--) { // Check current level, then down
-            Location checkLoc = testLoc.clone().add(0, yOffset, 0);
-            if (checkLoc.getBlock().isSolid()) {
-                return checkLoc.add(0, 1.1, 0);
-            }
-        }
-
-        for (int yOffset = 1; yOffset <= 2; yOffset++) {
-            Location checkLoc = testLoc.clone().add(0, yOffset, 0);
-            if (checkLoc.getBlock().isSolid()) {
-                return checkLoc.add(0, 1.1, 0);
-            }
-        }
-
-        // If no solid ground found nearby, use base Y + small offset
-        return testLoc.add(0, 0.1, 0);
-    }
-
-    private void rotateVector(Vector vector, double yawRadians) {
-        double cos = Math.cos(yawRadians);
-        double sin = Math.sin(yawRadians);
-
-        double newX = vector.getX() * cos - vector.getZ() * sin;
-        double newZ = vector.getX() * sin + vector.getZ() * cos;
-
-        vector.setX(newX);
-        vector.setZ(newZ);
-    }
-
-    private Vector rotateVectorY(Vector vector, double yawRadians) {
-        double cos = Math.cos(yawRadians);
-        double sin = Math.sin(yawRadians);
-
-        double newX = vector.getX() * cos - vector.getZ() * sin;
-        double newZ = vector.getX() * sin + vector.getZ() * cos;
-
-        return new Vector(newX, vector.getY(), newZ);
     }
 
     /**

@@ -8,6 +8,7 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
+#include <hecate:depth_mark.glsl>
 
 uniform sampler2D Sampler0;
 #ifdef GLINT
@@ -67,8 +68,11 @@ void main() {
     color.a = max(color.a, GlintAlpha);
 #endif
 #ifdef OIT_ALPHA_ONLY
-    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    executeAlphaOnlyPhase(markedDepth(gl_FragCoord.z, ivec2(gl_FragCoord.xy)), color.a);
 #else
     fragColor = calculateFinalColor(color);
+#endif
+#ifndef OIT
+    gl_FragDepth = markedDepth(gl_FragCoord.z, ivec2(gl_FragCoord.xy));
 #endif
 }

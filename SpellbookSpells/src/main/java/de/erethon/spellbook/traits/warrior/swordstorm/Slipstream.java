@@ -1,0 +1,29 @@
+package de.erethon.spellbook.traits.warrior.swordstorm;
+
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.traits.DisciplineTrait;
+
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.Vector;
+
+/** A Charging Slash out of a sprint leaves a lane that makes allies faster. It loses the extra damage of the sprint. */
+public class Slipstream extends DisciplineTrait {
+
+    public Slipstream(TraitData data, LivingEntity caster) {
+        super(data, caster);
+    }
+
+    public void open(Location origin, Vector direction) {
+        double length = data.getDouble("length", 10);
+        double width = data.getDouble("width", 2.5);
+        Location end = origin.clone().add(direction.clone().multiply(length));
+        Location middle = origin.clone().add(direction.clone().multiply(length / 2));
+        zone(Telegraph.lane(origin, direction, length, width).aura().color(Color.fromRGB(0xFF8A3C)), middle, length / 2 + 1,
+                entity -> isAlly(entity) && distanceToLine(entity.getLocation(), origin, end) <= width / 2 + 0.3,
+                data.getInt("duration", 80), 10,
+                ally -> effect(ally, "Speed", data.getInt("speedTicks", 50), 1));
+    }
+}

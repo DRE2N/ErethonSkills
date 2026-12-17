@@ -3,13 +3,13 @@ package de.erethon.spellbook.spells.warrior.vanguard;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Material;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -36,7 +36,7 @@ public class WarStomp extends VanguardBaseSpell {
 
     private final EffectData stunEffectData = Spellbook.getEffectData("Stun");
 
-    private TerrainRing warningRing;
+    private Telegraph warning;
 
     public WarStomp(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -53,10 +53,8 @@ public class WarStomp extends VanguardBaseSpell {
     }
 
     private void spawnWindupDisplay() {
-        warningRing = new TerrainRing(caster.getLocation(), shockwaveRadius,
-                "terrain_band_vanguard", 48, 0.42f);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "lead",
-                (float) (shockwaveRadius * 1.7), 20, true);
+        warning = telegraphCircle(caster.getLocation(), shockwaveRadius).volume(TelegraphVolume.WAVE).height(shockwaveHeight * 2)
+                .charge(20).follow(caster).show();
     }
     private void playWindupEffect() {
         caster.getWorld().spawnParticle(Particle.CLOUD, caster.getLocation().add(0, 0.1, 0), 8, 0.5, 0.1, 0.5, 0.05);
@@ -64,12 +62,7 @@ public class WarStomp extends VanguardBaseSpell {
     }
 
     private void executeWarStomp() {
-        if (warningRing != null) {
-            warningRing.close();
-            warningRing = null;
-        }
         playStompEffect();
-        spawnImpactRing();
 
         for (LivingEntity entity : caster.getWorld().getNearbyLivingEntities(
                 caster.getLocation(), shockwaveRadius, shockwaveHeight, shockwaveRadius)) {
@@ -92,10 +85,6 @@ public class WarStomp extends VanguardBaseSpell {
         }
     }
 
-    private void spawnImpactRing() {
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "main",
-                (float) (shockwaveRadius * 2), 18, true);
-    }
     private void playStompEffect() {
         caster.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE, caster.getLocation().add(0, 0.1, 0), 30, 1.5, 0.1, 1.5, 0.1,
             Material.STONE.createBlockData());
@@ -113,7 +102,6 @@ public class WarStomp extends VanguardBaseSpell {
     @Override
     protected void onTick() {
         super.onTick();
-        if (warningRing != null) warningRing.move(caster.getLocation());
 
         if (currentTicks < 20) return;
 
@@ -130,8 +118,7 @@ public class WarStomp extends VanguardBaseSpell {
 
     @Override
     protected void cleanup() {
-        if (warningRing != null) warningRing.close();
-        warningRing = null;
+        if (warning != null) warning.close();
         super.cleanup();
     }
 }

@@ -2,11 +2,11 @@ package de.erethon.spellbook.spells.warrior.vanguard;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -33,7 +33,7 @@ public class UnflinchingStance extends VanguardBaseSpell {
     private final double resistanceCoefficient = data.getDouble("resistanceCoefficient", 0.18);
     private double remainingGuard;
 
-    private TerrainRing guardRing;
+    private Telegraph guardRing;
 
     public UnflinchingStance(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -54,20 +54,13 @@ public class UnflinchingStance extends VanguardBaseSpell {
         remainingGuard = Math.min(caster.getMaxHealth() * 0.2,
                 baseGuard + Math.min(100, resistance) * resistanceCoefficient);
 
-        guardRing = new TerrainRing(caster.getLocation(), 1.15,
-                "terrain_band_vanguard", 24, 0.3f);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "main", 2.5f, 18, true);
+        guardRing = telegraphCircle(caster.getLocation(), 1.15).aura().follow(caster)
+                .lasting(keepAliveTicks).timer().show();
         playStanceEffects();
 
         return true;
     }
 
-    @Override
-    protected void onTick() {
-        super.onTick();
-        if (guardRing != null && currentTicks % 4 == 0)
-            guardRing.move(caster.getLocation());
-    }
     @Override
     public double onDamage(LivingEntity attacker, double damage, PDamageType type) {
         double prevented = Math.min(remainingGuard, Math.max(0, damage) * 0.3);
@@ -81,7 +74,7 @@ public class UnflinchingStance extends VanguardBaseSpell {
                 : attacker.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         if (incoming.lengthSquared() < 0.001) incoming = new Vector(0, 0, 1);
         SkillSignatureVfx.accent(caster.getLocation().add(incoming.normalize().multiply(0.85))
-                .add(0, 1.1, 0), getClass(), "wake", 1.2f, 8, false);
+                .add(0, 1.1, 0), getClass(), "wake", 1.2f, 8);
     }
     public void onCCAbsorbed() {
         playAbsorptionEffect();
@@ -93,7 +86,7 @@ public class UnflinchingStance extends VanguardBaseSpell {
 
     private void playAbsorptionEffect() {
         Location loc = caster.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(loc, getClass(), "main", 1.4f, 8, false);
+        SkillSignatureVfx.accent(loc, getClass(), "main", 1.4f, 8);
         loc.getWorld().playSound(loc, Sound.BLOCK_ANVIL_PLACE, 0.65f, 1.5f);
     }
     @Override

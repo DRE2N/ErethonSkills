@@ -16,14 +16,45 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
-public class EntityStatusDisplayManager {
+public class EntityStatusDisplayManager implements org.bukkit.event.Listener {
+    private final Set<EntityStatusDisplay> trackingChanges = new HashSet<>();
+
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+    public void track(io.papermc.paper.event.player.PlayerTrackEntityEvent event) {
+        var display = displays.get(event.getEntity());
+        if (display != null) trackingChanges.add(display);
+    }
+
+    @org.bukkit.event.EventHandler
+    public void untrack(io.papermc.paper.event.player.PlayerUntrackEntityEvent event) {
+        var display = displays.get(event.getEntity());
+        if (display != null) display.untrack(event.getPlayer());
+    }
+
+    // Paper has already sent vanilla pairing and passenger packets for this tick.
+    @org.bukkit.event.EventHandler
+    public void flush(com.destroystokyo.paper.event.server.ServerTickEndEvent event) {
+        trackingChanges.forEach(EntityStatusDisplay::syncViewers);
+        trackingChanges.clear();
+    }
+
 
     private final HashMap<Entity, EntityStatusDisplay> displays = new HashMap<>();
+    private static final int REFRESH_PERIOD = 20;
+    private final java.util.List<Set<EntityStatusDisplay>> refreshBuckets =
+            java.util.stream.IntStream.range(0, REFRESH_PERIOD)
+                    .<Set<EntityStatusDisplay>>mapToObj(i -> new HashSet<>()).toList();
+
+    private Set<EntityStatusDisplay> bucket(Entity entity) {
+        return refreshBuckets.get(Math.floorMod(entity.getEntityId(), REFRESH_PERIOD));
+    }
+
     private final Set<EntityStatusDisplay> tickingStatusDisplays = new HashSet<>();
     private final Set<EntityStatusDisplay> pendingHealthUpdates = new HashSet<>();
     public static NamespacedKey ENTITY_STATUS_KEY = new NamespacedKey("spellbook", "status");
 
     public EntityStatusDisplayManager() {
+        Bukkit.getPluginManager().registerEvents(this, Hecate.getInstance());
         BukkitRunnable updateNames = new BukkitRunnable() {
             @Override
             public void run() {
@@ -32,19 +63,22 @@ public class EntityStatusDisplayManager {
         };
         updateNames.runTaskTimer(Hecate.getInstance(), 0, 1200);
         BukkitRunnable tickDisplays = new BukkitRunnable() {
+            private int nextBucket;
+
             @Override
             public void run() {
-                for (EntityStatusDisplay display : displays.values()) {
+                var bucket = refreshBuckets.get(nextBucket);
+                nextBucket = (nextBucket + 1) % REFRESH_PERIOD;
+                for (EntityStatusDisplay display : bucket) {
                     display.updateLayout();
                     display.updateHealthDisplay();
                 }
-                Set<EntityStatusDisplay> copy = new HashSet<>(tickingStatusDisplays);
-                for (EntityStatusDisplay display : copy) {
-                    display.onTick();
+                if (nextBucket == 0) {
+                    for (EntityStatusDisplay display : new HashSet<>(tickingStatusDisplays)) display.onTick();
                 }
             }
         };
-        tickDisplays.runTaskTimer(Hecate.getInstance(), 0, 20);
+        tickDisplays.runTaskTimer(Hecate.getInstance(), 0, 1);
     }
 
     public boolean hasStatusDisplay(Entity entity) {
@@ -52,7 +86,16 @@ public class EntityStatusDisplayManager {
     }
 
     public void addStatusDisplay(Entity entity, EntityStatusDisplay display) {
-        displays.put(entity, display);
+        var old = displays.put(entity, display);
+        var bucket = bucket(entity);
+        if (old != null && old != display) {
+            bucket.remove(old);
+            trackingChanges.remove(old);
+            pendingHealthUpdates.remove(old);
+            old.remove();
+        }
+        bucket.add(display);
+        trackingChanges.add(display);
     }
 
     public void queueHealthUpdate(EntityStatusDisplay display) {
@@ -65,21 +108,7 @@ public class EntityStatusDisplayManager {
     }
 
     public void refreshPackText(Player viewer) {
-        for (EntityStatusDisplay display : displays.values()) {
-            resendText(viewer, display.healthDisplay);
-            resendText(viewer, display.entityNameTag);
-        }
-    }
-
-    private void resendText(Player viewer, TextDisplay display) {
-        if (!display.isValid() || !display.isTrackedBy(viewer)) {
-            return;
-        }
-        // Receiving text metadata invalidates the client's cached layout after a pack reload.
-        var textData = ((CraftEntity) display).getHandle().getEntityData().packAll().stream()
-                .filter(value -> value.serializer() == EntityDataSerializers.COMPONENT)
-                .toList();
-        ((CraftPlayer) viewer).getHandle().connection.send(new ClientboundSetEntityDataPacket(display.getEntityId(), textData));
+        displays.values().forEach(display -> display.refresh(viewer));
     }
 
     public void markForTicking(EntityStatusDisplay display) {
@@ -91,17 +120,21 @@ public class EntityStatusDisplayManager {
     }
 
     public void removeStatusDisplay(Entity entity) {
-        BukkitRunnable later = new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!displays.containsKey(entity)) {
-                    return;
-                }
-                displays.get(entity).remove();
-                displays.remove(entity);
-            }
-        };
-        later.runTaskLater(Hecate.getInstance(), 1); // Don't remove entities in the remove event
+        var display = displays.remove(entity);
+        if (display != null) {
+            bucket(entity).remove(display);
+            trackingChanges.remove(display);
+            pendingHealthUpdates.remove(display);
+            display.remove();
+        }
+    }
+
+    public void close() {
+        displays.values().forEach(EntityStatusDisplay::remove);
+        displays.clear();
+        refreshBuckets.forEach(Set::clear);
+        pendingHealthUpdates.clear();
+        trackingChanges.clear();
     }
 
     public EntityStatusDisplay getStatusDisplay(Entity entity) {

@@ -1,0 +1,15 @@
+/* Shares the backdrop, masthead and tabs of discipline.css. */
+.summary { position: absolute; left: 50px; top: 30px; width: 336px; height: 36px; color: #c3c9c8; }
+
+.options { position: absolute; left: 12px; right: 12px; top: 12px; display: grid; grid-template-rows: repeat(3, 87px); gap: 4px; }
+.option { position: relative; cursor: pointer; background: url('assets/paint-ability-1.png') center / 100% 100% no-repeat; }
+.option:nth-child(2) { background-image: url('assets/paint-ability-2.png'); }
+.option-name { position: absolute; left: 12px; top: 4px; width: 190px; height: 20px; font-size: 17px; line-height: 20px; font-weight: 700; color: #fff; }
+.option-state { position: absolute; right: 16px; top: 4px; width: 140px; height: 20px; font-size: 14px; line-height: 20px; text-align: right; color: #cfd5d3; }
+.option-text { position: absolute; left: 12px; right: 16px; top: 24px; height: 60px; font-size: 14px; line-height: 15px; }
+
+.trials-heading { position: absolute; left: 17px; top: 291px; height: 20px; font-size: 17px; line-height: 20px; font-weight: 700; color: #fff; }
+.trial-count { position: absolute; right: 19px; top: 291px; width: 170px; height: 20px; font-size: 14px; line-height: 20px; text-align: right; color: #cfd5d3; }
+.trials { position: absolute; left: 12px; right: 12px; top: 313px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 29px); gap: 3px 4px; }
+.trial { position: relative; cursor: help; background: url('assets/paint-ability-2.png') center / 100% 100% no-repeat; }
+.trial [data-rhea-slot] { position: absolute; left: 3px; right: 6px; top: 2px; height: 24px; font-size: 13px; line-height: 14px; text-align: center; align-content: center; }

@@ -99,7 +99,7 @@ public class DaggerThrow extends ShadowBaseSpell implements Listener {
                 entity.getWorld().spawnParticle(Particle.DUST, entity.getLocation().add(0, 1, 0), 15, 0.8, 0.8, 0.8, 0.1, new Particle.DustOptions(Color.BLACK, 1.2f));
                 entity.getWorld().spawnParticle(Particle.SMOKE, entity.getLocation().add(0, 1, 0), 8, 0.5, 0.5, 0.5, 0.05);
                 SkillSignatureVfx.accent(entity.getLocation().add(0, 1.2, 0), getClass(),
-                        "main", 2.4f, 19, false);
+                        "main", 2.4f, 19);
 
                 arrow.remove();
                 daggerDisplay.remove();
@@ -124,7 +124,7 @@ public class DaggerThrow extends ShadowBaseSpell implements Listener {
                 SkillVfx.orientProjectile(daggerDisplay, arrow.getVelocity());
             }
             if (currentTicks % 3 == 0) SkillSignatureVfx.accent(arrowLoc, getClass(),
-                    "wake", 0.9f, 9, false, arrow.getVelocity());
+                    "wake", 0.9f, 9, arrow.getVelocity());
             arrowLoc.getWorld().spawnParticle(Particle.DUST, arrowLoc, 2, 0.1, 0.1, 0.1, 0, new Particle.DustOptions(Color.fromRGB(64, 64, 64), 0.8f));
             arrowLoc.getWorld().spawnParticle(Particle.WHITE_ASH, arrowLoc, 1, 0.05, 0.05, 0.05, 0.01);
         }

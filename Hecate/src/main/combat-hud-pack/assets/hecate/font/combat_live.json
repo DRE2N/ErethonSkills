@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "hecate:font/combat_live_bars.png",
+      "ascent": -24,
+      "height": 15,
+      "chars": [
+        "\ue320\ue321\ue322\ue323"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/combat_live_cooldown.png",
+      "ascent": -41,
+      "height": 22,
+      "chars": [
+        "\ue324"
+      ]
+    }
+  ]
+}

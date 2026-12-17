@@ -3,11 +3,11 @@ import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.HealingContext;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -49,8 +49,8 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
     private AoE projectileDestroyer;
     private boolean rescueUsed;
     private int projectileBudget = 6;
-    private TerrainRing innerBoundary;
-    private TerrainRing outerBoundary;
+    private Telegraph innerArea;
+    private Telegraph outerArea;
 
     public AegisOfDivinity(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -73,9 +73,11 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
         caster.getWorld().playSound(center, Sound.ENTITY_WITHER_SPAWN, SoundCategory.RECORDS, 0.8f, 2.0f);
 
         innerSanctum = createCircularAoE(center, innerRadius, 2, sanctuaryDuration)
+                .setTelegraphEnabled(false)
                 .onTick(aoe -> { });
 
         outerBarrier = createCircularAoE(center, outerRadius, 1, sanctuaryDuration)
+                .setTelegraphEnabled(false)
                 .onEnter((aoe, entity) -> {
                     if (entity instanceof LivingEntity target && Spellbook.canAttack(caster, target)) {
                         if (!BossControl.apply(caster, target, 20)) {
@@ -92,14 +94,11 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
                 });
 
         projectileDestroyer = createCircularAoE(center, outerRadius + 2, 3, sanctuaryDuration)
+                .setTelegraphEnabled(false)
                 .onTick(aoe -> destroyHostileProjectiles());
 
-        if (SkillVfx.availableTo(caster)) {
-            innerBoundary = new TerrainRing(center, innerRadius,
-                    "terrain_band_guardian", 64, 0.7f);
-            outerBoundary = new TerrainRing(center, outerRadius,
-                    "terrain_band_guardian", 96, 0.8f);
-        }
+        innerArea = telegraphCircle(center, innerRadius).aura().lasting(sanctuaryDuration).show();
+        outerArea = telegraphCircle(center, outerRadius).volume(TelegraphVolume.DOME).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
         healAlliesInSanctum();
         center.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, center.clone().add(0, 1, 0),
                 10, 2, 1, 2, 0.08);
@@ -166,8 +165,8 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        if (innerBoundary != null) innerBoundary.close();
-        if (outerBoundary != null) outerBoundary.close();
+        if (innerArea != null) innerArea.close();
+        if (outerArea != null) outerArea.close();
         if (innerSanctum != null) {
             innerSanctum.end();
         }

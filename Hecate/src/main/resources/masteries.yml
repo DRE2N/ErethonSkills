@@ -1,0 +1,248 @@
+# Account-wide movement masteries.
+# Character XP earned at the level cap flows into the track of the world the player is in.
+# Every xpPerPoint XP gives one point on that track; masteries cost points of their own track.
+# An unlocked mastery grants the permission hecate.mastery.<id> (or the one set below), so quests,
+# explorables and spells can check for it. Masteries with an effect also switch on a movement ability.
+# hidden: true keeps a mastery out of /mastery, e.g. until content uses its permission.
+# Edit this file in Hermes (Hecate > Masteries).
+
+enabled: true
+xpPerPoint: 2000
+# Track for worlds that no track lists.
+defaultTrack: erethon
+
+tracks:
+  erethon:
+    name: { en: "Erethon", de: "Erethon" }
+    worlds: [Erethon]
+
+masteries:
+  glider:
+    name: { en: "Glider", de: "Gleiter" }
+    description: { en: "Jump in midair to glide for 20 seconds. After Wind Step, jump again.", de: "Springe in der Luft zum Gleiten (20 s). Nach Windschritt erneut springen." }
+    icon: ELYTRA
+    track: erethon
+    cost: 1
+    effect: GLIDER
+  long_breath:
+    name: { en: "Long Breath", de: "Langer Atem" }
+    description: { en: "Glide for 35 seconds on full endurance.", de: "Gleite mit voller Ausdauer 35 Sekunden." }
+    icon: FEATHER
+    track: erethon
+    cost: 1
+    requires: [glider]
+    effect: LONG_BREATH
+  updrafts:
+    name: { en: "Updrafts", de: "Aufwinde" }
+    description: { en: "Glide above a lit campfire to rise and recover endurance.", de: "Gleite über einem brennenden Lagerfeuer, um aufzusteigen und Ausdauer zu tanken." }
+    icon: CAMPFIRE
+    track: erethon
+    cost: 2
+    requires: [long_breath]
+    effect: UPDRAFTS
+  gust:
+    name: { en: "Gust", de: "Böe" }
+    description: { en: "Tap sneak while gliding for a burst costing 25% endurance.", de: "Drücke beim Gleiten Schleichen für Schub (25 % Ausdauer)." }
+    icon: WIND_CHARGE
+    track: erethon
+    cost: 2
+    requires: [updrafts]
+    effect: GUST
+  free_flight:
+    name: { en: "Free Flight", de: "Freier Flug" }
+    description: { en: "Only gusts consume endurance in flight.", de: "Nur Böen kosten im Flug Ausdauer." }
+    icon: PHANTOM_MEMBRANE
+    track: erethon
+    cost: 3
+    requires: [gust]
+    effect: FREE_FLIGHT
+  wind_step:
+    name: { en: "Wind Step", de: "Windschritt" }
+    description: { en: "Jump again in the air. Recharges in three seconds.", de: "Springe erneut in der Luft. Drei Sekunden Abklingzeit." }
+    icon: WIND_CHARGE
+    track: erethon
+    cost: 1
+    effect: WIND_STEP
+  quick_wind:
+    name: { en: "Quick Wind", de: "Schneller Wind" }
+    description: { en: "Wind Step recharges on landing.", de: "Windschritt lädt bei der Landung auf." }
+    icon: FEATHER
+    track: erethon
+    cost: 1
+    requires: [wind_step]
+    effect: QUICK_WIND
+  soft_landing:
+    name: { en: "Soft Landing", de: "Sanfte Landung" }
+    description: { en: "Wind Step within three blocks of landing to break your fall.", de: "Bremse deinen Fall mit Windschritt bis zu drei Blöcke über dem Boden." }
+    icon: HAY_BLOCK
+    track: erethon
+    cost: 2
+    requires: [quick_wind]
+    effect: SOFT_LANDING
+  wall_leap:
+    name: { en: "Wall Leap", de: "Wandsprung" }
+    description: { en: "After Wind Step, jump beside a wall to push off once.", de: "Springe nach Windschritt an einer Wand einmal ab." }
+    icon: RABBIT_FOOT
+    track: erethon
+    cost: 3
+    requires: [soft_landing]
+    effect: WALL_LEAP
+  mount:
+    name: { en: "Riding", de: "Reiten" }
+    description: { en: "Open /mastery stable for two-seat road and water mounts.", de: "Öffne /mastery stable für zwei Plätze auf Land und Wasser." }
+    icon: SADDLE
+    track: erethon
+    cost: 1
+    effect: MOUNT
+  gallop:
+    name: { en: "Gallop", de: "Galopp" }
+    description: { en: "Unlock the Veilstrider and sprint. Roads restore stamina faster.", de: "Schalte Schleierläufer und Sprint frei. Straßen geben schneller Ausdauer." }
+    icon: GOLDEN_CARROT
+    track: erethon
+    cost: 1
+    requires: [mount]
+    effect: GALLOP
+  high_leap:
+    name: { en: "High Leap", de: "Hoher Sprung" }
+    description: { en: "Unlock the Shardback and stronger charged jumps.", de: "Schalte den Splitterpanzer und stärkere Sprünge frei." }
+    icon: RABBIT_FOOT
+    track: erethon
+    cost: 2
+    requires: [gallop]
+    effect: HIGH_LEAP
+  saved_by_the_saddle:
+    name: { en: "Saved by the Saddle", de: "Rettung im Sattel" }
+    description: { en: "Call a land mount while falling to land safely.", de: "Rufe im Fall ein Reittier für eine sichere Landung." }
+    icon: LEATHER_HORSE_ARMOR
+    track: erethon
+    cost: 3
+    requires: [high_leap]
+    effect: SAVED_BY_THE_SADDLE
+  grapple:
+    name: { en: "Grapple", de: "Enterhaken" }
+    description: { en: "Jump in midair while looking at a golden anchor to pull yourself there. Reaches 32 blocks.", de: "Springe in der Luft mit Blick auf einen goldenen Ankerpunkt, um dich hinzuziehen. Reicht 32 Blöcke weit." }
+    icon: TRIPWIRE_HOOK
+    track: erethon
+    cost: 1
+    effect: GRAPPLE
+  swing:
+    name: { en: "Swing", de: "Schwung" }
+    description: { en: "Your momentum bends the rope into an arc. Jump again to let go and keep your speed.", de: "Dein Schwung macht aus dem Seil einen Bogen. Springe erneut, um loszulassen und dein Tempo zu behalten." }
+    icon: LEAD
+    track: erethon
+    cost: 2
+    requires: [grapple]
+    effect: GRAPPLE_SWING
+  sky_hook:
+    name: { en: "Sky Hook", de: "Himmelshaken" }
+    description: { en: "Use anchors while gliding, and hook from one anchor to the next without landing.", de: "Nutze Ankerpunkte im Gleitflug und hangle dich ohne Landung von einem zum nächsten." }
+    icon: ENDER_EYE
+    track: erethon
+    cost: 3
+    requires: [swing]
+    effect: SKY_HOOK
+  keen_eye:
+    name: { en: "Keen Eye", de: "Scharfes Auge" }
+    description: { en: "Undiscovered places nearby shimmer for a moment.", de: "Unentdeckte Orte in der Nähe schimmern kurz auf." }
+    icon: SPYGLASS
+    track: erethon
+    cost: 1
+    effect: KEEN_EYE
+  warded:
+    name: { en: "Warded", de: "Gefeit" }
+    description: { en: "Your warmth lasts more than twice as long in the Dead Lands.", de: "Deine Wärme hält in den Toten Landen mehr als doppelt so lang." }
+    icon: SOUL_LANTERN
+    track: erethon
+    cost: 2
+    requires: [keen_eye]
+    effect: WARDED
+  deadwalker:
+    name: { en: "Deadwalker", de: "Totengänger" }
+    description: { en: "Walk through the deadly fog around a sealed source.", de: "Durchquere den tödlichen Nebel um eine versiegelte Quelle." }
+    icon: WITHER_ROSE
+    track: erethon
+    cost: 3
+    requires: [warded]
+    effect: DEADWALKER
+
+  # Companion masteries in /mount
+  wyrm_1:
+    name: { en: "Roadrunner", de: "Straßenläufer" }
+    description: { en: "Ride 12% faster on roads.", de: "Reite auf Straßen 12 % schneller." }
+    icon: SADDLE
+    track: erethon
+    cost: 1
+    requires: [mount]
+    effect: WYRM_1
+  wyrm_2:
+    name: { en: "Long Stride", de: "Langer Schritt" }
+    description: { en: "Galloping consumes 25% less stamina.", de: "Galopp verbraucht 25 % weniger Ausdauer." }
+    icon: GOLDEN_CARROT
+    track: erethon
+    cost: 1
+    requires: [wyrm_1]
+    effect: WYRM_2
+  ray_1:
+    name: { en: "Deep Call", de: "Ruf der Tiefe" }
+    description: { en: "Call Tidewing from 24 blocks below the surface.", de: "Rufe den Gezeitenflügel aus 24 Blöcken Tiefe." }
+    icon: NAUTILUS_SHELL
+    track: erethon
+    cost: 1
+    requires: [mount]
+    effect: RAY_1
+  ray_2:
+    name: { en: "Slipstream", de: "Kielwasser" }
+    description: { en: "Gain Dolphin’s Grace for 8 seconds on dismount outside combat.", de: "Erhalte beim Absteigen außerhalb des Kampfes 8 Sekunden Delfingunst." }
+    icon: HEART_OF_THE_SEA
+    track: erethon
+    cost: 1
+    requires: [ray_1]
+    effect: RAY_2
+  strider_1:
+    name: { en: "Light Feet", de: "Leichtfüßig" }
+    description: { en: "A burst costs 60 stamina instead of 70.", de: "Ein Spurt kostet 60 statt 70 Ausdauer." }
+    icon: FEATHER
+    track: erethon
+    cost: 1
+    requires: [gallop]
+    effect: STRIDER_1
+  strider_2:
+    name: { en: "Long Bound", de: "Weiter Satz" }
+    description: { en: "Each burst lasts 0.2 seconds longer.", de: "Jeder Spurt dauert 0,2 Sekunden länger." }
+    icon: RABBIT_FOOT
+    track: erethon
+    cost: 1
+    requires: [strider_1]
+    effect: STRIDER_2
+  geode_1:
+    name: { en: "Surefooted", de: "Trittsicher" }
+    description: { en: "Move 12% faster on land.", de: "Bewege dich an Land 12 % schneller." }
+    icon: AMETHYST_SHARD
+    track: erethon
+    cost: 1
+    requires: [high_leap]
+    effect: GEODE_1
+  geode_2:
+    name: { en: "Summit Leap", de: "Gipfelsprung" }
+    description: { en: "Gain 12% jump strength.", de: "Erhalte 12 % mehr Sprungkraft." }
+    icon: AMETHYST_CLUSTER
+    track: erethon
+    cost: 1
+    requires: [geode_1]
+    effect: GEODE_2
+
+windStep:
+  cooldownTicks: 60
+  forward: 0.6
+  lift: 0.75
+
+glider:
+  # Blocks of free air needed below the player.
+  minHeight: 6
+
+mount:
+  speed: 0.3
+  jump: 0.7
+  # Slowness on the horse after the rider takes a hit.
+  slowSecondsOnHit: 3
+  blockedWorlds: []

@@ -126,15 +126,15 @@ public class PiercingRound extends SharpshooterBaseSpell {
 
     private void createMuzzle(Location center, Vector direction) {
         SkillSignatureVfx.accent(center.clone().add(direction.clone().multiply(1.1)),
-                getClass(), "lead", 2.1f, 10, false);
+                getClass(), "lead", 2.1f, 10);
     }
 
     private void createLanceTrail(Location loc) {
-        SkillSignatureVfx.accent(loc, getClass(), "wake", 0.9f, 10, false);
+        SkillSignatureVfx.accent(loc, getClass(), "wake", 0.9f, 10);
     }
 
     private void createImpactEffect(Location impactLoc) {
-        SkillSignatureVfx.accent(impactLoc, getClass(), "main", 2.2f, 18, false);
+        SkillSignatureVfx.accent(impactLoc, getClass(), "main", 2.2f, 18);
         impactLoc.getWorld().playSound(impactLoc, Sound.ENTITY_GENERIC_EXPLODE,
                 SoundCategory.PLAYERS, 0.8f, 1.5f);
     }
@@ -144,7 +144,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
         int count = Math.max(2, Math.min(10, (int) Math.ceil(span.length() / 3.5)));
         for (int i = 0; i < count; i++) SkillSignatureVfx.accent(
                 start.clone().add(span.clone().multiply((i + 0.5) / count)),
-                getClass(), "wake", 1.4f, 17, false);
+                getClass(), "wake", 1.4f, 17);
     }
     private boolean checkHeadshot(LivingEntity target, Location segmentStart, Location segmentEnd) {
         Location eyeLoc = target.getEyeLocation();
@@ -187,7 +187,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
 
     private void createHeadshotRune(LivingEntity target) {
         SkillSignatureVfx.accent(target.getEyeLocation().add(0, 0.35, 0), getClass(),
-                "main", 3.2f, 21, false);
+                "main", 3.2f, 21);
     }
     @Override
     protected void addSpellPlaceholders() {

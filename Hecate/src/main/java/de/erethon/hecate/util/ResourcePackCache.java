@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.erethon.hecate.Hecate;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -34,6 +35,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
@@ -81,6 +83,7 @@ final class ResourcePackCache implements AutoCloseable {
             }
         }
         String hash = properties.getProperty("mergedHash", "");
+        deleteLeftovers(hash);
         if (hash.matches("[0-9a-f]{40}")) {
             Path file = cacheDir.resolve("merged-" + hash + ".zip");
             if (Files.isRegularFile(file)) current = pack(file, hash);
@@ -103,6 +106,10 @@ final class ResourcePackCache implements AutoCloseable {
 
     Pack current() {
         return current;
+    }
+
+    void fragmentsChanged() {
+        worker.execute(this::rebuildFromCache);
     }
 
     void releaseUpdated() {
@@ -273,6 +280,9 @@ final class ResourcePackCache implements AutoCloseable {
                         throw new IOException("Invalid pack entry: " + name);
                     }
                     if (entry.getSize() > MAX_ENTRY_BYTES) throw new IOException("Oversized pack entry: " + name);
+                    if (name.endsWith(".psd") || name.endsWith(".bbmodel") || name.endsWith(".xcf")
+                            || name.endsWith(".aseprite")) continue;
+                    if (i == 0 && brokenVanillaOverride(zip, entry)) continue;
                     if (!"pack.mcmeta".equals(name) || i == 0) owners.put(name, i);
                     if (owners.size() > 100_000) throw new IOException("Too many pack entries");
                 }
@@ -281,13 +291,15 @@ final class ResourcePackCache implements AutoCloseable {
         if (!owners.containsKey("pack.mcmeta")) throw new IOException("Release ZIP has no pack.mcmeta");
         boolean includeOverheadGlyphs = owners.containsKey(OVERHEAD_FONT);
         long total = 0;
-        try (ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(destination))) {
+        // Buffer the many small deflater writes; most entries are already compressed images and sounds.
+        try (ZipOutputStream output = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(destination), 1 << 20))) {
+            output.setLevel(Deflater.BEST_SPEED);
             for (int i = 0; i < sources.size(); i++) {
                 try (ZipFile zip = new ZipFile(sources.get(i).toFile())) {
                     Enumeration<? extends ZipEntry> entries = zip.entries();
                     while (entries.hasMoreElements()) {
                         ZipEntry entry = entries.nextElement();
-                        if (entry.isDirectory() || owners.get(entry.getName()) != i) continue;
+                        if (entry.isDirectory() || owners.getOrDefault(entry.getName(), -1) != i) continue;
                         ZipEntry target = new ZipEntry(entry.getName());
                         target.setTime(0);
                         output.putNextEntry(target);
@@ -296,6 +308,8 @@ final class ResourcePackCache implements AutoCloseable {
                             if (includeOverheadGlyphs && DEFAULT_FONT.equals(entry.getName())) {
                                 JsonObject font = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
                                 total += writeOverheadFontReference(font, output, limit);
+                            } else if (i == 0 && LEGACY_ITEMS.contains(entry.getName())) {
+                                total += writeLegacyItem(entry.getName(), input, output, limit);
                             } else {
                                 total += copyLimited(input, output, limit);
                             }
@@ -314,6 +328,67 @@ final class ResourcePackCache implements AutoCloseable {
         }
     }
 
+    // These exact upstream files fail the 26.3 model loader. Use the built-in assets until
+    // the release replaces them. Matching content hashes keeps upstream fixes authoritative.
+    private static final Map<String, String> BROKEN_OVERRIDES = Map.of(
+            // A model JSON in the blockstate directory.
+            "assets/minecraft/blockstates/sandstone.json", "23e676bb00dcb25c950416403976ad27a8b8d73cb6528f1c3d197ae293669427",
+            // Uppercase texture identifiers rejected by the resource location codec.
+            "assets/minecraft/models/item/iron_sword.json", "392f51e9d5ec6b207f854f1d28bf5106a0e28acba403a98f31c9441812e23ade",
+            "assets/minecraft/models/item/shield.json", "18af525fac84453dd83ea0a86801b67a576839314d37d5c990fb8018d4b2d261",
+            "assets/minecraft/models/block/oxeye_daisy.json", "db8c5db9faabfae0d5589ce42826b36bb7f64391649db6a0c43762360ad5f53d");
+
+    private static boolean brokenVanillaOverride(ZipFile zip, ZipEntry entry) throws IOException {
+        String expected = BROKEN_OVERRIDES.get(entry.getName());
+        if (expected == null || entry.getSize() > 1024 * 1024) return false;
+        try (InputStream input = zip.getInputStream(entry)) {
+            var digest = MessageDigest.getInstance("SHA-256");
+            return expected.equals(HexFormat.of().formatHex(digest.digest(input.readNBytes(1024 * 1024 + 1))));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    // Only adapt known broken definitions in the release. Never rewrite a local fragment.
+    private static final java.util.Set<String> LEGACY_ITEMS = java.util.Set.of(
+            "assets/erethon/items/shortsword.json", "assets/minecraft/items/shield.json",
+            "assets/erethon/models/item/sword.json", "assets/erethon/models/item/basic_shortsword.json");
+
+    private static int writeLegacyItem(String name, InputStream input, OutputStream output, long limit) throws IOException {
+        var buffer = new java.io.ByteArrayOutputStream();
+        copyLimited(input, buffer, limit);
+        String json = buffer.toString(StandardCharsets.UTF_8);
+        if (name.endsWith("/items/shield.json")) {
+            json = json.replace("\"erethon:item/weapons/Ordensschild\"", "\"minecraft:shield\"");
+        } else if (name.endsWith("/items/shortsword.json") && json.contains("\"custom_model_date\"")) {
+            json = json.replace("\"custom_model_date\"", "\"minecraft:custom_model_data\"")
+                    .replace("\"item/basic_shortsword\"", "\"erethon:item/basic_shortsword\"");
+        } else if (name.endsWith("/models/item/basic_shortsword.json")) {
+            if (json.contains("\"basic_shortsword\"")) {
+                JsonObject model = JsonParser.parseString(json).getAsJsonObject();
+                JsonObject textures = model.getAsJsonObject("textures");
+                if (textures != null && textures.has("4") && "basic_shortsword".equals(textures.get("4").getAsString())) {
+                    textures.addProperty("4", "erethon:item/basic_shortsword");
+                    if (!textures.has("particle")) textures.addProperty("particle", "#4");
+                    json = model.toString();
+                }
+            }
+        } else if (name.endsWith("/models/item/sword.json") && json.contains("\"minecraft:item/handheld\"")) {
+            JsonObject model = JsonParser.parseString(json).getAsJsonObject();
+            JsonObject textures = model.getAsJsonObject("textures");
+            // Generated handheld sprites require layer0 and discard this model's explicit cuboids.
+            if (model.has("elements") && textures != null && textures.has("5") && !textures.has("layer0")) {
+                model.remove("parent");
+                if (!textures.has("particle")) textures.addProperty("particle", "#5");
+                json = model.toString();
+            }
+        }
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > limit) throw new IOException("Resource pack exceeds size limit");
+        output.write(bytes);
+        return bytes.length;
+    }
+
     private static int writeOverheadFontReference(JsonObject font, OutputStream output, long limit) throws IOException {
         JsonObject reference = new JsonObject();
         reference.addProperty("type", "reference");
@@ -329,7 +404,7 @@ final class ResourcePackCache implements AutoCloseable {
     }
 
     private static long copyLimited(InputStream input, OutputStream output, long limit) throws IOException {
-        byte[] buffer = new byte[8192];
+        byte[] buffer = new byte[1 << 16];
         long copied = 0;
         int count;
         while ((count = input.read(buffer)) != -1) {
@@ -344,13 +419,29 @@ final class ResourcePackCache implements AutoCloseable {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-1");
             try (InputStream input = Files.newInputStream(file)) {
-                byte[] buffer = new byte[8192];
+                byte[] buffer = new byte[1 << 16];
                 int count;
                 while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
             }
             return digest.digest();
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
+        }
+    }
+
+    /** Removes temp files of merges a restart interrupted and merged packs other than the current one. */
+    private void deleteLeftovers(String currentHash) {
+        String keep = "merged-" + currentHash + ".zip";
+        try (var paths = Files.list(cacheDir)) {
+            for (Path path : paths.toList()) {
+                String name = path.getFileName().toString();
+                boolean temporary = name.startsWith("hecate-vfx-") || name.startsWith("local-vfx-")
+                        || name.startsWith("release-") || name.startsWith("state-");
+                boolean staleMerge = name.startsWith("merged-") && !name.equals(keep);
+                if (temporary || staleMerge) Files.deleteIfExists(path);
+            }
+        } catch (IOException e) {
+            plugin.getLogger().warning("Could not clean the resource pack cache: " + e.getMessage());
         }
     }
 

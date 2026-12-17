@@ -1,6 +1,8 @@
 package de.erethon.hecate.ui;
 
 import de.erethon.hecate.classes.Traitline;
+import de.erethon.hecate.combat.DodgeConfig;
+import de.erethon.hecate.combat.DodgeState;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -8,24 +10,126 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 
-/** Compact action-bar health and energy bars backed by the Hecate pack font. */
+/**
+ * Painted combat console in the action bar: a plate that covers the vanilla hotbar, with health,
+ * energy and dodge pips on its upper row and one socket under every hotbar slot.
+ *
+ * <p>Every part returns to the line's origin after drawing, so the whole line has no width and
+ * the client centers its origin on the screen. Each part is then placed relative to that center.
+ */
 public final class CombatHud {
     private static final int STEPS = 20;
     // Geometry from the combat HUD bitmap generator. The first 10 pixels hold the icon.
     private static final int GLYPH_WIDTH = 84;
     private static final int BAR_LEFT = 10;
     private static final int BAR_ADVANCE = GLYPH_WIDTH + 1;
-    private static final TextColor VALUE_COLOR = TextColor.color(0xE0E0E0);
+    private static final TextColor VALUE_COLOR = TextColor.color(0xEDE6D6);
+    private static final ShadowColor VALUE_SHADOW = ShadowColor.shadowColor(0xD00E1117);
     private static final Key SPACE_FONT = Key.key("hecate:combat_space");
-    private static final Component[] HEALTH_BARS = glyphs("hecate:combat_health", 0xE200);
-    private static final Component[] ENERGY_BARS = glyphs("hecate:combat_energy", 0xE240);
+    /** Pack font for the numbers and dodge pips; its text face is the menus' Alegreya Sans at size 9. */
+    public static final Key TEXT_FONT = Key.key("hecate:combat_text");
+    private static final double TEXT_SIZE = 9.0;
+    /**
+     * Bars and cooldown sweeps that the pack's text shader paints and animates. Their text colour
+     * carries the values, see {@link Live}.
+     */
+    private static final Key LIVE_FONT = Key.key("hecate:combat_live");
+    private static final String HEALTH_FILL = "\ue320";
+    private static final String ENERGY_FILL = "\ue321";
+    private static final String HEALTH_CHANGE = "\ue322";
+    private static final String ENERGY_CHANGE = "\ue323";
+    private static final String COOLDOWN = "\ue324";
+
+    /** The console plate, cut into tiles because the client drops glyphs wider than its atlas. */
+    private static final Key FRAME_FONT = Key.key("hecate:combat_frame");
+    private static final int FRAME_TILES = 4;
+    private static final int FRAME_TILE_WIDTH = 57;
+    private static final int FRAME_HALF = FRAME_TILES * FRAME_TILE_WIDTH / 2;
+    /** Unfold stages of the plate; the last one is the finished console. */
+    public static final int FRAME_COUNT = 7;
+    public static final int FRAME_FULL = FRAME_COUNT - 1;
+    private static final Component[] FRAMES = frames();
+    /** Sockets: the plate has a window over every hotbar slot so the items show through it. */
+    private static final int SOCKET_LEFT = -89;
+    private static final int SOCKET_STEP = 20;
+    private static final int SOCKET_ADVANCE = 19;
+    private static final Component CLOSED_SOCKET = Component.text("\ue31c").font(FRAME_FONT).shadowColor(ShadowColor.none());
+    private static final Component ULTIMATE_RIM = Component.text("\ue31d").font(FRAME_FONT).shadowColor(ShadowColor.none());
+    /** Bare plate over a slot the class never puts a spell in. */
+    private static final Component NO_SOCKET = Component.text("\ue31e").font(FRAME_FONT).shadowColor(ShadowColor.none());
+
+    /** Short spell messages sit just above the console instead of replacing it. */
+    private static final Key NOTICE_FONT = Key.key("hecate:combat_notice");
+    private static final double NOTICE_SIZE = 10.0;
+
+    private static final int PIP_ADVANCE = 8;
     private static final Component GAP = Component.text("   ");
+    private static final String PIP = "";
+    private static final TextColor DODGE_READY = TextColor.color(0xF2D16B);
+    private static final TextColor DODGE_EMPTY = TextColor.color(0x555555);
+    private static final TextColor DODGE_EMPTY_PAINTED = TextColor.color(0x3A4048);
+
+    // Advance of Alegreya Sans characters in thousandths of an em, as the client lays them out.
+    private static final String NOTICE_CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df\u00e9\u00e8\u00e0\u00e1\u00e2\u00ea\u00ee\u00f4\u00fb\u00e7\u00f1\u2013\u2014\u2026\u2019\u2018\u201c\u201d\u201e\u00b0\u00b7\u00d7";
+    private static final short[] NOTICE_WIDTHS = {165, 256, 280, 516, 428, 824, 694, 166, 288, 306, 374, 480, 229, 307, 229, 287, 528, 344, 455, 412, 481, 418, 470, 417, 474, 470, 229, 229, 480, 480, 480, 331, 825, 578, 537, 520, 646, 482, 434, 600, 684, 268, 310, 547, 416, 789, 683, 635, 520, 639, 555, 472, 490, 626, 564, 893, 594, 528, 528, 288, 287, 288, 424, 450, 389, 462, 514, 385, 518, 461, 303, 487, 520, 242, 265, 456, 247, 800, 516, 491, 509, 510, 323, 370, 319, 510, 423, 674, 435, 427, 412, 288, 314, 288, 480, 578, 635, 626, 462, 491, 510, 564, 461, 461, 462, 462, 462, 461, 242, 491, 510, 385, 516, 476, 929, 581, 167, 167, 298, 296, 360, 293, 229, 480};
 
     private CombatHud() { }
 
-    public static Component render(Player player, Traitline traitline) {
+    /**
+     * Health and energy with one pip per dodge between them. The pips sit in the middle to keep
+     * both bars in place.
+     *
+     * @param frame  unfold stage of the console plate, {@link #FRAME_FULL} once it has opened
+     * @param slots  which spell slots hold a spell, one bit per slot from 0 to 7
+     * @param planned which slots the class fills once every spell is unlocked; the rest have no socket
+     * @param ultimate the slot of the ultimate, or -1
+     * @param notice a short spell message to show above the console, or null
+     * @param live   bar and cooldown state of this player's console
+     */
+    public static Component render(Player player, Traitline traitline, DodgeState dodge, DodgeConfig config,
+                                   int frame, int slots, int planned, int ultimate, Component notice, Live live) {
+        Component sockets = frame >= FRAME_FULL
+                ? Component.empty().append(sockets(slots, planned, ultimate)).append(live.sweeps(player.getWorld().getGameTime()))
+                : Component.empty();
+        if (!config.isEnabled()) {
+            return render(player, traitline, painted(player) ? space(12) : GAP, 12, frame, sockets, notice, live);
+        }
+        int pips = Math.max(1, (int) Math.floor(config.getMaxEndurance() / config.getCost() + 1e-9));
+        int ready = Math.min(pips, (int) Math.floor(dodge.getEndurance() / config.getCost() + 1e-9));
+        if (painted(player)) {
+            Component indicator = Component.empty().font(TEXT_FONT).append(space(5))
+                    .append(Component.text(PIP.repeat(ready), DODGE_READY).shadowColor(VALUE_SHADOW))
+                    .append(Component.text(PIP.repeat(pips - ready), DODGE_EMPTY_PAINTED).shadowColor(ShadowColor.none()))
+                    .append(space(4));
+            return render(player, traitline, indicator, 9 + PIP_ADVANCE * pips, frame, sockets, notice, live);
+        }
+        StringBuilder full = new StringBuilder();
+        StringBuilder empty = new StringBuilder();
+        for (int i = 0; i < pips; i++) {
+            (i < ready ? full : empty).append('◆');
+        }
+        Component indicator = Component.empty().append(GAP)
+                .append(Component.text(full.toString(), DODGE_READY).shadowColor(ShadowColor.none()))
+                .append(Component.text(empty.toString(), DODGE_EMPTY).shadowColor(ShadowColor.none()))
+                .append(GAP);
+        return render(player, traitline, indicator, 0, frame, sockets, notice, live);
+    }
+
+    /** Only the console plate at one unfold stage, for the closing animation after combat mode ends. */
+    public static Component plate(int frame) {
+        return FRAMES[Math.clamp(frame, 0, FRAME_FULL)];
+    }
+
+    /** Whether the player has the merged Erethon pack with the painted HUD fonts. */
+    public static boolean painted(Player player) {
+        return player.hasMetadata(SkillVfx.LOADED_METADATA);
+    }
+
+    private static Component render(Player player, Traitline traitline, Component middle, int middleWidth,
+                                    int frame, Component sockets, Component notice, Live live) {
         double health = Math.max(0, player.getHealth());
         double maxHealth = Math.max(0, player.getMaxHealth());
         int energy = Math.max(0, player.getEnergy());
@@ -34,32 +138,99 @@ public final class CombatHud {
         int energyStep = step(energy, maxEnergy);
         TextColor energyColor = traitline.getEnergyColor() == null ? NamedTextColor.AQUA : traitline.getEnergyColor();
 
-        if (!player.hasMetadata(SkillVfx.LOADED_METADATA)) {
+        if (!painted(player)) {
             return Component.empty()
                     .append(textBar(healthStep, NamedTextColor.RED))
                     .append(Component.text(" " + amount(health) + "/" + amount(maxHealth), NamedTextColor.WHITE)
                             .shadowColor(ShadowColor.none()))
-                    .append(GAP)
+                    .append(middle)
                     .append(textBar(energyStep, energyColor))
                     .append(Component.text(" " + energy + "/" + maxEnergy, NamedTextColor.WHITE));
         }
 
-        return Component.empty()
-                .append(centeredBar(HEALTH_BARS[healthStep], Component.text(amount(health) + "/" + amount(maxHealth), VALUE_COLOR)
-                        .shadowColor(ShadowColor.none())))
-                .append(GAP)
-                .append(centeredBar(ENERGY_BARS[energyStep].color(energyColor), Component.text(energy + "/" + maxEnergy, VALUE_COLOR)));
+        Component line = Component.empty().append(plate(frame)).append(sockets);
+        if (frame >= FRAME_FULL) {
+            long now = player.getWorld().getGameTime();
+            live.health.update(share(health, maxHealth), now);
+            live.energy.update(share(energy, maxEnergy), now);
+            int total = 2 * BAR_ADVANCE + middleWidth;
+            int start = -total / 2;
+            line = line.append(space(start))
+                    .append(centeredBar(live.health.fill(HEALTH_FILL, 0), live.health.change(HEALTH_CHANGE),
+                            amount(health) + "/" + amount(maxHealth)))
+                    .append(middle)
+                    .append(centeredBar(live.energy.fill(ENERGY_FILL, rgb565(energyColor)), live.energy.change(ENERGY_CHANGE),
+                            energy + "/" + maxEnergy))
+                    .append(space(-start - total));
+        }
+        if (notice != null) {
+            int width = (int) Math.round(noticeWidth(PlainTextComponentSerializer.plainText().serialize(notice)));
+            line = line.append(space(-width / 2))
+                    .append(Component.empty().font(NOTICE_FONT).append(notice))
+                    .append(space(-(width - width / 2)));
+        }
+        return line;
     }
 
-    private static Component centeredBar(Component bar, TextComponent value) {
-        // Digits and slash advance by six pixels, including one pixel after the last glyph.
-        int textAdvance = value.content().length() * 6;
-        int textWidth = textAdvance - 1;
-        int left = BAR_LEFT + Math.max(0, (GLYPH_WIDTH - BAR_LEFT - textWidth) / 2);
+    private static Component centeredBar(Component bar, Component change, String text) {
+        TextComponent value = Component.text(text, VALUE_COLOR).font(TEXT_FONT).shadowColor(VALUE_SHADOW);
+        int textAdvance = (int) Math.round(textWidth(text));
+        int left = BAR_LEFT + Math.max(0, (GLYPH_WIDTH - BAR_LEFT - textAdvance) / 2);
         return Component.empty().append(bar)
+                .append(space(-BAR_ADVANCE))
+                .append(change)
                 .append(space(-BAR_ADVANCE + left))
                 .append(value)
                 .append(space(BAR_ADVANCE - left - textAdvance));
+    }
+
+    /** Advance of the value text in the bars. */
+    static double textWidth(String text) {
+        return em(text) * TEXT_SIZE;
+    }
+
+    static double noticeWidth(String text) {
+        return em(text) * NOTICE_SIZE;
+    }
+
+    private static double em(String text) {
+        double em = 0;
+        for (int i = 0; i < text.length(); i++) {
+            int index = NOTICE_CHARS.indexOf(text.charAt(i));
+            em += (index < 0 ? 500 : NOTICE_WIDTHS[index]) / 1000.0;
+        }
+        return em;
+    }
+
+    /**
+     * Closes the sockets of spells still locked, covers slots the class never uses with bare plate
+     * and rims the ultimate's socket; returns to the origin.
+     */
+    private static Component sockets(int slots, int planned, int ultimate) {
+        Component result = Component.empty();
+        for (int slot = 0; slot < 8; slot++) {
+            boolean open = (slots & (1 << slot)) != 0;
+            if (open && slot != ultimate) continue;
+            Component glyph = open ? ULTIMATE_RIM : (planned & (1 << slot)) != 0 ? CLOSED_SOCKET : NO_SOCKET;
+            int x = SOCKET_LEFT + SOCKET_STEP * slot;
+            result = result.append(space(x)).append(glyph).append(space(-x - SOCKET_ADVANCE));
+        }
+        return result;
+    }
+
+    private static Component[] frames() {
+        Component[] result = new Component[FRAME_COUNT];
+        for (int frame = 0; frame < FRAME_COUNT; frame++) {
+            Component plate = Component.empty().append(space(-FRAME_HALF));
+            for (int tile = 0; tile < FRAME_TILES; tile++) {
+                // Each tile advances one pixel past its art; step back so the tiles meet.
+                plate = plate.append(Component.text(String.valueOf((char) (0xE300 + frame * FRAME_TILES + tile)))
+                                .font(FRAME_FONT).shadowColor(ShadowColor.none()))
+                        .append(space(-1));
+            }
+            result[frame] = plate.append(space(-FRAME_HALF));
+        }
+        return result;
     }
 
     private static Component space(int pixels) {
@@ -67,19 +238,15 @@ public final class CombatHud {
         StringBuilder glyphs = new StringBuilder();
         int remaining = Math.abs(pixels);
         int first = pixels < 0 ? 0xE288 : 0xE280;
+        // The space font has powers of two up to 128; larger gaps repeat the widest one.
+        while (remaining > 255) {
+            glyphs.append((char) (first + 7));
+            remaining -= 128;
+        }
         for (int bit = 0; remaining != 0; bit++, remaining >>= 1) {
             if ((remaining & 1) != 0) glyphs.append((char) (first + bit));
         }
         return Component.text(glyphs.toString()).font(SPACE_FONT);
-    }
-
-    private static Component[] glyphs(String font, int firstCodepoint) {
-        Component[] result = new Component[STEPS + 1];
-        for (int index = 0; index < result.length; index++) {
-            result[index] = Component.text(String.valueOf((char) (firstCodepoint + index)))
-                    .font(Key.key(font));
-        }
-        return result;
     }
 
     private static Component textBar(int twentyStep, TextColor color) {
@@ -96,4 +263,131 @@ public final class CombatHud {
     private static String amount(double value) {
         return Long.toString(Math.round(value));
     }
+
+    /** Share of the bar as a byte; anything above zero shows at least a sliver. */
+    private static int share(double value, double maximum) {
+        if (value <= 0 || maximum <= 0) return 0;
+        return Math.clamp(Math.round(value / maximum * 255), 1, 255);
+    }
+
+    private static int rgb565(TextColor color) {
+        return (color.red() >> 3) << 11 | (color.green() >> 2) << 5 | color.blue() >> 3;
+    }
+
+    private static Component live(String glyph, int data) {
+        return Component.text(glyph).font(LIVE_FONT).color(TextColor.color(data & 0xFFFFFF)).shadowColor(ShadowColor.none());
+    }
+
+    /** The shader's clock: the world's game time within a day, as the client keeps it. */
+    private static int dayTick(long gameTime) {
+        return (int) Math.floorMod(gameTime, 24000L);
+    }
+
+    /**
+     * What the shader needs to animate one player's console. The client animates from the values
+     * on its own, so the line only changes, and is only resent, when a value does.
+     */
+    public static final class Live {
+        /** Sockets 0 to 7, then the casting item. */
+        public static final int COOLDOWN_SLOTS = 9;
+        private static final int KEEPALIVE_TICKS = 20;
+        /** The shader's ready flash after a cooldown ends. */
+        private static final int READY_TICKS = 16;
+        private static final int MAX_COOLDOWN_STEPS = 511;
+
+        private final Track health = new Track();
+        private final Track energy = new Track();
+        private final long[] cooldownEnd = new long[COOLDOWN_SLOTS];
+        private final int[] cooldownSteps = new int[COOLDOWN_SLOTS];
+        private Component sent;
+        private long sentAt;
+
+        /**
+         * Reports a slot's cooldown. Small drifts are ignored so the line stays the same while it runs.
+         *
+         * @param remainingTicks ticks until the slot is ready, 0 or less when it is
+         * @param totalTicks     full length of the cooldown
+         */
+        public void cooldown(int slot, long now, long remainingTicks, long totalTicks) {
+            if (slot < 0 || slot >= COOLDOWN_SLOTS) return;
+            if (remainingTicks <= 0) {
+                // Ended early, so the sweep finishes now and flashes.
+                if (cooldownEnd[slot] > now) cooldownEnd[slot] = now;
+                return;
+            }
+            long end = now + remainingTicks;
+            int steps = (int) Math.clamp((Math.max(totalTicks, remainingTicks) + 9) / 10, 1, MAX_COOLDOWN_STEPS);
+            if (Math.abs(end - cooldownEnd[slot]) > 2 || steps != cooldownSteps[slot]) {
+                cooldownEnd[slot] = end;
+                cooldownSteps[slot] = steps;
+            }
+        }
+
+        /** Whether the line has to go out: it changed, or the client would start fading the last one. */
+        public boolean shouldSend(Component line, long now) {
+            if (line.equals(sent) && now - sentAt < KEEPALIVE_TICKS) return false;
+            sent = line;
+            sentAt = now;
+            return true;
+        }
+
+        /** Something else took the action bar; send the console again next time. */
+        public void forget() {
+            sent = null;
+        }
+
+        private Component sweeps(long now) {
+            Component result = Component.empty();
+            for (int slot = 0; slot < COOLDOWN_SLOTS; slot++) {
+                if (cooldownEnd[slot] == 0 || now > cooldownEnd[slot] + READY_TICKS) continue;
+                int data = dayTick(cooldownEnd[slot]) << 9 | cooldownSteps[slot];
+                int x = SOCKET_LEFT + SOCKET_STEP * slot;
+                result = result.append(space(x)).append(live(COOLDOWN, data)).append(space(-x - SOCKET_ADVANCE));
+            }
+            return result;
+        }
+    }
+
+    /** A bar's value and the value it had before its last change, which the shader drains or flashes. */
+    private static final class Track {
+        private int value = -1;
+        private int before;
+        private long changedAt;
+
+        void update(int next, long now) {
+            if (value < 0) {
+                value = before = next;
+                changedAt = now - CHANGE_TICKS_LIMIT;
+                return;
+            }
+            if (next != value) {
+                // A loss keeps draining from where the shader shows it now.
+                before = next < value ? Math.max(value, shownBefore(now)) : value;
+                value = next;
+                changedAt = now;
+            } else if (before != value && now - changedAt > CHANGE_TICKS_LIMIT) {
+                // The shader's clock for changes wraps after 256 ticks; settle long before.
+                before = value;
+            }
+        }
+
+        private int shownBefore(long now) {
+            long since = now - changedAt;
+            if (before <= value || since > CHANGE_TICKS_LIMIT) return value;
+            double t = Math.clamp((since - 7) / 11.0, 0, 1);
+            t = t * t * (3 - 2 * t);
+            return (int) Math.round(before + (value - before) * t);
+        }
+
+        Component fill(String glyph, int extra) {
+            return live(glyph, value << 16 | extra);
+        }
+
+        Component change(String glyph) {
+            return live(glyph, value << 16 | before << 8 | (dayTick(changedAt) & 255));
+        }
+    }
+
+    /** The shader stops drawing a bar change this long after it. */
+    private static final int CHANGE_TICKS_LIMIT = 40;
 }

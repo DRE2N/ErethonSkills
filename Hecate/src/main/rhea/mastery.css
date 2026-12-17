@@ -1,0 +1,7 @@
+/* The mastery window is the discipline window with five lines to choose from, in two rows. */
+.choices { top: 66px; height: 80px; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(2, 38px); gap: 4px; }
+.choice { grid-column: span 2; }
+.masthead .mounts { right: 12px; top: 14px; width: 145px; }
+.choice:nth-child(4) { grid-column: 2 / span 2; }
+.choice-name { left: 9px; right: 37px; top: 6px; height: 24px; font-size: 14px; line-height: 18px; text-align: left; }
+.choice-status { left: auto; right: 12px; width: 24px; top: 6px; height: 24px; font-size: 13px; line-height: 18px; text-align: right; }

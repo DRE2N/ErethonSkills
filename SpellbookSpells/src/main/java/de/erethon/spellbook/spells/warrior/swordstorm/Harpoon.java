@@ -7,6 +7,9 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.warrior.swordstorm.DragChain;
+import de.erethon.spellbook.traits.warrior.swordstorm.HookedPull;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -78,12 +81,12 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
     public void onHookHit(ProjectileHitEvent event) {
         if (event.getEntity() != hook) return;
         if (event.getHitEntity() instanceof LivingEntity target && Spellbook.canAttack(caster, target)) {
-            double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target,
-                    true, Attribute.ADVANTAGE_PHYSICAL);
-            double before = target.getHealth() + target.getAbsorptionAmount();
-            CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
-            if (target.getHealth() + target.getAbsorptionAmount() < before) {
-                if (!BossControl.apply(caster, target, 15) && target instanceof Player player) {
+            HookedPull pull = DisciplineTrait.find(caster, HookedPull.class);
+            DragChain chain = DisciplineTrait.find(caster, DragChain.class);
+            if (hurt(target, pull, chain)) {
+                if (chain != null) chain.mark(target);
+                if (pull != null) pull.pull(target);
+                if (!BossControl.apply(caster, target, 15) && pull == null && target instanceof Player player) {
                     player.setSprinting(false);
                     Vector velocity = player.getVelocity();
                     player.setVelocity(velocity.multiply(0.8));
@@ -91,11 +94,21 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
                 target.getWorld().playSound(target.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE,
                         0.9f, 0.9f);
                 SkillSignatureVfx.accent(target.getLocation().add(0, 1.1, 0),
-                        getClass(), "wake", 0.8f, 6, false);
+                        getClass(), "wake", 0.8f, 6);
             }
         }
         currentTicks = keepAliveTicks;
         hook.remove();
+    }
+
+    /** @return true if the hook got hold of the target */
+    private boolean hurt(LivingEntity target, HookedPull pull, DragChain chain) {
+        if (chain != null) return true;
+        double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target,
+                true, Attribute.ADVANTAGE_PHYSICAL) * (pull == null ? 1 : pull.factor());
+        double before = target.getHealth() + target.getAbsorptionAmount();
+        CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
+        return target.getHealth() + target.getAbsorptionAmount() < before;
     }
 
     @Override

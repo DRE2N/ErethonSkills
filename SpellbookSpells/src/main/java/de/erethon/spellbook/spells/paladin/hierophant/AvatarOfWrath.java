@@ -3,12 +3,12 @@ package de.erethon.spellbook.spells.paladin.hierophant;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.paladin.PaladinBaseSpell;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -21,6 +21,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -57,7 +58,6 @@ public class AvatarOfWrath extends HierophantBaseSpell {
 
     private AoE burningGroundAoE;
     private boolean cleanedUp;
-    private TerrainRing avatarRing;
 
     public AvatarOfWrath(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -83,13 +83,7 @@ public class AvatarOfWrath extends HierophantBaseSpell {
                         int burningStacks = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, burningStacksMin, burningStacksMax, "burningStacks");
                         entity.addEffect(entity, burningEffect, burningDuration, burningStacks);
                     }
-                })
-                .onTick(aoe -> {
-                    // The moving solar sigil carries the persistent area telegraph.
                 });
-
-        if (SkillVfx.availableTo(caster)) avatarRing = new TerrainRing(caster.getLocation(), 2.8,
-                "terrain_band_hierophant", 40, 0.7f);
 
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.5f);
 
@@ -97,18 +91,14 @@ public class AvatarOfWrath extends HierophantBaseSpell {
     }
 
     @Override
-    protected void onTick() {
-        super.onTick();
-        if (avatarRing != null && currentTicks % 3 == 0) avatarRing.move(caster.getLocation());
-    }
-
-    @Override
     public double onAttack(LivingEntity target, double damage, PDamageType type) {
         damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_MAGICAL);
 
         double finalDamage = damage;
-        createConeAoE(caster.getLocation(), cleaveConeRange, cleaveConeAngle, 2,
-                target.getLocation().subtract(caster.getLocation()).toVector(), 40)
+        Vector cleaveDirection = target.getLocation().subtract(caster.getLocation()).toVector();
+        telegraphCone(caster.getLocation(), cleaveConeRange, cleaveConeAngle, cleaveDirection).volume(TelegraphVolume.SLASH).strike(20).show();
+        createConeAoE(caster.getLocation(), cleaveConeRange, cleaveConeAngle, 2, cleaveDirection, 40)
+                .setTelegraphEnabled(false)
                 .onEnter((aoe, entity) -> {
                     if (Spellbook.canAttack(caster, entity) && entity != target) {
                         double cleaveDamage = finalDamage * cleaveDamageMultiplier;
@@ -155,7 +145,6 @@ public class AvatarOfWrath extends HierophantBaseSpell {
             burningGroundAoE.end();
             burningGroundAoE = null;
         }
-        if (avatarRing != null) avatarRing.close();
         caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).removeModifier(bonusDamageModifier);
         caster.getAttribute(Attribute.SCALE).removeModifier(sizeModifier);
         caster.getAttribute(Attribute.ENTITY_INTERACTION_RANGE).removeModifier(attackRangeModifier);

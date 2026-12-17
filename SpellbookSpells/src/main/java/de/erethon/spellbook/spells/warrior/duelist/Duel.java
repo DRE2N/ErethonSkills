@@ -1,13 +1,12 @@
 package de.erethon.spellbook.spells.warrior.duelist;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
-import de.slikey.effectlib.effect.CircleEffect;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -36,6 +35,7 @@ public class Duel extends DuelistBaseSpell implements Listener {
 
     private LivingEntity duelOpponent;
     private BukkitRunnable effects;
+    private Telegraph ring;
 
     private final Set<ItemDisplay> swords = new HashSet<>();
 
@@ -58,6 +58,7 @@ public class Duel extends DuelistBaseSpell implements Listener {
 
         Location midpoint = getMidpoint();
         spawnCrossedSwords(midpoint);
+        ring = telegraphCircle(midpoint.clone().subtract(0, 1, 0), 1.8).aura().color(DUELIST_PRIMARY).show();
         playDuelStartEffect(midpoint);
 
         caster.setGlowing(true);
@@ -104,19 +105,13 @@ public class Duel extends DuelistBaseSpell implements Listener {
     }
 
     private void playDuelStartEffect(Location midpoint) {
-        // Ring of blue dust at the midpoint
-        for (int i = 0; i < 24; i++) {
-            double angle = Math.PI * 2 * i / 24;
-            Location p = midpoint.clone().add(Math.cos(angle) * 1.5, 0, Math.sin(angle) * 1.5);
-            midpoint.getWorld().spawnParticle(Particle.DUST, p, 1, 0.05, 0.05, 0.05, 0,
-                new Particle.DustOptions(DUELIST_PRIMARY, 1.2f));
-        }
         midpoint.getWorld().spawnParticle(Particle.ENCHANTED_HIT, midpoint, 10, 0.5, 0.3, 0.5, 0.1);
         caster.getWorld().playSound(caster.getLocation(), org.bukkit.Sound.ITEM_SHIELD_BREAK, SoundCategory.RECORDS, 0.8f, 1.3f);
     }
 
     @Override
     protected void onTick() {
+        ring.move(getMidpoint().subtract(0, 1, 0));
         if (caster.getLocation().distanceSquared(duelOpponent.getLocation()) > maxDistance * maxDistance) {
             duelOpponent.setVelocity(duelOpponent.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(-0.5));
         }
@@ -128,17 +123,6 @@ public class Duel extends DuelistBaseSpell implements Listener {
         for (ItemDisplay sword : swords) {
             sword.teleport(midpoint.clone().add(0, 1, 0));
         }
-
-        CircleEffect circleEffect = new CircleEffect(Spellbook.getInstance().getEffectManager());
-        circleEffect.radius = 1.8f;
-        circleEffect.enableRotation = true;
-        circleEffect.orient = false;
-        circleEffect.particle = org.bukkit.Particle.DUST;
-        circleEffect.color = Color.fromRGB(58, 124, 201);
-        circleEffect.particleSize = 0.8f;
-        circleEffect.particles = 12;
-        circleEffect.setLocation(midpoint);
-        circleEffect.start();
 
         caster.getWorld().playSound(caster.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.RECORDS, 0.6f, 1f);
     }
@@ -154,7 +138,8 @@ public class Duel extends DuelistBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        effects.cancel();
+        if (effects != null) effects.cancel();
+        if (ring != null) ring.close();
         caster.setGlowing(false);
         if (duelOpponent != null) duelOpponent.setGlowing(false);
         for (ItemDisplay sword : swords) {

@@ -1,13 +1,12 @@
 package de.erethon.spellbook.spells.ranger.beastmaster;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
-import de.slikey.effectlib.effect.CircleEffect;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 
 import java.util.List;
@@ -24,12 +23,7 @@ public class PullToPet extends RangerPetBaseSpell {
     @Override
     public boolean onCast() {
         Location loc = pet.getLocation();
-        CircleEffect effect = new CircleEffect(Spellbook.getInstance().getEffectManager());
-        effect.radius = range;
-        effect.particle = Particle.DUST.builder().data(new Particle.DustOptions(org.bukkit.Color.RED, 1)).particle();
-        effect.wholeCircle = true;
-        effect.iterations = 1;
-        effect.setLocation(loc);
+        telegraphCircle(loc, range).volume(TelegraphVolume.VORTEX).gather().strike(12).show();
         for (LivingEntity entity : loc.getNearbyLivingEntities(range)) {
             if (entity == caster) continue;
             if (!Spellbook.canAttack(caster, entity)) continue;

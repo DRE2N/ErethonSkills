@@ -3,10 +3,10 @@ package de.erethon.spellbook.spells.assassin.shadow;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -37,7 +37,7 @@ public class Backstab extends ShadowBaseSpell implements Listener {
     private Location landing;
     private boolean arrived;
     private boolean spent;
-    private TerrainRing terrainRing;
+    private Telegraph landingArea;
 
     public Backstab(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -75,9 +75,7 @@ public class Backstab extends ShadowBaseSpell implements Listener {
         if (!super.onCast()) return false;
         arrived = false;
         spent = false;
-        terrainRing = new TerrainRing(landing, 1.25,
-                "terrain_band_shadow", 24, 0.3f);
-        SkillSignatureVfx.accent(landing, getClass(), "lead", 2.2f, 9, true);
+        landingArea = telegraphCircle(landing, 1.25).charge(8).show();
         landing.getWorld().playSound(landing, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8f, 1.5f);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         return true;
@@ -99,8 +97,8 @@ public class Backstab extends ShadowBaseSpell implements Listener {
             return;
         }
         arrived = true;
-        SkillSignatureVfx.accent(start.add(0, 1, 0), getClass(), "wake", 1.7f, 14, false);
-        SkillSignatureVfx.accent(landing.clone().add(0, 1, 0), getClass(), "main", 2.6f, 15, false);
+        SkillSignatureVfx.accent(start.add(0, 1, 0), getClass(), "wake", 1.7f, 14);
+        SkillSignatureVfx.accent(landing.clone().add(0, 1, 0), getClass(), "main", 2.6f, 15);
         landing.getWorld().playSound(landing, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.25f);
     }
 
@@ -142,12 +140,12 @@ public class Backstab extends ShadowBaseSpell implements Listener {
                 ? Sound.ENTITY_PLAYER_ATTACK_CRIT : Sound.ENTITY_PLAYER_ATTACK_STRONG,
                 earned ? 1.1f : 0.6f, earned ? 0.75f : 1.1f);
         SkillSignatureVfx.accent(target.getEyeLocation(), getClass(),
-                earned ? "main" : "wake", earned ? 3.2f : 1.7f, 19, false);
+                earned ? "main" : "wake", earned ? 3.2f : 1.7f, 19);
     }
 
     @Override
     protected void cleanup() {
-        if (terrainRing != null) terrainRing.close();
+        if (landingArea != null) landingArea.close();
         HandlerList.unregisterAll(this);
         super.cleanup();
     }

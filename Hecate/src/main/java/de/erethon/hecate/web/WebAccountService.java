@@ -33,10 +33,16 @@ public class WebAccountService {
     private final DatabaseManager databaseManager;
     private final byte[] sessionSecret;
     private final Map<UUID, PendingSetup> pendingSetups = new ConcurrentHashMap<>();
+    /** When true, /web confirm only works from the same IP that started the setup in the browser. */
+    private final boolean setupIpCheck;
 
-    public WebAccountService(DatabaseManager databaseManager, String configuredSecret) {
+    public WebAccountService(DatabaseManager databaseManager, String configuredSecret, boolean setupIpCheck) {
         this.databaseManager = databaseManager;
         this.sessionSecret = loadSessionSecret(configuredSecret).getBytes(StandardCharsets.UTF_8);
+        this.setupIpCheck = setupIpCheck;
+        if (!setupIpCheck) {
+            Hecate.log("webSetupIpCheck is off: web account setup does not compare the browser IP with the Minecraft IP. Only use this on local test servers.");
+        }
     }
 
     private String loadSessionSecret(String configuredSecret) {
@@ -100,7 +106,7 @@ public class WebAccountService {
         if (setup == null || setup.isExpired()) {
             return new ConfirmResult(false, "No active web setup request found.");
         }
-        if (!setup.browserIp().equals(playerIp)) {
+        if (setupIpCheck && !setup.browserIp().equals(playerIp)) {
             return new ConfirmResult(false, "Web setup IP does not match your Minecraft connection IP.");
         }
         pendingSetups.put(player.getUniqueId(), setup.markConfirmed());

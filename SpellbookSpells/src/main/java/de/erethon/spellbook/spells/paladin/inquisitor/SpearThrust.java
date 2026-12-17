@@ -46,7 +46,7 @@ public class SpearThrust extends InquisitorBaseSpell {
         Vector push = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         if (push.lengthSquared() > 0.01) target.setVelocity(target.getVelocity().add(push.normalize().multiply(0.14)));
         SkillSignatureVfx.accent(target.getLocation().add(0, 1.1, 0), getClass(),
-                "wake", 2.2f, 11, false);
+                "wake", 2.2f, 11);
         target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.8f, 1.1f);
         return true;
     }

@@ -4,6 +4,8 @@ import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.warrior.swordstorm.PlantedBlade;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
@@ -57,6 +59,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
     private ItemStack blockingItem;
     private boolean blockingItemHadBlocksAttacks;
     private int blockingSlot = -1;
+    private int blockingSince;
     private boolean ended;
 
     public Blocking(LivingEntity caster, SpellData spellData) {
@@ -108,7 +111,14 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
             Vector incoming = attacker.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
             if (incoming.lengthSquared() < 0.001 ||
                     blockDirection.dot(incoming.normalize()) < 0.45) return super.onDamage(attacker, damage, type);
-            damage *= blockDamageMultiplier;
+            PlantedBlade planted = DisciplineTrait.find(caster, PlantedBlade.class);
+            if (planted == null) {
+                damage *= blockDamageMultiplier;
+            } else {
+                boolean perfect = planted.isPerfect(Bukkit.getCurrentTick() - blockingSince);
+                damage *= planted.factor(perfect);
+                if (perfect) planted.deflect(attacker);
+            }
         }
         return super.onDamage(attacker, damage, type);
     }
@@ -188,6 +198,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
             return;
         }
         currentlyBlocking = true;
+        blockingSince = Bukkit.getCurrentTick();
         blockDirection = horizontalDirection();
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(movementSpeedModifier);

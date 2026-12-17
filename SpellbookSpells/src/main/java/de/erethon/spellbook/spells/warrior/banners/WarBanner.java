@@ -1,17 +1,15 @@
 package de.erethon.spellbook.spells.warrior.banners;
 
-import com.destroystokyo.paper.ParticleBuilder;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.warrior.WarriorBaseSpell;
 import de.erethon.spellbook.utils.TransformationUtil;
-import de.slikey.effectlib.effect.CircleEffect;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.ItemDisplay;
@@ -27,7 +25,7 @@ public class WarBanner extends WarriorBaseSpell {
     protected Wolf bannerHolder;
     public int radius = data.getInt("radius", 5);
     private final int bannerHealth = data.getInt("bannerHealth", 20);
-    private final Particle particle = new ParticleBuilder(Particle.DUST).color(Spellbook.parseColor(data.getString("ringColor", "16777215"))).particle();
+    private Telegraph area;
 
     public WarBanner(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -48,24 +46,18 @@ public class WarBanner extends WarriorBaseSpell {
             });
             wolf.addPassenger(banner);
         });
+        area = telegraphCircle(location, radius).color(Spellbook.parseColor(data.getString("ringColor", "16777215")))
+                .aura().follow(bannerHolder).show();
     }
 
     @Override
     protected void onTick() {
-        CircleEffect effect = new CircleEffect(Spellbook.getInstance().getEffectManager());
-        effect.setEntity(bannerHolder);
-        effect.particle = particle;
-        effect.duration = 50 * 10;
-        effect.radius = radius;
-        effect.enableRotation = false;
-        effect.orient = false;
-        effect.updateDirections = false;
-        effect.wholeCircle = true;
-        effect.start();
+        if (area != null) area.radius(radius);
     }
 
     @Override
     protected void cleanup() {
+        if (area != null) area.close();
         banner.remove();
         bannerHolder.remove();
     }

@@ -1,5 +1,7 @@
 package de.erethon.hecate.progression;
 
+import de.erethon.hecate.hint.Hint;
+import de.erethon.hecate.hint.Hints;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.data.HPlayer;
@@ -83,6 +85,12 @@ public class LevelUtil {
                             && character.getCastingManager() != null) {
                         character.getCastingManager().refreshUnlockedSkills(newLevel);
                     }
+                },
+                overflow -> {
+                    Hecate hecate = Hecate.getInstance();
+                    if (hecate.getMasteryManager() != null && character.getPlayer() != null) {
+                        Bukkit.getScheduler().runTask(hecate, () -> hecate.getMasteryManager().grantOverflowXp(character.getPlayer(), overflow));
+                    }
                 }
         );
     }
@@ -100,7 +108,8 @@ public class LevelUtil {
                 "Alliance XP",
                 "player",
                 "alliance",
-                newLevel -> { }
+                newLevel -> { },
+                null
         );
     }
 
@@ -117,7 +126,8 @@ public class LevelUtil {
                 "World Seeker XP",
                 "player",
                 "exploration",
-                newLevel -> { }
+                newLevel -> { },
+                null
         );
     }
 
@@ -134,7 +144,8 @@ public class LevelUtil {
                 "Job XP",
                 "character",
                 "job",
-                newLevel -> { }
+                newLevel -> { },
+                null
         );
     }
 
@@ -150,7 +161,8 @@ public class LevelUtil {
             String xpLabel,
             String targetLabel,
             String messageType,
-            IntConsumer levelUpHandler
+            IntConsumer levelUpHandler,
+            java.util.function.LongConsumer overflowHandler
     ) {
         if (amount <= 0) return;
         XpKey key = new XpKey(ownerId, ownerType, currency);
@@ -159,6 +171,9 @@ public class LevelUtil {
             CompletableFuture<Void> next = start.thenCompose(ignored -> economyService.getBalance(ownerId, ownerType, currency)
                     .thenApply(currentXp -> {
                         long spaceLeft = maxXp - currentXp;
+                        if (overflowHandler != null && amount > Math.max(0, spaceLeft)) {
+                            overflowHandler.accept(amount - Math.max(0, spaceLeft));
+                        }
                         if (spaceLeft <= 0) {
                             return new XpUpdate(currentXp, currentXp, 0L, getLevelFromXp(currentXp, baseXp, growthFactor));
                         }
@@ -189,6 +204,12 @@ public class LevelUtil {
                                                 calculateMaxXp(newLevel + 1, baseXp, growthFactor),
                                                 messageType
                                         );
+                                        if (messageType.equals("character")) {
+                                            Hints.show(player, Hint.LEVEL_UP);
+                                            if (ItemLossListener.startsLosingItems(currentLevel, newLevel) && player.isOnline()) {
+                                                Hecate.getInstance().getHintManager().warn(player, Hint.ITEM_LOSS);
+                                            }
+                                        }
                                 });
                             }
                         }

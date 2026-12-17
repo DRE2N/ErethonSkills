@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.paladin.hierophant;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
@@ -38,6 +39,7 @@ public class HierophantsVerdict extends HierophantBaseSpell {
         Vector direction = origin.getDirection().setY(0);
         if (direction.lengthSquared() < 0.01) direction.setZ(1);
         direction.normalize();
+        telegraphLane(origin, direction, range, halfWidth * 2).volume(TelegraphVolume.BEAM).charge(8).show();
         for (int i = 1; i <= 6; i++) {
             Location point = origin.clone().add(direction.clone().multiply(range * i / 6));
             origin.getWorld().spawnParticle(Particle.END_ROD, point.add(0, 0.25, 0),

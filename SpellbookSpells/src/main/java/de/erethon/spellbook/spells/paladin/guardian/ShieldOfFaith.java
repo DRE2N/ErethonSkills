@@ -9,6 +9,9 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.paladin.guardian.Retribution;
+import de.erethon.spellbook.traits.paladin.guardian.ShieldWave;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
@@ -131,6 +134,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     @Override
     public double onDamage(LivingEntity attacker, double damage, PDamageType type) {
         if (currentlyBlocking && isFrontFacing(attacker)) {
+            Retribution retribution = DisciplineTrait.find(caster, Retribution.class);
+            if (retribution != null) retribution.block(damage * (1 - blockDamageMultiplier));
             damage *= blockDamageMultiplier;
 
             caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_SHIELD_BLOCK, SoundCategory.RECORDS, 1, 1.2f);
@@ -188,25 +193,42 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void releaseCounter() {
         if (!currentlyBlocking) return;
         boolean perfect = Bukkit.getCurrentTick() - lastBlockedTick <= 12;
-        Vector facing = caster.getLocation().getDirection().setY(0).normalize();
-        int hits = 0;
-        for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), counterRange,
-                counterRange, counterRange)) {
-            if (!(entity instanceof LivingEntity target) || !Spellbook.canAttack(caster, target)) continue;
-            Vector toward = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
-            if (toward.lengthSquared() > counterRange * counterRange || facing.dot(toward.normalize()) < 0.45) continue;
-            if (!caster.hasLineOfSight(target)) continue;
-            double physicalAdvantage = Math.min(100, Math.max(0,
-                    caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).getValue()));
-            double damage = (counterDamage + physicalAdvantage * 0.2) * (perfect ? 1.6 : 1.0);
-            CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
-            BossControl.apply(caster, target, perfect ? 55 : 30);
-            hits++;
-            if (hits >= 3) break;
+        ShieldWave wave = DisciplineTrait.find(caster, ShieldWave.class);
+        Retribution retribution = DisciplineTrait.find(caster, Retribution.class);
+        double returned = retribution == null ? 0 : retribution.release();
+        if (wave == null || perfect) {
+            Vector facing = caster.getLocation().getDirection().setY(0).normalize();
+            double reach = wave == null ? counterRange : wave.range();
+            int most = wave == null ? 3 : wave.targets();
+            if (wave != null) wave.release(caster.getLocation(), facing);
+            int hits = 0;
+            for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), reach,
+                    counterRange, reach)) {
+                if (!(entity instanceof LivingEntity target) || !Spellbook.canAttack(caster, target)) continue;
+                Vector toward = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
+                if (!isInCounter(toward, facing, wave) || !caster.hasLineOfSight(target)) continue;
+                double physicalAdvantage = Math.min(100, Math.max(0,
+                        caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).getValue()));
+                double damage = (counterDamage + physicalAdvantage * 0.2) * (perfect ? 1.6 : 1.0)
+                        + (target instanceof Player ? returned * 0.6 : returned);
+                CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
+                BossControl.apply(caster, target, perfect ? 55 : 30);
+                hits++;
+                if (hits >= most) break;
+            }
         }
-        if (perfect) healNearbyAllies();
+        if (perfect && retribution == null) healNearbyAllies();
         caster.getWorld().playSound(caster.getLocation(), perfect ? Sound.ITEM_SHIELD_BREAK :
                 Sound.ITEM_SHIELD_BLOCK, SoundCategory.RECORDS, perfect ? 1.0f : 0.65f, 1.25f);
+    }
+
+    private boolean isInCounter(Vector toward, Vector facing, ShieldWave wave) {
+        if (wave != null) {
+            double forward = toward.dot(facing);
+            double side = toward.clone().subtract(facing.clone().multiply(forward)).length();
+            return forward > 0 && forward <= wave.range() && side <= wave.halfWidth() + 0.3;
+        }
+        return toward.lengthSquared() <= counterRange * counterRange && facing.dot(toward.clone().normalize()) >= 0.45;
     }
 
     @EventHandler
@@ -239,6 +261,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
         }
         currentlyBlocking = true;
         blockingStartedTick = Bukkit.getCurrentTick();
+        Retribution retribution = DisciplineTrait.find(caster, Retribution.class);
+        if (retribution != null) retribution.raise();
         lastBlockedTick = -100;
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(movementSpeedModifier);

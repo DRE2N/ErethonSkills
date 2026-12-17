@@ -2,12 +2,15 @@ package de.erethon.spellbook.spells.paladin.guardian;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.paladin.guardian.AimedLight;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -41,15 +44,21 @@ public class LightOfPurification extends GuardianBaseSpell {
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        Location center = caster.getLocation().clone();
+        AimedLight aimed = DisciplineTrait.find(caster, AimedLight.class);
+        Location center = aimed == null ? caster.getLocation() : aimed.center();
+        int charge = aimed == null ? 6 : aimed.charge();
+        telegraphCircle(center, radius).volume(TelegraphVolume.PILLAR).charge(charge).show();
         center.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.75f, 1.35f);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
-            if (!caster.isValid() || caster.isDead()) return;
-            int removed = cleanseAndHeal(caster);
+            if (!caster.isValid() || caster.isDead() || caster.getWorld() != center.getWorld()) return;
+            boolean reachesCaster = aimed == null
+                    || caster.getLocation().distanceSquared(center) <= radius * radius;
+            int removed = reachesCaster ? cleanseAndHeal(caster) : 0;
             int allies = 0;
             int enemies = 0;
             for (LivingEntity entity : center.getNearbyLivingEntities(radius)) {
-                if (entity == caster || !entity.isValid() || !caster.hasLineOfSight(entity)) continue;
+                if (entity == caster || !entity.isValid() || !caster.hasLineOfSight(entity)
+                        || entity.getLocation().distanceSquared(center) > radius * radius) continue;
                 if (Spellbook.canAttack(caster, entity)) {
                     if (enemies++ < 8) strike(entity);
                 } else if (allies++ < 8) {
@@ -61,7 +70,7 @@ public class LightOfPurification extends GuardianBaseSpell {
             center.getWorld().spawnParticle(Particle.ENCHANTED_HIT, center.clone().add(0, 0.5, 0),
                     12, radius * 0.45, 0.25, radius * 0.45, 0.02);
             center.getWorld().playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.5f);
-        }, 6L);
+        }, charge);
         return true;
     }
 

@@ -8,7 +8,6 @@ import de.erethon.hecate.data.HPlayer;
 import de.erethon.hecate.data.DatabaseManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.title.Title;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
@@ -143,17 +142,15 @@ public class CharacterCommand extends ECommand implements TabCompleter {
             return;
         }
 
-        // Visual feedback
-        player.showTitle(Title.title(Component.empty(), Component.translatable("hecate.character.selection.switching")));
-
-        // Switch character
-        hPlayer.setSelectedCharacter(targetCharacter, false);
-
-        Component className = targetCharacter.getHClass() != null
-            ? targetCharacter.getHClass().getDisplayName()
-            : Component.text("No Class", NamedTextColor.GRAY);
-        player.sendMessage(Component.translatable("hecate.character.selection.switched",
-            className, Component.text(targetCharacter.getLevel())));
+        hPlayer.selectCharacter(targetCharacter, false, false).thenAccept(selected -> {
+            if (!selected) return;
+            Component className = targetCharacter.getHClass() != null
+                    ? targetCharacter.getHClass().getDisplayName()
+                    : Component.text("No Class", NamedTextColor.GRAY);
+            player.sendMessage(Component.translatable("hecate.character.selection.switched",
+                    className, Component.text(targetCharacter.getLevel())));
+            hPlayer.openClassSelectionIfNeeded();
+        });
     }
 
     private void handleCharacterCreate(Player player, HPlayer hPlayer, String[] args) {

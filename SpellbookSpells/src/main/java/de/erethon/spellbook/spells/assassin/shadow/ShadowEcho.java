@@ -1,11 +1,11 @@
 package de.erethon.spellbook.spells.assassin.shadow;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import de.erethon.spellbook.traits.assassin.shadow.ShadowEchoReturnTrait;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Bukkit;
@@ -41,7 +41,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener {
     private final int guardTicks = data.getInt("guardTicks", 20);
     private ShadowEchoReturnTrait echo;
     private ArmorStand anchor;
-    private TerrainRing terrainRing;
+    private Telegraph anchorMark;
     private int anchorHits;
 
     public ShadowEcho(LivingEntity caster, SpellData spellData) {
@@ -92,9 +92,9 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener {
         Location departure = caster.getLocation().clone();
         if (!caster.teleport(destination, PlayerTeleportEvent.TeleportCause.PLUGIN)) return;
         caster.getWorld().playSound(destination, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
-        SkillSignatureVfx.accent(departure, getClass(), "wake", 2.2f, 16, true);
+        telegraphCircle(departure, 1.1).aura().strike(14).show();
         SkillSignatureVfx.accent(destination.clone().add(0, 1, 0), getClass(),
-                "main", 3.2f, 20, false);
+                "main", 3.2f, 20);
         grantReturnGuard();
         echo.finishReturn();
         caster.removeTrait(echoTraitData);
@@ -129,10 +129,9 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener {
             stand.setSilent(true);
         });
         echo.setAnchor(center, anchor);
-        terrainRing = new TerrainRing(center, 1.35,
-                "terrain_band_shadow", 28, 0.32f);
+        anchorMark = telegraphCircle(center, 1.35).aura().lasting(keepAliveTicks).timer().show();
         SkillSignatureVfx.accent(center.clone().add(0, 1, 0), getClass(),
-                "main", 2.2f, 22, false);
+                "main", 2.2f, 22);
         caster.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.6f);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         return true;
@@ -163,7 +162,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener {
         anchorHits++;
         anchor.getWorld().playSound(anchor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.8f, 0.8f);
         SkillSignatureVfx.accent(anchor.getLocation().add(0, 0.7, 0), getClass(),
-                "wake", 1.8f, 12, false);
+                "wake", 1.8f, 12);
         if (anchorHits >= 2) {
             echo.finishReturn();
             caster.removeTrait(echoTraitData);
@@ -173,7 +172,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        if (terrainRing != null) terrainRing.close();
+        if (anchorMark != null) anchorMark.close();
         HandlerList.unregisterAll(this);
         if (anchor != null) {
             if (echo != null && echo.isWaitingForReturn()) echo.finishReturn();

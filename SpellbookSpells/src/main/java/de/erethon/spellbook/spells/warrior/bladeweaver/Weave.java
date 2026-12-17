@@ -3,10 +3,9 @@ package de.erethon.spellbook.spells.warrior.bladeweaver;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -50,7 +49,7 @@ public class Weave extends BladeweaverBaseSpell {
 
     private boolean transformed = false;
 
-    private TerrainRing terrainSigil;
+    private Telegraph sigil;
 
     public Weave(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -91,19 +90,12 @@ public class Weave extends BladeweaverBaseSpell {
         caster.getAttribute(Attribute.RESISTANCE_MAGICAL).addTransientModifier(resistanceModifier);
 
         playTransformationEffect();
-        createRazorSigil();
-    }
-
-    private void createRazorSigil() {
-        if (SkillVfx.availableTo(caster)) {
-            terrainSigil = new TerrainRing(caster.getLocation(), 1.65,
-                    "terrain_band_bladeweaver");
-        }
+        sigil = telegraphCircle(caster.getLocation(), 1.65).aura().follow(caster)
+                .lasting(transformDuration).timer().show();
     }
 
     private void playTransformationEffect() {
         Location loc = caster.getLocation();
-        bladeGroundFlash(loc.clone().add(0, 0.06, 0), "", 5.5f, 40);
         bladeFlash(loc.clone().add(0, 1.25, 0), "", 4.1f, 20);
         caster.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, loc.clone().add(0, 1, 0), 1);
         for (int ring = 0; ring < 4; ring++) {
@@ -140,21 +132,14 @@ public class Weave extends BladeweaverBaseSpell {
         super.onTick();
 
         if (!transformed) return;
-        updateRazorSigil();
         if (currentTicks % 24 == 0) SkillSignatureVfx.accent(caster.getLocation().add(0, 1.5, 0),
-                getClass(), "main", 2.8f, 22, false);
+                getClass(), "main", 2.8f, 22);
         if (currentTicks % 5 == 0) {
             spawnAmbientParticles();
         }
 
         if (currentTicks >= transformDuration - 60 && currentTicks % 20 == 0) {
             playWarningEffect();
-        }
-    }
-
-    private void updateRazorSigil() {
-        if (terrainSigil != null) {
-            if (currentTicks % 2 == 0) terrainSigil.move(caster.getLocation());
         }
     }
 
@@ -194,16 +179,12 @@ public class Weave extends BladeweaverBaseSpell {
         caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).removeModifier(resistanceModifier);
         caster.getAttribute(Attribute.RESISTANCE_MAGICAL).removeModifier(resistanceModifier);
 
-        if (terrainSigil != null) {
-            terrainSigil.close();
-            terrainSigil = null;
-        }
+        if (sigil != null) sigil.close();
         playExitEffect();
     }
 
     private void playExitEffect() {
         Location loc = caster.getLocation();
-        bladeGroundFlash(loc.clone().add(0, 0.06, 0), "", 3.2f, 16);
 
         Particle.DustOptions fadingDust = new Particle.DustOptions(BLADEWEAVER_PRIMARY, 1.2f);
         caster.getWorld().spawnParticle(Particle.DUST, loc.clone().add(0, 1, 0), 30, 0.5, 1, 0.5, 0, fadingDust);

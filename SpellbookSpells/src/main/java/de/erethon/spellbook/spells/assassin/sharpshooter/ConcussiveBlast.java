@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.assassin.sharpshooter;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
@@ -57,7 +58,7 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
     private void executeBlast(Location origin, Vector direction) {
         Location blastOrigin = origin.clone().add(direction.clone().multiply(-0.3));
         SkillSignatureVfx.accent(blastOrigin.clone().add(0, 1, 0), getClass(),
-                "main", 3.2f, 17, false);
+                "main", 3.2f, 17);
 
         caster.getWorld().playSound(blastOrigin, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 1.2f, 1.8f);
         caster.getWorld().playSound(blastOrigin, Sound.ENTITY_BREEZE_WIND_BURST, SoundCategory.PLAYERS, 1.5f, 0.8f);
@@ -67,6 +68,7 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
 
         Location finalBlastOrigin = blastOrigin;
         createConeAoE(blastOrigin, coneRange, coneAngle, 2.5, direction, 5)
+                .setTelegraphEnabled(false)
                 .onEnter((aoe, entity) -> {
                     if (entity != caster && Spellbook.canAttack(caster, entity)) {
                         double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, entity, true, Attribute.ADVANTAGE_PHYSICAL);
@@ -96,13 +98,14 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
     }
 
     private void createBlastWedges(Location origin, Vector direction) {
+        telegraphCone(origin.clone().add(direction.clone().multiply(0.7)), coneRange, coneAngle, direction).volume(TelegraphVolume.WAVE).charge(5).show();
         SkillSignatureVfx.accent(origin.clone().add(direction.clone().multiply(coneRange * 0.5)),
-                getClass(), "lead", (float) coneRange, 11, false);
+                getClass(), "lead", (float) coneRange, 11);
     }
 
     private void createImpactRune(LivingEntity victim, Vector direction) {
         SkillSignatureVfx.accent(victim.getLocation().add(0, 1, 0), getClass(),
-                "wake", 1.9f, 15, false);
+                "wake", 1.9f, 15);
     }
     @Override
     protected void addSpellPlaceholders() {

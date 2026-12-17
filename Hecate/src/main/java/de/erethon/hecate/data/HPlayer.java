@@ -2,19 +2,20 @@ package de.erethon.hecate.data;
 
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.hecate.Hecate;
+import de.erethon.hecate.charselection.CharacterLobby;
+import de.erethon.hecate.charselection.ClassSelection;
 import de.erethon.hecate.events.PlayerSelectedCharacterEvent;
 import de.erethon.hecate.progression.LevelUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
-import net.minecraft.world.entity.player.Abilities;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.checkerframework.checker.units.qual.N;
 import org.jetbrains.annotations.Nullable;
 
 import java.sql.Timestamp;
@@ -23,20 +24,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Collectors;
 
 public class HPlayer {
 
     private final DatabaseManager databaseManager = Hecate.getInstance().getDatabaseManager();
-    private final ReentrantLock lock = new ReentrantLock();
 
     private final UUID playerId;
-    private Player player;
+    private volatile Player player;
     private Timestamp lastSeen;
-    private @Nullable HCharacter selectedCharacter;
+    private volatile @Nullable HCharacter selectedCharacter;
+    private boolean selectingCharacter;
+    private boolean inCharacterLobby;
+    private CompletableFuture<Void> pendingCreation = CompletableFuture.completedFuture(null);
     private final List<HCharacter> characters;
     private @Nullable UUID lastCharacter;
+    private @Nullable CompoundTag loginData;
     private int maximumCharacters = 3;
 
     public HPlayer(UUID uuid) {
@@ -80,127 +82,137 @@ public class HPlayer {
         }
     }
 
-    public void setSelectedCharacter(HCharacter selectedCharacter, boolean dontSave) {
-        if (selectedCharacter == null) {
-            Hecate.log("Selected character is null for player " + player.getName());
-            this.selectedCharacter = null; // Player is most likely in character selection screen and has no character selected yet
+    public void setSelectedCharacter(@Nullable HCharacter character, boolean dontSave) {
+        if (character == null) {
+            selectedCharacter = null;
             return;
         }
-        if (player != null && Hecate.getInstance().getArenaManager() != null && Hecate.getInstance().getArenaManager().isInMatch(player.getUniqueId())) {
-            player.sendMessage(Component.translatable("hecate.arena.match.no_character_switch"));
-            return;
-        }
-        lock.lock();
-        Title.Times times = Title.Times.times(Duration.ZERO, Duration.ofSeconds(999999), Duration.ZERO);
-        Title title = Title.title(Component.empty(), Component.text("Loading character...", NamedTextColor.YELLOW), times);
-        player.showTitle(title);
-        try {
-            try {
-                if (this.selectedCharacter != null) {
-                        // Save the current gamemode before switching
-                        this.selectedCharacter.setGamemode(player.getGameMode().toString());
-                        if (!dontSave) {
-                            this.selectedCharacter.saveCharacterPlayerData(false)
-                                    .thenCompose(v -> {
-                                        this.selectedCharacter = selectedCharacter;
-                                        return selectedCharacter.loadCharacterPlayerData();
-                                    })
-                                    .thenRun(() -> {
-                                        setLastCharacter(selectedCharacter.getCharacterID());
-                                        clearBlindnessAndTitle();
-                                    })
-                                    .exceptionally(ex -> {
-                                        ex.printStackTrace();
-                                        clearBlindnessAndTitle();
-                                        return null;
-                                    });
-                        } else {
-                            this.selectedCharacter = selectedCharacter;
-                            selectedCharacter.loadCharacterPlayerData()
-                                    .thenRun(() -> {
-                                        setLastCharacter(selectedCharacter.getCharacterID());
-                                        clearBlindnessAndTitle();
-                                    })
-                                    .exceptionally(ex -> {
-                                        ex.printStackTrace();
-                                        clearBlindnessAndTitle();
-                                        return null;
-                                    });
-                        }
-                } else {
-                    this.selectedCharacter = selectedCharacter;
-                    selectedCharacter.loadCharacterPlayerData()
-                            .thenRun(() -> {
-                                if (!dontSave) {
-                                    selectedCharacter.saveCharacterPlayerData(false);
-                                }
-                                setLastCharacter(selectedCharacter.getCharacterID());
-                                clearBlindnessAndTitle();
-                            })
-                            .exceptionally(ex -> {
-                                ex.printStackTrace();
-                                clearBlindnessAndTitle();
-                                return null;
-                            });
-                    }
-                }
-            catch (Exception e) {
-                Hecate.log("Failed to switch to character " + selectedCharacter.getCharacterID() + " for player " + player.getName());
-                e.printStackTrace();
-                clearBlindnessAndTitle();
-            }
-        } finally {
-            lock.unlock();
-            BukkitRunnable mainTask = new BukkitRunnable() {
-                @Override
-                public void run() {
-                    PlayerSelectedCharacterEvent event = new PlayerSelectedCharacterEvent(HPlayer.this, selectedCharacter, dontSave);
-                    Hecate.getInstance().getServer().getPluginManager().callEvent(event);
-                    player.removePotionEffect(PotionEffectType.BLINDNESS);
-                    Title endTitle = Title.title(Component.empty(), Component.empty());
-                    player.showTitle(endTitle);
-                    // Restore the saved gamemode if it exists
-                    String savedGamemode = selectedCharacter.getGamemode();
-                    if (savedGamemode != null && !savedGamemode.isEmpty()) {
-                        try {
-                            GameMode gameMode = GameMode.valueOf(savedGamemode);
-                            player.setGameMode(gameMode);
-                        } catch (IllegalArgumentException e) {
-                            player.setGameMode(GameMode.SURVIVAL);
-                            MessageUtil.log("Invalid gamemode '" + savedGamemode + "' for character " + selectedCharacter.getCharacterID() + " of player " + player.getName() + ". Defaulting to SURVIVAL.");
-                        }
-                    } else {
-                        player.setGameMode(GameMode.SURVIVAL);
-                        MessageUtil.log("No gamemode saved for character " + selectedCharacter.getCharacterID() + " of player " + player.getName());
-                    }
-                    // This is incredibly buggy, but I am annoyed by the complaints
-                    CraftPlayer craftPlayer = (CraftPlayer) player;
-                    craftPlayer.getHandle().onUpdateAbilities();
-                    float modeId = switch (player.getGameMode()) {
-                        case SURVIVAL -> 0;
-                        case CREATIVE -> 1;
-                        case ADVENTURE -> 2;
-                        case SPECTATOR -> 3;
-                    };
-                    craftPlayer.getHandle().connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, modeId));
-
-                    LevelUtil.displayCharLevel(player.getPlayer());
-                }
-            };
-            mainTask.runTaskLater(Hecate.getInstance(), 10);
-        }
+        selectCharacter(character, dontSave, false).thenAccept(selected -> {
+            if (selected) openClassSelectionIfNeeded();
+        }).exceptionally(error -> {
+            Hecate.log("Could not select character " + character.getCharacterID() + ": " + error);
+            return null;
+        });
     }
 
-    private void clearBlindnessAndTitle() {
-        if (player != null && player.isOnline()) {
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    Title clearTitle = Title.title(Component.empty(), Component.empty());
-                    player.showTitle(clearTitle);
-                }
-            }.runTask(Hecate.getInstance());
+    public CompletableFuture<Boolean> selectCharacter(HCharacter character, boolean previousCharacterSaved, boolean newCharacter) {
+        return selectCharacter(character, previousCharacterSaved, newCharacter, null);
+    }
+
+    CompletableFuture<Boolean> selectCharacter(HCharacter character, boolean previousCharacterSaved, boolean newCharacter,
+                                               @Nullable CompoundTag preloadedData) {
+        Player session = player;
+        if (session == null || !session.isOnline() || selectingCharacter || !characters.contains(character)) {
+            return CompletableFuture.completedFuture(false);
         }
+        Hecate plugin = Hecate.getInstance();
+        if (plugin.getArenaManager() != null && plugin.getArenaManager().isInMatch(playerId)) {
+            session.sendMessage(Component.translatable("hecate.arena.match.no_character_switch"));
+            return CompletableFuture.completedFuture(false);
+        }
+
+        if (selectedCharacter != null && selectedCharacter.isInCastMode()) {
+            session.sendMessage(Component.translatable("hecate.character.selection.combat_mode_error"));
+            return CompletableFuture.completedFuture(false);
+        }
+
+        selectingCharacter = true;
+        session.showTitle(Title.title(Component.empty(), Component.text("Loading character...", NamedTextColor.YELLOW),
+                Title.Times.times(Duration.ZERO, Duration.ofSeconds(999999), Duration.ZERO)));
+        HCharacter previous = selectedCharacter;
+        CompletableFuture<Void> saved = CompletableFuture.completedFuture(null);
+        if (previous != null && !previousCharacterSaved && !inCharacterLobby) {
+            previous.setGamemode(session.getGameMode().name());
+            saved = previous.saveToDatabase();
+        }
+        return saved.thenCompose(ignored -> character.loadCharacterPlayerData(preloadedData))
+                .handleAsync((ignored, error) -> {
+                    selectingCharacter = false;
+                    if (player != session || !session.isOnline()) return false;
+                    session.clearTitle();
+                    if (error != null) {
+                        Hecate.log("Could not load character " + character.getCharacterID() + " for " + playerId + ": " + error);
+                        session.sendMessage(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
+                        return false;
+                    }
+
+                    selectedCharacter = character;
+                    inCharacterLobby = character.getClassId() == null;
+                    setLastCharacter(character.getCharacterID());
+                    session.removePotionEffect(PotionEffectType.BLINDNESS);
+                    restoreGameMode(session, character);
+                    LevelUtil.displayCharLevel(session);
+                    databaseManager.savePlayerData(this);
+                    Bukkit.getPluginManager().callEvent(new PlayerSelectedCharacterEvent(this, character, newCharacter));
+                    return true;
+                }, task -> {
+                    if (Bukkit.isPrimaryThread()) task.run();
+                    else Bukkit.getScheduler().runTask(plugin, task);
+                });
+    }
+
+    public CompletableFuture<Void> createCharacter(HCharacter character) {
+        if (!pendingCreation.isDone()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Character creation is already in progress"));
+        }
+        pendingCreation = character.saveNewCharacter();
+        return pendingCreation;
+    }
+
+    public CompletableFuture<Void> getPendingCreation() {
+        return pendingCreation;
+    }
+
+    public boolean isInCharacterLobby() {
+        return inCharacterLobby;
+    }
+
+    public void setInCharacterLobby(boolean inCharacterLobby) {
+        this.inCharacterLobby = inCharacterLobby;
+    }
+
+    public void openClassSelectionIfNeeded() {
+        if (selectedCharacter == null || selectedCharacter.getClassId() != null || player == null || !player.isOnline()) return;
+        CharacterLobby lobby = Hecate.getInstance().getLobbyInUse();
+        if (lobby == null || !lobby.isUsable() || !player.teleport(lobby.getOrigin())) {
+            player.kick(Component.translatable("hecate.character.selection.no_lobby", "The character lobby is unavailable. Please try again later."));
+            return;
+        }
+        new ClassSelection(player, lobby);
+    }
+
+    public boolean isSelectingCharacter() {
+        return selectingCharacter;
+    }
+
+    private void restoreGameMode(Player session, HCharacter character) {
+        GameMode gameMode = GameMode.SURVIVAL;
+        String savedGameMode = character.getGamemode();
+        if (savedGameMode != null && !savedGameMode.isEmpty()) {
+            try {
+                gameMode = GameMode.valueOf(savedGameMode);
+            } catch (IllegalArgumentException e) {
+                MessageUtil.log("Invalid gamemode '" + savedGameMode + "' for character " + character.getCharacterID());
+            }
+        }
+        session.setGameMode(gameMode);
+        CraftPlayer craftPlayer = (CraftPlayer) session;
+        craftPlayer.getHandle().onUpdateAbilities();
+        float modeId = switch (session.getGameMode()) {
+            case SURVIVAL -> 0;
+            case CREATIVE -> 1;
+            case ADVENTURE -> 2;
+            case SPECTATOR -> 3;
+        };
+        craftPlayer.getHandle().connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, modeId));
+    }
+
+    @Nullable CompoundTag getLoginData() {
+        return loginData;
+    }
+
+    void setLoginData(@Nullable CompoundTag loginData) {
+        this.loginData = loginData;
     }
 
     public void setLastCharacter(@Nullable UUID lastCharacter) {

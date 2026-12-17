@@ -6,7 +6,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import de.erethon.hecate.Hecate;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
-import io.papermc.paper.event.connection.configuration.PlayerConnectionInitialConfigureEvent;
+import io.papermc.paper.connection.PlayerConfigurationConnection;
+import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
 import net.kyori.adventure.resource.ResourcePackStatus;
@@ -30,17 +31,22 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /** Serves immutable merged packs and accepts signed GitHub release notifications. */
 public final class ResourcePackServer implements AutoCloseable, Listener {
 
     private static final String PROMPT = "Erethon resource pack";
+    /** Long enough for a slow first download; after that the player joins and the pack loads in-game. */
+    private static final Duration PACK_TIMEOUT = Duration.ofMinutes(3);
     private final Hecate plugin;
     private final HttpServer server;
     private final ExecutorService httpWorkers;
@@ -48,6 +54,7 @@ public final class ResourcePackServer implements AutoCloseable, Listener {
     private final String publicBase;
     private final byte[] webhookSecret;
     private final Map<UUID, PackSession> sessions = new ConcurrentHashMap<>();
+    private volatile boolean closed;
 
     private static final class PackSession {
         private final UUID packId;
@@ -195,6 +202,11 @@ public final class ResourcePackServer implements AutoCloseable, Listener {
         Bukkit.getScheduler().runTask(plugin, () -> Bukkit.getOnlinePlayers().forEach(this::send));
     }
 
+    /** Merges the pack again after another plugin wrote to the folder of fragments. Players only reload it if it changed. */
+    public void fragmentsChanged() {
+        cache.fragmentsChanged();
+    }
+
     public boolean send(Player player) {
         ResourcePackCache.Pack pack = cache.current();
         if (pack == null) return false;
@@ -208,26 +220,51 @@ public final class ResourcePackServer implements AutoCloseable, Listener {
         return true;
     }
 
+    /**
+     * Keeps the player on the loading screen until the pack is applied, so nobody enters the world with
+     * missing textures or sees a reload after joining. Runs on its own virtual thread, so waiting is fine.
+     */
     @EventHandler
-    public void onConfigure(PlayerConnectionInitialConfigureEvent event) {
+    public void onConfigure(AsyncPlayerConnectionConfigureEvent event) {
         ResourcePackCache.Pack pack = cache.current();
         if (pack == null) return;
-        UUID playerId = event.getConnection().getProfile().getId();
+        PlayerConfigurationConnection connection = event.getConnection();
+        UUID playerId = connection.getProfile().getId();
         if (playerId == null) return;
         PackSession session = new PackSession(pack.id());
         sessions.put(playerId, session);
+        CountDownLatch answered = new CountDownLatch(1);
         ResourcePackInfo info = ResourcePackInfo.resourcePackInfo(pack.id(), packUri(pack), pack.hash());
         ResourcePackRequest request = ResourcePackRequest.resourcePackRequest()
                 .packs(info).replace(true).required(false).prompt(Component.text(PROMPT))
                 .callback((id, status, audience) -> {
-                    if (!pack.id().equals(id) || status.intermediate() || sessions.get(playerId) != session) return;
+                    if (!pack.id().equals(id) || status.intermediate()) return;
+                    answered.countDown();
+                    if (sessions.get(playerId) != session) return;
                     session.loaded = status == ResourcePackStatus.SUCCESSFULLY_LOADED;
+                    if (!session.loaded) {
+                        plugin.getLogger().warning("Resource pack " + status + " for " + connection.getProfile().getName());
+                    }
+                    // Only matters if the player joined before answering.
                     Bukkit.getScheduler().runTask(plugin, () -> {
                         Player player = Bukkit.getPlayer(playerId);
                         if (player != null && sessions.get(playerId) == session) updateLoaded(player, session.loaded);
                     });
                 }).build();
-        event.getConnection().getAudience().sendResourcePacks(request);
+        connection.getAudience().sendResourcePacks(request);
+        awaitAnswer(connection, answered);
+        if (!connection.isConnected()) sessions.remove(playerId, session);
+    }
+
+    private void awaitAnswer(PlayerConfigurationConnection connection, CountDownLatch answered) {
+        long deadline = System.nanoTime() + PACK_TIMEOUT.toNanos();
+        try {
+            while (connection.isConnected() && !closed && System.nanoTime() < deadline) {
+                if (answered.await(500, TimeUnit.MILLISECONDS)) return;
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @EventHandler
@@ -274,6 +311,7 @@ public final class ResourcePackServer implements AutoCloseable, Listener {
 
     @Override
     public void close() {
+        closed = true;
         cache.close();
         server.stop(0);
         httpWorkers.shutdownNow();

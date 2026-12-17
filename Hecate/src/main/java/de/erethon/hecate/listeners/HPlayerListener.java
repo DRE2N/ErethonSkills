@@ -1,5 +1,7 @@
 package de.erethon.hecate.listeners;
 
+import de.erethon.hecate.hint.Hint;
+import de.erethon.hecate.hint.Hints;
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.destroystokyo.paper.event.server.ServerTickStartEvent;
@@ -199,11 +201,7 @@ public class HPlayerListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        SpellData spell = hCharacter.getCastingManager().getSpellAtSlot(event.getNewSlot());
-        if (spell != null && event.getPlayer().canCast(spell)) {
-            spell.queue(event.getPlayer());
-            hCharacter.getCastingManager().updateCastingItemName(spell);
-        }
+        hCharacter.getCastingManager().castSlot(event.getNewSlot());
     }
 
     @EventHandler
@@ -251,6 +249,7 @@ public class HPlayerListener implements Listener {
 
                 Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> {
                     new BankInventory(bank, player, true);
+                    Hints.show(player, Hint.BANK);
                 });
             }).exceptionally(ex -> {
                 MessageUtil.sendMessage(player, "<red>Error loading bank: " + ex.getMessage());
@@ -299,8 +298,9 @@ public class HPlayerListener implements Listener {
     @EventHandler
     public void onDisconnect(PlayerQuitEvent event) {
         lastResistedHitSound.remove(event.getPlayer().getUniqueId());
-        if (cache.getCurrentCharacter(event.getPlayer()).isInCastMode()) {
-            cache.getCurrentCharacter(event.getPlayer()).switchCastMode(CombatModeReason.PLUGIN, false);
+        HCharacter character = cache.getCurrentCharacter(event.getPlayer());
+        if (character != null && character.isInCastMode()) {
+            character.switchCastMode(CombatModeReason.PLUGIN, false);
         }
         // Remove lingering spell effects
         for (SpellEffect effect : event.getPlayer().getEffects()) {

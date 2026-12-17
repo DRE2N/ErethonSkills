@@ -105,7 +105,7 @@ public class SwordstormBasicAttack extends SpellTrait implements Listener {
             caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.45f, 1.65f);
             if (SkillVfx.availableTo(caster)) {
                 SkillSignatureVfx.accent(caster.getLocation().add(0, 1.15, 0),
-                        BladeDance.class, "wake", 0.65f, 6, false);
+                        BladeDance.class, "wake", 0.65f, 6);
             } else {
                 caster.getWorld().spawnParticle(Particle.DUST, caster.getEyeLocation(), 4, 0.25, 0.25, 0.25, 0,
                         new Particle.DustOptions(Color.fromRGB(165, 70, 185), 0.9f));
@@ -121,7 +121,7 @@ public class SwordstormBasicAttack extends SpellTrait implements Listener {
                     event.getEntity().getLocation().add(0, 1, 0), 9, 0.3, 0.3, 0.3, 0.08);
             if (SkillVfx.availableTo(caster)) SkillSignatureVfx.accent(
                     event.getEntity().getLocation().add(0, 1.1, 0),
-                    BladeDance.class, "main", 1.0f, 8, false);
+                    BladeDance.class, "main", 1.0f, 8);
         } else {
             BossControl.apply(caster, (LivingEntity) event.getEntity(), 5);
         }

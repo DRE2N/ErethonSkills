@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.paladin.inquisitor;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
@@ -11,7 +12,6 @@ import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
@@ -24,7 +24,8 @@ import java.util.List;
 public class Condemn extends InquisitorBaseSpell {
 
     private final double range = data.getDouble("range", 5);
-    private final double halfAngleCosine = Math.cos(Math.toRadians(data.getDouble("coneAngle", 80) / 2));
+    private final double coneAngle = data.getDouble("coneAngle", 80);
+    private final double halfAngleCosine = Math.cos(Math.toRadians(coneAngle / 2));
     private final double baseHealing = data.getDouble("baseHealing", 12);
     private final double healingPowerCoefficient = data.getDouble("healingPowerCoefficient", 0.3);
     private final double healPerJudgement = data.getDouble("healPerJudgement", 2);
@@ -42,13 +43,12 @@ public class Condemn extends InquisitorBaseSpell {
         Vector direction = origin.getDirection().setY(0);
         if (direction.lengthSquared() < 0.01) direction.setZ(1);
         direction.normalize();
-        showSpearLane(origin, direction);
+        showSpearCone(origin, direction);
         Vector committedDirection = direction.clone();
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
             if (caster.isDead() || !caster.isValid() || caster.getWorld() != origin.getWorld()) return;
             int totalJudgement = strikeCone(origin, committedDirection);
             healRescue(totalJudgement);
-            SkillSignatureVfx.accent(origin, getClass(), "wake", (float) range, 18, true);
         }, 6L);
         return true;
     }
@@ -74,7 +74,7 @@ public class Condemn extends InquisitorBaseSpell {
             }
             BossControl.apply(caster, target, marks > 0 ? 40 : 15);
             SkillSignatureVfx.accent(target.getLocation().add(0, 1, 0), getClass(),
-                    marks > 0 ? "main" : "wake", 2.2f, 14, false);
+                    marks > 0 ? "main" : "wake", 2.2f, 14);
             hits++;
             if (hits >= 5) break;
         }
@@ -99,21 +99,11 @@ public class Condemn extends InquisitorBaseSpell {
         target.heal(HealingContext.isPlayerCombat(caster, target)
                 ? capped * playerCombatMultiplier : capped);
         SkillSignatureVfx.accent(target.getLocation().add(0, 1.2, 0), getClass(),
-                "lead", 1.7f, 15, false);
+                "lead", 1.7f, 15);
     }
 
-    private void showSpearLane(Location origin, Vector direction) {
-        Vector side = new Vector(-direction.getZ(), 0, direction.getX());
-        for (int step = 1; step <= 5; step++) {
-            double distance = step * range / 5;
-            double width = 0.4 + distance * 0.5;
-            for (int edge : new int[]{-1, 1}) {
-                Location point = origin.clone().add(direction.clone().multiply(distance))
-                        .add(side.clone().multiply(width * edge)).add(0, 0.15, 0);
-                caster.getWorld().spawnParticle(Particle.DUST, point, 2, 0.08, 0.02, 0.08, 0,
-                        new Particle.DustOptions(org.bukkit.Color.fromRGB(205, 54, 75), 1.0f));
-            }
-        }
+    private void showSpearCone(Location origin, Vector direction) {
+        telegraphCone(origin, range, coneAngle, direction).volume(TelegraphVolume.WAVE).charge(6).show();
         caster.getWorld().playSound(origin, Sound.ITEM_TRIDENT_THROW, 0.8f, 0.7f);
     }
 }

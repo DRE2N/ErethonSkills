@@ -167,7 +167,7 @@ public class BladeChains extends BladeweaverBaseSpell {
         Location origin = caster.getEyeLocation();
         bladeFlash(origin.clone().add(direction.clone().multiply(1.5)), "", 2.0f, 14);
         SkillSignatureVfx.accent(origin.clone().add(direction.clone().multiply(chainRange * 0.5)),
-                getClass(), "lead", 2.5f, 12, false);
+                getClass(), "lead", 2.5f, 12);
 
         caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_CHAIN_PLACE, 1.0f, 0.7f);
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 0.8f, 0.8f);
@@ -198,7 +198,7 @@ public class BladeChains extends BladeweaverBaseSpell {
             Vector delta = center.toVector().subtract(from.toVector());
             for (int i = 1; i <= 2; i++) {
                 SkillSignatureVfx.accent(from.clone().add(delta.clone().multiply(i / 3.0)),
-                        getClass(), "wake", 1.3f, 14, false);
+                        getClass(), "wake", 1.3f, 14);
             }
         }
     }

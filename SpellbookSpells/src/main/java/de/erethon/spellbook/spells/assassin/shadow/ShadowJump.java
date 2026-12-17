@@ -55,7 +55,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener {
         caster.setVelocity(dash);
         caster.getWorld().playSound(start, Sound.ENTITY_PHANTOM_FLAP, 0.8f, 1.4f);
         SkillSignatureVfx.accent(start.clone().add(0, 0.9, 0), getClass(),
-                "wake", 2.2f, 15, false);
+                "wake", 2.2f, 15);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         triggerTraits(0);
         return true;
@@ -66,7 +66,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener {
         super.onTick();
         if (currentTicks > dashTicks) return;
         if (currentTicks % 3 == 0) SkillSignatureVfx.accent(
-                caster.getLocation().add(0, 0.7, 0), getClass(), "wake", 1.3f, 10, false);
+                caster.getLocation().add(0, 0.7, 0), getClass(), "wake", 1.3f, 10);
         if (bufferUntil > 0 || caster.getLocation().distanceSquared(start) < 2.25) return;
         for (LivingEntity entity : caster.getLocation().getNearbyLivingEntities(1.5)) {
             if (entity != caster && Spellbook.canAttack(caster, entity)
@@ -75,7 +75,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener {
                 caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME,
                         0.65f, 1.25f);
                 SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0), getClass(),
-                        "main", 2.0f, 14, false);
+                        "main", 2.0f, 14);
                 triggerTraits(1);
                 break;
             }

@@ -6,8 +6,8 @@ import net.kyori.adventure.text.format.TextColor;
 final class DisciplineText {
     static final TextColor LIGHT = TextColor.color(0xF0F3EF);
     static final TextColor GOLD = TextColor.color(0xE4C58D);
-    static final TextColor MUTED = TextColor.color(0xC4CECB);
-    static final TextColor LOCKED = TextColor.color(0xB3BCBA);
+    static final TextColor MUTED = TextColor.color(0xD6DDDA);
+    static final TextColor LOCKED = TextColor.color(0xC9D0CE);
 
     private DisciplineText() { }
 

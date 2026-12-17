@@ -3,8 +3,6 @@ package de.erethon.hecate.commands;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.bedrock.command.ECommand;
 import de.erethon.hecate.Hecate;
-import de.erethon.hecate.data.HCharacter;
-import de.erethon.hecate.ui.TraitMenu;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import org.bukkit.Bukkit;
@@ -30,7 +28,6 @@ public class TraitCommand extends ECommand {
     @Override
     public void onExecute(String[] args, CommandSender commandSender) {
         Player player = (Player) commandSender;
-        HCharacter hCharacter = Hecate.getInstance().getDatabaseManager().getCurrentCharacter(player);
         if (args[1].equalsIgnoreCase("list")) {
             MessageUtil.sendMessage(player, "<green>Traits:");
             for (SpellTrait trait : player.getActiveTraits()) {
@@ -39,7 +36,7 @@ public class TraitCommand extends ECommand {
             return;
         }
         if (args[1].equalsIgnoreCase("menu")) {
-            TraitMenu menu = new TraitMenu(hCharacter);
+            Hecate.getInstance().getTraitDialog().open(player);
             return;
         }
         if (args.length < 3) {
@@ -57,7 +54,7 @@ public class TraitCommand extends ECommand {
             return;
         }
         if (args[1].equalsIgnoreCase("remove")) {
-            if (player.hasTrait(traitData)) {
+            if (!player.hasTrait(traitData)) {
                 MessageUtil.sendMessage(player, "<red>You don't have this trait.");
                 return;
             }
@@ -90,7 +87,7 @@ public class TraitCommand extends ECommand {
         if (args.length == 3 && args[1].equalsIgnoreCase("remove")) {
             List<String> completes = new ArrayList<>();
             for (SpellTrait trait : ((Player) sender).getActiveTraits()) {
-                if (trait.getData().getId().startsWith(args[2].toLowerCase())) {
+                if (trait.getData().getId().toLowerCase().startsWith(args[2].toLowerCase())) {
                     completes.add(trait.getData().getId());
                 }
             }

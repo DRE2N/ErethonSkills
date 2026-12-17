@@ -4,11 +4,13 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.assassin.cutthroat.DrawingBlades;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -31,7 +33,9 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     // Spins around the caster, dealing damage to all nearby enemies.
     // If an enemy is affected by bleeding, they take bonus damage and spread the effect to nearby enemies.
 
-    private final double radius = data.getDouble("radius", 3);
+    private final DrawingBlades drawing = DisciplineTrait.find(caster, DrawingBlades.class);
+    private final double radius = drawing == null ? data.getDouble("radius", 3) : drawing.radius();
+    private final int charge = drawing == null ? 10 : drawing.charge();
     private final double bonusDamageMultiplier = data.getDouble("bonusDamageMultiplier", 1.8);
     private final double playerWoundMultiplier = data.getDouble("playerWoundMultiplier", 1.25);
     private final int maxWoundSpread = data.getInt("maxWoundSpread", 3);
@@ -60,18 +64,14 @@ public class WhirlingBlades extends CutthroatBaseSpell {
             public void run() {
                 executeWhirlingBlades();
             }
-        }.runTaskLater(Spellbook.getInstance().getImplementer(), 10L);
+        }.runTaskLater(Spellbook.getInstance().getImplementer(), charge);
 
         return true;
     }
 
     private void playWhirlWindup() {
         Location center = caster.getLocation();
-        TerrainRing boundary = new TerrainRing(center, radius,
-                "terrain_band_cutthroat", 40, 0.38f);
-        org.bukkit.Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),
-                boundary::close, 12L);
-        SkillSignatureVfx.accent(center, getClass(), "lead", (float) (radius * 2), 12, true);
+        telegraphCircle(center, radius).charge(charge).follow(caster).show();
         caster.getWorld().playSound(center, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 0.6f);
     }
     private void executeWhirlingBlades() {
@@ -80,6 +80,8 @@ public class WhirlingBlades extends CutthroatBaseSpell {
         int bleedingDuration = (int) Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, bleedingMinDuration, bleedingMaxDuration, "bleedingDuration");
 
         createSpinningSwordAnimation();
+        // The warning is bound to the spot of the hit, the blades stay with the caster.
+        telegraphCircle(center, radius).volume(TelegraphVolume.BLADES).lasting(whirlDuration).follow(caster).show();
 
         List<Entity> nearbyEntities = caster.getNearbyEntities(radius, radius, radius);
         Set<LivingEntity> woundedAtStart = new HashSet<>();
@@ -108,14 +110,16 @@ public class WhirlingBlades extends CutthroatBaseSpell {
                     playSlashEffect(t.getLocation(), isBleeding);
                     if (isBleeding) {
                         t.removeEffect(bleedEffectIdentifier);
-                        spreadRemaining -= spreadBleedingEffect(t, bleedingDuration, spreadRemaining);
+                        if (drawing == null) {
+                            spreadRemaining -= spreadBleedingEffect(t, bleedingDuration, spreadRemaining);
+                        }
                     }
+                    if (drawing != null) drawing.draw(t);
                 }
             }
         }
 
         createWhirlwindAoE(center);
-        playWhirlVisualEffect(center);
         playWhirlSoundEffect(center);
         triggerTraits(affectedTargets);
     }
@@ -145,15 +149,16 @@ public class WhirlingBlades extends CutthroatBaseSpell {
 
     private void playBleedingSpreadEffect(Location location) {
         SkillSignatureVfx.accent(location.clone().add(0, 1, 0), getClass(),
-                "wake", 1.4f, 13, false);
+                "wake", 1.4f, 13);
     }
 
     private void playSlashEffect(Location location, boolean isBleeding) {
         SkillSignatureVfx.accent(location.clone().add(0, 1, 0), getClass(),
-                isBleeding ? "main" : "wake", 2.1f, 15, false);
+                isBleeding ? "main" : "wake", 2.1f, 15);
     }
     private void createWhirlwindAoE(Location center) {
         createCircularAoE(center, radius, 1.0, whirlDuration)
+                .setTelegraphEnabled(false)
                 .onTick(aoe -> {
                     if (currentTicks % 5 == 0) {
 
@@ -164,9 +169,6 @@ public class WhirlingBlades extends CutthroatBaseSpell {
                 });
     }
 
-    private void playWhirlVisualEffect(Location center) {
-        SkillSignatureVfx.accent(center, getClass(), "main", (float) (radius * 2), 24, true);
-    }
     private void playWhirlSoundEffect(Location location) {
         location.getWorld().playSound(location, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.5f, 0.8f);
         location.getWorld().playSound(location, Sound.ITEM_TRIDENT_RETURN, 1.0f, 1.5f);
@@ -175,7 +177,7 @@ public class WhirlingBlades extends CutthroatBaseSpell {
 
     private void createSpinningSwordAnimation() {
         SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0), getClass(),
-                "wake", (float) (radius * 1.6), whirlDuration, false);
+                "wake", (float) (radius * 1.6), whirlDuration);
     }
     @Override
     protected void addSpellPlaceholders() {

@@ -2,13 +2,14 @@ package de.erethon.spellbook.spells.warrior.bladeweaver;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -38,7 +39,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
 
     private final Set<LivingEntity> hitThisTick = new HashSet<>();
     private int demonWhirlTimer = 0;
-    private TerrainRing terrainRing;
+    private Telegraph area;
 
     public BladeWhirl(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -52,10 +53,9 @@ public class BladeWhirl extends BladeweaverBaseSpell {
             keepAliveTicks = demonFormDuration;
         }
 
-        if (SkillVfx.availableTo(caster)) {
-            terrainRing = new TerrainRing(caster.getLocation(), whirlRadius,
-                    "terrain_band_bladeweaver");
-        }
+        area = telegraphCircle(caster.getLocation(), whirlRadius).volume(TelegraphVolume.BLADES).follow(caster);
+        if (isInDemonForm()) area.lasting(demonFormDuration).timer().show();
+        else area.strike(20).show();
         playWhirlEffect();
         playWhirlSound();
 
@@ -77,9 +77,8 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     @Override
     protected void onTick() {
         super.onTick();
-        updateFloorRing();
         if (currentTicks % 10 == 0) SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0),
-                getClass(), "main", 3.0f, 14, false);
+                getClass(), "main", 3.0f, 14);
         if (isInDemonForm() && demonWhirlTimer > 0) {
             demonWhirlTimer--;
             if (demonWhirlTimer % demonFormTickInterval == 0) {
@@ -89,15 +88,6 @@ public class BladeWhirl extends BladeweaverBaseSpell {
             spawnDemonWhirlParticles();
         }
 
-    }
-
-    private void updateFloorRing() {
-        if (terrainRing != null) {
-            if (currentTicks % 2 == 0) {
-                Location center = caster.getLocation();
-                terrainRing.move(center);
-            }
-        }
     }
 
     private void playWhirlEffect() {
@@ -183,10 +173,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
 
     @Override
     protected void cleanup() {
-        if (terrainRing != null) {
-            terrainRing.close();
-            terrainRing = null;
-        }
+        if (area != null) area.close();
         super.cleanup();
     }
 }

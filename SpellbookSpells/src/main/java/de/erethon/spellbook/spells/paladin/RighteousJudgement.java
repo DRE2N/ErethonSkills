@@ -4,11 +4,9 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
-import de.slikey.effectlib.effect.CircleEffect;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 
@@ -35,14 +33,7 @@ public class RighteousJudgement extends PaladinBaseSpell {
         target.addEffect(caster, weakness, (int) (baseDuration + Spellbook.getScaledValue(data, caster, Attribute.ADVANTAGE_MAGICAL)), stacks);
         target.playSound(Sound.sound(org.bukkit.Sound.ENTITY_WITHER_SPAWN, Sound.Source.RECORD, 1, 1));
         caster.playSound(Sound.sound(org.bukkit.Sound.ENTITY_WITHER_SPAWN, Sound.Source.RECORD, 0.8f, 1));
-        CircleEffect circle = new CircleEffect(Spellbook.getInstance().getEffectManager());
-        circle.particle = Particle.REVERSE_PORTAL;
-        circle.radius = 1.5f;
-        circle.particleCount = 16;
-        circle.duration = 40 * 50;
-        circle.iterations = -1;
-        circle.setEntity(target);
-        circle.start();
+        telegraphCircle(target.getLocation(), 1.5).aura().follow(target).lasting(40).show();
         return super.onCast();
     }
 

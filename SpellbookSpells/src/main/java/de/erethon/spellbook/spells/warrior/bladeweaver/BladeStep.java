@@ -2,10 +2,10 @@ package de.erethon.spellbook.spells.warrior.bladeweaver;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -46,7 +46,7 @@ public class BladeStep extends BladeweaverBaseSpell {
     private Vector dashDirection;
     private int dashTicksRemaining = 0;
 
-    private TerrainRing afterimageRing;
+    private Telegraph afterimageArea;
 
     public BladeStep(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -141,12 +141,7 @@ public class BladeStep extends BladeweaverBaseSpell {
 
     private void createAfterimageAnimation() {
         Location center = afterimageLocation.clone().add(0, 1, 0);
-        if (SkillVfx.availableTo(caster)) {
-            afterimageRing = new TerrainRing(afterimageLocation, afterimageDamageRadius,
-                    "terrain_band_bladeweaver");
-            bladeGroundFlash(afterimageLocation.clone().add(0, 0.06, 0),
-                    "", 2.7f, afterimageDelay);
-        }
+        afterimageArea = telegraphCircle(afterimageLocation, afterimageDamageRadius).volume(TelegraphVolume.SLASH).charge(afterimageDelay).show();
 
         Particle.DustOptions demonDust = new Particle.DustOptions(BLADEWEAVER_DEMON, 1.5f);
         for (double y = 0; y < 2; y += 0.2) {
@@ -169,11 +164,6 @@ public class BladeStep extends BladeweaverBaseSpell {
 
     private void triggerAfterimageExplosion() {
         if (afterimageLocation == null) return;
-
-        if (afterimageRing != null) {
-            afterimageRing.close();
-            afterimageRing = null;
-        }
 
         Location center = afterimageLocation.clone().add(0, 1, 0);
         bladeFlash(center, "", 3.8f, 14);
@@ -212,10 +202,7 @@ public class BladeStep extends BladeweaverBaseSpell {
 
     @Override
     protected void cleanup() {
-        if (afterimageRing != null) {
-            afterimageRing.close();
-            afterimageRing = null;
-        }
+        if (afterimageArea != null) afterimageArea.close();
         removeInvincibility();
         dashing = false;
         super.cleanup();

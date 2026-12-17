@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin;
 
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.spells.AoEBaseSpell;
@@ -29,6 +30,12 @@ public class AssassinBaseTrap extends AoEBaseSpell {
         }
         trapTrackingTrait.addTrap(this);
         return super.onCast();
+    }
+
+    /** Enemies have to find out the hard way. */
+    @Override
+    protected Telegraph createTelegraph() {
+        return super.createTelegraph().alliesOnly();
     }
 
     @Override

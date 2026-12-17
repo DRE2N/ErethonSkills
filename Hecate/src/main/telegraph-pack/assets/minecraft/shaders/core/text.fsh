@@ -1,0 +1,140 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#include <minecraft:fog.glsl>
+#endif
+
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:oit.glsl>
+
+uniform sampler2D Sampler0;
+
+#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+layout(location = 0) in float sphericalVertexDistance;
+layout(location = 1) in float cylindricalVertexDistance;
+#endif
+
+layout(location = 2) in vec4 vertexColor;
+layout(location = 3) in vec2 texCoord0;
+
+#if defined(IS_SEE_THROUGH) && !defined(IS_GRAYSCALE) && !defined(IS_GUI)
+#define SHADER_DATA
+#endif
+#ifdef SHADER_DATA
+layout(location = 4) flat in vec4 shaderData;
+layout(location = 5) flat in vec4 shaderDataRow0;
+layout(location = 6) flat in vec4 shaderDataRow1;
+layout(location = 7) flat in vec4 shaderDataRow2;
+layout(location = 8) flat in vec4 shaderDataRow3;
+layout(location = 9) in float shaderDataPixel;
+#endif
+// Combat HUD glyphs in the action bar, see hecate:combat_hud.glsl.
+#ifdef IS_GUI
+#include <minecraft:globals.glsl>
+layout(location = 4) flat in vec4 hudData;
+layout(location = 5) in vec2 hudLocal;
+#include <hecate:combat_hud.glsl>
+
+// Font textures use nearest filtering. TrueType fonts are rasterised larger than
+// they are drawn, so plain sampling drops whole texel rows and strokes look
+// broken. When a glyph is scaled down, average the texels under the pixel instead.
+vec4 guiGlyph(vec2 uv, vec2 footprint) {
+    if (max(footprint.x, footprint.y) <= 1.01) {
+        return texture(Sampler0, uv);
+    }
+    vec2 texel = uv * vec2(textureSize(Sampler0, 0));
+    vec4 sum = vec4(0.0);
+    for (int y = 0; y < 4; y++) {
+        for (int x = 0; x < 4; x++) {
+            vec2 offset = ((vec2(x, y) + 0.5) / 4.0 - 0.5) * footprint;
+            sum += texelFetch(Sampler0, ivec2(floor(texel + offset)), 0);
+        }
+    }
+    return sum / 16.0;
+}
+#endif
+
+#ifndef OIT_ALPHA_ONLY
+layout(location = 0) out vec4 fragColor;
+#endif
+
+vec4 calculateFinalColor(vec4 color) {
+    #ifdef OIT_ACCUMULATE
+    color = sampleColorForAccumulation(color);
+    #endif
+
+    #if !defined(IS_SEE_THROUGH) && !defined(IS_GUI)
+
+    #ifdef OIT_ACCUMULATE
+    vec4 fogColor = vec4(FogColor.rgb * color.a, FogColor.a);
+    #else
+    vec4 fogColor = FogColor;
+    #endif
+
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, fogColor);
+    #endif
+
+    return color;
+}
+
+void main() {
+    #ifdef IS_GUI
+    // Derivatives before any branch.
+    vec2 texelUv = texCoord0 * vec2(textureSize(Sampler0, 0));
+    vec2 footprint = abs(dFdx(texelUv)) + abs(dFdy(texelUv));
+    #endif
+
+    #if defined(SHADER_DATA) && !defined(OIT_ALPHA_ONLY)
+    bool riderMark = shaderData.a > 2.5 && shaderDataPixel >= 4.0;
+    if (shaderData.a > 1.5 && !riderMark) {
+        // Each float takes two pixels: the upper 24 bits, then the lower 8.
+        int index = clamp(int(floor(shaderDataPixel)), 0, 31);
+        int element = index / 2;
+        vec4 row = element < 4 ? shaderDataRow0 : element < 8 ? shaderDataRow1 : element < 12 ? shaderDataRow2 : shaderDataRow3;
+        uint bits = floatBitsToUint(row[element % 4]);
+        uint part = index % 2 == 0 ? bits >> 8 : bits & 255u;
+        fragColor = vec4(float((part >> 16) & 255u), float((part >> 8) & 255u), float(part & 255u), 255.0) / 255.0;
+        return;
+    }
+    if (shaderData.a > 0.5) {
+        fragColor = vec4(shaderData.rgb, 1.0);
+        return;
+    }
+    #endif
+
+    #if defined(IS_GUI) && !defined(OIT_ALPHA_ONLY)
+    if (hudData.a > 0.5) {
+        vec4 hud = hudFragment(hudData, hudLocal, texCoord0);
+        hud.a *= vertexColor.a;
+        if (hud.a < 0.02) {
+            discard;
+        }
+        fragColor = hud;
+        return;
+    }
+    #endif
+
+    #ifdef IS_GUI
+    vec4 texColor = guiGlyph(texCoord0, footprint);
+    float cutoff = max(footprint.x, footprint.y) > 1.01 ? 0.02 : 0.1;
+    #else
+    vec4 texColor = texture(Sampler0, texCoord0);
+    float cutoff = 0.1;
+    #endif
+    #ifdef IS_GRAYSCALE
+    texColor = texColor.rrrr;
+    #endif
+
+    vec4 color = texColor * vertexColor * ColorModulator;
+
+    if (color.a < cutoff) {
+        discard;
+    }
+
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    #else
+    fragColor = calculateFinalColor(color);
+    #endif
+}

@@ -2,11 +2,12 @@ package de.erethon.spellbook.spells.assassin.shadow;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -34,7 +35,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener {
     private final double splashMultiplier = data.getDouble("splashMultiplier", 0.5);
     private boolean armed;
     private boolean detonated;
-    private TerrainRing terrainRing;
+    private Telegraph seal;
 
     public SealOfDeath(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -59,9 +60,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener {
         target.getTags().add("sealofdeath.active");
         armed = false;
         detonated = false;
-        terrainRing = new TerrainRing(target.getLocation(), 2.2,
-                "terrain_band_shadow", 36, 0.34f);
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "lead", 4.0f, 20, true);
+        seal = telegraphCircle(target.getLocation(), 2.2).follow(target).lasting(keepAliveTicks).timer().show();
         target.getWorld().playSound(target.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 0.6f);
         target.getWorld().spawnParticle(Particle.SMOKE, target.getEyeLocation(),
                 12, 0.4, 0.5, 0.4, 0.03);
@@ -80,12 +79,9 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener {
         if (!armed && currentTicks >= armTicks) {
             armed = true;
             SkillSignatureVfx.accent(target.getLocation().add(0, 1.1, 0), getClass(),
-                    "main", 2.5f, 15, false);
+                    "main", 2.5f, 15);
             target.getWorld().playSound(target.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_CHARGE,
                     1.0f, 1.35f);
-        }
-        if (currentTicks % 5 == 0) {
-            terrainRing.move(target.getLocation());
         }
     }
 
@@ -112,8 +108,8 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener {
         BossControl.apply(caster, target, 30);
         Location center = target.getLocation().add(0, 1, 0);
         center.getWorld().playSound(center, Sound.ENTITY_WITHER_BREAK_BLOCK, 1.0f, 1.25f);
-        SkillSignatureVfx.accent(center, getClass(), "main", 5.0f, 25, false);
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "wake", 6.0f, 25, true);
+        SkillSignatureVfx.accent(center, getClass(), "main", 5.0f, 25);
+        telegraphCircle(target.getLocation(), 3).volume(TelegraphVolume.WAVE).strike(14).show();
         int splashed = 0;
         for (LivingEntity other : center.getNearbyLivingEntities(3)) {
             if (other == caster || other == target || other instanceof Player
@@ -127,7 +123,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        if (terrainRing != null) terrainRing.close();
+        if (seal != null) seal.close();
         HandlerList.unregisterAll(this);
         if (target != null) target.getTags().remove("sealofdeath.active");
         super.cleanup();

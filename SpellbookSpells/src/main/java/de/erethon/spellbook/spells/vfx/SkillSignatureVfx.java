@@ -5,13 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.erethon.spellbook.Spellbook;
-import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
@@ -26,8 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Data-driven, per-skill display effects. The same JSON feeds Hecate's
- * painterly pack generator; casts cannot silently request a different asset.
+ * Data-driven, per-skill display effects in the air. Anything on the ground is a
+ * {@link de.erethon.spellbook.aoe.telegraph.Telegraph}. A skill without a motion has no
+ * cast scene, only art for {@link #accent}.
  */
 public final class SkillSignatureVfx {
 
@@ -46,13 +44,13 @@ public final class SkillSignatureVfx {
 
     /** Reuses the skill's painted art for a delayed impact or a gameplay cue. */
     public static void accent(Location location, Class<?> spellClass, String layer,
-                              float scale, int ticks, boolean ground) {
-        accent(location, spellClass, layer, scale, ticks, ground, null);
+                              float scale, int ticks) {
+        accent(location, spellClass, layer, scale, ticks, null);
     }
 
     /** A moving afterimage can carry its direction without changing stationary impact art. */
     public static void accent(Location location, Class<?> spellClass, String layer,
-                              float scale, int ticks, boolean ground, Vector direction) {
+                              float scale, int ticks, Vector direction) {
         String name = spellClass.getName();
         if (!name.startsWith(PREFIX) || location.getWorld() == null) return;
         Signature signature = SIGNATURES.get(name.substring(PREFIX.length()));
@@ -63,12 +61,9 @@ public final class SkillSignatureVfx {
             case "wake" -> "_wake";
             default -> throw new IllegalArgumentException("Unknown signature layer " + layer);
         };
-        Location point = ground ? settle(location.clone()) : location.clone();
-        ItemDisplay display = ground
-                ? SkillVfx.groundPlane(point, signature.effectId() + suffix + "_f0", 0.01f)
-                : direction == null
-                        ? SkillVfx.billboard(point, signature.effectId() + suffix + "_f0", 0.01f)
-                        : SkillVfx.projectile(point, direction, signature.effectId() + suffix + "_f0", 0.01f);
+        ItemDisplay display = direction == null
+                ? SkillVfx.billboard(location, signature.effectId() + suffix + "_f0", 0.01f)
+                : SkillVfx.projectile(location, direction, signature.effectId() + suffix + "_f0", 0.01f);
         int lifetime = Math.max(2, ticks);
         new BukkitRunnable() {
             private int age;
@@ -84,8 +79,8 @@ public final class SkillSignatureVfx {
                 display.setItemStack(SkillVfx.item(signature.effectId() + suffix + "_f" + frame));
                 float progress = age / (float) lifetime;
                 float size = scale * (0.65f + 0.55f * progress);
-                Quaternionf rotation = ground ? new Quaternionf().rotateX((float) Math.PI / 2f)
-                        : direction == null ? new Quaternionf() : SkillVfx.projectileRotation(direction);
+                Quaternionf rotation = direction == null
+                        ? new Quaternionf() : SkillVfx.projectileRotation(direction);
                 display.setTransformation(new Transformation(new Vector3f(), rotation,
                         new Vector3f(size), new Quaternionf()));
                 age++;
@@ -98,22 +93,21 @@ public final class SkillSignatureVfx {
         String className = spellClass.getName();
         if (!className.startsWith(PREFIX)) return;
         Signature signature = SIGNATURES.get(className.substring(PREFIX.length()));
-        if (signature == null) return;
+        if (signature == null || signature.profile() == null) return;
         Profile profile = signature.profile();
         Vector forward = caster.getLocation().getDirection().setY(0);
         if (forward.lengthSquared() < 0.0001) forward = new Vector(0, 0, 1);
         forward.normalize();
         Vector right = new Vector(-forward.getZ(), 0, forward.getX());
         Location origin = anchor(caster, target, forward, profile.anchor());
-        if (profile.ground()) origin = settle(origin);
         Location initial = position(origin, right, forward, profile.frames().getFirst());
-        ItemDisplay display = sceneLayer(initial, signature.effectId(), 0.05f, profile, forward);
-        ItemDisplay lead = sceneLayer(initial, signature.effectId() + "_lead", 0.01f, profile, forward);
-        ItemDisplay wake = sceneLayer(initial, signature.effectId() + "_wake", 0.01f, profile, forward);
+        ItemDisplay display = sceneLayer(initial, signature.effectId() + "_f0", 0.05f, profile, forward);
+        ItemDisplay lead = sceneLayer(initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward);
+        ItemDisplay wake = sceneLayer(initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward);
         List<ItemDisplay> fragments = new ArrayList<>(signature.assemble() ? 4 : 0);
         if (signature.assemble()) {
             for (int quadrant = 0; quadrant < 4; quadrant++) {
-                String asset = signature.effectId() + "_q" + quadrant;
+                String asset = signature.effectId() + "_q" + quadrant + "_f0";
                 fragments.add(sceneLayer(initial, asset, 0.05f, profile, forward));
             }
         }
@@ -184,8 +178,7 @@ public final class SkillSignatureVfx {
                     double side = (quadrant % 2 == 0 ? -offset : offset);
                     double other = (quadrant < 2 ? -offset : offset);
                     Location fragmentPosition = next.clone().add(castRight.clone().multiply(side));
-                    if (profile.ground()) fragmentPosition.add(castForward.clone().multiply(other));
-                    else fragmentPosition.add(0, other, 0);
+                    fragmentPosition.add(0, other, 0);
                     fragment.teleport(fragmentPosition);
                     float fragmentSize = Math.max(0.01f, signature.scale() * frame.size());
                     fragment.setTransformation(new Transformation(new Vector3f(), rotation,
@@ -198,14 +191,11 @@ public final class SkillSignatureVfx {
 
     private static ItemDisplay sceneLayer(Location location, String asset, float scale,
                                           Profile profile, Vector forward) {
-        if (profile.ground()) return SkillVfx.groundPlane(location, asset, scale);
         if (profile.directional()) return SkillVfx.projectile(location, forward, asset, scale);
         return SkillVfx.billboard(location, asset, scale);
     }
 
     private static Quaternionf sceneRotation(Profile profile, Vector forward, float roll) {
-        if (profile.ground()) return new Quaternionf().rotateX((float) Math.PI / 2f)
-                .rotateZ((float) Math.toRadians(roll));
         if (profile.directional()) return SkillVfx.projectileRotation(forward)
                 .rotateX((float) Math.toRadians(roll));
         return new Quaternionf().rotateZ((float) Math.toRadians(roll));
@@ -235,16 +225,6 @@ public final class SkillSignatureVfx {
         return anchor.clone().add(right.clone().multiply(frame.side()))
                 .add(forward.clone().multiply(frame.forward()))
                 .add(0, frame.up(), 0);
-    }
-
-    private static Location settle(Location location) {
-        RayTraceResult hit = location.getWorld().rayTraceBlocks(location.clone().add(0, 1.8, 0),
-                new Vector(0, -1, 0), 5.5, FluidCollisionMode.NEVER, true);
-        if (hit != null && hit.getHitBlockFace() == BlockFace.UP
-                && Math.abs(hit.getHitPosition().getY() - location.getY()) <= 2.2) {
-            location.setY(hit.getHitPosition().getY());
-        }
-        return location;
     }
 
     private static Frame interpolate(List<Frame> frames, int age) {
@@ -284,26 +264,27 @@ public final class SkillSignatureVfx {
                             values.get(4).getAsFloat(), values.get(5).getAsFloat()));
                 }
                 if (frames.size() < 2) throw new IllegalStateException("Too few frames: " + entry.getKey());
-                boolean ground = definition.has("ground") && definition.get("ground").getAsBoolean();
                 boolean directional = definition.has("directional") && definition.get("directional").getAsBoolean();
-                if (ground && directional) throw new IllegalStateException("Ground VFX cannot be directional: " + entry.getKey());
                 profiles.put(entry.getKey(), new Profile(definition.get("anchor").getAsString(),
-                        ground, directional,
+                        directional,
                         definition.has("assemble") && definition.get("assemble").getAsBoolean(),
                         List.copyOf(frames)));
             }
             Map<String, Signature> signatures = new HashMap<>();
             for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("skills").entrySet()) {
                 JsonObject definition = entry.getValue().getAsJsonObject();
+                String effectId = "sig_" + entry.getKey().toLowerCase().replace('.', '_');
+                if (!definition.has("motion")) {
+                    signatures.put(entry.getKey(), new Signature(effectId, 0f, null, false));
+                    continue;
+                }
                 Profile profile = profiles.get(definition.get("motion").getAsString());
                 if (profile == null) throw new IllegalStateException("Missing VFX motion: " + entry.getKey());
-                String effectId = "sig_" + entry.getKey().toLowerCase().replace('.', '_');
                 boolean assemble = definition.has("assemble")
                         ? definition.get("assemble").getAsBoolean() : profile.assemble();
                 signatures.put(entry.getKey(), new Signature(effectId,
                         definition.get("scale").getAsFloat() * SCENE_SCALE, profile, assemble));
             }
-            if (signatures.size() != 54) throw new IllegalStateException("Expected 54 skill signatures");
             return Map.copyOf(signatures);
         } catch (Exception exception) {
             throw new IllegalStateException("Invalid skill VFX signatures", exception);
@@ -313,7 +294,7 @@ public final class SkillSignatureVfx {
     private record Frame(int tick, float size, float side, float up, float forward, float roll) {
     }
 
-    private record Profile(String anchor, boolean ground, boolean directional,
+    private record Profile(String anchor, boolean directional,
                            boolean assemble, List<Frame> frames) {
     }
 

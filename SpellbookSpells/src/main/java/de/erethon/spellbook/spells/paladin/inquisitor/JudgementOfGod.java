@@ -2,11 +2,12 @@ package de.erethon.spellbook.spells.paladin.inquisitor;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -26,7 +27,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
     private final int warmupTicks = data.getInt("warmupTicks", 20);
     private Location center;
     private boolean resolved;
-    private TerrainRing boundary;
+    private Telegraph area;
 
     public JudgementOfGod(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -43,10 +44,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        boundary = new TerrainRing(center, radius,
-                "terrain_band_inquisitor", 44, 0.45f);
-        SkillSignatureVfx.accent(center, getClass(), "lead", (float) (radius * 1.8),
-                warmupTicks, true);
+        area = telegraphCircle(center, radius).volume(TelegraphVolume.PILLAR).charge(warmupTicks).show();
         center.getWorld().playSound(center, Sound.BLOCK_BELL_USE, 1.1f, 0.65f);
         return true;
     }
@@ -67,8 +65,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
 
     private void strike() {
         center.getWorld().playSound(center, Sound.BLOCK_BEACON_POWER_SELECT, 1.4f, 0.75f);
-        SkillSignatureVfx.accent(center, getClass(), "main", (float) (radius * 2), 24, true);
-        SkillSignatureVfx.accent(center.clone().add(0, 2, 0), getClass(), "wake", 6.0f, 24, false);
+        SkillSignatureVfx.accent(center.clone().add(0, 2, 0), getClass(), "wake", 6.0f, 24);
         var enemies = center.getWorld().getNearbyLivingEntities(center, radius, 3, radius).stream()
                 .filter(entity -> Spellbook.canAttack(caster, entity)
                         && entity.getLocation().distanceSquared(center) <= radius * radius
@@ -86,14 +83,14 @@ public class JudgementOfGod extends InquisitorBaseSpell {
             if (stacks > 0) removeJudgement(enemy);
             BossControl.apply(caster, enemy, stacks > 0 ? 35 : 15);
             SkillSignatureVfx.accent(enemy.getLocation().add(0, 1.2, 0), getClass(),
-                    "wake", 2.5f, 18, false);
+                    "wake", 2.5f, 18);
         }
         if (!enemies.isEmpty()) triggerTraits(new HashSet<>(enemies));
     }
 
     @Override
     protected void cleanup() {
-        if (boundary != null) boundary.close();
+        if (area != null) area.close();
         super.cleanup();
     }
 }

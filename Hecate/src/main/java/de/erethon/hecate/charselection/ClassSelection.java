@@ -1,47 +1,53 @@
 package de.erethon.hecate.charselection;
 
+import de.erethon.aergia.Aergia;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.classes.HClass;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.data.HPlayer;
+import de.erethon.hecate.events.PlayerSelectedClassEvent;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class ClassSelection extends BaseSelection {
 
-    private Hecate plugin = Hecate.getInstance();
-    private HCharacter character;
-    private CharacterLobby lobby;
+    private final HPlayer hPlayer;
+    private final HCharacter character;
+    private final CharacterLobby lobby;
 
     public ClassSelection(Player player, CharacterLobby lobby) {
         super(player);
-        HPlayer hPlayer = plugin.getDatabaseManager().getHPlayer(player);
+        this.hPlayer = databaseManager.getHPlayer(player);
         this.lobby = lobby;
-        if (hPlayer == null) {
-            player.sendMessage(Component.translatable("hecate.data.player_not_found"));
+        this.character = hPlayer == null ? null : hPlayer.getSelectedCharacter();
+        if (character == null || character.getClassId() != null) {
+            done();
             return;
         }
-        character = hPlayer.getSelectedCharacter();
-        if (character == null) {
-            player.sendMessage(Component.translatable("hecate.commands.character.no_character_selected"));
+        if (plugin.getHClasses().isEmpty()) {
+            done();
+            player.kick(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
             return;
         }
-        if (character.getHClass() != null) {
-            player.sendMessage(Component.translatable("hecate.class.already_has_class"));
-            return;
+        try {
+            setup();
+        } catch (RuntimeException error) {
+            done();
+            Hecate.log("Could not open class selection for " + player.getUniqueId() + ": " + error);
+            player.kick(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
         }
-        setup();
     }
 
     @Override
@@ -52,15 +58,10 @@ public class ClassSelection extends BaseSelection {
         }
         emptySlotDisplays.clear();
 
-        // Show welcome message
-        player.sendMessage(Component.text("═══════════════════════════════════════", NamedTextColor.GOLD));
-        player.sendMessage(Component.translatable("hecate.class.selection.title"));
-        player.sendMessage(Component.text("═══════════════════════════════════════", NamedTextColor.GOLD));
-        player.sendMessage(Component.translatable("hecate.class.selection.choose_starting"));
-        player.sendMessage(Component.translatable("hecate.class.selection.left_click_info"));
-        player.sendMessage(Component.translatable("hecate.class.selection.right_click_select"));
+        player.sendMessage(Component.translatable("hecate.class.selection.prompt"));
 
         for (HClass hClass : plugin.getHClasses()) {
+            if (hClass.getStarterTraitline() == null) continue; // Cannot be played yet
             ClassDisplay display = new ClassDisplay(this, hClass);
             displayed.add(display);
         }
@@ -88,46 +89,68 @@ public class ClassSelection extends BaseSelection {
         }
 
         HClass selectedClass = classDisplay.getHClass();
-        character.setHClass(selectedClass);
-        character.setTraitline(selectedClass.getStarterTraitline());
-
-        // Visual feedback
-        player.showTitle(Title.title(
-            Component.translatable("hecate.class.selected.title"),
-                selectedClass.getDisplayName()
-        ));
-
-        player.sendMessage(Component.text("═══════════════════════════════════════", NamedTextColor.GOLD));
-        player.sendMessage(Component.translatable("hecate.class.selected.success_title"));
-        player.sendMessage(Component.translatable("hecate.class.selected.class_label",
-                selectedClass.getDisplayName()));
-        player.sendMessage(Component.translatable("hecate.class.selected.traitline_label", selectedClass.getDisplayName()));
-        player.sendMessage(Component.text("═══════════════════════════════════════", NamedTextColor.GOLD));
-        player.sendMessage(Component.translatable("hecate.class.selected.welcome"));
-
-        // Clean up displays - both character displays and text displays
-        for (BaseDisplay baseDisplay : displayed) {
-            baseDisplay.remove(player);
+        if (selectedClass.getStarterTraitline() == null) {
+            reportFailure("Starter discipline is unavailable");
+            return;
         }
-        for (TextDisplay textDisplay : emptySlotDisplays) {
-            textDisplay.remove();
-        }
-        emptySlotDisplays.clear();
+        Location destination = getStartingLocation();
 
         playerIsDone = true;
-        done();
+        player.teleportAsync(destination, PlayerTeleportEvent.TeleportCause.PLUGIN)
+                .thenComposeAsync(teleported -> {
+                    if (!player.isOnline() || hPlayer.getPlayer() != player) {
+                        return CompletableFuture.completedFuture(false);
+                    }
+                    if (!teleported) {
+                        return CompletableFuture.failedFuture(new IllegalStateException("Could not teleport to the character's starting location"));
+                    }
+                    character.setHClass(selectedClass);
+                    character.setTraitline(selectedClass.getStarterTraitline());
+                    return character.saveToDatabase().thenApply(ignored -> true);
+                }, Bukkit.getScheduler().getMainThreadExecutor(plugin))
+                .whenCompleteAsync((saved, error) -> {
+                    if (!player.isOnline() || hPlayer.getPlayer() != player) return;
+                    if (error != null) {
+                        if (character.getHClass() == selectedClass) {
+                            character.setHClass(null);
+                            character.setTraitline(null);
+                            if (!player.teleport(lobby.getOrigin(), PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                                player.kick(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
+                                return;
+                            }
+                        }
+                        playerIsDone = false;
+                        reportFailure(error.getMessage());
+                        return;
+                    }
+                    if (Boolean.TRUE.equals(saved)) finishSelection(selectedClass);
+                }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
 
-        // Save the character to database with the new class and traitline, then teleport
-        character.saveToDatabase().thenAccept(v -> {
-            plugin.getServer().getScheduler().runTask(plugin, t -> {
-                        player.performCommand("warp tutorial");
-                        character.saveCharacterPlayerData(false);
-            });
-        }).exceptionally(ex -> {
-            player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text(ex.getMessage())));
-            ex.printStackTrace();
-            return null;
-        });
+    private Location getStartingLocation() {
+        Aergia aergia = Bukkit.getPluginManager().isPluginEnabled("Aergia") ? Aergia.inst() : null;
+        if (aergia != null) {
+            Location tutorial = aergia.getWarps().getWarp("tutorial");
+            if (tutorial != null && tutorial.isWorldLoaded()
+                    && !plugin.getHintManager().isTutorialDone(player.getUniqueId())) return tutorial;
+            Location spawn = aergia.getWarps().getSpawn();
+            if (spawn != null && spawn.isWorldLoaded()) return spawn;
+        }
+        Hecate.log("No starting warp available. Starting character " + character.getCharacterID()
+                + " at the world spawn.");
+        return lobby.getOrigin().getWorld().getSpawnLocation();
+    }
+
+    private void reportFailure(String reason) {
+        Hecate.log("Could not finish class selection for " + character.getCharacterID() + ": " + reason);
+        player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text("Please try again.")));
+    }
+
+    private void finishSelection(HClass selectedClass) {
+        hPlayer.setInCharacterLobby(false);
+        done();
+        player.showTitle(Title.title(Component.translatable("hecate.class.selected.title"), selectedClass.getDisplayName()));
+        new PlayerSelectedClassEvent(player, character, selectedClass).callEvent();
     }
 
     @Override
@@ -143,12 +166,10 @@ public class ClassSelection extends BaseSelection {
         }
 
         HClass cl = classDisplay.getHClass();
-        player.sendMessage(Component.text("═══════════════════════════════════════", NamedTextColor.GOLD));
         player.sendMessage(cl.getDisplayName());
         player.sendMessage(cl.getDescription());
         player.sendMessage(Component.translatable("hecate.class.selected.traitline_label",
             Component.text(cl.getStarterTraitline().getName())));
-        player.sendMessage(Component.text("═══════════════════════════════════════", NamedTextColor.GOLD));
         player.sendMessage(Component.translatable("hecate.class.selection.right_click_to_select"));
     }
 
@@ -159,6 +180,7 @@ public class ClassSelection extends BaseSelection {
         locCopy.setY(locCopy.getY() + 2.5);
         TextDisplay display = locCopy.getWorld().spawn(locCopy, TextDisplay.class, textDisplay -> {
             textDisplay.setVisibleByDefault(false);
+            textDisplay.setPersistent(false);
             Component text = hClass.getDisplayName();
             text = text.append(Component.newline());
             text = text.append(Component.translatable("hecate.class.selection.click_learn_more"));

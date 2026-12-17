@@ -1,6 +1,7 @@
 package de.erethon.spellbook;
 
 import de.erethon.bedrock.chat.MessageUtil;
+import de.erethon.spellbook.aoe.telegraph.TelegraphManager;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
@@ -8,6 +9,7 @@ import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.teams.TeamManager;
+import de.erethon.spellbook.utils.PacketRiders;
 import de.erethon.spellbook.utils.PetLookup;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookTranslator;
@@ -41,6 +43,8 @@ public class Spellbook {
     private final EffectManager effectManager;
     private final TeamManager teamManager;
     private final AoEManager aoeManager;
+    private final PacketRiders packetRiders;
+    private final TelegraphManager telegraphManager;
 
     private final PetLookup petLookup;
 
@@ -76,6 +80,8 @@ public class Spellbook {
         effectManager = new EffectManager(implementer);
         teamManager = new TeamManager();
         petLookup = new PetLookup();
+        packetRiders = new PacketRiders(implementer);
+        telegraphManager = new TelegraphManager(implementer);
         aoeManager = new AoEManager();
         Bukkit.getPluginManager().registerEvents(new HealingContext(), implementer);
         ccEffects.add(api.getLibrary().getEffectByID("Stun"));
@@ -97,6 +103,14 @@ public class Spellbook {
 
     public EffectManager getEffectManager() {
         return effectManager;
+    }
+
+    public TelegraphManager getTelegraphManager() {
+        return telegraphManager;
+    }
+
+    public PacketRiders getPacketRiders() {
+        return packetRiders;
     }
 
     public AoEManager getAoEManager() {

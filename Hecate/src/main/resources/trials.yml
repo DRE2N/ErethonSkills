@@ -1,0 +1,25 @@
+# The trials that unlock traits. This file names them and tells players where to go.
+# A quest or event completes one with the action "trait_trial: trial=<id>"; destroying a source in the Dead Lands
+# completes dead_lands_source on its own. Each trial counts once per discipline and pays for one trait.
+# Every slot has one free trait and two to unlock, so six trials open everything.
+# Edit this file in Hermes (Hecate > Trials).
+
+trials:
+  old_master:
+    name: { en: "The Old Master", de: "Der alte Meister" }
+    hint: { en: "Beat an old master of your discipline in a duel.", de: "Besiege einen alten Meister deiner Disziplin im Duell." }
+  lost_shrine:
+    name: { en: "The Lost Shrine", de: "Der verlorene Schrein" }
+    hint: { en: "Hold an overgrown shrine against everything that comes.", de: "Halte einen überwucherten Schrein gegen alles, was kommt." }
+  dead_lands_source:
+    name: { en: "The Source", de: "Die Quelle" }
+    hint: { en: "Destroy a source deep in the Dead Lands.", de: "Zerstöre eine Quelle tief in den Toten Landen." }
+  narrow_path:
+    name: { en: "The Narrow Path", de: "Der schmale Pfad" }
+    hint: { en: "Cross a guarded path without falling or standing still.", de: "Überquere einen bewachten Pfad, ohne zu fallen oder stehen zu bleiben." }
+  side_by_side:
+    name: { en: "Side by Side", de: "Seite an Seite" }
+    hint: { en: "Protect a companion until they reach safety.", de: "Beschütze einen Begleiter, bis er in Sicherheit ist." }
+  last_light:
+    name: { en: "Last Light", de: "Letztes Licht" }
+    hint: { en: "Keep a fire burning through the night.", de: "Halte ein Feuer die Nacht hindurch am Brennen." }

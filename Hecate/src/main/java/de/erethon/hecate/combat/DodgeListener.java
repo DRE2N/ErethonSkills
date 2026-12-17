@@ -1,0 +1,163 @@
+package de.erethon.hecate.combat;
+
+import de.erethon.hecate.Hecate;
+import de.erethon.hecate.data.HCharacter;
+import de.erethon.spellbook.api.SpellEffectAddEvent;
+import de.erethon.spellbook.api.SpellTrait;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Input;
+import de.erethon.hecate.combat.DodgeState.Tap;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerInputEvent;
+import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Dodge in combat mode: double-tap left or right to roll sideways. Sprint and sneak bindings
+ * use the held direction, or backwards if none is held. The evade window cancels incoming entity
+ * damage and negative effects, so it works against every skill without the skill knowing about it.
+ */
+public final class DodgeListener implements Listener {
+
+    private final Hecate plugin;
+
+    public DodgeListener(Hecate plugin) {
+        this.plugin = plugin;
+    }
+
+    private @Nullable HCharacter combatCharacter(Player player) {
+        HCharacter character = plugin.getDatabaseManager().getCurrentCharacter(player);
+        return character != null && character.isInCastMode() ? character : null;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInput(PlayerInputEvent event) {
+        DodgeConfig config = plugin.getDodgeConfig();
+        if (!config.isEnabled()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Tap tap = pressed(config.getKey(), player.getCurrentInput(), event.getInput());
+        if (tap == null) {
+            return;
+        }
+        HCharacter character = combatCharacter(player);
+        if (character == null) {
+            return;
+        }
+        DodgeState state = character.getCastingManager().getDodgeState();
+        if (!state.press(tap, System.nanoTime() / 1_000_000L, config)) {
+            return;
+        }
+        long tick = Bukkit.getCurrentTick();
+        if (!state.canDodge(tick, config) || !canMove(player)) {
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.4f, 0.6f);
+            return;
+        }
+        state.dodge(tick, config);
+        new de.erethon.hecate.events.PlayerDodgeEvent(player).callEvent();
+        Vector direction = direction(player.getLocation().getYaw(), event.getInput(), tap);
+        List<DisciplineTrait> traits = traits(player);
+        double strength = config.getStrength();
+        for (DisciplineTrait trait : traits) {
+            strength *= Math.max(0, trait.dodgeDistance());
+        }
+        player.setVelocity(direction.clone().multiply(strength)
+                .setY(player.isOnGround() ? config.getLift() : Math.max(0, player.getVelocity().getY())));
+        for (DisciplineTrait trait : traits) {
+            trait.onDodge(direction.clone());
+        }
+        Location feet = player.getLocation();
+        player.getWorld().spawnParticle(Particle.CLOUD, feet.add(0, 0.1, 0), 6, 0.25, 0.05, 0.25, 0.02);
+        player.getWorld().playSound(feet, Sound.ENTITY_PHANTOM_FLAP, 0.6f, 1.6f);
+    }
+
+    /** A copy, as reacting to a dodge may change the traits. */
+    private static List<DisciplineTrait> traits(Player player) {
+        List<DisciplineTrait> result = new ArrayList<>();
+        for (SpellTrait trait : player.getActiveTraits()) {
+            if (trait.isActive() && trait instanceof DisciplineTrait disciplineTrait) {
+                result.add(disciplineTrait);
+            }
+        }
+        return result;
+    }
+
+    static @Nullable Tap pressed(DodgeConfig.Key key, Input previous, Input current) {
+        return switch (key) {
+            case STRAFE -> {
+                if (current.isLeft() == current.isRight()) yield null;
+                if (current.isLeft() && !previous.isLeft()) yield Tap.LEFT;
+                if (current.isRight() && !previous.isRight()) yield Tap.RIGHT;
+                yield null;
+            }
+            case SPRINT -> current.isSprint() && !previous.isSprint() ? Tap.SPRINT : null;
+            case SNEAK -> current.isSneak() && !previous.isSneak() ? Tap.SNEAK : null;
+        };
+    }
+
+    static Vector direction(float yaw, Input input, Tap tap) {
+        if (tap != Tap.LEFT && tap != Tap.RIGHT) return direction(yaw, input);
+        double angle = Math.toRadians(yaw);
+        return new Vector(Math.cos(angle), 0, Math.sin(angle)).multiply(tap == Tap.LEFT ? 1 : -1);
+    }
+
+    private boolean canMove(Player player) {
+        if (player.isInsideVehicle() || player.isGliding() || player.isFlying() || player.getGameMode() == GameMode.SPECTATOR) {
+            return false;
+        }
+        return !HardCC.isAffected(player);
+    }
+
+    /** Forward runners can sidestep without releasing W. Keep backward diagonals available. */
+    static Vector direction(float yaw, Input input) {
+        double angle = Math.toRadians(yaw);
+        int left = (input.isLeft() ? 1 : 0) - (input.isRight() ? 1 : 0);
+        int forward = (input.isForward() ? 1 : 0) - (input.isBackward() ? 1 : 0);
+        if (left != 0 && forward > 0) forward = 0;
+        if (left == 0 && forward == 0) forward = -1;
+        return new Vector(left * Math.cos(angle) - forward * Math.sin(angle), 0,
+                forward * Math.cos(angle) + left * Math.sin(angle)).normalize();
+    }
+
+    private boolean isEvading(Object entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        }
+        HCharacter character = combatCharacter(player);
+        return character != null && character.getCastingManager().getDodgeState().isEvading(Bukkit.getCurrentTick());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onDamage(EntityDamageByEntityEvent event) {
+        if (!isEvading(event.getEntity())) {
+            return;
+        }
+        event.setCancelled(true);
+        Player player = (Player) event.getEntity();
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_NODAMAGE, 0.8f, 1.4f);
+        player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, player.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
+        for (DisciplineTrait trait : traits(player)) {
+            trait.onEvade(event.getDamager());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEffect(SpellEffectAddEvent event) {
+        if (event.getData() != null && !event.getData().isPositive() && isEvading(event.getTarget())) {
+            event.setCancelled(true);
+        }
+    }
+}

@@ -45,6 +45,7 @@ public class ShieldBreaker extends VanguardBaseSpell {
 
     @Override
     public boolean onCast() {
+        telegraphCircle(target.getLocation(), 1.1).charge(10).gather().follow(target).show();
         spawnWindupDisplay();
         playWindupEffect();
 
@@ -98,7 +99,6 @@ public class ShieldBreaker extends VanguardBaseSpell {
             spawnShatterFragments(target.getLocation().add(0, 1, 0));
         } else {
             target.addEffect(caster, slowEffectData, slowDuration, slowStacks);
-            spawnSlowRestraint(target);
             target.getWorld().spawnParticle(Particle.BLOCK_CRUMBLE, target.getLocation().add(0, 0.5, 0), 12, 0.3, 0.3, 0.3, 0.1,
                 Material.DIRT.createBlockData());
             target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.8f, 0.8f);
@@ -106,12 +106,9 @@ public class ShieldBreaker extends VanguardBaseSpell {
     }
 
     private void spawnShatterFragments(Location origin) {
-        SkillSignatureVfx.accent(origin, getClass(), "main", 2.4f, 12, false);
+        SkillSignatureVfx.accent(origin, getClass(), "main", 2.4f, 12);
     }
 
-    private void spawnSlowRestraint(LivingEntity entity) {
-        SkillSignatureVfx.accent(entity.getLocation(), getClass(), "wake", 2.1f, 12, true);
-    }
     private void playStrikeEffects() {
         target.getWorld().spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 20, 0.4, 0.4, 0.4, 0.2);
         target.getWorld().spawnParticle(Particle.ENCHANTED_HIT, target.getLocation().add(0, 1, 0), 8, 0.3, 0.3, 0.3, 0.1);

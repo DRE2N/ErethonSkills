@@ -70,6 +70,7 @@ public class SmokeBomb extends AoEBaseSpell {
     @Override
     protected void cleanup() {
         caster.setInvisible(false);
+        super.cleanup();
     }
 
     @Override

@@ -9,29 +9,33 @@ import de.erethon.hecate.casting.CharacterCastingManager;
 import de.erethon.hecate.classes.HClass;
 import de.erethon.hecate.classes.Traitline;
 import de.erethon.hecate.data.dao.CharacterDao;
+import de.erethon.hecate.data.dao.PlayerDao;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellTrait;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.phys.Vec3;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
-import org.bukkit.craftbukkit.util.CraftLocation;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -62,11 +66,21 @@ public class HCharacter {
     private String lockedBy;
     private List<String> skills;
     private CompoundTag playerData;
+    private CompletableFuture<Void> pendingSave = CompletableFuture.completedFuture(null);
     private boolean saveInventory = true;
     private boolean shouldSaveHotbarSeparately = false;
     private String gamemode;
 
     private CharacterCastingManager castingManager;
+    private de.erethon.hecate.combat.DodgeState endurance;
+
+    public de.erethon.hecate.combat.DodgeState getEnduranceState() {
+        if (endurance == null) {
+            endurance = new de.erethon.hecate.combat.DodgeState();
+            endurance.reset(plugin.getDodgeConfig());
+        }
+        return endurance;
+    }
     private boolean isInCastMode = false;
     private final ItemStack[] hotbar = new ItemStack[9];
     private ItemStack offhandItem;
@@ -105,90 +119,34 @@ public class HCharacter {
 
         if (this.hClass == null) {
             Hecate.log("Class " + classId + " not found for character " + characterID);
-        } else if (this.traitline == null) {
-            Hecate.log("Traitline " + traitlineId + " not found or null for character " + characterID + ", using class default.");
-            this.traitline = hClass.getStarterTraitline();
-            this.traitlineId = this.traitline != null ? this.traitline.getId() : null;
-            this.selectedTraits = new Integer[]{-1, -1, -1};
         }
     }
 
     public void refreshContentReferences() {
-        HClass loadedClass = classId != null ? plugin.getHClass(classId) : null;
-        Traitline loadedTraitline = traitlineId != null ? plugin.getTraitline(traitlineId) : null;
-
-        if (loadedClass != null) {
-            this.hClass = loadedClass;
+        HClass resolvedClass = classId == null ? null : plugin.getHClass(classId);
+        if (resolvedClass == null && "Assassin".equalsIgnoreCase(classId)) {
+            resolvedClass = plugin.getHClass("Warlock");
         }
-        if (loadedTraitline != null) {
-            this.traitline = loadedTraitline;
-        } else if (traitlineId != null) {
-            this.traitline = findRenamedTraitline(classId, traitlineId, this.hClass);
+        hClass = resolvedClass;
+        traitline = null;
+        if (hClass == null) {
+            return;
         }
 
-        // Ownership is useful for recovering an archetype ID that no longer exists.
-        // Normal selection is checked against class and character level before combat mode starts.
-        if (loadedClass == null && this.traitline != null) {
-            HClass traitlineClass = plugin.getHClasses().stream()
-                    .filter(candidate -> candidate.getTraitlines().contains(this.traitline))
-                    .findFirst()
-                    .orElse(null);
-            if (traitlineClass != null) {
-                String previousClassId = this.classId;
-                this.hClass = traitlineClass;
-                this.classId = traitlineClass.getId();
-                if (previousClassId == null || !previousClassId.equalsIgnoreCase(this.classId)) {
-                    Hecate.log("Recovered renamed class '" + previousClassId + "' as '" + this.classId
-                            + "' from traitline " + this.traitline.getId() + " for character " + characterID);
-                }
+        classId = hClass.getId();
+        String disciplineId = traitlineId;
+        if (disciplineId != null && classId.equalsIgnoreCase("Warlock")
+                && disciplineId.regionMatches(true, 0, "Assassin", 0, "Assassin".length())) {
+            disciplineId = classId + disciplineId.substring("Assassin".length());
+        }
+        for (Traitline candidate : hClass.getTraitlines()) {
+            if (candidate.getId().equalsIgnoreCase(disciplineId)) {
+                traitline = candidate;
+                traitlineId = candidate.getId();
+                return;
             }
         }
-
-        if (this.traitline != null) {
-            this.traitlineId = this.traitline.getId();
-        }
-    }
-
-    private Traitline findRenamedTraitline(String storedClassId, String storedTraitlineId, HClass resolvedClass) {
-        List<Traitline> candidates = plugin.getTraitlines().stream()
-                .filter(candidate -> resolvedClass == null || resolvedClass.getTraitlines().contains(candidate))
-                .filter(candidate -> hasMatchingDisciplineSuffix(storedClassId, storedTraitlineId, resolvedClass, candidate))
-                .toList();
-
-        if (candidates.size() != 1) {
-            return null;
-        }
-
-        Traitline renamedTraitline = candidates.getFirst();
-        Hecate.log("Recovered renamed traitline '" + storedTraitlineId + "' as '"
-                + renamedTraitline.getId() + "' for character " + characterID);
-        return renamedTraitline;
-    }
-
-    private boolean hasMatchingDisciplineSuffix(String storedClassId, String storedTraitlineId,
-                                                HClass resolvedClass, Traitline candidate) {
-        String candidateId = candidate.getId();
-        String disciplineSuffix;
-
-        if (resolvedClass != null
-                && candidateId.regionMatches(true, 0, resolvedClass.getId(), 0, resolvedClass.getId().length())) {
-            disciplineSuffix = candidateId.substring(resolvedClass.getId().length());
-        } else if (storedClassId != null
-                && storedTraitlineId.regionMatches(true, 0, storedClassId, 0, storedClassId.length())) {
-            disciplineSuffix = storedTraitlineId.substring(storedClassId.length());
-        } else {
-            return false;
-        }
-
-        return !disciplineSuffix.isBlank()
-                && storedTraitlineId.length() > disciplineSuffix.length()
-                && storedTraitlineId.regionMatches(
-                        true,
-                        storedTraitlineId.length() - disciplineSuffix.length(),
-                        disciplineSuffix,
-                        0,
-                        disciplineSuffix.length()
-                );
+        ensureUnlockedTraitline(level);
     }
 
     /**
@@ -199,7 +157,15 @@ public class HCharacter {
      * @return CompletableFuture indicating completion.
      */
     public CompletableFuture<Void> saveToDatabase() {
-        byte[] playerDataBytes = serializePlayerDataToBlob(false);
+        if (!saveInventory) return CompletableFuture.completedFuture(null);
+        return saveCharacter(serializePlayerDataToBlob(false), false);
+    }
+
+    public CompletableFuture<Void> saveNewCharacter() {
+        return saveCharacter(serializePlayerDataToBlob(false, true), true);
+    }
+
+    private CompletableFuture<Void> saveCharacter(byte[] playerDataBytes, boolean newCharacter) {
         if (playerDataBytes == null) {
             Hecate.log("Failed to serialize player data for character " + characterID + ". Aborting saveToDatabase.");
             return CompletableFuture.failedFuture(new RuntimeException("Player data serialization failed"));
@@ -207,30 +173,38 @@ public class HCharacter {
 
         String skillsString = (skills != null) ? String.join(",", skills) : "";
         String currentTraitlineId = (traitline != null) ? traitline.getId() : null;
-        Integer[] currentSelectedTraits = (selectedTraits != null) ? selectedTraits : new Integer[0];
+        Integer[] currentSelectedTraits = (selectedTraits != null) ? selectedTraits.clone() : new Integer[0];
         String currentGamemode = (gamemode != null) ? gamemode : "SURVIVAL";
 
-        return dbManager.executeAsync(handle -> {
-            CharacterDao dao = handle.attach(CharacterDao.class);
+        int savedLevel = level;
+        String savedClassId = classId;
+        return enqueueSave(() -> dbManager.executeAsync(handle -> handle.useTransaction(transaction -> {
+            if (newCharacter) {
+                transaction.attach(PlayerDao.class).updateLastOnline(hPlayer.getPlayerId());
+            }
+            CharacterDao dao = transaction.attach(CharacterDao.class);
             int rows = dao.upsertCharacter(
                     this.characterID,
                     this.hPlayer.getPlayerId(),
-                    this.level,
-                    this.classId,
+                    savedLevel,
+                    savedClassId,
                     playerDataBytes,
                     skillsString,
                     currentTraitlineId,
                     currentSelectedTraits,
                     currentGamemode
             );
-            if (rows == 0) {
-                Hecate.log("Warning: upsertCharacter affected 0 rows for " + characterID);
-            }
-        }).exceptionally(ex -> {
-            Hecate.log("Failed to save character " + characterID + " to database: " + ex.getMessage());
-            ex.printStackTrace();
-            return null;
-        });
+            if (rows == 0) throw new IllegalStateException("Character upsert did not write " + characterID);
+        })));
+    }
+
+    synchronized CompletableFuture<Void> getPendingSave() {
+        return pendingSave;
+    }
+
+    private synchronized CompletableFuture<Void> enqueueSave(java.util.function.Supplier<CompletableFuture<Void>> write) {
+        pendingSave = pendingSave.handle((ignored, error) -> null).thenCompose(ignored -> write.get());
+        return pendingSave;
     }
 
     /**
@@ -240,21 +214,52 @@ public class HCharacter {
      * @return CompletableFuture indicating completion.
      */
     public CompletableFuture<Void> loadCharacterPlayerData() {
-        return dbManager.queryAsync(handle -> {
-                    CharacterDao dao = handle.attach(CharacterDao.class);
-                    return dao.findCharacterPlayerData(characterID);
-                }).thenAcceptAsync(optionalData -> {
-                    if (optionalData.isPresent() && optionalData.get().length > 0) {
-                        deserializePlayerDataFromBlob(optionalData.get());
-                    } else {
-                        this.playerData = new CompoundTag();
+        return loadCharacterPlayerData(null);
+    }
+
+    CompletableFuture<Void> loadCharacterPlayerData(CompoundTag preloadedData) {
+        Player session = hPlayer.getPlayer();
+        CompletableFuture<CompoundTag> data = preloadedData != null
+                ? CompletableFuture.completedFuture(preloadedData)
+                : dbManager.queryAsync(handle -> handle.attach(CharacterDao.class).findCharacterPlayerData(characterID))
+                        .thenApply(blob -> decodePlayerData(blob.orElseThrow(
+                                () -> new IllegalStateException("Missing player data for " + characterID))));
+        return data.thenAcceptAsync(tag -> {
+            if (session == null || session != hPlayer.getPlayer() || !session.isOnline()) {
+                throw new IllegalStateException("Player disconnected while loading " + characterID);
+            }
+            Location destination = getStoredLocation(tag, session.getWorld());
+            if (!destination.equals(session.getLocation())
+                    && !session.teleport(destination, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                throw new IllegalStateException("Could not restore location for " + characterID);
+            }
+            try {
+                applyPlayerData(session, tag);
+                playerData = tag;
+            } catch (RuntimeException error) {
+                // A partially applied inventory must never be saved to the previous character.
+                hPlayer.setInCharacterLobby(true);
+                session.kick(Component.translatable("hecate.character.selection.error_starting", "Character data could not be restored. Please reconnect."));
+                throw error;
+            }
+        }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
+    }
+
+    private Location getStoredLocation(CompoundTag tag, World currentWorld) {
+        World world = tag.getString("Dimension").map(NamespacedKey::fromString).map(Bukkit::getWorld)
+                .orElseGet(() -> {
+                    if (tag.contains("Dimension")) {
+                        throw new IllegalStateException("Stored world is unavailable for " + characterID);
                     }
-                }, runnable -> Bukkit.getScheduler().runTask(plugin, runnable))
-                .exceptionally(ex -> {
-                    Hecate.log("Failed to load character player data for " + characterID + ": " + ex.getMessage());
-                    ex.printStackTrace();
-                    return null;
+                    return currentWorld;
                 });
+        ListTag position = tag.getList("Pos").orElseThrow(
+                () -> new IllegalStateException("Missing position for " + characterID));
+        ListTag rotation = tag.getList("Rotation").orElseGet(ListTag::new);
+        Location destination = new Location(world, position.getDoubleOr(0, Double.NaN), position.getDoubleOr(1, Double.NaN),
+                position.getDoubleOr(2, Double.NaN), rotation.getFloatOr(0, 0), rotation.getFloatOr(1, 0));
+        destination.checkFinite();
+        return destination;
     }
 
     /**
@@ -274,7 +279,7 @@ public class HCharacter {
             return CompletableFuture.completedFuture(null);
         }
 
-        return dbManager.executeAsync(handle -> {
+        return enqueueSave(() -> dbManager.executeAsync(handle -> {
             CharacterDao dao = handle.attach(CharacterDao.class);
             int rows = dao.updateCharacterPlayerData(characterID, blobData);
             if (rows == 0) {
@@ -284,10 +289,14 @@ public class HCharacter {
             Hecate.log("Failed to save character player data for " + characterID + ": " + ex.getMessage());
             ex.printStackTrace();
             return null;
-        });
+        }));
     }
 
     public byte[] serializePlayerDataToBlob(boolean castModeSwitch) {
+        return serializePlayerDataToBlob(castModeSwitch, false);
+    }
+
+    private byte[] serializePlayerDataToBlob(boolean castModeSwitch, boolean newCharacter) {
         Player bukkitPlayer = hPlayer.getPlayer();
         if (bukkitPlayer == null) {
             Hecate.log("Cannot serialize player data for character " + characterID + ": Player is null");
@@ -302,6 +311,12 @@ public class HCharacter {
 
             tag.discard("Paper.OriginWorld");
             tag.discard("UUID");
+            if (newCharacter) {
+                for (String key : List.of("Inventory", "EnderItems", "SelectedItemSlot", "XpLevel", "XpP",
+                        "XpTotal", "XpSeed", "active_effects", "respawn", "RootVehicle", "ender_pearls")) {
+                    tag.discard(key);
+                }
+            }
 
             String serializedHotbar = "";
             String serializedOffhand = "";
@@ -421,197 +436,176 @@ public class HCharacter {
         }
     }
 
-    private void deserializePlayerDataFromBlob(byte[] blob) {
-        Player bukkitPlayer = hPlayer.getPlayer();
-        if (bukkitPlayer == null) {
-            Hecate.log("Cannot deserialize player data for character " + characterID + ": Player is null.");
-            return;
-        }
-        if  (!bukkitPlayer.isConnected()) {
-            Hecate.log("Cannot deserialize player data for character " + characterID + ": Player is offline.");
-            return;
-        }
-        CraftPlayer craftPlayer = (CraftPlayer) bukkitPlayer;
-        try {
-            ByteArrayInputStream inputStream = new ByteArrayInputStream(blob);
+    static CompoundTag decodePlayerData(byte[] blob) {
+        try (ByteArrayInputStream inputStream = new ByteArrayInputStream(blob)) {
             CompoundTag tag = NbtIo.readCompressed(inputStream, NbtAccounter.create(20 * 1024 * 1024));
             int dataVersion = NbtUtils.getDataVersion(tag, -1);
-            tag = MCDataConverter.convertTag(MCTypeRegistry.PLAYER, tag, dataVersion, SharedConstants.getCurrentVersion().dataVersion().version());
+            return MCDataConverter.convertTag(MCTypeRegistry.PLAYER, tag, dataVersion, SharedConstants.getCurrentVersion().dataVersion().version());
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to decode stored player data", e);
+        }
+    }
 
-            this.playerData = tag;
-            inputStream.close();
+    private void applyPlayerData(Player bukkitPlayer, CompoundTag tag) {
+        CraftPlayer craftPlayer = (CraftPlayer) bukkitPlayer;
+        ServerPlayer serverPlayer = craftPlayer.getHandle();
+        boolean wasInCastMode = tag.contains("HecateHotbar");
 
-            // Apply data on the main thread
-            CompoundTag finalTag = tag;
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    try {
-                        ServerPlayer serverPlayer = craftPlayer.getHandle();
-                        Level serverLevel = serverPlayer.level();
+        // Remove UUID to prevent issues
+        tag.remove("UUID");
+        tag.remove("Motion");
+        Location currentLocation = bukkitPlayer.getLocation();
+        ListTag position = new ListTag();
+        position.add(DoubleTag.valueOf(currentLocation.getX()));
+        position.add(DoubleTag.valueOf(currentLocation.getY()));
+        position.add(DoubleTag.valueOf(currentLocation.getZ()));
+        tag.put("Pos", position);
+        ListTag rotation = new ListTag();
+        rotation.add(FloatTag.valueOf(currentLocation.getYaw()));
+        rotation.add(FloatTag.valueOf(currentLocation.getPitch()));
+        tag.put("Rotation", rotation);
 
-                        boolean wasInCastMode = finalTag.contains("HecateHotbar");
+        // Load the player data first
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(serverPlayer.problemPath(), LogUtils.getLogger())) {
+            ValueInput tagInput = TagValueInput.create(scopedCollector, serverPlayer.registryAccess(), tag);
+            serverPlayer.load(tagInput);
+            serverPlayer.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        }
 
-                        // Remove UUID to prevent issues
-                        finalTag.remove("UUID");
-
-                        // Load the player data first
-                        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(serverPlayer.problemPath(), LogUtils.getLogger())) {
-                            ValueInput tagInput = TagValueInput.create(scopedCollector, serverPlayer.registryAccess(), finalTag);
-                            serverPlayer.load(tagInput);
-                        }
-
-                        if (wasInCastMode) {
-                            Optional<String> hotbarDataOpt = finalTag.getString("HecateHotbar");
-                            if (hotbarDataOpt.isPresent() && !hotbarDataOpt.get().isEmpty()) {
-                                String hotbarData = hotbarDataOpt.get();
-                                String[] hotbarItems = hotbarData.split(";");
-                                for (int i = 0; i < Math.min(9, hotbarItems.length); i++) {
-                                    String encodedItem = hotbarItems[i];
-                                    if (encodedItem.equals("empty")) {
-                                        hotbar[i] = null;
-                                        bukkitPlayer.getInventory().setItem(i, null);
-                                    } else {
-                                        try {
-                                            byte[] bytes = Base64.getDecoder().decode(encodedItem);
-                                            if (bytes.length > 0) {
-                                                hotbar[i] = ItemStack.deserializeBytes(bytes);
-                                                bukkitPlayer.getInventory().setItem(i, hotbar[i]);
-                                            } else {
-                                                hotbar[i] = null;
-                                                bukkitPlayer.getInventory().setItem(i, null);
-                                            }
-                                        } catch (IllegalArgumentException e) {
-                                            Hecate.log("Failed to decode Base64 hotbar item at index " + i + " for " + characterID + ": " + e.getMessage());
-                                            hotbar[i] = null;
-                                            bukkitPlayer.getInventory().setItem(i, null);
-                                        } catch (Exception e) { // Catch potential deserialization errors
-                                            Hecate.log("Failed to deserialize hotbar item at index " + i + " for " + characterID + ": " + e.getMessage());
-                                            hotbar[i] = null;
-                                            bukkitPlayer.getInventory().setItem(i, null);
-                                        }
-                                    }
-                                }
+        if (wasInCastMode) {
+            Optional<String> hotbarDataOpt = tag.getString("HecateHotbar");
+            if (hotbarDataOpt.isPresent() && !hotbarDataOpt.get().isEmpty()) {
+                String hotbarData = hotbarDataOpt.get();
+                String[] hotbarItems = hotbarData.split(";");
+                for (int i = 0; i < Math.min(9, hotbarItems.length); i++) {
+                    String encodedItem = hotbarItems[i];
+                    if (encodedItem.equals("empty")) {
+                        hotbar[i] = null;
+                        bukkitPlayer.getInventory().setItem(i, null);
+                    } else {
+                        try {
+                            byte[] bytes = Base64.getDecoder().decode(encodedItem);
+                            if (bytes.length > 0) {
+                                hotbar[i] = ItemStack.deserializeBytes(bytes);
+                                bukkitPlayer.getInventory().setItem(i, hotbar[i]);
                             } else {
-                                Hecate.log("No hotbar data found for cast mode character " + characterID + ", clearing hotbar");
-                                for (int i = 0; i < 9; i++) {
-                                    hotbar[i] = null;
-                                    bukkitPlayer.getInventory().setItem(i, null);
-                                }
+                                hotbar[i] = null;
+                                bukkitPlayer.getInventory().setItem(i, null);
                             }
-
-                            // Restore offhand item
-                            Optional<String> offhandDataOpt = finalTag.getString("HecateOffhand");
-                            if (offhandDataOpt.isPresent() && !offhandDataOpt.get().isEmpty()) {
-                                String offhandData = offhandDataOpt.get();
-                                if (offhandData.equals("empty")) {
-                                    offhandItem = null;
-                                    bukkitPlayer.getInventory().setItemInOffHand(null);
-                                } else {
-                                    try {
-                                        byte[] bytes = Base64.getDecoder().decode(offhandData);
-                                        if (bytes.length > 0) {
-                                            offhandItem = ItemStack.deserializeBytes(bytes);
-                                            bukkitPlayer.getInventory().setItemInOffHand(offhandItem);
-                                        } else {
-                                            offhandItem = null;
-                                            bukkitPlayer.getInventory().setItemInOffHand(null);
-                                        }
-                                    } catch (IllegalArgumentException e) {
-                                        Hecate.log("Failed to decode Base64 offhand item for " + characterID + ": " + e.getMessage());
-                                        offhandItem = null;
-                                        bukkitPlayer.getInventory().setItemInOffHand(null);
-                                    } catch (Exception e) {
-                                        Hecate.log("Failed to deserialize offhand item for " + characterID + ": " + e.getMessage());
-                                        offhandItem = null;
-                                        bukkitPlayer.getInventory().setItemInOffHand(null);
-                                    }
-                                }
-                            } else {
-                                Hecate.log("No offhand data found for cast mode character " + characterID);
-                                offhandItem = null;
-                            }
-
-                            // Restore casting item
-                            Optional<String> castingItemDataOpt = finalTag.getString("HecateCastingItem");
-                            if (castingItemDataOpt.isPresent() && !castingItemDataOpt.get().isEmpty()) {
-                                String castingItemData = castingItemDataOpt.get();
-                                if (castingItemData.equals("empty")) {
-                                    castingItem = null;
-                                } else {
-                                    try {
-                                        byte[] bytes = Base64.getDecoder().decode(castingItemData);
-                                        if (bytes.length > 0) {
-                                            castingItem = ItemStack.deserializeBytes(bytes);
-                                        } else {
-                                            castingItem = null;
-                                        }
-                                    } catch (IllegalArgumentException e) {
-                                        Hecate.log("Failed to decode Base64 casting item for " + characterID + ": " + e.getMessage());
-                                        castingItem = null;
-                                    } catch (Exception e) {
-                                        Hecate.log("Failed to deserialize casting item for " + characterID + ": " + e.getMessage());
-                                        castingItem = null;
-                                    }
-                                }
-                            } else {
-                                Hecate.log("No casting item data found for cast mode character " + characterID);
-                                castingItem = null;
-                            }
-
-                            finalTag.remove("HecateHotbar");
-                            finalTag.remove("HecateOffhand");
-                            finalTag.remove("HecateCastingItem");
+                        } catch (IllegalArgumentException e) {
+                            Hecate.log("Failed to decode Base64 hotbar item at index " + i + " for " + characterID + ": " + e.getMessage());
+                            hotbar[i] = null;
+                            bukkitPlayer.getInventory().setItem(i, null);
+                        } catch (Exception e) { // Catch potential deserialization errors
+                            Hecate.log("Failed to deserialize hotbar item at index " + i + " for " + characterID + ": " + e.getMessage());
+                            hotbar[i] = null;
+                            bukkitPlayer.getInventory().setItem(i, null);
                         }
-
-                        serverPlayer.onUpdateAbilities();
-                        getServer().getPlayerList().broadcastAll(new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(serverPlayer.getId(), serverPlayer.getEntityData().getNonDefaultValues()));
-                        serverPlayer.containerMenu.broadcastChanges();
-                        serverPlayer.inventoryMenu.broadcastChanges();
-
-                        serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(serverPlayer.experienceProgress, serverPlayer.totalExperience, serverPlayer.experienceLevel));
-
-                        for (net.minecraft.world.effect.MobEffectInstance mobEffect : serverPlayer.getActiveEffects()) {
-                            serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffect, false));
-                        }
-
-                        getServer().getPlayerList().sendAllPlayerInfo(serverPlayer);
-
-                        serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHealthPacket(serverPlayer.getHealth(), serverPlayer.getFoodData().getFoodLevel(), serverPlayer.getFoodData().getSaturationLevel()));
-
-
-                        if (!wasInCastMode) {
-                            serverPlayer.setDeltaMovement(Vec3.ZERO);
-                            craftPlayer.teleport(CraftLocation.toBukkit(serverPlayer.position(), serverLevel.getWorld(), serverPlayer.getYRot(), serverPlayer.getXRot()).add(0, 2, 0));
-                            //serverPlayer.connection.teleport(serverPlayer.getX(), yToTeleport + 2, serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot(), PlayerTeleportEvent.TeleportCause.PLUGIN);
-                        }
-
-                        // Spellbook:
-                        craftPlayer.getUnlockedSpells().clear();
-                        craftPlayer.getPassiveSpells().clear(); // Not used anymore, I think
-                        craftPlayer.getActiveSpells().clear(); // Same
-                        for (String spellId : skills) {
-                            if (spellId != null && !spellId.isEmpty()) {
-                                SpellData sData = Bukkit.getServer().getSpellbookAPI().getLibrary().getSpellByID(spellId);
-                                craftPlayer.getUnlockedSpells().add(sData);
-                            }
-                        }
-
-                        // Loading the character NBT sends its stored vanilla experience to the client.
-                        // Restore the character-level display only after that packet has been applied.
-                        LevelUtil.displayCharLevel(bukkitPlayer);
-
-                    } catch (Exception e) {
-                        Hecate.log("Critical error applying deserialized player data for character " + characterID + " on main thread:");
-                        e.printStackTrace();
                     }
                 }
-            }.runTask(plugin);
+            } else {
+                Hecate.log("No hotbar data found for cast mode character " + characterID + ", clearing hotbar");
+                for (int i = 0; i < 9; i++) {
+                    hotbar[i] = null;
+                    bukkitPlayer.getInventory().setItem(i, null);
+                }
+            }
 
-        } catch (Exception e) {
-            Hecate.log("Failed to deserialize player data blob for character " + characterID);
-            e.printStackTrace();
+            // Restore offhand item
+            Optional<String> offhandDataOpt = tag.getString("HecateOffhand");
+            if (offhandDataOpt.isPresent() && !offhandDataOpt.get().isEmpty()) {
+                String offhandData = offhandDataOpt.get();
+                if (offhandData.equals("empty")) {
+                    offhandItem = null;
+                    bukkitPlayer.getInventory().setItemInOffHand(null);
+                } else {
+                    try {
+                        byte[] bytes = Base64.getDecoder().decode(offhandData);
+                        if (bytes.length > 0) {
+                            offhandItem = ItemStack.deserializeBytes(bytes);
+                            bukkitPlayer.getInventory().setItemInOffHand(offhandItem);
+                        } else {
+                            offhandItem = null;
+                            bukkitPlayer.getInventory().setItemInOffHand(null);
+                        }
+                    } catch (IllegalArgumentException e) {
+                        Hecate.log("Failed to decode Base64 offhand item for " + characterID + ": " + e.getMessage());
+                        offhandItem = null;
+                        bukkitPlayer.getInventory().setItemInOffHand(null);
+                    } catch (Exception e) {
+                        Hecate.log("Failed to deserialize offhand item for " + characterID + ": " + e.getMessage());
+                        offhandItem = null;
+                        bukkitPlayer.getInventory().setItemInOffHand(null);
+                    }
+                }
+            } else {
+                Hecate.log("No offhand data found for cast mode character " + characterID);
+                offhandItem = null;
+            }
+
+            // Restore casting item
+            Optional<String> castingItemDataOpt = tag.getString("HecateCastingItem");
+            if (castingItemDataOpt.isPresent() && !castingItemDataOpt.get().isEmpty()) {
+                String castingItemData = castingItemDataOpt.get();
+                if (castingItemData.equals("empty")) {
+                    castingItem = null;
+                } else {
+                    try {
+                        byte[] bytes = Base64.getDecoder().decode(castingItemData);
+                        if (bytes.length > 0) {
+                            castingItem = ItemStack.deserializeBytes(bytes);
+                        } else {
+                            castingItem = null;
+                        }
+                    } catch (IllegalArgumentException e) {
+                        Hecate.log("Failed to decode Base64 casting item for " + characterID + ": " + e.getMessage());
+                        castingItem = null;
+                    } catch (Exception e) {
+                        Hecate.log("Failed to deserialize casting item for " + characterID + ": " + e.getMessage());
+                        castingItem = null;
+                    }
+                }
+            } else {
+                Hecate.log("No casting item data found for cast mode character " + characterID);
+                castingItem = null;
+            }
+
+            tag.remove("HecateHotbar");
+            tag.remove("HecateOffhand");
+            tag.remove("HecateCastingItem");
         }
+
+        serverPlayer.onUpdateAbilities();
+        var metadata = serverPlayer.getEntityData().getNonDefaultValues();
+        if (metadata != null) {
+            getServer().getPlayerList().broadcastAll(
+                    new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(serverPlayer.getId(), metadata));
+        }
+        serverPlayer.containerMenu.broadcastChanges();
+        serverPlayer.inventoryMenu.broadcastChanges();
+
+        serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(serverPlayer.experienceProgress, serverPlayer.totalExperience, serverPlayer.experienceLevel));
+
+        for (net.minecraft.world.effect.MobEffectInstance mobEffect : serverPlayer.getActiveEffects()) {
+            serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffect, false));
+        }
+
+        getServer().getPlayerList().sendAllPlayerInfo(serverPlayer);
+
+        serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHealthPacket(serverPlayer.getHealth(), serverPlayer.getFoodData().getFoodLevel(), serverPlayer.getFoodData().getSaturationLevel()));
+
+
+        // Spellbook:
+        craftPlayer.getUnlockedSpells().clear();
+        craftPlayer.getPassiveSpells().clear(); // Not used anymore, I think
+        craftPlayer.getActiveSpells().clear(); // Same
+        for (String spellId : skills) {
+            if (spellId != null && !spellId.isEmpty()) {
+                SpellData sData = Bukkit.getServer().getSpellbookAPI().getLibrary().getSpellByID(spellId);
+                if (sData != null) craftPlayer.getUnlockedSpells().add(sData);
+            }
+        }
+
     }
 
     public void switchCastMode(CombatModeReason reason, boolean newMode) {
@@ -647,7 +641,12 @@ public class HCharacter {
                     .thenRunAsync(() -> {
                         Bukkit.getScheduler().runTask(plugin, () -> {
                             try {
-                                if (player.isOnline()) { // Double-check player online status
+                                if (player.isDead()) {
+                                    // The real hotbar is still in the inventory and drops or stays with it
+                                    shouldSaveHotbarSeparately = false;
+                                    offhandItem = null;
+                                    castingItem = null;
+                                } else if (player.isOnline()) { // Double-check player online status
                                     castingManager.switchCastMode(reason, true, weapon);
                                     isInCastMode = true;
                                 } else {

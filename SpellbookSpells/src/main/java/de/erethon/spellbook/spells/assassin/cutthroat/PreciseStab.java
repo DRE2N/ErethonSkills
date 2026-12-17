@@ -9,6 +9,9 @@ import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.assassin.cutthroat.GhostlyRiposte;
+import de.erethon.spellbook.traits.assassin.cutthroat.MarkedPrey;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -42,6 +45,7 @@ public class PreciseStab extends CutthroatBaseSpell {
     private final int woundDuration = data.getInt("woundDuration", 7) * 20;
 
     private final EffectData bleedingEffectData = Spellbook.getEffectData("Bleeding");
+    private GhostlyRiposte riposte;
 
     public PreciseStab(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -50,7 +54,13 @@ public class PreciseStab extends CutthroatBaseSpell {
 
     @Override
     protected boolean onPrecast() {
-        return super.onPrecast() && lookForTarget(range);
+        if (!super.onPrecast()) return false;
+        GhostlyRiposte ready = DisciplineTrait.find(caster, GhostlyRiposte.class);
+        if (ready != null && caster.getTargetEntity(ready.range()) instanceof LivingEntity aimed && ready.isMarked(aimed)) {
+            riposte = ready;
+            return lookForTarget(ready.range());
+        }
+        return lookForTarget(range);
     }
 
     @Override
@@ -71,10 +81,15 @@ public class PreciseStab extends CutthroatBaseSpell {
     }
 
     private void playPreciseStabBuildup() {
-        SkillSignatureVfx.accent(target.getEyeLocation(), getClass(), "lead", 1.8f, 9, false);
+        SkillSignatureVfx.accent(target.getEyeLocation(), getClass(), "lead", 1.8f, 9);
         caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_CROSSBOW_LOADING_START, 0.7f, 1.8f);
     }
     private void executeStab() {
+        if (riposte != null && riposte.isMarked(target) && !target.isDead() && caster.isValid()
+                && caster.getLocation().distanceSquared(target.getLocation()) <= (riposte.range() + 3) * (riposte.range() + 3)
+                && caster.hasLineOfSight(target)) {
+            riposte.strikeFromBehind();
+        }
         if (target == null || !target.isValid() || target.isDead() || !caster.isValid()
                 || caster.getWorld() != target.getWorld()
                 || caster.getLocation().distanceSquared(target.getLocation()) > (range + 1) * (range + 1)
@@ -98,12 +113,15 @@ public class PreciseStab extends CutthroatBaseSpell {
             double bonus = target instanceof org.bukkit.entity.Player ? focusedBonusPlayers : focusedBonusEntities;
             physicalDamage *= 1.0 + bonus * Math.min(bleedingOnTarget, 3);
         }
+        MarkedPrey prey = DisciplineTrait.find(caster, MarkedPrey.class);
+        if (prey != null) physicalDamage *= prey.factor();
         double healthBefore = target.getHealth() + target.getAbsorptionAmount();
         double finalPhysicalDamage = physicalDamage;
         CombatSourceContext.runSpell(this, () -> target.damage(finalPhysicalDamage, caster, PDamageType.PHYSICAL));
         if (target.getHealth() + target.getAbsorptionAmount() >= healthBefore) {
             return;
         }
+        if (prey != null) prey.mark(target);
         BossControl.apply(caster, target, spendWound ? 20 : 10);
         playStrikeEffect();
 
@@ -124,7 +142,7 @@ public class PreciseStab extends CutthroatBaseSpell {
 
     private void playStrikeEffect() {
         Location strikeLocation = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(strikeLocation, getClass(), "main", 2.2f, 17, false);
+        SkillSignatureVfx.accent(strikeLocation, getClass(), "main", 2.2f, 17);
         caster.getWorld().playSound(strikeLocation, Sound.ITEM_CROSSBOW_SHOOT, 1.0f, 1.5f);
     }
     private void createBloodWave() {
@@ -146,8 +164,6 @@ public class PreciseStab extends CutthroatBaseSpell {
                 });
 
         caster.getWorld().playSound(waveOrigin, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.3f, 1.5f);
-        SkillSignatureVfx.accent(waveOrigin.clone().add(direction.clone().multiply(furyWaveRange * 0.5)),
-                getClass(), "wake", (float) furyWaveRange, 16, true);
     }
     @Override
     protected void addSpellPlaceholders() {

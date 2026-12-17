@@ -4,13 +4,12 @@ import de.erethon.spellbook.utils.TargetedParticles;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.paladin.PaladinBaseSpell;
 
-import de.erethon.spellbook.spells.vfx.SkillVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -56,7 +55,6 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener {
     private double remainingAbsorb;
     private boolean empowered;
     private AoE primaryBarrier;
-    private TerrainRing paintedBoundary;
 
     public CelestialBarrier(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -94,17 +92,13 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener {
                 && !Spellbook.canAttack(caster, ally) && caster.hasLineOfSight(ally)) healOne(ally, healing);
 
         primaryBarrier = createCircularAoE(barrierLocation, radius, 3, keepAliveTicks)
+                .setTelegraphVolume(TelegraphVolume.DOME)
                 .onEnter((aoe, entity) -> {
                     if (!Spellbook.canAttack(caster, entity)) {
                         entity.getWorld().spawnParticle(Particle.ENCHANTED_HIT, entity.getLocation(), 5, 0.3, 0.5, 0.3);
                         entity.getWorld().playSound(entity.getLocation(), Sound.BLOCK_BEACON_AMBIENT, 0.5f, 1.5f);
                     }
                 });
-
-        if (SkillVfx.availableTo(caster)) {
-            paintedBoundary = new TerrainRing(barrierLocation, radius,
-                    "terrain_band_hierophant", 64, 0.65f);
-        }
 
         barrierLocation.getWorld().playSound(barrierLocation, Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 1.2f);
 
@@ -149,7 +143,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener {
             target.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation(), 1);
         }
 
-
+        telegraphCircle(barrierLocation, explosionRadius).volume(TelegraphVolume.WAVE).strike(16).show();
         barrierLocation.getWorld().playSound(barrierLocation, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.8f);
         barrierLocation.getWorld().spawnParticle(Particle.EXPLOSION, barrierLocation, 5, 2.0, 1.0, 2.0);
 
@@ -161,7 +155,6 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        if (paintedBoundary != null) paintedBoundary.close();
         if (primaryBarrier != null) primaryBarrier.end();
         HandlerList.unregisterAll(this);
         super.cleanup();

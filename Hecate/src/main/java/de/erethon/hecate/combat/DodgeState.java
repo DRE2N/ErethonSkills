@@ -1,0 +1,71 @@
+package de.erethon.hecate.combat;
+
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * Shared character endurance for travel and combat.
+ */
+public final class DodgeState {
+
+    private double endurance;
+    enum Tap { LEFT, RIGHT, SPRINT, SNEAK }
+    private Tap lastTap;
+    private long lastPress = Long.MIN_VALUE;
+    private long lastDodgeTick = Long.MIN_VALUE;
+    private long evadeUntilTick = Long.MIN_VALUE;
+
+    public void reset(@NotNull DodgeConfig config) {
+        endurance = config.getMaxEndurance();
+        clearInput();
+    }
+
+    public void adjust(double amount, DodgeConfig config) {
+        endurance = Math.clamp(endurance + amount, 0.0, config.getMaxEndurance());
+    }
+
+    public void clearInput() {
+        lastTap = null;
+        lastPress = Long.MIN_VALUE;
+        evadeUntilTick = Long.MIN_VALUE;
+    }
+
+    /** Called once per server tick. */
+    public void tick(@NotNull DodgeConfig config) {
+        endurance = Math.min(config.getMaxEndurance(), endurance + config.getRegenPerSecond() / 20.0);
+    }
+
+    /**
+     * Registers a press of the dodge key.
+     * @return true if it completes a double tap; the tap is then consumed
+     */
+    boolean press(Tap tap, long nowMillis, @NotNull DodgeConfig config) {
+        if (tap == lastTap && nowMillis - lastPress <= config.getDoubleTapMillis()) {
+            lastTap = null;
+            lastPress = Long.MIN_VALUE;
+            return true;
+        }
+        lastTap = tap;
+        lastPress = nowMillis;
+        return false;
+    }
+
+    public boolean canDodge(long tick, @NotNull DodgeConfig config) {
+        return endurance + 1e-9 >= config.getCost()
+                && (lastDodgeTick == Long.MIN_VALUE || tick - lastDodgeTick >= config.getCooldownTicks());
+    }
+
+    /** Spends endurance and opens the evade window. */
+    public void dodge(long tick, @NotNull DodgeConfig config) {
+        endurance = Math.max(0, endurance - config.getCost());
+        lastDodgeTick = tick;
+        evadeUntilTick = tick + config.getEvadeTicks();
+    }
+
+    public boolean isEvading(long tick) {
+        return tick < evadeUntilTick;
+    }
+
+    public double getEndurance() {
+        return endurance;
+    }
+}

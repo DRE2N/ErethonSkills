@@ -2,11 +2,10 @@ package de.erethon.spellbook.spells;
 
 import de.erethon.spellbook.utils.SpellbookFeedback;
 
-import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
-import de.slikey.effectlib.effect.CircleEffect;
 import net.kyori.adventure.text.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
@@ -62,7 +60,7 @@ public class AoEBaseSpell extends SpellbookBaseSpell {
 
     protected Set<LivingEntity> entities = new HashSet<>();
 
-    private CircleEffect circleEffect;
+    private Telegraph area;
 
     public AoEBaseSpell(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -119,15 +117,15 @@ public class AoEBaseSpell extends SpellbookBaseSpell {
                 sendPackets(player, customItemDataEnemy, pos);
             }
         }
-        circleEffect = new CircleEffect(Spellbook.getInstance().getEffectManager());
-        circleEffect.particle = Particle.DUST;
-        circleEffect.color = circleColor;
-        circleEffect.radius = (float) size;
-        circleEffect.iterations = 1;
-        circleEffect.setLocation(target);
-        circleEffect.duration = keepAliveTicks * 50;
-        circleEffect.start();
+        area = createTelegraph().show();
         return true;
+    }
+
+    /** The area on the ground, not shown yet. */
+    protected Telegraph createTelegraph() {
+        Telegraph telegraph = telegraphCircle(target, size);
+        if (!circleColor.equals(Color.WHITE)) telegraph.color(circleColor);
+        return keepAliveTicks > 25 ? telegraph.lasting(keepAliveTicks).timer() : telegraph.strike(keepAliveTicks);
     }
 
     @Override
@@ -173,7 +171,7 @@ public class AoEBaseSpell extends SpellbookBaseSpell {
         for (LivingEntity nearbyEntity : entities) {
             onLeave(nearbyEntity);
         }
-        circleEffect.cancel();
+        if (area != null) area.close();
     }
 
     private void sendPackets(Player player, int id, BlockPos pos) {

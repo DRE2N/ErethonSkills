@@ -2,12 +2,13 @@ package de.erethon.spellbook.spells.assassin.sharpshooter;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -48,6 +49,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
     private boolean hasBeamFired = false;
     private boolean previewBuilt = false;
     private ItemDisplay cannonDisplay;
+    private Telegraph beamLane;
 
     public SingularityCannon(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -87,7 +89,25 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         Location muzzle = caster.getEyeLocation().add(targetDirection.clone().multiply(1.5));
         cannonDisplay = trackVfx(SkillVfx.billboard(muzzle,
                 "sig_assassin_sharpshooter_singularitycannon_lead_f4", 2.5f));
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "lead", 3.4f, 23, true);
+        showBeamLane();
+    }
+
+    /** The ground below the beam, for as far as it reaches. */
+    private void showBeamLane() {
+        Vector beam = targetDirection.clone().multiply(visibleBeamRange(caster.getEyeLocation()));
+        double climb = Math.abs(beam.getY());
+        double length = beam.setY(0).length();
+        if (length < 1) return;
+        beamLane = telegraphLane(caster.getLocation(), beam, length, beamWidth * 2)
+                // The ray is level, a steep shot would leave it.
+                .volume(climb < 1.5 ? TelegraphVolume.BEAM : TelegraphVolume.NONE)
+                .height(5 + climb * 2).charge(customChannelDuration).show();
+    }
+
+    @Override
+    protected void cleanup() {
+        if (beamLane != null) beamLane.close();
+        super.cleanup();
     }
 
     private void createChannelVFX() {
@@ -95,7 +115,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         if (cannonDisplay != null && cannonDisplay.isValid()) cannonDisplay.teleport(muzzle);
         if (currentTicks % 5 == 0) {
             SkillSignatureVfx.accent(muzzle, getClass(), "wake",
-                    1.6f + currentTicks / (float) customChannelDuration, 9, false);
+                    1.6f + currentTicks / (float) customChannelDuration, 9);
             muzzle.getWorld().playSound(muzzle, Sound.BLOCK_BEACON_POWER_SELECT,
                     SoundCategory.PLAYERS, 0.3f,
                     1.5f + currentTicks / (float) customChannelDuration);
@@ -110,7 +130,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         double visibleRange = visibleBeamRange(start);
         for (int i = 1; i <= 12; i++) SkillSignatureVfx.accent(
                 start.clone().add(targetDirection.clone().multiply(visibleRange * i / 13.0)),
-                getClass(), "lead", 0.9f, 18, false);
+                getClass(), "lead", 0.9f, 18);
     }
     private void fireSingularityBeam() {
         Location startLoc = caster.getEyeLocation();
@@ -121,7 +141,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         caster.getWorld().playSound(startLoc, Sound.ENTITY_ENDER_DRAGON_SHOOT, SoundCategory.PLAYERS, 2.0f, 0.5f);
 
         SkillSignatureVfx.accent(startLoc.clone().add(targetDirection.clone().multiply(1.5)),
-                getClass(), "main", 5.5f, 24, false);
+                getClass(), "main", 5.5f, 24);
 
         Location endLoc = startLoc.clone().add(targetDirection.clone().multiply(visibleRange));
         createMassiveBeamEffect(startLoc, endLoc);
@@ -168,7 +188,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         for (int i = 0; i < count; i++) SkillSignatureVfx.accent(
                 start.clone().add(span.clone().multiply((i + 0.5) / count)),
                 getClass(), i % 3 == 0 ? "main" : "wake", i % 3 == 0 ? 2.2f : 1.4f,
-                25, false);
+                25);
     }
     private double visibleBeamRange(Location start) {
         RayTraceResult hit = start.getWorld().rayTraceBlocks(start, targetDirection, beamRange,
@@ -195,12 +215,9 @@ public class SingularityCannon extends SharpshooterBaseSpell {
     private void createTargetHitVFX(LivingEntity target, boolean isPrimary) {
         Location center = target.getLocation().add(0, 1, 0);
         SkillSignatureVfx.accent(center, getClass(), "main",
-                isPrimary ? 5.0f : 3.1f, 24, false);
+                isPrimary ? 5.0f : 3.1f, 24);
         if (isPrimary) {
-            TerrainRing terrain = new TerrainRing(target.getLocation(), 2.1,
-                    "terrain_band_sharpshooter", 32, 0.35f);
-            org.bukkit.Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),
-                    terrain::close, 23L);
+            telegraphCircle(target.getLocation(), 2.1).volume(TelegraphVolume.WAVE).aura().strike(23).show();
         }
         center.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE,
                 SoundCategory.PLAYERS, isPrimary ? 2.0f : 1.2f, 0.8f);
@@ -208,7 +225,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
 
     private void createKillVFX(Location killLoc) {
         SkillSignatureVfx.accent(killLoc.clone().add(0, 1, 0), getClass(),
-                "wake", 3.3f, 21, false);
+                "wake", 3.3f, 21);
         killLoc.getWorld().playSound(killLoc, Sound.ITEM_TOTEM_USE,
                 SoundCategory.PLAYERS, 1.0f, 1.8f);
     }

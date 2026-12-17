@@ -2,11 +2,11 @@ package de.erethon.spellbook.spells.paladin.inquisitor;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -38,14 +38,11 @@ public class HolySmite extends InquisitorBaseSpell {
     public boolean onCast() {
         Location point = target.getLocation().clone();
         if (!super.onCast()) return false;
-        TerrainRing ring = new TerrainRing(point, impactRadius,
-                "terrain_band_inquisitor", 24, 0.35f);
-        SkillSignatureVfx.accent(point.clone().add(0, 2.6, 0), getClass(), "lead", 3.4f, 8, false);
+        telegraphCircle(point, impactRadius).volume(TelegraphVolume.PILLAR).charge(8).show();
+        SkillSignatureVfx.accent(point.clone().add(0, 2.6, 0), getClass(), "lead", 3.4f, 8);
         point.getWorld().playSound(point, Sound.BLOCK_BELL_USE, 0.95f, 0.75f);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
-            ring.close();
             if (!caster.isValid() || caster.isDead() || caster.getWorld() != point.getWorld()) return;
-            SkillSignatureVfx.accent(point, getClass(), "main", 3.4f, 18, true);
             var enemy = point.getWorld().getNearbyLivingEntities(point, impactRadius, 2, impactRadius)
                     .stream()
                     .filter(entity -> Spellbook.canAttack(caster, entity)
@@ -66,7 +63,7 @@ public class HolySmite extends InquisitorBaseSpell {
             enemy.getWorld().playSound(enemy.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_IMPACT,
                     1.0f, stacks > 0 ? 0.75f : 1.1f);
             SkillSignatureVfx.accent(enemy.getLocation().add(0, 1.1, 0), getClass(),
-                    "wake", 2.4f, 17, false);
+                    "wake", 2.4f, 17);
             triggerTraits(enemy);
         }, 8L);
         return true;

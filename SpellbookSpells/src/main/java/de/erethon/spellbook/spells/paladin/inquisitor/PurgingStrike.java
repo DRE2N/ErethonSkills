@@ -57,7 +57,7 @@ public class PurgingStrike extends InquisitorBaseSpell {
             }
         }
         SkillSignatureVfx.accent(target.getLocation().add(0, 1.15, 0), getClass(),
-                stacks > 0 ? "main" : "wake", 2.5f, 14, false);
+                stacks > 0 ? "main" : "wake", 2.5f, 14);
         target.getWorld().playSound(target.getLocation(), Sound.BLOCK_CONDUIT_DEACTIVATE,
                 0.9f, stacks > 0 ? 0.75f : 1.1f);
         return true;

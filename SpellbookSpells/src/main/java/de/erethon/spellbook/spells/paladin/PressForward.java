@@ -1,6 +1,7 @@
 package de.erethon.spellbook.spells.paladin;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
@@ -30,6 +31,11 @@ public class PressForward extends AoEBaseSpell {
     public boolean onCast() {
         caster.getUsedSpells().put(data, System.currentTimeMillis());
         return super.onCast();
+    }
+
+    @Override
+    protected Telegraph createTelegraph() {
+        return super.createTelegraph().aura();
     }
 
     @Override

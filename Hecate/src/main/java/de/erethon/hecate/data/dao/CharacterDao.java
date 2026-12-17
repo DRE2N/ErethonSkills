@@ -81,7 +81,7 @@ public interface CharacterDao {
 
     // Regular queries that exclude deleted characters
     @SqlQuery("SELECT character_id, player_id, level, class_id, created_at, locked_by, skills, traitline, selected_traits, deleted_at, deleted_by, gamemode " +
-            "FROM Characters WHERE player_id = :playerId AND deleted_at IS NULL")
+            "FROM Characters WHERE player_id = :playerId AND deleted_at IS NULL ORDER BY created_at, character_id")
     List<FlatData> findCharactersByPlayerId(@Bind("playerId") UUID playerId);
 
     @SqlQuery("SELECT character_id, player_id, level, class_id, created_at, locked_by, skills, traitline, selected_traits, deleted_at, deleted_by, gamemode " +

@@ -44,6 +44,12 @@ dependencies {
     implementation("de.erethon.rhea:Rhea:0.1.0-SNAPSHOT")
     compileOnly("de.erethon.tyche:Tyche:1.0-SNAPSHOT")
     compileOnly("de.erethon.aergia:Aergia:1.0.1")
+    testImplementation("org.junit.jupiter:junit-jupiter-engine:5.11.0-M2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType(Test::class) {
+    useJUnitPlatform()
 }
 
 tasks {
@@ -119,7 +125,7 @@ val compileDisciplineRhea by tasks.registering(Exec::class) {
 val verifyDisciplineRhea by tasks.registering(Exec::class) {
     dependsOn(compileDisciplineRhea)
     workingDir = rheaCompilerDir
-    commandLine("node", "verify.mjs", disciplineRheaOutput.get().asFile.absolutePath, "6")
+    commandLine("node", "verify.mjs", disciplineRheaOutput.get().asFile.absolutePath, "31")
 }
 
 val disciplineRheaPackFragment by tasks.registering(Zip::class) {
@@ -147,6 +153,19 @@ val deployCombatHudPackFragment by tasks.registering(Copy::class) {
     group = "Erethon"
     dependsOn(combatHudPackFragment)
     from(combatHudPackFragment.flatMap { it.archiveFile })
+    into("C:/Dev/Erethon/plugins/Hecate/pack-fragments")
+}
+
+val telegraphPackFragment by tasks.registering(Zip::class) {
+    archiveFileName.set("hecate-telegraph-fragment.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(layout.projectDirectory.dir("src/main/telegraph-pack"))
+}
+
+val deployTelegraphPackFragment by tasks.registering(Copy::class) {
+    group = "Erethon"
+    dependsOn(telegraphPackFragment)
+    from(telegraphPackFragment.flatMap { it.archiveFile })
     into("C:/Dev/Erethon/plugins/Hecate/pack-fragments")
 }
 
@@ -178,7 +197,7 @@ tasks.register<Copy>("deployToSharedServer") {
     group = "Erethon"
     description = "Used for deploying the plugin to the shared server. runServer will do this automatically." +
             "This task is only for manual deployment when running runServer from another plugin."
-    dependsOn(tasks.shadowJar, deployDisciplineRheaPackFragment, deployCombatHudPackFragment)
+    dependsOn(tasks.shadowJar, deployDisciplineRheaPackFragment, deployCombatHudPackFragment, deployTelegraphPackFragment)
     from(layout.buildDirectory.file("libs/Hecate-$version-all.jar"))
     into("C:\\Dev\\Erethon\\plugins")
 }

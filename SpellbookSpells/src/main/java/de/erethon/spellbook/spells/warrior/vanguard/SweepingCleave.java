@@ -60,7 +60,7 @@ public class SweepingCleave extends VanguardBaseSpell {
                 });
 
         SkillSignatureVfx.accent(caster.getLocation().add(direction.clone().multiply(2)).add(0, 1.4, 0),
-                ShieldBreaker.class, "main", 2.0f, 12, false);
+                ShieldBreaker.class, "main", 2.0f, 12);
         playSwingEffect(direction);
 
         return super.onCast();

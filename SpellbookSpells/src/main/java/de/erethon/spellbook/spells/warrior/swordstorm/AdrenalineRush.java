@@ -2,9 +2,12 @@ package de.erethon.spellbook.spells.warrior.swordstorm;
 
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.warrior.swordstorm.SharedRush;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Particle;
@@ -27,6 +30,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
     private final double playerDamageMultiplier = data.getDouble("playerDamageMultiplier", 1.2);
     private final double entityDamageMultiplier = data.getDouble("entityDamageMultiplier", 1.4);
     private double remainingHitHealing;
+    private Telegraph rushArea;
 
     public AdrenalineRush(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -58,9 +62,10 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
                 12 + 0.4 * healingPower);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_IRON_GOLEM_REPAIR, 0.8f, 1.3f);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "wake", 2.5f, 18, true);
+        rushArea = telegraphCircle(caster.getLocation(), 1.15).aura().follow(caster)
+                .lasting(activeTicks).timer().show();
         SkillSignatureVfx.accent(caster.getLocation().add(0, 1.1, 0), getClass(),
-                "main", 1.2f, 10, false);
+                "main", 1.2f, 10);
         return true;
     }
 
@@ -78,22 +83,23 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         if (HealingContext.isPlayerCombat(caster) || HealingContext.isPlayerCombat(target)) {
             amount *= playerCombatMultiplier;
         }
-        caster.heal(amount);
+        SharedRush shared = DisciplineTrait.find(caster, SharedRush.class);
+        if (shared == null) {
+            caster.heal(amount);
+        } else {
+            LivingEntity receiver = shared.receiver();
+            receiver.heal(amount * shared.factor(receiver));
+            if (receiver != caster) shared.shared(receiver);
+        }
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.45f, 1.4f);
         SkillSignatureVfx.accent(target.getLocation().add(0, 1.1, 0), getClass(),
-                "wake", 0.9f, 7, false);
-    }
-
-    @Override
-    protected void onTick() {
-        super.onTick();
-        if (currentTicks % 16 == 0) SkillSignatureVfx.accent(caster.getLocation(),
-                getClass(), "lead", 1.5f, 12, true);
+                "wake", 0.9f, 7);
     }
 
     @Override
     protected void cleanup() {
         HandlerList.unregisterAll(this);
+        if (rushArea != null) rushArea.close();
         super.cleanup();
     }
 }

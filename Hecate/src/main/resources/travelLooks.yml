@@ -1,0 +1,55 @@
+# Looks for travelling: horses and the trail behind a glide or ride. They are only cosmetic.
+# kind HORSE uses color, style and armor; kind TRAIL uses particle, and dustColor with particle DUST.
+# free: true gives the look to everyone. Others are handed out with the quest action
+#   travel_look: look=<id>
+# which also works in chronicle offers. Never rename an id after publishing.
+# Edit this file in Hermes (Hecate > Travel looks).
+
+looks:
+  chestnut:
+    kind: HORSE
+    name: { en: "Chestnut", de: "Fuchs" }
+    free: true
+    color: CHESTNUT
+    style: NONE
+  dapple:
+    kind: HORSE
+    name: { en: "Dapple grey", de: "Apfelschimmel" }
+    free: true
+    color: GRAY
+    style: WHITE_DOTS
+  white_road:
+    kind: HORSE
+    name: { en: "White of the road", de: "Schimmel der Landstraße" }
+    color: WHITE
+    style: NONE
+    armor: LEATHER_HORSE_ARMOR
+  night_mare:
+    kind: HORSE
+    name: { en: "Night runner", de: "Nachtläufer" }
+    color: BLACK
+    style: BLACK_DOTS
+    armor: IRON_HORSE_ARMOR
+  gold_parade:
+    kind: HORSE
+    name: { en: "Parade horse", de: "Paradepferd" }
+    color: CREAMY
+    style: WHITEFIELD
+    armor: GOLDEN_HORSE_ARMOR
+  mist:
+    kind: TRAIL
+    name: { en: "Wisps of mist", de: "Nebelfetzen" }
+    particle: CLOUD
+  embers:
+    kind: TRAIL
+    name: { en: "Embers", de: "Glut" }
+    particle: SMALL_FLAME
+  petals:
+    kind: TRAIL
+    name: { en: "Petals", de: "Blütenblätter" }
+    particle: CHERRY_LEAVES
+  gold_dust:
+    kind: TRAIL
+    name: { en: "Gold dust", de: "Goldstaub" }
+    particle: DUST
+    dustColor: "#e8b64c"

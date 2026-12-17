@@ -3,6 +3,7 @@ package de.erethon.hecate.classes;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.casting.SpecialActionKey;
 import de.erethon.hecate.progression.LevelInfo;
+import de.erethon.hecate.trait.TraitSlot;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.TraitData;
@@ -19,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -37,9 +39,13 @@ public class Traitline extends YamlConfiguration {
     private int initialLevelRequirement = 0;
     private final HashMap<Integer, List<TraitLineEntry>> traitMap = new HashMap<>();
     private final Set<SpellData> spells = new HashSet<>();
+    /** Hotbar slots 0 to 7 hold spells; slot 8 is the casting weapon. */
+    public static final int SPELL_SLOTS = 8;
     public List<SpellData> defaultSpellSlots = new ArrayList<>();
+    private SpellData ultimate;
     private final Map<SpecialActionKey, SpellData> specialActionMap = new HashMap<>();
     private final Set<TraitData> innateTraits = new HashSet<>();
+    private final Map<TraitSlot, SlotOptions> traitSlots = new EnumMap<>(TraitSlot.class);
     private TextColor energyColor = TextColor.fromHexString("#00FF00");
     private @Nullable String energySymbol = "\u26A1"; // Symbol for energy in the UI
     private final List<Component> attackModifierDescription = new ArrayList<>();
@@ -84,12 +90,91 @@ public class Traitline extends YamlConfiguration {
         return spells;
     }
 
+    /** The discipline's ultimate, kept out of the regular skill slots; null if it has none. */
+    public SpellData getUltimate() {
+        return ultimate;
+    }
+
+    /**
+     * The combat hotbar from slot 0: the regular skills in order, then the ultimate on the first
+     * slot the skills leave free, so it stays within easy reach. Missing entries are null.
+     */
+    public List<SpellData> getHotbarLayout() {
+        List<SpellData> layout = new ArrayList<>(defaultSpellSlots.subList(0, Math.min(defaultSpellSlots.size(), SPELL_SLOTS)));
+        int slot = getUltimateSlot();
+        if (slot < 0) {
+            return layout;
+        }
+        if (slot == layout.size()) {
+            layout.add(ultimate);
+        } else {
+            layout.set(slot, ultimate);
+        }
+        return layout;
+    }
+
+    /** The hotbar slot of the ultimate, or -1 if there is none or every spell slot is taken. */
+    public int getUltimateSlot() {
+        if (ultimate == null) {
+            return -1;
+        }
+        int regular = Math.min(defaultSpellSlots.size(), SPELL_SLOTS);
+        for (int i = 0; i < regular; i++) {
+            if (defaultSpellSlots.get(i) == null) {
+                return i;
+            }
+        }
+        return regular < SPELL_SLOTS ? regular : -1;
+    }
+
     public SpellData getSpecialAction(SpecialActionKey key) {
         return specialActionMap.get(key);
     }
 
     public Set<TraitData> getInnateTraits() {
         return innateTraits;
+    }
+
+    /** The options of a trait slot. The first one is free, and the level is never below that of the discipline. */
+    public record SlotOptions(int level, List<TraitData> traits) {
+        public List<String> ids() {
+            return traits.stream().map(TraitData::getId).toList();
+        }
+    }
+
+    /** Checks the {@code traitSlots} of a traitline file. A file without any has no trait choices and is fine. */
+    public static List<String> validateTraitSlots(ConfigurationSection config) {
+        List<String> problems = new ArrayList<>();
+        if (!config.contains("traitSlots")) return problems;
+        ConfigurationSection slots = config.getConfigurationSection("traitSlots");
+        if (slots == null) {
+            problems.add("traitSlots must be a section.");
+            return problems;
+        }
+        HashSet<String> seen = new HashSet<>();
+        for (String key : slots.getKeys(false)) {
+            if (java.util.Arrays.stream(TraitSlot.values()).noneMatch(slot -> slot.key().equals(key))) {
+                problems.add("traitSlots." + key + ": the slots are style, footwork and bond.");
+                continue;
+            }
+            List<String> traits = slots.getStringList(key + ".traits");
+            if (traits.size() != 3) {
+                problems.add("traitSlots." + key + ": needs exactly three traits; the first one is free.");
+            }
+            for (String trait : traits) {
+                if (!seen.add(trait)) problems.add("traitSlots." + key + ": '" + trait + "' is used twice.");
+            }
+            Object level = slots.get(key + ".level");
+            if (level != null && (!(level instanceof Integer number) || number < 1 || number > 100)) {
+                problems.add("traitSlots." + key + ": level must be a whole number from 1 to 100.");
+            }
+        }
+        return problems;
+    }
+
+    /** Trait slots players choose from; empty for disciplines without traits. */
+    public Map<TraitSlot, SlotOptions> getTraitSlots() {
+        return traitSlots;
     }
 
     public TextColor getEnergyColor() {
@@ -129,8 +214,10 @@ public class Traitline extends YamlConfiguration {
         traitMap.clear();
         spells.clear();
         defaultSpellSlots.clear();
+        ultimate = null;
         specialActionMap.clear();
         innateTraits.clear();
+        traitSlots.clear();
         attackModifierDescription.clear();
         armorTags.clear();
         accessoryTags.clear();
@@ -249,6 +336,16 @@ public class Traitline extends YamlConfiguration {
             }
             defaultSpellSlots.add(spell);
         }
+        String ultimateId = getString("ultimate");
+        if (ultimateId != null && !ultimateId.isBlank()) {
+            ultimate = SpellbookLookup.spell(ultimateId);
+            if (ultimate == null) {
+                Hecate.log("Unknown spell '" + ultimateId + "' found for 'ultimate' in traitline file " + id);
+            } else {
+                defaultSpellSlots.remove(ultimate);
+                spells.add(ultimate);
+            }
+        }
         ConfigurationSection specialActionSection = getConfigurationSection("specialActionKeys");
         if (specialActionSection != null) {
             for (String key : specialActionSection.getKeys(false)) {
@@ -278,6 +375,22 @@ public class Traitline extends YamlConfiguration {
                 continue;
             }
             innateTraits.add(trait);
+        }
+        for (TraitSlot slot : TraitSlot.values()) {
+            ConfigurationSection slotSection = getConfigurationSection("traitSlots." + slot.key());
+            if (slotSection == null) continue;
+            List<TraitData> options = new ArrayList<>();
+            for (String traitId : slotSection.getStringList("traits")) {
+                TraitData trait = SpellbookLookup.trait(traitId);
+                if (trait == null) {
+                    Hecate.log("Unknown trait '" + traitId + "' found for 'traitSlots." + slot.key() + "' in traitline file " + getId());
+                    continue;
+                }
+                options.add(trait);
+            }
+            if (options.isEmpty()) continue;
+            int level = Math.max(slotSection.getInt("level", slot.defaultLevel()), initialLevelRequirement);
+            traitSlots.put(slot, new SlotOptions(level, List.copyOf(options)));
         }
         if (getConfigurationSection("traitLine") != null) {
             for (String key : getConfigurationSection("traitLine").getKeys(false)) {

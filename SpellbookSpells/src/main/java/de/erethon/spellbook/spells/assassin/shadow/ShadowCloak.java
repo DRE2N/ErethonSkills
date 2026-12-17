@@ -2,10 +2,9 @@ package de.erethon.spellbook.spells.assassin.shadow;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Particle;
@@ -39,7 +38,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
     private PotionEffect previousInvisible;
     private PotionEffect previousGlowing;
     private boolean active;
-    private TerrainRing shadowRing;
+    private Telegraph shadow;
 
     public ShadowCloak(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -80,16 +79,13 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         caster.heal(pulseHealing);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PHANTOM_FLAP, 0.8f, 0.85f);
-        shadowRing = new TerrainRing(caster.getLocation(), 1.25,
-                "terrain_band_shadow", 24, 0.28f);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "main", 3.2f, 23, true);
+        shadow = telegraphCircle(caster.getLocation(), 1.25).alliesOnly().aura().follow(caster).show();
         return true;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-        if (shadowRing != null && currentTicks % 4 == 0) shadowRing.move(caster.getLocation());
         if (currentTicks % 4 == 0) {
             caster.getWorld().spawnParticle(Particle.DUST, caster.getLocation().add(0, 1, 0),
                     3, 0.25, 0.6, 0.25, 0,
@@ -100,7 +96,6 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         if (currentTicks % 15 != 0 || pulses >= 4) return;
         pulses++;
         caster.heal(pulseHealing * laterPulseMultiplier);
-        SkillSignatureVfx.accent(caster.getLocation(), getClass(), "wake", 2.2f, 17, true);
         caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_SOUL_SAND_STEP, 0.3f, 1.5f);
     }
 
@@ -134,7 +129,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        if (shadowRing != null) shadowRing.close();
+        if (shadow != null) shadow.close();
         HandlerList.unregisterAll(this);
         endCloak();
         super.cleanup();

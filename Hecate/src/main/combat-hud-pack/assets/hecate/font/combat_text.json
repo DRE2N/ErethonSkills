@@ -1,0 +1,23 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "hecate:font/combat_marks.png",
+      "ascent": -28,
+      "height": 8,
+      "chars": [
+        "\ue2c0\ue2c1"
+      ]
+    },
+    {
+      "type": "ttf",
+      "file": "hecate_ui:body.ttf",
+      "shift": [
+        0,
+        34
+      ],
+      "size": 9,
+      "oversample": 4
+    }
+  ]
+}

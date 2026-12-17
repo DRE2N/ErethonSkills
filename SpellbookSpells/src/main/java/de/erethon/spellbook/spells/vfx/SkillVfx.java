@@ -64,12 +64,6 @@ public final class SkillVfx {
                 .rotateZ((float) Math.atan2(unit.getY(), horizontal));
     }
 
-    /** A flat effect on the ground, suited to circles and telegraphs. */
-    public static ItemDisplay groundPlane(Location location, String effectId, float scale) {
-        return plane(location, effectId, scale, Display.Billboard.FIXED,
-                new Quaternionf().rotateX((float) Math.PI / 2f));
-    }
-
     /** A flat effect with a caller-chosen orientation and billboard behavior. */
     public static ItemDisplay plane(Location location, String effectId, float scale,
                                     Display.Billboard billboard, Quaternionf rotation) {

@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.warrior.vanguard;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
@@ -39,6 +40,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
     private int momentumConsumed = 0;
 
     private ItemDisplay channelDisplay;
+    private Telegraph warning;
 
 
     public ExecutionersSwing(LivingEntity caster, SpellData spellData) {
@@ -57,6 +59,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
         momentumConsumed = caster.getEnergy() / momentumPerStack;
         caster.setEnergy(0);
 
+        warning = telegraphCircle(target.getLocation(), 1.4).charge(channelDuration).gather().follow(target).show();
         spawnChannelDisplay();
         playChannelStartEffect();
         return super.onCast();
@@ -101,7 +104,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
         if (channelDisplay != null && channelDisplay.isValid()) channelDisplay.remove();
         channelDisplay = null;
         SkillSignatureVfx.accent(target.getLocation().add(0, 1, 0), getClass(),
-                "main", 3.0f, 12, false);
+                "main", 3.0f, 12);
         double baseDamage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_PHYSICAL);
         double missingHealthPercent = 1.0 - (target.getHealth() / target.getAttribute(Attribute.MAX_HEALTH).getValue());
         double missingHealthBonus = baseDamage * missingHealthMultiplier * missingHealthPercent;
@@ -118,9 +121,8 @@ public class ExecutionersSwing extends VanguardBaseSpell {
     }
 
     private void playExecutionSeal() {
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "main", 3.6f, 14, true);
         SkillSignatureVfx.accent(target.getLocation().add(0, 1.1, 0), getClass(),
-                "wake", 2.0f, 10, false);
+                "wake", 2.0f, 10);
     }
 
     private void playExecutionEffects(boolean highMissingHealth, boolean highMomentum) {
@@ -133,6 +135,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
     }
     @Override
     protected void cleanup() {
+        if (warning != null) warning.close();
         if (channelDisplay != null && channelDisplay.isValid()) {
             channelDisplay.remove();
             channelDisplay = null;

@@ -4,12 +4,12 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -66,8 +66,7 @@ public class CoupDeGrace extends CutthroatBaseSpell {
 
     private void playAssassinationPrelude() {
         Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "lead", 4.7f, 25, false);
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "wake", 4.7f, 25, true);
+        SkillSignatureVfx.accent(targetLoc, getClass(), "lead", 4.7f, 25);
         target.getWorld().playSound(targetLoc, Sound.ENTITY_WITHER_AMBIENT, 0.3f, 2.0f);
     }
     private void performAssassinationJump() {
@@ -75,6 +74,7 @@ public class CoupDeGrace extends CutthroatBaseSpell {
         Vector toTarget = target.getLocation().subtract(caster.getLocation()).toVector();
         caster.setVelocity(toTarget.normalize().multiply(1.15).setY(0.35));
 
+        telegraphCircle(target.getLocation(), 1.4).gather().charge(10).follow(target).show();
         playEnhancedLeapEffects();
 
         jumpTask = new BukkitRunnable() {
@@ -88,7 +88,7 @@ public class CoupDeGrace extends CutthroatBaseSpell {
 
     private void playEnhancedLeapEffects() {
         Location casterLoc = caster.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(casterLoc, getClass(), "wake", 2.9f, 16, false);
+        SkillSignatureVfx.accent(casterLoc, getClass(), "wake", 2.9f, 16);
         caster.getWorld().playSound(casterLoc, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.0f, 1.2f);
         caster.getWorld().playSound(casterLoc, Sound.ENTITY_WITHER_SHOOT, 0.6f, 1.8f);
     }
@@ -157,30 +157,25 @@ public class CoupDeGrace extends CutthroatBaseSpell {
     private void playExecutionStrike(int bleedingStacks) {
         Location targetLoc = target.getLocation().add(0, 1, 0);
         SkillSignatureVfx.accent(targetLoc, getClass(), "main",
-                bleedingStacks > 0 ? 4.2f : 3.0f, 22, false);
+                bleedingStacks > 0 ? 4.2f : 3.0f, 22);
         target.getWorld().playSound(targetLoc, Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
     }
 
     private void playExecutionEffects() {
         Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "main", 6.0f, 30, false);
-        SkillSignatureVfx.accent(target.getLocation(), getClass(), "wake", 8.0f, 30, true);
+        SkillSignatureVfx.accent(targetLoc, getClass(), "main", 6.0f, 30);
         target.getWorld().playSound(targetLoc, Sound.ENTITY_WITHER_DEATH, 0.6f, 1.2f);
         createExecutionStructure(targetLoc);
     }
     private void createExecutionAura() {
         AoE executionAura = createCircularAoE(target.getLocation(), executionAuraRadius, 1.5, 60)
+                .setTelegraphEnabled(false)
                 .onEnter((aoe, entity) -> {
                     if (!entity.equals(caster) && Spellbook.canAttack(caster, entity)) {
                         entity.getWorld().spawnParticle(Particle.SOUL, entity.getLocation().add(0, 1, 0), 5, 0.3, 0.3, 0.3, 0.05);
                         entity.getWorld().playSound(entity.getLocation(), Sound.BLOCK_SOUL_SAND_STEP, 0.4f, 0.7f);
                     }
                 });
-
-        TerrainRing terrain = new TerrainRing(target.getLocation(), executionAuraRadius,
-                "terrain_band_cutthroat", 48, 0.44f);
-        org.bukkit.Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),
-                terrain::close, 60L);
     }
     private void performRegularHit() {
         Location targetLoc = target.getLocation().add(0, 1, 0);
@@ -191,15 +186,8 @@ public class CoupDeGrace extends CutthroatBaseSpell {
         triggerTraits(target, 0);
     }
 
-    private void createRitualMark(Location casterLoc, Location targetLoc) {
-        SkillSignatureVfx.accent(targetLoc, getClass(), "lead", 3.0f, 44, false);
-    }
-
     private void createExecutionStructure(Location center) {
-        TerrainRing terrain = new TerrainRing(center, executionAuraRadius,
-                "terrain_band_cutthroat", 48, 0.44f);
-        org.bukkit.Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),
-                terrain::close, 26L);
+        telegraphCircle(center, executionAuraRadius).volume(TelegraphVolume.SLASH).aura().strike(20).show();
     }
     @Override
     protected void cleanup() {

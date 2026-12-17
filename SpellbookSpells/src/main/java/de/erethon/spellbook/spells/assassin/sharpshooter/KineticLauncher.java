@@ -182,7 +182,7 @@ public class KineticLauncher extends SharpshooterBaseSpell {
         Location center = anchorLocation.clone().add(0.5, 0.62, 0.5);
         anchorDisplay = trackVfx(SkillVfx.billboard(center,
                 "sig_assassin_sharpshooter_kineticlauncher_f4", 2.5f));
-        SkillSignatureVfx.accent(center, getClass(), "lead", 2.3f, 17, false);
+        SkillSignatureVfx.accent(center, getClass(), "lead", 2.3f, 17);
     }
 
     private void createTetherLine() {
@@ -206,12 +206,12 @@ public class KineticLauncher extends SharpshooterBaseSpell {
 
     private void createPullVFX(Location playerLocation, Location anchorLocation) {
         if (currentTicks % 3 == 0) SkillSignatureVfx.accent(playerLocation.clone().add(0, 0.6, 0),
-                getClass(), "wake", 0.9f, 9, false);
+                getClass(), "wake", 0.9f, 9);
     }
 
     private void createLaunchVFX(Location playerLocation, Location anchorLocation) {
         SkillSignatureVfx.accent(playerLocation.clone().add(0, 1, 0), getClass(),
-                "main", 3.1f, 19, false);
+                "main", 3.1f, 19);
     }
     private void createPullSound() {
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_BREEZE_WIND_BURST, SoundCategory.RECORDS, 1.2f, 1.5f);

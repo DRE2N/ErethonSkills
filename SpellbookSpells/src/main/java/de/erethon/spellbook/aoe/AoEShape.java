@@ -68,8 +68,12 @@ public enum AoEShape {
             return false;
         }
 
-        Vector normalizedDirection = rotation.clone().normalize();
-        normalizedDirection.setY(0);
+        // Looking up or down must not narrow the cone.
+        Vector normalizedDirection = rotation.clone().setY(0);
+        if (normalizedDirection.lengthSquared() == 0) {
+            normalizedDirection = new Vector(0, 0, 1);
+        }
+        normalizedDirection.normalize();
         Vector normalizedTarget = toTarget.clone().normalize();
 
         double dot = normalizedDirection.dot(normalizedTarget);

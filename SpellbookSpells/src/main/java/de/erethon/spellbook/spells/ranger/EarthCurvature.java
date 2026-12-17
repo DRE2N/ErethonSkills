@@ -2,15 +2,13 @@ package de.erethon.spellbook.spells.ranger;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCastEvent;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
-import de.slikey.effectlib.effect.CircleEffect;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
@@ -31,7 +29,7 @@ public class EarthCurvature extends RangerBaseSpell implements Listener {
 
     private final double range = data.getDouble("range", 6);
 
-    private CircleEffect effect;
+    private Telegraph area;
 
     public EarthCurvature(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -41,15 +39,7 @@ public class EarthCurvature extends RangerBaseSpell implements Listener {
 
     @Override
     public boolean onCast() {
-        effect = new CircleEffect(Spellbook.getInstance().getEffectManager());
-        effect.radius = (float) range;
-        effect.setLocation(caster.getLocation().add(0, 0.2,0));
-        effect.orient = false;
-        effect.particle = Particle.DUST;
-        effect.particleSize = 0.5f;
-        effect.color = Color.YELLOW;
-        effect.duration = 50 * keepAliveTicks;
-        effect.start();
+        area = telegraphCircle(caster.getLocation(), range).follow(caster).lasting(keepAliveTicks).timer().show();
         spawnFallingBlocks(caster.getLocation());
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_TURTLE_EGG_CRACK, SoundCategory.RECORDS, 2, 0);
         for (LivingEntity living : caster.getLocation().getNearbyLivingEntities(range)) {
@@ -70,7 +60,7 @@ public class EarthCurvature extends RangerBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        effect.cancel();
+        if (area != null) area.close();
         HandlerList.unregisterAll(this);
         super.cleanup();
     }

@@ -71,10 +71,7 @@ character:
 # Class selection
 class:
   selection:
-    title: "<gold><b>        ⚔ CLASS SELECTION ⚔</b>"
-    choose_starting: "<yellow>Choose your starting class:"
-    left_click_info: "<gray>• <green>Left-click</green> to learn about a class"
-    right_click_select: "<gray>• <green>Right-click</green> to select a class"
+    prompt: "<yellow>Choose your class. <gray>Left-click to read about it, right-click to pick it."
     not_enough_pedestals: "<red>Warning: Not enough pedestals for all classes!"
     click_learn_more: "Click to learn more"
     right_click_to_select: "<green>Right-click to select this class!"
@@ -82,10 +79,7 @@ class:
 
   selected:
     title: "Class Selected!"
-    success_title: "<green><b>✓ Character Created Successfully!</b>"
-    class_label: "<yellow>Class: <arg:0>"
     traitline_label: "<yellow>Starting Traitline: <aqua><arg:0>"
-    welcome: "<green><i>Welcome to Erethon! Your adventure begins now...</i>"
 
   already_has_class: "<red>You already have a class. This shouldn't be possible."
 

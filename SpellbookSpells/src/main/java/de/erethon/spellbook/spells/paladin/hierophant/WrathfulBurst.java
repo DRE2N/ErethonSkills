@@ -2,11 +2,11 @@ package de.erethon.spellbook.spells.paladin.hierophant;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 
-import de.erethon.spellbook.spells.vfx.TerrainRing;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -38,6 +38,7 @@ public class WrathfulBurst extends HierophantBaseSpell {
         if (!super.onCast()) return false;
         if (empowered) caster.setEnergy(Math.max(0, caster.getEnergy() - empoweredCost));
         Location center = caster.getLocation().clone();
+        telegraphCircle(center, radius).volume(TelegraphVolume.WAVE).charge(8).show();
         center.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.75f, 0.8f);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
             if (!caster.isValid() || caster.isDead() || caster.getWorld() != center.getWorld()) return;

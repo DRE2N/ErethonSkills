@@ -91,7 +91,7 @@ public class VanguardBasicAttack extends SpellTrait implements Listener {
             point.getWorld().spawnParticle(Particle.DUST, point, 8, 0.25, 0.3, 0.25, 0,
                     new Particle.DustOptions(Color.fromRGB(160, 60, 60), 1.0f));
             if (SkillVfx.availableTo(caster)) SkillSignatureVfx.accent(
-                    point, ShieldBreaker.class, "main", 0.9f, 8, false);
+                    point, ShieldBreaker.class, "main", 0.9f, 8);
         } else if (charge >= 0.9f) {
             caster.addEnergy(momentumPerAttack);
         }

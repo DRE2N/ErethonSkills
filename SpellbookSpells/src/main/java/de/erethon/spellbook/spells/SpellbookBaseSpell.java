@@ -8,6 +8,8 @@ import de.erethon.spellbook.animation.Animation;
 import de.erethon.spellbook.aoe.AoE;
 import de.erethon.spellbook.aoe.AoEParameters;
 import de.erethon.spellbook.aoe.AoEShape;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
@@ -366,6 +368,28 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
      */
     protected AoE createConeAoE(Location center, double radius, double angle, double height, Vector direction, long duration) {
         return createAoE(center, AoEShape.CONE, AoEParameters.cone(radius, angle, height), direction, duration);
+    }
+
+    /**
+     * Prepares an area on the ground in the look of this spell's discipline. Call show() on it when it is set up.
+     */
+    protected Telegraph telegraphCircle(Location center, double radius) {
+        return inStyle(Telegraph.circle(center, radius));
+    }
+
+    /**
+     * @param angle The full angle of the cone in degrees
+     */
+    protected Telegraph telegraphCone(Location origin, double radius, double angle, Vector direction) {
+        return inStyle(Telegraph.cone(origin, radius, angle, direction));
+    }
+
+    protected Telegraph telegraphLane(Location from, Vector direction, double length, double width) {
+        return inStyle(Telegraph.lane(from, direction, length, width));
+    }
+
+    private Telegraph inStyle(Telegraph telegraph) {
+        return telegraph.by(caster).style(TelegraphStyle.of(getClass()));
     }
 
     protected boolean lookForTarget() {

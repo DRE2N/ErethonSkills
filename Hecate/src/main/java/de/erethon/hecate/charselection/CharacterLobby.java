@@ -53,6 +53,11 @@ public class CharacterLobby {
         return pedestalLocations;
     }
 
+    public boolean isUsable() {
+        return origin != null && origin.isWorldLoaded() && !pedestalLocations.isEmpty()
+                && pedestalLocations.stream().allMatch(location -> location.isWorldLoaded() && location.getWorld() == origin.getWorld());
+    }
+
     public Location getOrigin() {
         return origin;
     }

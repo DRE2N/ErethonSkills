@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.warrior.vanguard;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
@@ -37,6 +38,7 @@ public class Impale extends VanguardBaseSpell {
     private Location committedOrigin;
     private Vector committedDirection;
     private Location warnedPoint;
+    private Telegraph warning;
 
     public Impale(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -57,9 +59,9 @@ public class Impale extends VanguardBaseSpell {
         if (committedDirection.lengthSquared() < 0.01) committedDirection.setZ(1);
         committedDirection.normalize();
         warnedPoint = target.getLocation();
+        // As wide as the thrust forgives sidestepping.
+        warning = telegraphCone(committedOrigin, range, 63.6, committedDirection).charge(windupTicks).show();
         spawnWindupDisplay();
-        SkillSignatureVfx.accent(warnedPoint, getClass(), "lead", 2.6f,
-                windupTicks + 2, true);
         playWindupEffect();
         return true;
     }
@@ -112,7 +114,7 @@ public class Impale extends VanguardBaseSpell {
         if (windupDisplay != null && windupDisplay.isValid()) windupDisplay.remove();
         windupDisplay = null;
         SkillSignatureVfx.accent(target.getLocation().add(0, 1, 0), getClass(),
-                isLowHealth ? "main" : "wake", isLowHealth ? 2.2f : 1.5f, 10, false);
+                isLowHealth ? "main" : "wake", isLowHealth ? 2.2f : 1.5f, 10);
 
     }
 
@@ -129,6 +131,7 @@ public class Impale extends VanguardBaseSpell {
     }
     @Override
     protected void cleanup() {
+        if (warning != null) warning.close();
         if (windupDisplay != null && windupDisplay.isValid()) {
             windupDisplay.remove();
             windupDisplay = null;

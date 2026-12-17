@@ -1,5 +1,9 @@
 package de.erethon.hecate;
 
+import de.erethon.hecate.combat.CombatConfig;
+import de.erethon.hecate.combat.DodgeConfig;
+import de.erethon.hecate.combat.UltimateConfig;
+import de.erethon.hecate.combat.DodgeListener;
 import de.erethon.bedrock.compatibility.Internals;
 import de.erethon.bedrock.database.BedrockDBConnection;
 import de.erethon.bedrock.plugin.EPlugin;
@@ -19,9 +23,11 @@ import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.hecate.ui.EntityStatusDisplayManager;
 import de.erethon.hecate.ui.DisciplineDialog;
+import de.erethon.hecate.ui.CombatHud;
 import de.erethon.hecate.util.ResourcePackServer;
 import de.erethon.hecate.web.WebAccountService;
 import de.erethon.hecate.web.WebInventoryService;
+import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.utils.SpellbookTranslator;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -50,6 +56,16 @@ import java.util.Set;
 
 public final class Hecate extends EPlugin {
 
+    private CombatConfig combatConfig = CombatConfig.defaults();
+    private de.erethon.hecate.hint.HintManager hintManager;
+    private de.erethon.hecate.hint.HintDialog hintDialog;
+    private de.erethon.hecate.mastery.MasteryManager masteryManager;
+    private de.erethon.hecate.mastery.TravelLooks travelLooks;
+    private de.erethon.hecate.mastery.MasteryListener masteryListener;
+    private de.erethon.hecate.mastery.MasteryDialog masteryDialog;
+    private de.erethon.hecate.trait.TraitManager traitManager;
+    private de.erethon.hecate.ui.TraitDialog traitDialog;
+
     private static Hecate instance;
 
     public static File PLAYERS;
@@ -71,7 +87,7 @@ public final class Hecate extends EPlugin {
     private final Set<Traitline> traitlines = new HashSet<>();
     private final Set<HClass> hClasses = new HashSet<>();
 
-    public boolean ready = false;
+    public volatile boolean ready = false;
     private final GlobalTranslator translator = GlobalTranslator.translator();
     private SpellbookTranslator reg;
 
@@ -105,7 +121,8 @@ public final class Hecate extends EPlugin {
                     config.getString("dbPassword"),
                     "org.postgresql.ds.PGSimpleDataSource");
             databaseManager = new DatabaseManager(connection);
-            webAccountService = new WebAccountService(databaseManager, config.getString("webSessionSecret"));
+            webAccountService = new WebAccountService(databaseManager, config.getString("webSessionSecret"),
+                    config.getBoolean("webSetupIpCheck", true));
             webInventoryService = new WebInventoryService(databaseManager);
         }
         catch (Exception e) {
@@ -123,10 +140,35 @@ public final class Hecate extends EPlugin {
         registerCommands();
         getServer().getPluginManager().registerEvents(combatLogManager, this);
         getServer().getPluginManager().registerEvents(new HPlayerListener(), this);
+        // Spell messages for players with the painted console show inside it instead of replacing it.
+        SpellbookFeedback.setHudOwner(entity -> {
+            if (!(entity instanceof org.bukkit.entity.Player player) || !CombatHud.painted(player)) return false;
+            var character = databaseManager.getCurrentCharacter(player);
+            return character != null && character.isInCastMode();
+        });
         getServer().getPluginManager().registerEvents(new EntityListener(), this);
+        loadCombatConfig();
+        getServer().getPluginManager().registerEvents(new DodgeListener(this), this);
+        hintManager = new de.erethon.hecate.hint.HintManager(this);
+        hintDialog = new de.erethon.hecate.hint.HintDialog(hintManager);
+        getServer().getPluginManager().registerEvents(new de.erethon.hecate.hint.HintListener(this, hintManager), this);
+        getServer().getPluginManager().registerEvents(new de.erethon.hecate.progression.ItemLossListener(this), this);
+        masteryManager = new de.erethon.hecate.mastery.MasteryManager(this);
+        travelLooks = new de.erethon.hecate.mastery.TravelLooks(masteryManager);
+        travelPlaces = new de.erethon.hecate.mastery.TravelPlaces(new File(getDataFolder(), "travelPlaces.yml"));
+        masteryListener = new de.erethon.hecate.mastery.MasteryListener(this, masteryManager);
+        masteryDialog = new de.erethon.hecate.mastery.MasteryDialog(masteryManager, masteryListener);
+        getServer().getPluginManager().registerEvents(masteryListener, this);
+        getServer().getScheduler().runTaskTimer(this, masteryListener::checkMovement, 40, 1);
+        loadMasteryConfig();
+        loadTravelLooks();
+        traitManager = new de.erethon.hecate.trait.TraitManager(this);
+        getServer().getPluginManager().registerEvents(traitManager, this);
+        loadTrialConfig();
         loadTraitlines();
         loadClasses();
         disciplineDialog = new DisciplineDialog(this);
+        traitDialog = new de.erethon.hecate.ui.TraitDialog(this, traitManager);
         registerTranslations();
         translator.addSource(reg);
         createPlaceholderDefinitions(Bukkit.getWorlds().get(0));
@@ -291,6 +333,11 @@ public final class Hecate extends EPlugin {
 
     @Override
     public void onDisable() {
+        if (statusDisplayManager != null) statusDisplayManager.close();
+        if (masteryListener != null) masteryListener.dismissAll();
+        if (masteryManager != null) masteryManager.shutdown();
+        if (hintManager != null) hintManager.shutdown();
+        if (traitManager != null) traitManager.shutdown();
         if (combatLogManager != null) {
             combatLogManager.shutdown();
         }
@@ -300,6 +347,7 @@ public final class Hecate extends EPlugin {
         if (resourcePackServer != null) {
             resourcePackServer.close();
         }
+        if (spellbook != null) spellbook.getTelegraphManager().shutdown();
         Bukkit.getScheduler().cancelTasks(this);
         HandlerList.unregisterAll(this);
         databaseManager.close();
@@ -318,6 +366,11 @@ public final class Hecate extends EPlugin {
             Hecate.log("Failed to save webSessionSecret to " + environmentFile.getName() + ".");
             e.printStackTrace();
         }
+        loadCombatConfig();
+        loadMasteryConfig();
+        loadTravelLooks();
+        travelPlaces.load();
+        loadTrialConfig();
         traitlines.clear();
         hClasses.clear();
         SpellbookLookup.reloadLibrary();
@@ -361,6 +414,110 @@ public final class Hecate extends EPlugin {
             }
         }
         Hecate.log("Loaded " + traitlines.size() + " traitlines.");
+    }
+
+    /** plugins/Hecate/combat.yml, created from the bundled defaults if missing. */
+    public void loadCombatConfig() {
+        File file = new File(getDataFolder(), "combat.yml");
+        if (!file.exists()) {
+            saveResource("combat.yml", false);
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        for (String problem : CombatConfig.validate(yaml)) {
+            Hecate.log("combat.yml: " + problem);
+        }
+        combatConfig = CombatConfig.load(yaml);
+    }
+
+    /** plugins/Hecate/masteries.yml, created from the bundled defaults if missing. */
+    public void loadMasteryConfig() {
+        File file = new File(getDataFolder(), "masteries.yml");
+        if (!file.exists()) {
+            saveResource("masteries.yml", false);
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        for (String problem : de.erethon.hecate.mastery.MasteryConfig.validate(yaml)) {
+            Hecate.log("masteries.yml: " + problem);
+        }
+        if (masteryManager != null) {
+            masteryManager.apply(de.erethon.hecate.mastery.MasteryConfig.load(yaml));
+        }
+    }
+
+    /** plugins/Hecate/travelLooks.yml, created from the bundled defaults if missing. */
+    public void loadTravelLooks() {
+        File file = new File(getDataFolder(), "travelLooks.yml");
+        if (!file.exists()) {
+            saveResource("travelLooks.yml", false);
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        for (String problem : de.erethon.hecate.mastery.TravelLookConfig.validate(yaml)) {
+            Hecate.log("travelLooks.yml: " + problem);
+        }
+        if (travelLooks != null) {
+            travelLooks.apply(de.erethon.hecate.mastery.TravelLookConfig.load(yaml));
+        }
+    }
+
+    private de.erethon.hecate.mastery.TravelPlaces travelPlaces;
+
+    public de.erethon.hecate.mastery.TravelPlaces getTravelPlaces() {
+        return travelPlaces;
+    }
+
+    public de.erethon.hecate.mastery.MasteryListener getMasteryListener() {
+        return masteryListener;
+    }
+
+    public de.erethon.hecate.mastery.TravelLooks getTravelLooks() {
+        return travelLooks;
+    }
+
+    /** plugins/Hecate/trials.yml, created from the bundled defaults if missing. */
+    public void loadTrialConfig() {
+        File file = new File(getDataFolder(), "trials.yml");
+        if (!file.exists()) {
+            saveResource("trials.yml", false);
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        for (String problem : de.erethon.hecate.trait.TrialConfig.validate(yaml)) {
+            Hecate.log("trials.yml: " + problem);
+        }
+        if (traitManager != null) {
+            traitManager.apply(de.erethon.hecate.trait.TrialConfig.load(yaml));
+        }
+    }
+
+    public de.erethon.hecate.trait.TraitManager getTraitManager() {
+        return traitManager;
+    }
+
+    public de.erethon.hecate.ui.TraitDialog getTraitDialog() {
+        return traitDialog;
+    }
+
+    public de.erethon.hecate.hint.HintManager getHintManager() {
+        return hintManager;
+    }
+
+    public de.erethon.hecate.hint.HintDialog getHintDialog() {
+        return hintDialog;
+    }
+
+    public de.erethon.hecate.mastery.MasteryManager getMasteryManager() {
+        return masteryManager;
+    }
+
+    public de.erethon.hecate.mastery.MasteryDialog getMasteryDialog() {
+        return masteryDialog;
+    }
+
+    public DodgeConfig getDodgeConfig() {
+        return combatConfig.dodge();
+    }
+
+    public UltimateConfig getUltimateConfig() {
+        return combatConfig.ultimate();
     }
 
     public void initFolders() {

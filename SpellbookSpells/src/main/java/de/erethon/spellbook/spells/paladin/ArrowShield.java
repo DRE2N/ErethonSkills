@@ -1,6 +1,7 @@
 package de.erethon.spellbook.spells.paladin;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.AoEBaseSpell;
@@ -34,6 +35,11 @@ public class ArrowShield extends AoEBaseSpell {
         sphereEffect.duration = keepAliveTicks * 50;
         sphereEffect.start();
         return super.onCast();
+    }
+
+    @Override
+    protected Telegraph createTelegraph() {
+        return super.createTelegraph().aura();
     }
 
     @Override

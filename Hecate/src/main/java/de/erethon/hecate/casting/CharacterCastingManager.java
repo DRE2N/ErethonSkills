@@ -1,5 +1,8 @@
 package de.erethon.hecate.casting;
 
+import de.erethon.hecate.combat.DodgeState;
+import de.erethon.hecate.combat.UltimateConfig;
+import de.erethon.hecate.combat.UltimateWindup;
 import de.erethon.aergia.Aergia;
 import de.erethon.aergia.player.EPlayer;
 import de.erethon.aergia.ui.UIComponent;
@@ -14,13 +17,13 @@ import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.progression.LevelInfo;
 import de.erethon.hecate.ui.EffectDisplayFormatter;
 import de.erethon.hecate.ui.CombatHud;
+import de.erethon.hecate.ui.SpellTooltip;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.spells.warrior.swordstorm.Blocking;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -45,7 +48,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,17 +70,28 @@ public class CharacterCastingManager implements Listener {
 
     private BukkitRunnable updateTask;
     private int periodicUiTicks;
-    private final Set<TraitData> combatOnlyTraits = new HashSet<>();
+    /** Unfold stage of the painted console; it opens one stage per tick after entering combat mode. */
+    private int hudFrame;
+    private final CombatHud.Live hudLive = new CombatHud.Live();
+    private BukkitRunnable closeHudTask;
+    /** Innate and chosen traits this manager put on the player, so exactly those come off again. */
+    private final List<TraitData> appliedTraits = new ArrayList<>();
+    private boolean scaledPvP;
     private final SpellData[] slotSpells = new SpellData[8];
     private final SpellbookSpell[] cachedActiveSpells = new SpellbookSpell[8];
     private final HashMap<Attribute, Double> cachedAttributes = new HashMap<>();
     private UIUpdater uiUpdater;
+    private final DodgeState dodgeState;
+    private UltimateWindup ultimateWindup;
+    private long ultimateReadyAtMillis;
 
     private final NamespacedKey castingMarker = new NamespacedKey(plugin, "casting_marker");
     private long castingItemNameSetTick = -1;
 
     // Global caches to prevent recreation on first entry
     private static final Component DARK_GRAY_OPEN_BRACKET = Component.text("[", NamedTextColor.DARK_GRAY);
+    private static final Key CAST_NAME_FONT = Key.key("hecate:cast_name");
+    private static final TextColor CAST_COST_COLOR = TextColor.color(0xB9B2A3);
     private static final Component DARK_GRAY_CLOSE_BRACKET = Component.text("]", NamedTextColor.DARK_GRAY);
     private static final Component SPACE = Component.space();
     private static final Component EMPTY_COMPONENT = Component.empty();
@@ -98,6 +111,7 @@ public class CharacterCastingManager implements Listener {
 
     public CharacterCastingManager(HCharacter character) {
         this.character = character;
+        this.dodgeState = character.getEnduranceState();
         this.player = character.getHPlayer().getPlayer();
         Bukkit.getPluginManager().registerEvents(this, plugin);
         loadUIUpdater();
@@ -132,6 +146,52 @@ public class CharacterCastingManager implements Listener {
         }
     }
 
+    /** Casts the spell on a hotbar slot; the ultimate goes through its windup first. */
+    public void castSlot(int slot) {
+        SpellData spell = getSpellAtSlot(slot);
+        if (spell == null) {
+            return;
+        }
+        Traitline traitline = character.getTraitline();
+        if (traitline != null && slot == traitline.getUltimateSlot() && spell.equals(traitline.getUltimate())) {
+            castUltimate(spell);
+            return;
+        }
+        if (player.canCast(spell)) {
+            spell.queue(player);
+            updateCastingItemName(spell);
+        }
+    }
+
+    private void castUltimate(SpellData spell) {
+        if (ultimateWindup != null) {
+            return;
+        }
+        if (getUltimateCooldownMillis() > 0 || !player.canCast(spell)) {
+            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.6f);
+            return;
+        }
+        UltimateConfig config = plugin.getUltimateConfig();
+        Runnable fire = () -> {
+            if (!player.canCast(spell)) {
+                return;
+            }
+            spell.queue(player);
+            updateCastingItemName(spell);
+            ultimateReadyAtMillis = System.currentTimeMillis() + config.getCooldownSeconds() * 1000L;
+        };
+        if (config.getWindupTicks() <= 0) {
+            fire.run();
+            return;
+        }
+        ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode, fire, () -> ultimateWindup = null);
+    }
+
+    /** Remaining shared ultimate cooldown; 0 when ready. */
+    public long getUltimateCooldownMillis() {
+        return Math.max(0, ultimateReadyAtMillis - System.currentTimeMillis());
+    }
+
     public SpellData getSpellAtSlot(int slot) {
         if (slot < 0 || slot >= slotSpells.length) {
             return null;
@@ -144,7 +204,7 @@ public class CharacterCastingManager implements Listener {
         if (!isInCastMode || !Bukkit.isPrimaryThread()) return;
         Traitline traitline = character.getTraitline();
         if (traitline == null) return;
-        List<SpellData> defaults = traitline.defaultSpellSlots;
+        List<SpellData> defaults = traitline.getHotbarLayout();
         for (int i = 0; i < slotSpells.length; i++) {
             SpellData equipped = slotSpells[i];
             if (equipped != null && characterLevel < traitline.getSpellUnlockLevel(equipped)) {
@@ -193,6 +253,20 @@ public class CharacterCastingManager implements Listener {
         Traitline traitline = character.getTraitline();
         TextColor energyColor = traitline != null ? traitline.getEnergyColor() : null;
         Component spellName = getCachedSpellName(data.getId(), energyColor);
+        if (CombatHud.painted(player)) {
+            // Alegreya name, then a small spark in the energy colour and the cost in a quiet tone.
+            Component painted = Component.empty().font(CAST_NAME_FONT).decoration(TextDecoration.ITALIC, false)
+                    .append(spellName);
+            int energyCost = data.get("energyCost") != null ? data.getInt("energyCost", 0) : 0;
+            if (energyCost > 0) {
+                painted = painted.append(Component.text("  ", energyColor != null ? energyColor : NamedTextColor.WHITE))
+                        .append(Component.text(" " + energyCost, CAST_COST_COLOR));
+            }
+            castingItem.setData(DataComponentTypes.CUSTOM_NAME, painted);
+            castingItemNameSetTick = player.getTicksLived();
+            player.getInventory().setItem(8, castingItem);
+            return;
+        }
         Component energyCostText = EMPTY_COMPONENT;
         if (data.get("energyCost") != null) {
             int energyCost = data.getInt("energyCost", 0);
@@ -235,7 +309,7 @@ public class CharacterCastingManager implements Listener {
             }
         }
 
-        castingItem.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
+        SpellTooltip.lore(player, castingItem, lore);
         player.getInventory().setItem(8, castingItem);
     }
 
@@ -246,6 +320,7 @@ public class CharacterCastingManager implements Listener {
         updateTask = new BukkitRunnable() {
             @Override
             public void run() {
+                dodgeState.tick(plugin.getDodgeConfig());
                 updateHud();
                 periodicUiTicks++;
                 if (periodicUiTicks >= 20) {
@@ -255,6 +330,12 @@ public class CharacterCastingManager implements Listener {
             }
         };
         periodicUiTicks = 19; // Run the periodic UI update on the first tick as well.
+        hudFrame = 0;
+        if (closeHudTask != null) {
+            closeHudTask.cancel();
+            closeHudTask = null;
+        }
+        dodgeState.clearInput();
         updateTask.runTaskTimer(plugin, 0, 1);
         int movementSpeedLevel = level;
         if (scaledLevelMode) {
@@ -270,15 +351,7 @@ public class CharacterCastingManager implements Listener {
                 + ", innateTraits=" + character.getTraitline().getInnateTraits().size()
                 + ", configuredLevels=" + character.getTraitline().getLevelInfo().size());
         setAttributesForLevel(level, movementSpeedLevel);
-        for (TraitData trait : combatOnlyTraits) {
-            player.addTrait(trait);
-        }
-        for (TraitData innate : character.getTraitline().getInnateTraits()) {
-            if (player.hasTrait(innate)) {
-                continue;
-            }
-            player.addTrait(innate);
-        }
+        applyTraits(level);
         populateSlots();
         updateSkillUI();
         player.getPersistentDataContainer().set(PERSISTENT_CASTING_KEY, PersistentDataType.BOOLEAN, true);
@@ -287,11 +360,64 @@ public class CharacterCastingManager implements Listener {
     private void stopCastMode() {
         endActiveSpells();
         updateTask.cancel();
-        for (TraitData trait : combatOnlyTraits) {
-            player.removeTrait(trait);
-        }
+        removeTraits();
         player.getInventory().setHeldItemSlot(previousSlot);
         player.getPersistentDataContainer().remove(PERSISTENT_CASTING_KEY);
+        closeHud();
+    }
+
+    /** Folds the painted console back up, from the stage it reached, and then clears the action bar. */
+    private void closeHud() {
+        if (!CombatHud.painted(player) || !player.isOnline()) {
+            return;
+        }
+        closeHudTask = new BukkitRunnable() {
+            private int frame = Math.min(hudFrame, CombatHud.FRAME_FULL) - 1;
+
+            @Override
+            public void run() {
+                if (!player.isOnline()) {
+                    cancel();
+                    return;
+                }
+                if (frame < 0) {
+                    player.sendActionBar(Component.empty());
+                    cancel();
+                    closeHudTask = null;
+                    return;
+                }
+                player.sendActionBar(CombatHud.plate(frame--));
+            }
+        };
+        closeHudTask.runTaskTimer(plugin, 0, 1);
+    }
+
+    private void applyTraits(int level) {
+        removeTraits();
+        List<TraitData> wanted = new ArrayList<>(character.getTraitline().getInnateTraits());
+        wanted.addAll(plugin.getTraitManager().active(player.getUniqueId(), character, level));
+        for (TraitData trait : wanted) {
+            if (player.hasTrait(trait)) continue;
+            player.addTrait(trait);
+            appliedTraits.add(trait);
+        }
+    }
+
+    private void removeTraits() {
+        for (TraitData trait : appliedTraits) {
+            if (player.hasTrait(trait)) player.removeTrait(trait);
+        }
+        appliedTraits.clear();
+    }
+
+    /** Whether the player currently fights others on equal terms, with every trait open. */
+    public boolean isScaledPvP() {
+        return scaledPvP;
+    }
+
+    /** The level the character fights at, which differs from their own while they are scaled. */
+    public int getFightingLevel(int characterLevel) {
+        return scaledLevelMode ? scaledLevel : characterLevel;
     }
 
     private void updateUI() {
@@ -311,7 +437,8 @@ public class CharacterCastingManager implements Listener {
                 updateSkillUI();
             }
         }
-        // Always update cooldowns
+        // Always update cooldowns. The painted console sweeps its sockets instead of the vanilla overlay.
+        boolean painted = CombatHud.painted(player);
         for (int i = 0; i < slotSpells.length; i++) {
             SpellbookSpell activeSpell = cachedActiveSpells[i];
             if (activeSpell == null || slotSpells[i] == null) {
@@ -324,12 +451,26 @@ public class CharacterCastingManager implements Listener {
             SpellData spellData = activeSpell.getData();
             int cooldown = spellData.getCooldown();
 
+            if (i == character.getTraitline().getUltimateSlot()) {
+                long ownRemainingMillis = player.getUsedSpells().containsKey(spellData)
+                        ? (cooldown - getCooldownFromTimeStamp(player.getUsedSpells().get(spellData))) * 1000L : 0;
+                long sharedRemainingMillis = getUltimateCooldownMillis();
+                if (sharedRemainingMillis > ownRemainingMillis) {
+                    stack.setAmount((int) Math.clamp((sharedRemainingMillis + 999) / 1000, 1, 99));
+                    if (!painted && !player.hasCooldown(stack.getType())) {
+                        player.setCooldown(stack, (int) (sharedRemainingMillis / 50));
+                    }
+                    continue;
+                }
+            }
             if (player.getUsedSpells().containsKey(spellData)) {
                 int current = getCooldownFromTimeStamp(player.getUsedSpells().get(spellData));
                 int remaining = cooldown - current;
                 stack.setAmount(Math.max(1, remaining));
 
-                if (!player.hasCooldown(stack.getType())) {
+                if (painted) {
+                    if (player.hasCooldown(stack.getType())) player.setCooldown(stack, 0);
+                } else if (!player.hasCooldown(stack.getType())) {
                     player.setCooldown(stack, getRemainingCooldownTicks(current, cooldown));
                 }
             } else {
@@ -355,7 +496,9 @@ public class CharacterCastingManager implements Listener {
                 int remaining = cooldown - current;
                 stack.setAmount(Math.max(1, remaining));
 
-                if (!player.hasCooldown(stack.getType())) {
+                if (painted) {
+                    if (player.hasCooldown(stack.getType())) player.setCooldown(stack, 0);
+                } else if (!player.hasCooldown(stack.getType())) {
                     player.setCooldown(stack, getRemainingCooldownTicks(current, cooldown));
                 }
             } else {
@@ -388,6 +531,10 @@ public class CharacterCastingManager implements Listener {
         return isInCastMode;
     }
 
+    public DodgeState getDodgeState() {
+        return dodgeState;
+    }
+
     private void updateHud() {
         Traitline traitline = character.getTraitline();
         if (traitline == null) {
@@ -395,11 +542,62 @@ public class CharacterCastingManager implements Listener {
             return;
         }
         if (!SpellbookFeedback.isVisible(player)) {
-            player.sendActionBar(CombatHud.render(player, traitline));
+            int slots = 0;
+            for (int i = 0; i < 8; i++) {
+                if (slotSpells[i] != null) slots |= 1 << i;
+            }
+            int planned = 0;
+            List<SpellData> layout = traitline.getHotbarLayout();
+            for (int i = 0; i < Math.min(8, layout.size()); i++) {
+                if (layout.get(i) != null) planned |= 1 << i;
+            }
+            if (CombatHud.painted(player)) {
+                reportCooldowns(traitline);
+            }
+            Component line = CombatHud.render(player, traitline, dodgeState, plugin.getDodgeConfig(),
+                    hudFrame, slots, slots | planned, traitline.getUltimateSlot(), SpellbookFeedback.notice(player), hudLive);
+            // The painted bars animate on the client, so the line only goes out when it changes.
+            if (!CombatHud.painted(player) || hudLive.shouldSend(line, player.getWorld().getGameTime())) {
+                player.sendActionBar(line);
+            }
+        } else {
+            hudLive.forget();
+        }
+        if (hudFrame < CombatHud.FRAME_FULL) {
+            hudFrame++;
         }
 
         Component[] formatted = EffectDisplayFormatter.formatEffects(player.getEffects());
         updateBossbarUI(formatted[0], formatted[1]);
+    }
+
+    /** Hands the remaining cooldown of every socket and the casting item to the painted console. */
+    private void reportCooldowns(Traitline traitline) {
+        long now = player.getWorld().getGameTime();
+        long millis = System.currentTimeMillis();
+        int ultimateSlot = traitline.getUltimateSlot();
+        for (int i = 0; i < slotSpells.length; i++) {
+            SpellData spell = cachedActiveSpells[i] != null ? cachedActiveSpells[i].getData() : slotSpells[i];
+            long remaining = spell == null ? 0 : remainingMillis(spell, millis);
+            long total = spell == null ? 0 : spell.getCooldown() * 1000L;
+            if (i == ultimateSlot) {
+                long shared = getUltimateCooldownMillis();
+                if (shared > remaining) {
+                    remaining = shared;
+                    total = plugin.getUltimateConfig().getCooldownSeconds() * 1000L;
+                }
+            }
+            hudLive.cooldown(i, now, remaining / 50, total / 50);
+        }
+        SpellData rightClick = traitline.getSpecialAction(SpecialActionKey.RIGHT_CLICK);
+        long remaining = rightClick == null ? 0 : remainingMillis(rightClick, millis);
+        hudLive.cooldown(8, now, remaining / 50, rightClick == null ? 0 : rightClick.getCooldown() * 1000L / 50);
+    }
+
+    private long remainingMillis(SpellData spell, long now) {
+        Long used = player.getUsedSpells().get(spell);
+        if (used == null || used <= 0 || spell.getCooldown() <= 0) return 0;
+        return Math.max(0, spell.getCooldown() * 1000L - (now - used));
     }
 
     private void updateSkillUI() {
@@ -450,7 +648,7 @@ public class CharacterCastingManager implements Listener {
         if (character.getTraitline() != null && character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK) != null) {
             updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
         }
-        List<SpellData> traitlineSpells = character.getTraitline().defaultSpellSlots;
+        List<SpellData> traitlineSpells = character.getTraitline().getHotbarLayout();
         int characterLevel = character.getLevel();
         // Populate the player's slots
         for (int i = 0; i < 8; i++) {
@@ -499,7 +697,7 @@ public class CharacterCastingManager implements Listener {
         Traitline traitline = character.getTraitline();
         TextColor energyColor = traitline != null ? traitline.getEnergyColor() : null;
         Component name = getCachedSpellName(spellData.getId(), energyColor);
-        item.setData(DataComponentTypes.CUSTOM_NAME, name);
+        SpellTooltip.name(player, item, name);
         item.setData(DataComponentTypes.ITEM_MODEL, NamespacedKey.fromString("erethon:spellbook_icon_" + spellData.getId().toLowerCase()));
         List<Component> placeholders = spellData.getActiveSpell(player).getPlaceholders(player);
         List<Component> lore = new ArrayList<>();
@@ -511,7 +709,7 @@ public class CharacterCastingManager implements Listener {
                 break; // Stop adding lines once we hit a missing translation
             }
         }
-        item.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
+        SpellTooltip.lore(player, item, lore);
         return item;
     }
 
@@ -529,7 +727,7 @@ public class CharacterCastingManager implements Listener {
                 break; // Stop adding lines once we hit a missing translation
             }
         }
-        stack.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
+        SpellTooltip.lore(player, stack, lore);
     }
 
     private int getRemainingCooldownTicks(int current, int cooldown) {
@@ -649,12 +847,24 @@ public class CharacterCastingManager implements Listener {
     }
 
     public void setScaledPvPMode(boolean scaledPvPMode, int scaledPvPLevel) {
-        setScaledLevelMode(scaledPvPMode, scaledPvPLevel);
+        setScaledLevelMode(scaledPvPMode, scaledPvPLevel, scaledPvPMode);
     }
 
     public void setScaledLevelMode(boolean scaledLevelMode, int scaledLevel) {
+        setScaledLevelMode(scaledLevelMode, scaledLevel, false);
+    }
+
+    private void setScaledLevelMode(boolean scaledLevelMode, int scaledLevel, boolean scaledPvP) {
+        int newLevel = Math.max(1, scaledLevel);
+        boolean changed = this.scaledLevelMode != scaledLevelMode || this.scaledPvP != scaledPvP
+                || scaledLevelMode && this.scaledLevel != newLevel;
         this.scaledLevelMode = scaledLevelMode;
-        this.scaledLevel = Math.max(1, scaledLevel);
+        this.scaledLevel = newLevel;
+        this.scaledPvP = scaledPvP;
+        // Crossing a border must not restart the traits when nothing about them can differ.
+        if (changed && isInCastMode) {
+            applyTraits(getFightingLevel(character.getLevel()));
+        }
         if (isInCastMode) {
             int level = character.getLevel();
             if (scaledLevelMode) {

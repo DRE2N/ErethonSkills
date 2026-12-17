@@ -1,0 +1,28 @@
+# Combat tuning. Edited in Hermes → Hecate → Combat Tuning.
+dodge:
+  enabled: true
+  # Double-tap STRAFE (left or right), SNEAK or SPRINT.
+  key: STRAFE
+  # Maximum time between the two taps.
+  doubleTapMillis: 300
+  endurance:
+    max: 100
+    regenPerSecond: 6.0
+  # Endurance spent per dodge.
+  cost: 50
+  # Ticks after the dodge in which entity damage and negative effects are ignored.
+  evadeTicks: 12
+  # Minimum ticks between two dodges.
+  cooldownTicks: 8
+  # Horizontal speed and upward lift of the roll.
+  strength: 1.0
+  lift: 0.2
+ultimate:
+  # Audible and visible windup before an ultimate fires. 20 ticks = 1 second.
+  windupTicks: 10
+  # Shared minimum cooldown of ultimates; a longer cooldown of the skill itself still applies.
+  cooldownSeconds: 60
+  # Players within this many blocks hear the windup.
+  telegraphRadius: 32
+  # Stun or fear during the windup cancels the ultimate without starting its cooldown.
+  interruptOnHardCC: true

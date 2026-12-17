@@ -21,7 +21,6 @@ public class AoEManager implements Listener {
     private final Map<UUID, Set<Long>> aoeChunkMappings = new ConcurrentHashMap<>(); // AoE ID -> chunk keys
 
     private BukkitRunnable updateTask;
-    private BukkitRunnable particleTask;
 
     public AoEManager() {
         // Register event listener
@@ -29,7 +28,6 @@ public class AoEManager implements Listener {
 
         // Start update tasks
         startUpdateTask();
-        startParticleTask();
     }
 
     /**
@@ -184,29 +182,11 @@ public class AoEManager implements Listener {
     }
 
     /**
-     * Displays particles for all AoEs
-     */
-    private void startParticleTask() {
-        particleTask = new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (AoE aoe : activeAoEs.values()) {
-                    aoe.displayParticles();
-                }
-            }
-        };
-        particleTask.runTaskTimer(Spellbook.getInstance().getImplementer(), 1L, 4L);
-    }
-
-    /**
      * Shuts down the manager
      */
     public void shutdown() {
         if (updateTask != null) {
             updateTask.cancel();
-        }
-        if (particleTask != null) {
-            particleTask.cancel();
         }
 
         for (AoE aoe : new ArrayList<>(activeAoEs.values())) {

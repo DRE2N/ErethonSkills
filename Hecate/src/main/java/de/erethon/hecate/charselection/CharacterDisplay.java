@@ -4,7 +4,6 @@ import com.destroystokyo.paper.event.player.PlayerUseUnknownEntityEvent;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -26,7 +25,7 @@ public class CharacterDisplay extends BaseDisplay implements Listener {
 
     @EventHandler
     private void onUnknownEntityInteract(PlayerUseUnknownEntityEvent event) {
-        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
+        if (event.getPlayer() != selection.player || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
             return; // Only handle main hand interactions
         }
         if (event.getEntityId() != entityId) {
@@ -64,8 +63,7 @@ public class CharacterDisplay extends BaseDisplay implements Listener {
         if (nbt == null) {
             return;
         }
-        ListTag inventoryItems = nbt.getList("Inventory").get();
-        selectedSlot = character.getPlayerDataNBT().getInt("SelectedItemSlot").get();
+        selectedSlot = Math.clamp(nbt.getInt("SelectedItemSlot").orElse(0), 0, 8);
         // Copied from Inventory#load
         this.items.clear();
         /* TODO: Mojang changed the way inventories are loaded, this needs to be updated
