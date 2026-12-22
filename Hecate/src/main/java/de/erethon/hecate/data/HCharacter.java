@@ -239,7 +239,7 @@ public class HCharacter {
             } catch (RuntimeException error) {
                 // A partially applied inventory must never be saved to the previous character.
                 hPlayer.setInCharacterLobby(true);
-                session.kick(Component.translatable("hecate.character.selection.error_starting", "Character data could not be restored. Please reconnect."));
+                session.kick(Component.translatable("hecate.character.selection.error_restoring", "Character data could not be restored. Please reconnect."));
                 throw error;
             }
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin));

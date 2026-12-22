@@ -84,7 +84,7 @@ public class ClassSelection extends BaseSelection {
             return;
         }
         if (classDisplay.getHClass() == null) {
-            player.sendMessage(Component.translatable("hecate.class.not_found"));
+            player.sendMessage(Component.translatable("hecate.class.selection.not_found"));
             return;
         }
 
@@ -161,7 +161,7 @@ public class ClassSelection extends BaseSelection {
             return;
         }
         if (classDisplay.getHClass() == null) {
-            player.sendMessage(Component.translatable("hecate.class.not_found"));
+            player.sendMessage(Component.translatable("hecate.class.selection.not_found"));
             return;
         }
 

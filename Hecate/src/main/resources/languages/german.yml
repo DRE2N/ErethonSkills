@@ -37,6 +37,10 @@ character:
     slot_empty_confirm: "<gray>Klicke erneut um einen neuen Charakter zu erstellen."
     max_characters: "<red>Du hast die maximale Anzahl an Charakteren erreicht (<arg:0>)!"
     max_characters_help: "<gray>Du kannst weitere Slots durch Gameplay oder bei <gold>store.erethon.net freischalten"
+    error_starting: "<red>Die Charakterauswahl konnte nicht geöffnet werden. Bitte versuche es erneut."
+    error_restoring: "<red>Deine Charakterdaten konnten nicht wiederhergestellt werden. Bitte verbinde dich erneut."
+    no_lobby: "<red>Die Charakterlobby ist momentan nicht verfügbar. Bitte versuche es später erneut."
+    welcome_new_player: "<gold>Willkommen auf Erethon! <gray>Wähle einen Slot, um deinen ersten Charakter zu erstellen."
 
   deletion:
     warning_title: "<red>⚠ CHARAKTER LÖSCHUNG WARNUNG ⚠"
@@ -51,6 +55,8 @@ character:
     success_detail: "<gray>Dein <arg:0> (Level <arg:1>) wurde dauerhaft entfernt."
     title_deleted: "Charakter gelöscht"
     title_removed: "<arg:0> wurde entfernt"
+    failed: "<red>Der Charakter konnte nicht gelöscht werden. Bitte versuche es erneut."
+    restore_info: "<gray>War das ein Versehen? Ein Teammitglied kann den Charakter wiederherstellen."
 
   info:
     title: "<gold><b>        Charakter Info</b>"
@@ -97,6 +103,7 @@ commands:
     unknown_subcommand_help: "<gray>Für Hilfe: /char list"
     opening_selection: "<green>Öffne Charakterauswahl..."
     no_lobby_configured: "<red>Keine Charakterlobby konfiguriert!"
+    failed_to_open_selection: "<red>Die Charakterauswahl konnte nicht geöffnet werden."
 
   admin:
     help_title: "<gold><b>        Hecate Admin Befehle</b>"
@@ -132,6 +139,21 @@ commands:
 
     classtest_opened: "<green>Klassenwahl Test geöffnet!"
 
+    characters_usage: "<red>Verwendung: /ha characters <deleted|restore|all>"
+    characters_deleted_usage: "<red>Verwendung: /ha characters deleted <Spieler>"
+    characters_restore_usage: "<red>Verwendung: /ha characters restore <Charakter-ID>"
+    characters_all_usage: "<red>Verwendung: /ha characters all <Spieler>"
+    characters_unknown_command: "<red>Unbekannter Charakter-Befehl. Verwende: deleted, restore, all"
+    characters_restore_help: "<gray>Verwende <green>/ha characters restore <Charakter-ID></green> um einen Charakter wiederherzustellen."
+    player_not_found: "<red>Spieler <yellow><arg:0></yellow> wurde nicht gefunden."
+    deleted_characters_title: "<gold><b>        Gelöschte Charaktere von <arg:0></b>"
+    no_deleted_characters: "<gray><yellow><arg:0></yellow> hat keine gelöschten Charaktere."
+    all_characters_title: "<gold><b>        Alle Charaktere von <arg:0></b>"
+    no_characters: "<gray><yellow><arg:0></yellow> hat keine Charaktere."
+    invalid_character_id: "<red>Ungültige Charakter-ID. Gib die vollständige UUID an."
+    character_restored: "<green>Charakter <yellow><arg:0></yellow> wurde wiederhergestellt."
+    character_restore_failed: "<red>Charakter <yellow><arg:0></yellow> konnte nicht wiederhergestellt werden. Er existiert nicht oder ist nicht gelöscht."
+
     reloading: "<yellow>Lade Hecate Konfiguration neu..."
     reloaded: "<green>Konfiguration erfolgreich neu geladen!"
 
@@ -149,6 +171,7 @@ combat:
   entered_cast_mode: "Zaubermodus betreten"
   left_cast_mode: "Zaubermodus verlassen"
   no_commands_in_selection: "<red>Du kannst keine Befehle während der Charakterauswahl verwenden."
+  mob_level: "Lv."
 
 # Verschiedenes
 misc:
