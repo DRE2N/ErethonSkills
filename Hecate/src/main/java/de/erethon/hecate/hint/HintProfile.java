@@ -1,6 +1,6 @@
 package de.erethon.hecate.hint;
 
-import org.bukkit.configuration.file.YamlConfiguration;
+import com.google.gson.Gson;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
@@ -9,6 +9,8 @@ import java.util.Set;
 
 /** What an account has been told already, and whether it wants to be told anything at all. */
 public final class HintProfile {
+
+    private static final Gson GSON = new Gson();
 
     private final Set<Hint> seen = EnumSet.noneOf(Hint.class);
     private boolean enabled = true;
@@ -46,28 +48,22 @@ public final class HintProfile {
         seen.clear();
     }
 
-    void copyFrom(HintProfile other) {
-        seen.addAll(other.seen);
-        enabled = other.enabled;
-        tutorialDone = other.tutorialDone;
-    }
-
-    void read(YamlConfiguration yaml) {
-        for (String id : yaml.getStringList("seen")) {
+    public void read(String json) {
+        Stored stored = GSON.fromJson(json, Stored.class);
+        seen.clear();
+        for (String id : stored.seen) {
             Hint hint = Hint.byId(id);
             if (hint != null) {
                 seen.add(hint);
             }
         }
-        enabled = yaml.getBoolean("enabled", true);
-        tutorialDone = yaml.getBoolean("tutorialDone", false);
+        enabled = stored.enabled;
+        tutorialDone = stored.tutorialDone;
     }
 
-    YamlConfiguration write() {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("enabled", enabled);
-        yaml.set("tutorialDone", tutorialDone);
-        yaml.set("seen", seen.stream().map(Hint::id).toList());
-        return yaml;
+    public String write() {
+        return GSON.toJson(new Stored(enabled, tutorialDone, seen.stream().map(Hint::id).toList()));
     }
+
+    private record Stored(boolean enabled, boolean tutorialDone, List<String> seen) {}
 }

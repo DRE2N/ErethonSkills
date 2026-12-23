@@ -5,6 +5,7 @@ import de.erethon.hecate.Hecate;
 import de.erethon.hecate.charselection.CharacterLobby;
 import de.erethon.hecate.charselection.ClassSelection;
 import de.erethon.hecate.events.PlayerSelectedCharacterEvent;
+import de.erethon.hecate.hint.HintProfile;
 import de.erethon.hecate.progression.LevelUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -30,6 +31,7 @@ public class HPlayer {
     private final DatabaseManager databaseManager = Hecate.getInstance().getDatabaseManager();
 
     private final UUID playerId;
+    private final HintProfile hintProfile = new HintProfile();
     private volatile Player player;
     private Timestamp lastSeen;
     private volatile @Nullable HCharacter selectedCharacter;
@@ -44,6 +46,10 @@ public class HPlayer {
     public HPlayer(UUID uuid) {
         this.playerId = uuid;
         this.characters = new ArrayList<>();
+    }
+
+    public HintProfile getHintProfile() {
+        return hintProfile;
     }
 
     public UUID getPlayerId() {

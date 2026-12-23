@@ -10,14 +10,11 @@
       ]
     },
     {
-      "type": "ttf",
-      "file": "hecate_ui:body.ttf",
-      "shift": [
-        0,
-        34
-      ],
-      "size": 9,
-      "oversample": 4
+      "type": "bitmap",
+      "file": "hecate:font/combat_numbers.png",
+      "ascent": -26,
+      "height": 9,
+      "chars": ["0123456789/smx+-hd"]
     }
   ]
 }

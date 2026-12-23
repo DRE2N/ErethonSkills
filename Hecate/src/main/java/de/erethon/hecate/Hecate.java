@@ -336,7 +336,6 @@ public final class Hecate extends EPlugin {
         if (statusDisplayManager != null) statusDisplayManager.close();
         if (masteryListener != null) masteryListener.dismissAll();
         if (masteryManager != null) masteryManager.shutdown();
-        if (hintManager != null) hintManager.shutdown();
         if (traitManager != null) traitManager.shutdown();
         if (combatLogManager != null) {
             combatLogManager.shutdown();

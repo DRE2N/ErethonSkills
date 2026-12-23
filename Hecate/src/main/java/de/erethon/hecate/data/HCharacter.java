@@ -454,6 +454,8 @@ public class HCharacter {
         // Remove UUID to prevent issues
         tag.remove("UUID");
         tag.remove("Motion");
+        // Plugins add these for the current session. Loading would append the saved ones and run effects twice.
+        tag.remove("post_effects");
         Location currentLocation = bukkitPlayer.getLocation();
         ListTag position = new ListTag();
         position.add(DoubleTag.valueOf(currentLocation.getX()));

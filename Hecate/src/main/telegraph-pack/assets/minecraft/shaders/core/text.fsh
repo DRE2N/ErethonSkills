@@ -1,7 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 #include <minecraft:fog.glsl>
 #endif
 
@@ -10,7 +10,7 @@
 
 uniform sampler2D Sampler0;
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 layout(location = 0) in float sphericalVertexDistance;
 layout(location = 1) in float cylindricalVertexDistance;
 #endif
@@ -18,8 +18,13 @@ layout(location = 1) in float cylindricalVertexDistance;
 layout(location = 2) in vec4 vertexColor;
 layout(location = 3) in vec2 texCoord0;
 
-#if defined(IS_SEE_THROUGH) && !defined(IS_GRAYSCALE) && !defined(IS_GUI)
+// GUI text and see-through text in the world share one variant. The vertex shader tells them apart by the projection:
+// combat HUD glyphs only exist in the GUI, shader data glyphs only in the world.
+#ifndef AFFECTED_BY_FOG_AND_LIGHT
+#define GUI_OR_SEE_THROUGH
+#ifndef IS_GRAYSCALE
 #define SHADER_DATA
+#endif
 #endif
 #ifdef SHADER_DATA
 layout(location = 4) flat in vec4 shaderData;
@@ -30,10 +35,11 @@ layout(location = 8) flat in vec4 shaderDataRow3;
 layout(location = 9) in float shaderDataPixel;
 #endif
 // Combat HUD glyphs in the action bar, see hecate:combat_hud.glsl.
-#ifdef IS_GUI
+#ifdef GUI_OR_SEE_THROUGH
 #include <minecraft:globals.glsl>
-layout(location = 4) flat in vec4 hudData;
-layout(location = 5) in vec2 hudLocal;
+layout(location = 10) flat in vec4 hudData;
+layout(location = 11) in vec2 hudLocal;
+layout(location = 12) flat in float guiText;
 #include <hecate:combat_hud.glsl>
 
 // Font textures use nearest filtering. TrueType fonts are rasterised larger than
@@ -60,26 +66,19 @@ layout(location = 0) out vec4 fragColor;
 #endif
 
 vec4 calculateFinalColor(vec4 color) {
+    #ifdef AFFECTED_BY_FOG_AND_LIGHT
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    #endif
+
     #ifdef OIT_ACCUMULATE
     color = sampleColorForAccumulation(color);
-    #endif
-
-    #if !defined(IS_SEE_THROUGH) && !defined(IS_GUI)
-
-    #ifdef OIT_ACCUMULATE
-    vec4 fogColor = vec4(FogColor.rgb * color.a, FogColor.a);
-    #else
-    vec4 fogColor = FogColor;
-    #endif
-
-    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, fogColor);
     #endif
 
     return color;
 }
 
 void main() {
-    #ifdef IS_GUI
+    #ifdef GUI_OR_SEE_THROUGH
     // Derivatives before any branch.
     vec2 texelUv = texCoord0 * vec2(textureSize(Sampler0, 0));
     vec2 footprint = abs(dFdx(texelUv)) + abs(dFdy(texelUv));
@@ -103,7 +102,7 @@ void main() {
     }
     #endif
 
-    #if defined(IS_GUI) && !defined(OIT_ALPHA_ONLY)
+    #if defined(GUI_OR_SEE_THROUGH) && !defined(OIT_ALPHA_ONLY)
     if (hudData.a > 0.5) {
         vec4 hud = hudFragment(hudData, hudLocal, texCoord0);
         hud.a *= vertexColor.a;
@@ -115,9 +114,10 @@ void main() {
     }
     #endif
 
-    #ifdef IS_GUI
-    vec4 texColor = guiGlyph(texCoord0, footprint);
-    float cutoff = max(footprint.x, footprint.y) > 1.01 ? 0.02 : 0.1;
+    #ifdef GUI_OR_SEE_THROUGH
+    bool scaledDown = guiText > 0.5 && max(footprint.x, footprint.y) > 1.01;
+    vec4 texColor = scaledDown ? guiGlyph(texCoord0, footprint) : texture(Sampler0, texCoord0);
+    float cutoff = scaledDown ? 0.02 : 0.1;
     #else
     vec4 texColor = texture(Sampler0, texCoord0);
     float cutoff = 0.1;

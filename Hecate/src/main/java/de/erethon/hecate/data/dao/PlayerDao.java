@@ -16,13 +16,18 @@ public interface PlayerDao {
     @SqlQuery("SELECT EXISTS (SELECT 1 FROM Players WHERE player_id = :playerId)")
     boolean playerExists(@Bind("playerId") UUID playerId);
 
-    @SqlUpdate("INSERT INTO Players (player_id, last_online, last_character) " +
-            "VALUES (:playerId, :lastOnline, :lastCharacter) " +
+    @SqlQuery("SELECT CAST(hint_state AS TEXT) FROM Players WHERE player_id = :playerId")
+    Optional<String> findHintState(@Bind("playerId") UUID playerId);
+
+    @SqlUpdate("INSERT INTO Players (player_id, last_online, last_character, hint_state) " +
+            "VALUES (:playerId, :lastOnline, :lastCharacter, CAST(:hintState AS JSONB)) " +
             "ON CONFLICT (player_id) DO UPDATE SET " +
-            "last_online = EXCLUDED.last_online, last_character = EXCLUDED.last_character")
+            "last_online = EXCLUDED.last_online, last_character = EXCLUDED.last_character, " +
+            "hint_state = COALESCE(EXCLUDED.hint_state, Players.hint_state)")
     int upsertPlayer(@Bind("playerId") UUID playerId,
                      @Bind("lastOnline") Timestamp lastOnline,
-                     @Bind("lastCharacter") UUID lastCharacter); // Can be null
+                     @Bind("lastCharacter") UUID lastCharacter,
+                     @Bind("hintState") String hintState);
 
     @SqlUpdate("INSERT INTO Players (player_id, last_online, last_known_name) " +
                "VALUES (:playerId, NOW(), :lastKnownName) " +

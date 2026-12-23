@@ -1,7 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 #include <minecraft:fog.glsl>
 #include <minecraft:sample_lightmap.glsl>
 #endif
@@ -19,12 +19,15 @@
 //   slots 1024-1278  row 6, the minimap
 //   slot 1279        row 6 from pixel 224, inverse view matrix again. Effects clean up row 2 before the minimap runs
 //   slots 1280-2047  rows 7 to 9, the full map
-#if defined(IS_SEE_THROUGH) && !defined(IS_GRAYSCALE) && !defined(IS_GUI)
+// GUI text and see-through text in the world share one variant. The vertex shader tells them apart by the projection:
+// combat HUD glyphs only exist in the GUI, shader data glyphs only in the world.
+#ifndef AFFECTED_BY_FOG_AND_LIGHT
+#define GUI_OR_SEE_THROUGH
+#ifndef IS_GRAYSCALE
 #define SHADER_DATA
 #endif
+#endif
 #ifdef SHADER_DATA
-#include <minecraft:globals.glsl>
-uniform sampler2D Sampler0;
 layout(location = 4) flat out vec4 shaderData;
 layout(location = 5) flat out vec4 shaderDataRow0;
 layout(location = 6) flat out vec4 shaderDataRow1;
@@ -33,22 +36,23 @@ layout(location = 8) flat out vec4 shaderDataRow3;
 layout(location = 9) out float shaderDataPixel;
 #endif
 // Combat HUD glyphs in the action bar, see hecate:combat_hud.glsl.
-#ifdef IS_GUI
+#ifdef GUI_OR_SEE_THROUGH
 #include <minecraft:globals.glsl>
 uniform sampler2D Sampler0;
-layout(location = 4) flat out vec4 hudData;
-layout(location = 5) out vec2 hudLocal;
+layout(location = 10) flat out vec4 hudData;
+layout(location = 11) out vec2 hudLocal;
+layout(location = 12) flat out float guiText;
 #include <hecate:combat_hud.glsl>
 #endif
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
 layout(location = 2) in vec2 UV0;
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 layout(location = 3) in ivec2 UV2;
 #endif
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 uniform sampler2D Sampler2;
 layout(location = 0) out float sphericalVertexDistance;
 layout(location = 1) out float cylindricalVertexDistance;
@@ -60,7 +64,7 @@ layout(location = 3) out vec2 texCoord0;
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
     sphericalVertexDistance = fog_spherical_distance(Position);
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
     vertexColor = Color * sample_lightmap(Sampler2, UV2);
@@ -68,8 +72,15 @@ void main() {
     vertexColor = Color;
 #endif
     texCoord0 = UV0;
-#ifdef IS_GUI
-    hudVertex(UV0, Color, hudData, hudLocal, vertexColor);
+#ifdef GUI_OR_SEE_THROUGH
+    // The GUI projection is orthographic, the world's is not.
+    bool gui = ProjMat[2][3] == 0.0;
+    guiText = gui ? 1.0 : 0.0;
+    hudData = vec4(0.0);
+    hudLocal = vec2(0.0);
+    if (gui) {
+        hudVertex(UV0, Color, hudData, hudLocal, vertexColor);
+    }
 #endif
 
 #ifdef SHADER_DATA
@@ -82,7 +93,7 @@ void main() {
 
     vec2 glyphTexel = UV0 * vec2(textureSize(Sampler0, 0));
     ivec4 marker = ivec4(texelFetch(Sampler0, ivec2(floor(glyphTexel)), 0) * 255.0 + 0.5);
-    if (marker.r == 215 && marker.a == 253 && marker.b < 8) {
+    if (!gui && marker.r == 215 && marker.a == 253 && marker.b < 8) {
         int slot = marker.g + marker.b * 256;
         bool minimapMatrixSlot = slot == 1279;
         bool matrixSlot = slot == 511 || minimapMatrixSlot;

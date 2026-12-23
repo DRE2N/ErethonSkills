@@ -11,6 +11,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.entity.Player;
 
 /**
@@ -31,7 +32,9 @@ public final class CombatHud {
     private static final Key SPACE_FONT = Key.key("hecate:combat_space");
     /** Pack font for the numbers and dodge pips; its text face is the menus' Alegreya Sans at size 9. */
     public static final Key TEXT_FONT = Key.key("hecate:combat_text");
-    private static final double TEXT_SIZE = 9.0;
+    // Each 16x36 bitmap cell has a faint last texel to keep its advance at 4 + 1.
+    static final int NUMBER_ADVANCE = 5;
+    private static final Key CAST_FONT = Key.key("hecate:combat_cast");
     /**
      * Bars and cooldown sweeps that the pack's text shader paints and animates. Their text colour
      * carries the values, see {@link Live}.
@@ -145,7 +148,8 @@ public final class CombatHud {
                             .shadowColor(ShadowColor.none()))
                     .append(middle)
                     .append(textBar(energyStep, energyColor))
-                    .append(Component.text(" " + energy + "/" + maxEnergy, NamedTextColor.WHITE));
+                    .append(Component.text(" " + energy + "/" + maxEnergy, NamedTextColor.WHITE))
+                    .append(EffectStrip.fallback(player.getEffects()));
         }
 
         Component line = Component.empty().append(plate(frame)).append(sockets);
@@ -163,18 +167,25 @@ public final class CombatHud {
                             energy + "/" + maxEnergy))
                     .append(space(-start - total));
         }
-        if (notice != null) {
-            int width = (int) Math.round(noticeWidth(PlainTextComponentSerializer.plainText().serialize(notice)));
-            line = line.append(space(-width / 2))
-                    .append(Component.empty().font(NOTICE_FONT).append(notice))
-                    .append(space(-(width - width / 2)));
+        if (live.castName != null && player.getTicksLived() < live.castUntil) {
+            line = line.append(live.castName);
         }
-        return line;
+        if (notice != null) line = line.append(centeredMessage(player, notice, NOTICE_FONT));
+        return line.append(EffectStrip.render(player.getEffects()));
+    }
+
+    /** Translates first: the width has to come from the words the player sees, not from the translation key. */
+    private static Component centeredMessage(Player player, Component source, Key font) {
+        Component message = GlobalTranslator.render(source, player.locale());
+        int width = (int) Math.round(noticeWidth(PlainTextComponentSerializer.plainText().serialize(message)));
+        return Component.empty().append(space(-width / 2))
+                .append(Component.empty().font(font).append(message))
+                .append(space(width / 2 - width));
     }
 
     private static Component centeredBar(Component bar, Component change, String text) {
         TextComponent value = Component.text(text, VALUE_COLOR).font(TEXT_FONT).shadowColor(VALUE_SHADOW);
-        int textAdvance = (int) Math.round(textWidth(text));
+        int textAdvance = text.length() * NUMBER_ADVANCE;
         int left = BAR_LEFT + Math.max(0, (GLYPH_WIDTH - BAR_LEFT - textAdvance) / 2);
         return Component.empty().append(bar)
                 .append(space(-BAR_ADVANCE))
@@ -182,11 +193,6 @@ public final class CombatHud {
                 .append(space(-BAR_ADVANCE + left))
                 .append(value)
                 .append(space(BAR_ADVANCE - left - textAdvance));
-    }
-
-    /** Advance of the value text in the bars. */
-    static double textWidth(String text) {
-        return em(text) * TEXT_SIZE;
     }
 
     static double noticeWidth(String text) {
@@ -233,7 +239,7 @@ public final class CombatHud {
         return result;
     }
 
-    private static Component space(int pixels) {
+    static Component space(int pixels) {
         if (pixels == 0) return Component.empty();
         StringBuilder glyphs = new StringBuilder();
         int remaining = Math.abs(pixels);
@@ -301,6 +307,13 @@ public final class CombatHud {
         private final int[] cooldownSteps = new int[COOLDOWN_SLOTS];
         private Component sent;
         private long sentAt;
+        private Component castName;
+        private long castUntil;
+
+        public void showCast(Player player, Component name, long untilTick) {
+            castName = name == null ? null : centeredMessage(player, name, CAST_FONT);
+            castUntil = untilTick;
+        }
 
         /**
          * Reports a slot's cooldown. Small drifts are ignored so the line stays the same while it runs.

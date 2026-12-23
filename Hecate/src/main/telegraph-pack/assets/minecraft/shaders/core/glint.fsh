@@ -1,7 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// Minecraft 26.3's glint.fsh, plus the depth mark: it is drawn where its depth equals that of the entity below.
+// Minecraft 26.4's glint.fsh, plus the depth mark: it is drawn where its depth equals that of the entity below.
 
 #include <minecraft:fog.glsl>
 #include <minecraft:globals.glsl>

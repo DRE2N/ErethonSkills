@@ -141,6 +141,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP",
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS deleted_by VARCHAR(255)",
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS gamemode VARCHAR(20)",
+                "ALTER TABLE Players ADD COLUMN IF NOT EXISTS hint_state JSONB",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS last_known_name VARCHAR(16)",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_password_hash TEXT",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_enabled_at TIMESTAMP",
@@ -199,6 +200,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             }
 
             HPlayer hPlayer = new HPlayer(playerId);
+            handle.attach(PlayerDao.class).findHintState(playerId).ifPresent(hPlayer.getHintProfile()::read);
 
             List<CharacterDao.FlatData> charDataList = characterDao.findCharactersByPlayerId(playerId);
             List<HCharacter> characters = new ArrayList<>();
@@ -381,6 +383,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     public CompletableFuture<Void> savePlayerData(HPlayer hPlayer) {
         UUID playerId = hPlayer.getPlayerId();
         UUID lastCharacter = hPlayer.getLastCharacter();
+        // Offline character lookups can create partial HPlayers without loaded account data.
+        String hintState = hPlayer.getPlayer() == null ? null : hPlayer.getHintProfile().write();
         Timestamp now = Timestamp.from(Instant.now());
         CompletableFuture<Void> write = playerWrites.compute(playerId, (id, previous) -> {
             CompletableFuture<Void> ready = previous == null ? CompletableFuture.completedFuture(null)
@@ -389,7 +393,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 CharacterDao characters = handle.attach(CharacterDao.class);
                 UUID validCharacter = lastCharacter != null && characters.findCharacterById(lastCharacter).isPresent()
                         ? lastCharacter : null;
-                handle.attach(PlayerDao.class).upsertPlayer(id, now, validCharacter);
+                handle.attach(PlayerDao.class).upsertPlayer(id, now, validCharacter, hintState);
             }));
         });
         write.whenComplete((ignored, error) -> {

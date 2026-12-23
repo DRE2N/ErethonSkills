@@ -3,10 +3,6 @@ package de.erethon.hecate.casting;
 import de.erethon.hecate.combat.DodgeState;
 import de.erethon.hecate.combat.UltimateConfig;
 import de.erethon.hecate.combat.UltimateWindup;
-import de.erethon.aergia.Aergia;
-import de.erethon.aergia.player.EPlayer;
-import de.erethon.aergia.ui.UIComponent;
-import de.erethon.aergia.ui.UIUpdater;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.classes.HClass;
 import de.erethon.hecate.classes.Traitline;
@@ -14,10 +10,12 @@ import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.events.CombatModeEnterEvent;
 import de.erethon.hecate.events.CombatModeLeaveEvent;
 import de.erethon.hecate.events.CombatModeReason;
+import de.erethon.hecate.events.PlayerCastSkillEvent;
 import de.erethon.hecate.progression.LevelInfo;
-import de.erethon.hecate.ui.EffectDisplayFormatter;
 import de.erethon.hecate.ui.CombatHud;
 import de.erethon.hecate.ui.SpellTooltip;
+import de.erethon.spellbook.utils.SpellbookCommonMessages;
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.TraitData;
@@ -27,12 +25,13 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.translation.GlobalTranslator;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.event.Listener;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -42,7 +41,6 @@ import org.bukkit.attribute.Attributable;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.map.MinecraftFont;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -80,7 +78,6 @@ public class CharacterCastingManager implements Listener {
     private final SpellData[] slotSpells = new SpellData[8];
     private final SpellbookSpell[] cachedActiveSpells = new SpellbookSpell[8];
     private final HashMap<Attribute, Double> cachedAttributes = new HashMap<>();
-    private UIUpdater uiUpdater;
     private final DodgeState dodgeState;
     private UltimateWindup ultimateWindup;
     private long ultimateReadyAtMillis;
@@ -90,7 +87,7 @@ public class CharacterCastingManager implements Listener {
 
     // Global caches to prevent recreation on first entry
     private static final Component DARK_GRAY_OPEN_BRACKET = Component.text("[", NamedTextColor.DARK_GRAY);
-    private static final Key CAST_NAME_FONT = Key.key("hecate:cast_name");
+    private static final int CAST_NAME_TICKS = 100;
     private static final TextColor CAST_COST_COLOR = TextColor.color(0xB9B2A3);
     private static final Component DARK_GRAY_CLOSE_BRACKET = Component.text("]", NamedTextColor.DARK_GRAY);
     private static final Component SPACE = Component.space();
@@ -114,7 +111,6 @@ public class CharacterCastingManager implements Listener {
         this.dodgeState = character.getEnduranceState();
         this.player = character.getHPlayer().getPlayer();
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        loadUIUpdater();
     }
 
     public void switchCastMode(CombatModeReason reason, boolean newMode, ItemStack castingItem) {
@@ -154,16 +150,17 @@ public class CharacterCastingManager implements Listener {
         }
         Traitline traitline = character.getTraitline();
         if (traitline != null && slot == traitline.getUltimateSlot() && spell.equals(traitline.getUltimate())) {
-            castUltimate(spell);
+            castUltimate(spell, slot);
             return;
         }
         if (player.canCast(spell)) {
             spell.queue(player);
             updateCastingItemName(spell);
+            Bukkit.getPluginManager().callEvent(new PlayerCastSkillEvent(player, spell, slot, false));
         }
     }
 
-    private void castUltimate(SpellData spell) {
+    private void castUltimate(SpellData spell, int slot) {
         if (ultimateWindup != null) {
             return;
         }
@@ -171,20 +168,34 @@ public class CharacterCastingManager implements Listener {
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.6f);
             return;
         }
+        if (!hasEnergyFor(spell)) {
+            return;
+        }
         UltimateConfig config = plugin.getUltimateConfig();
         Runnable fire = () -> {
-            if (!player.canCast(spell)) {
+            // The energy can be spent or drained during the windup
+            if (!player.canCast(spell) || !hasEnergyFor(spell)) {
                 return;
             }
             spell.queue(player);
             updateCastingItemName(spell);
             ultimateReadyAtMillis = System.currentTimeMillis() + config.getCooldownSeconds() * 1000L;
+            Bukkit.getPluginManager().callEvent(new PlayerCastSkillEvent(player, spell, slot, true));
         };
         if (config.getWindupTicks() <= 0) {
             fire.run();
             return;
         }
         ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode, fire, () -> ultimateWindup = null);
+    }
+
+    private boolean hasEnergyFor(SpellData spell) {
+        int cost = Math.max(spell.getInt("energyCost", spell.getInt("rageCost", 0)), spell.getInt("energyRequired", 0));
+        if (player.getEnergy() >= cost || Spellbook.getInstance().isDebug()) {
+            return true;
+        }
+        SpellbookFeedback.send(player, SpellbookCommonMessages.NO_ENERGY);
+        return false;
     }
 
     /** Remaining shared ultimate cooldown; 0 when ready. */
@@ -202,6 +213,8 @@ public class CharacterCastingManager implements Listener {
     /** Update the active bar after a character level changes, without rebuilding the hotbar. */
     public void refreshUnlockedSkills(int characterLevel) {
         if (!isInCastMode || !Bukkit.isPrimaryThread()) return;
+        // A scripted fight can lend skills the character has not earned yet
+        characterLevel = getFightingLevel(characterLevel);
         Traitline traitline = character.getTraitline();
         if (traitline == null) return;
         List<SpellData> defaults = traitline.getHotbarLayout();
@@ -246,6 +259,8 @@ public class CharacterCastingManager implements Listener {
 
     public void updateCastingItemName(SpellData data) {
         if (data == null) {
+            castingItemNameSetTick = -1;
+            hudLive.showCast(player, null, 0);
             castingItem.setData(DataComponentTypes.CUSTOM_NAME, EMPTY_COMPONENT);
             player.getInventory().setItem(8, castingItem);
             return;
@@ -254,17 +269,15 @@ public class CharacterCastingManager implements Listener {
         TextColor energyColor = traitline != null ? traitline.getEnergyColor() : null;
         Component spellName = getCachedSpellName(data.getId(), energyColor);
         if (CombatHud.painted(player)) {
-            // Alegreya name, then a small spark in the energy colour and the cost in a quiet tone.
-            Component painted = Component.empty().font(CAST_NAME_FONT).decoration(TextDecoration.ITALIC, false)
-                    .append(spellName);
-            int energyCost = data.get("energyCost") != null ? data.getInt("energyCost", 0) : 0;
-            if (energyCost > 0) {
-                painted = painted.append(Component.text("  ", energyColor != null ? energyColor : NamedTextColor.WHITE))
-                        .append(Component.text(" " + energyCost, CAST_COST_COLOR));
+            Component name = GlobalTranslator.render(spellName, player.locale());
+            if (PlainTextComponentSerializer.plainText().serialize(name).equals("hecate.spellbook.spell.name." + data.getId())) {
+                name = Component.text(data.getId(), energyColor != null ? energyColor : NamedTextColor.WHITE);
             }
-            castingItem.setData(DataComponentTypes.CUSTOM_NAME, painted);
-            castingItemNameSetTick = player.getTicksLived();
-            player.getInventory().setItem(8, castingItem);
+            int energyCost = data.getInt("energyCost", 0);
+            if (energyCost > 0) {
+                name = name.append(Component.text("  -" + energyCost, CAST_COST_COLOR));
+            }
+            hudLive.showCast(player, name, (long) player.getTicksLived() + CAST_NAME_TICKS);
             return;
         }
         Component energyCostText = EMPTY_COMPONENT;
@@ -358,6 +371,8 @@ public class CharacterCastingManager implements Listener {
     }
 
     private void stopCastMode() {
+        hudLive.showCast(player, null, 0);
+        castingItemNameSetTick = -1;
         endActiveSpells();
         updateTask.cancel();
         removeTraits();
@@ -566,9 +581,6 @@ public class CharacterCastingManager implements Listener {
         if (hudFrame < CombatHud.FRAME_FULL) {
             hudFrame++;
         }
-
-        Component[] formatted = EffectDisplayFormatter.formatEffects(player.getEffects());
-        updateBossbarUI(formatted[0], formatted[1]);
     }
 
     /** Hands the remaining cooldown of every socket and the casting item to the painted console. */
@@ -618,8 +630,8 @@ public class CharacterCastingManager implements Listener {
             }
             updateLoreFromActiveSpell(stack, activeSpell);
         }
-        // Reset the the casting item name after 5 seconds
-        if (player.getTicksLived() + 100 > castingItemNameSetTick) {
+        // The unpacked HUD uses the held item name. Reset it only once per cast.
+        if (castingItemNameSetTick >= 0 && player.getTicksLived() - castingItemNameSetTick >= CAST_NAME_TICKS) {
             updateCastingItemName(null);
         }
     }
@@ -649,7 +661,7 @@ public class CharacterCastingManager implements Listener {
             updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
         }
         List<SpellData> traitlineSpells = character.getTraitline().getHotbarLayout();
-        int characterLevel = character.getLevel();
+        int characterLevel = getFightingLevel(character.getLevel());
         // Populate the player's slots
         for (int i = 0; i < 8; i++) {
             if (i >= traitlineSpells.size()) {
@@ -871,165 +883,9 @@ public class CharacterCastingManager implements Listener {
                 level = this.scaledLevel;
             }
             setAttributesForLevel(level, character.getLevel());
+            refreshUnlockedSkills(character.getLevel());
             updateUI();
         }
-    }
-
-    private int getSafeTextWidth(String text) {
-        if (text == null || text.isEmpty()) {
-            return 0;
-        }
-
-        try {
-            if (MinecraftFont.Font.isValid(text)) {
-                return MinecraftFont.Font.getWidth(text);
-            }
-        } catch (Exception e) {
-        }
-
-        int totalWidth = 0;
-        for (char c : text.toCharArray()) {
-            try {
-                String charStr = String.valueOf(c);
-                if (MinecraftFont.Font.isValid(charStr)) {
-                    totalWidth += MinecraftFont.Font.getWidth(charStr);
-                } else {
-                    if (c == ' ') {
-                        totalWidth += 4;
-                    } else if (Character.isLetterOrDigit(c)) {
-                        totalWidth += 6;
-                    } else {
-                        totalWidth += 5;
-                    }
-                }
-            } catch (Exception e) {
-                if (c == ' ') {
-                    totalWidth += 4;
-                } else {
-                    totalWidth += 6;
-                }
-            }
-        }
-        return totalWidth;
-    }
-
-    public void loadUIUpdater() {
-        Aergia aergia = Aergia.inst();
-        EPlayer ePlayer = aergia.getEPlayerCache().getByPlayer(player);
-        if (ePlayer == null) {
-            Hecate.log("EPlayer is null when trying to apply UIUpdater.");
-            return;
-        }
-        uiUpdater = ePlayer.getUIUpdater();
-        uiUpdater.getBossBar().getCenter().add(UIComponent.reactivatable(p -> {
-            if (!isInCastMode || p.getPlayer() != player) {
-                return Component.empty();
-            }
-            return Component.empty(); // This no worky
-        }, 20, "hecate_spell_effects"));
-
-    }
-
-    private void updateBossbarUI(Component positive, Component negative) {
-        if (uiUpdater == null) {
-            Hecate.log("Somehow the UIUpdater is null when trying to update the bossbar. Trying to find it again...");
-            loadUIUpdater();
-            return;
-        }
-        UIComponent component = uiUpdater.getBossBar().getCenter().getById("hecate_spell_effects");
-        if (component == null) {
-            return;
-        }
-        if (Component.empty().equals(positive) && Component.empty().equals(negative)) {
-            component.setComponent(UIComponent.permanent(Component.empty()));
-            return;
-        }
-        component.setComponent(UIComponent.temporary(getSpellEffectsComponent(positive, negative), 20));
-        component.resetDuration();
-    }
-
-    private Component getSpellEffectsComponent(Component positive, Component negative) {
-        final int MAX_LENGTH = 600;
-        Component spacer = Component.text(" | ", NamedTextColor.DARK_GRAY);
-        PlainTextComponentSerializer plainTextComponentSerializer = PlainTextComponentSerializer.plainText();
-
-        String positiveText = positive != null ? plainTextComponentSerializer.serialize(positive) : "";
-        String negativeText = negative != null ? plainTextComponentSerializer.serialize(negative) : "";
-
-        boolean hasPositive = positive != null && !positive.equals(Component.empty()) && !positiveText.isEmpty();
-        boolean hasNegative = negative != null && !negative.equals(Component.empty()) && !negativeText.isEmpty();
-
-        int positiveWidth = hasPositive ? getSafeTextWidth(positiveText) : 0;
-        int negativeWidth = hasNegative ? getSafeTextWidth(negativeText) : 0;
-        int spacerWidth = getSafeTextWidth(" | ");
-
-        int totalContentWidth = positiveWidth + negativeWidth + spacerWidth;
-
-        if (totalContentWidth > MAX_LENGTH - 100) {
-            int availableWidth = MAX_LENGTH - spacerWidth - 100;
-            int halfAvailable = availableWidth / 2;
-
-            if (hasPositive && positiveWidth > halfAvailable) {
-                positive = truncateComponent(positive, halfAvailable);
-                positiveText = plainTextComponentSerializer.serialize(positive);
-                positiveWidth = getSafeTextWidth(positiveText);
-            }
-
-            if (hasNegative && negativeWidth > halfAvailable) {
-                negative = truncateComponent(negative, halfAvailable);
-                negativeText = plainTextComponentSerializer.serialize(negative);
-                negativeWidth = getSafeTextWidth(negativeText);
-            }
-        }
-
-        Component result = Component.empty();
-
-        if (hasPositive) {
-            result = result.append(positive);
-        }
-
-        result = result.append(spacer);
-
-        if (hasNegative) {
-            result = result.append(negative);
-        }
-
-        if (hasPositive && !hasNegative) {
-            String counterSpaces = " ".repeat(Math.min(positiveWidth / 4, 50)); // Divide by ~4 since space width is ~4
-            result = result.append(Component.text(counterSpaces, NamedTextColor.DARK_GRAY));
-        } else if (!hasPositive && hasNegative) {
-            String counterSpaces = " ".repeat(Math.min(negativeWidth / 4, 50));
-            result = Component.text(counterSpaces, NamedTextColor.DARK_GRAY).append(spacer).append(negative);
-        }
-        result = result.shadowColor(ShadowColor.none());
-        return result;
-    }
-
-    private Component truncateComponent(Component component, int maxWidth) {
-        if (component == null) {
-            return Component.empty();
-        }
-
-        String text = component.toString();
-        if (getSafeTextWidth(text) <= maxWidth) {
-            return component;
-        }
-
-        // Simple truncation - could be improved to be smarter about effect boundaries
-        StringBuilder truncated = new StringBuilder();
-        int currentWidth = 0;
-
-        for (char c : text.toCharArray()) {
-            int charWidth = getSafeTextWidth(String.valueOf(c));
-            if (currentWidth + charWidth + getSafeTextWidth("...") > maxWidth) {
-                truncated.append("...");
-                break;
-            }
-            truncated.append(c);
-            currentWidth += charWidth;
-        }
-
-        return Component.text(truncated.toString(), NamedTextColor.WHITE);
     }
 
     private boolean isValidTranslation(Component component, String spellId, int lineIndex) {

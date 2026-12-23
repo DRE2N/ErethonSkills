@@ -1,7 +1,6 @@
 package de.erethon.hecate.hint;
 
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -57,13 +56,24 @@ class HintTest {
     }
 
     @Test
+    void ignoresRemovedHints() {
+        HintProfile profile = new HintProfile();
+        profile.read("""
+                {"enabled":true,"tutorialDone":false,"seen":["removed_hint","%s"]}
+                """.formatted(Hint.DODGE.id()));
+        assertEquals(List.of(Hint.DODGE), profile.seen());
+        assertTrue(profile.isEnabled());
+        assertFalse(profile.isTutorialDone());
+    }
+
+    @Test
     void profileSurvivesStorage() {
         HintProfile profile = new HintProfile();
         profile.markSeen(Hint.DODGE);
         profile.setEnabled(false);
         profile.setTutorialDone(true);
         HintProfile loaded = new HintProfile();
-        loaded.read(YamlConfiguration.loadConfiguration(new java.io.StringReader(profile.write().saveToString())));
+        loaded.read(profile.write());
         assertEquals(List.of(Hint.DODGE), loaded.seen());
         assertFalse(loaded.isEnabled());
         assertTrue(loaded.isTutorialDone());

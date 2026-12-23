@@ -36,7 +36,7 @@ java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
-val papyrusVersion = "26.3"
+val papyrusVersion = "26.4.1"
 
 dependencies {
     paperweight.devBundle("de.erethon.papyrus", "$papyrusVersion-SNAPSHOT") { isChanging = true }

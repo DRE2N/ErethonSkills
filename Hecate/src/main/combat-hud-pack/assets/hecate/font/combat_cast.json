@@ -1,0 +1,14 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "hecate_ui:body.ttf",
+      "shift": [
+        0,
+        -10
+      ],
+      "size": 10,
+      "oversample": 4
+    }
+  ]
+}

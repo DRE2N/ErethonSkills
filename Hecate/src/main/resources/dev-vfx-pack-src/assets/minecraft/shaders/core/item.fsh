@@ -1,7 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// Based on Minecraft Java 26.3's item.fsh. Generated skill-VFX textures use a
+// Based on Minecraft Java 26.4's item.fsh. Generated skill-VFX textures use a
 // near-white marker; per-effect color comes from the item's constant tint.
 // Every other item follows the vanilla path.
 #include <minecraft:globals.glsl>
@@ -39,15 +39,13 @@ vec4 calculateFinalColor(vec4 color) {
     vec4 glintColor = GlintAlpha * texture(GlintSampler, texCoordGlint);
     color.rgb += glintColor.rgb * glintColor.rgb;
 #endif
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance,
+        FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart,
+        FogRenderDistanceEnd, FogColor);
 #ifdef OIT_ACCUMULATE
     color = sampleColorForAccumulation(color);
-    vec4 fogColor = vec4(FogColor.rgb * color.a, FogColor.a);
-#else
-    vec4 fogColor = FogColor;
 #endif
-    return apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance,
-        FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart,
-        FogRenderDistanceEnd, fogColor);
+    return color;
 }
 #endif
 
