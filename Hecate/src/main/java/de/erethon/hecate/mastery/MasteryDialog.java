@@ -119,7 +119,7 @@ public final class MasteryDialog {
         dialog.slot("equip-label", Component.text(label, NamedTextColor.WHITE));
         if (ride) dialog.action("equip", this::stable);
         else if (buy) dialog.action("equip", clicked -> confirm(clicked, next));
-        dialog.show(player);
+        dialog.route("masteries", clicked -> open(clicked, selected)).show(player);
     }
 
     private void openList(Player player) {
@@ -223,7 +223,7 @@ public final class MasteryDialog {
                     clicked -> training(clicked, steed), false));
         }
         prompt().show(player, labels(de), Component.text(de ? "Reittiere" : "Mounts"),
-                goals, choices);
+                goals, choices, this::stable);
     }
 
     private void training(Player player, Steed type) {
@@ -268,8 +268,8 @@ public final class MasteryDialog {
         boolean done = profile.claims.contains(RidingChallenge.key(type));
         details.add(Component.text((done ? (de ? "Geschafft" : "Complete") : (de ? "+1 Punkt" : "+1 point"))
                 + " · " + RidingChallenge.goal(type, de), done ? NamedTextColor.GREEN : NamedTextColor.AQUA));
-        choices.add(button(Component.text(de ? "Zurück" : "Back"), null, this::stable));
-        prompt().show(player, labels(de), Component.text(de ? type.de : type.en), details, choices);
+        prompt().show(player, labels(de), Component.text(de ? type.de : type.en), details, choices,
+                clicked -> training(clicked, type));
     }
 
     private Component tooltip(Player player, MasteryConfig.Mastery mastery, String trackName) {

@@ -21,13 +21,7 @@ public class Bank {
         this.unlockedPages = Math.max(DEFAULT_PAGES, unlockedPages);
 
         if (serializedContents != null && serializedContents.length > 0) {
-            try {
-                this.contents = ItemStack.deserializeItemsFromBytes(serializedContents);
-            } catch (Exception e) {
-                Hecate.log("Error deserializing bank contents for player " + owner.getPlayerId() + ": " + e.getMessage());
-                e.printStackTrace();
-                this.contents = new ItemStack[getTotalSlots()];
-            }
+            this.contents = ItemStack.deserializeItemsFromBytes(serializedContents);
         } else {
             this.contents = new ItemStack[getTotalSlots()];
         }

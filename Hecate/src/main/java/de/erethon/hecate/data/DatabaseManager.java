@@ -766,11 +766,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         return queryAsync(handle -> {
             byte[] contents = bankDao.findBankContents(playerId).orElse(null);
             int unlockedPages = bankDao.findUnlockedPages(playerId).orElse(Bank.DEFAULT_PAGES);
+            // Fails if this does: an empty bank would overwrite the real one when it is closed
             return new Bank(finalHPlayer, contents, unlockedPages);
-        }).exceptionally(ex -> {
-            Hecate.log("Error loading bank data for " + playerId + ": " + ex.getMessage());
-            ex.printStackTrace();
-            return new Bank(finalHPlayer, null, Bank.DEFAULT_PAGES);
         });
     }
 

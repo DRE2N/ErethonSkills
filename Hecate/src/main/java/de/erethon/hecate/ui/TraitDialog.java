@@ -114,7 +114,7 @@ public final class TraitDialog {
             option(dialog, player, character, discipline, slot, options, trait, index, level, available);
         }
         trials(dialog, profile, discipline, german);
-        dialog.show(player);
+        dialog.route("traits", clicked -> open(clicked, slot, null)).show(player);
     }
 
     private void option(Rhea.DialogBuilder dialog, Player player, HCharacter character, Traitline discipline, TraitSlot slot,

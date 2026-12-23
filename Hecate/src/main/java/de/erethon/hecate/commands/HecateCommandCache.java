@@ -20,7 +20,6 @@ public class HecateCommandCache extends ECommandCache {
         addCommand(new DisplayCommand());
         addCommand(new LearnSkillCommand());
         addCommand(new ReloadCommand());
-        addCommand(new LearnGUICommand());
         addCommand(new AttributeCommand());
         addCommand(new DebugModeCommand());
         addCommand(new TraitCommand());

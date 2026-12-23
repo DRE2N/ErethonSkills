@@ -1,5 +1,5 @@
 /* Shares the backdrop, masthead and tabs of discipline.css. */
-.summary { position: absolute; left: 50px; top: 30px; width: 336px; height: 36px; color: #c3c9c8; }
+.summary { position: absolute; left: 81px; top: 30px; width: 305px; height: 36px; color: #c3c9c8; }
 
 .options { position: absolute; left: 12px; right: 12px; top: 12px; display: grid; grid-template-rows: repeat(3, 87px); gap: 4px; }
 .option { position: relative; cursor: pointer; background: url('assets/paint-ability-1.png') center / 100% 100% no-repeat; }

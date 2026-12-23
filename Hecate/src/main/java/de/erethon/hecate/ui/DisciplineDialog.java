@@ -155,7 +155,7 @@ public final class DisciplineDialog {
         dialog.hover("equip", Component.text(traits
                 ? (german ? "Wähle aus, wie du mit dieser Disziplin kämpfst" : "Choose how you fight with this discipline")
                 : equipStatus, DisciplineText.GOLD));
-        dialog.show(player);
+        dialog.route("disciplines", clicked -> open(clicked, selected)).show(player);
     }
 
     private void equip(Player player, String disciplineId) {

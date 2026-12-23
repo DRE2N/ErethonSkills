@@ -4,9 +4,12 @@
 html, body { margin: 0; background: transparent; }
 #rhea-page { position: relative; width: 400px; height: 549px; overflow: hidden; color: #f1ece2;
   font: 15px/18px Alegreya, sans-serif; background: url('assets/paint-backdrop.png') 0 0 / 100% 100%; }
-.crest { position: absolute; left: 14px; top: 10px; width: 28px; height: 28px; }
-h1 { position: absolute; left: 50px; top: 4px; margin: 0; font-size: 23px; line-height: 27px; color: #fff; }
-.player-state { position: absolute; left: 50px; top: 30px; width: 150px; height: 36px; color: #c3c9c8; }
+/* Leads back, or closes the page if it was opened directly. */
+.back { position: absolute; left: 13px; top: 10px; width: 28px; height: 28px; cursor: pointer;
+  background: url('assets/paint-back.png') center / 26px 20px no-repeat; }
+.crest { position: absolute; left: 45px; top: 10px; width: 28px; height: 28px; }
+h1 { position: absolute; left: 81px; top: 4px; margin: 0; font-size: 23px; line-height: 27px; color: #fff; }
+.player-state { position: absolute; left: 81px; top: 30px; width: 150px; height: 36px; color: #c3c9c8; }
 
 /* The slots are centred in their strokes; the compiler places every text row from these boxes. */
 .choices { position: absolute; left: 10px; right: 10px; top: 72px; height: 70px; display: grid;

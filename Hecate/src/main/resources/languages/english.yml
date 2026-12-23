@@ -257,3 +257,13 @@ arena:
     disabled: "<gray>Arena disabled."
   list:
     title: "<gold><b>Arenas</b>"
+
+bank:
+  title: "Bank"
+  back: "Back"
+  previous: "Previous page"
+  next: "Next page"
+  page: "Page <arg:0> of <arg:1>"
+  slots: "<arg:0> slots in total"
+  locked: "<arg:0> more pages can be unlocked"
+  complete: "All pages unlocked"
