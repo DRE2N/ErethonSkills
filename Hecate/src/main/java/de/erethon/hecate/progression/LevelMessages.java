@@ -82,11 +82,8 @@ public class LevelMessages extends YamlConfiguration {
                     return;
                 }
                 var traitline = character.getTraitline();
-                LevelInfo info = null;
-                if (traitline != null && traitline.getLevelInfo() != null) {
-                    info = traitline.getLevelInfo().get(level);
-                }
-                messageKey = (info != null) ? info.messageTranslationKey() : null;
+                // The header already names the level, so a discipline without a text of its own needs none.
+                messageKey = traitline == null ? null : traitline.getLevelMessage(level);
                 break;
             case "alliance":
                 messageKey = allianceLevelMessages.get(level);
@@ -103,7 +100,7 @@ public class LevelMessages extends YamlConfiguration {
             default:
                 return;
         }
-        if (messageKey == null) {
+        if (messageKey == null && !type.equalsIgnoreCase("character")) {
             messageKey = "hecate.missing.levelmsg";
         }
 
@@ -116,10 +113,13 @@ public class LevelMessages extends YamlConfiguration {
             @Override
             public void run() {
                 Component message = Component.empty();
-                Component levelMessage = Component.translatable(resolvedMessageKey);
+                Component levelMessage = resolvedMessageKey == null ? null : Component.translatable(resolvedMessageKey);
                 Component header = mm.deserialize("<gold><st>          </st> <yellow>Level Up! <gold><st>          <reset>");
                 Component newLevelAndXp = mm.deserialize("<yellow>Level <gold>" + newLevel + "<dark_gray> | <gold>" + curXp + "<dark_gray>/<gold>" + nextXp + "<gray> XP");
-                message = message.append(header).append(Component.newline()).append(newLevelAndXp).append(Component.newline()).append(Component.newline()).append(levelMessage);
+                message = message.append(header).append(Component.newline()).append(newLevelAndXp);
+                if (levelMessage != null) {
+                    message = message.append(Component.newline()).append(Component.newline()).append(levelMessage);
+                }
                 player.sendMessage(message);
 
                 player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.RECORDS, 1.0f, 1.0f);

@@ -11,7 +11,6 @@ import de.erethon.hecate.events.CombatModeEnterEvent;
 import de.erethon.hecate.events.CombatModeLeaveEvent;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.events.PlayerCastSkillEvent;
-import de.erethon.hecate.progression.LevelInfo;
 import de.erethon.hecate.ui.CombatHud;
 import de.erethon.hecate.ui.SpellTooltip;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
@@ -362,7 +361,7 @@ public class CharacterCastingManager implements Listener {
                 + ", defaultSpells=" + character.getTraitline().defaultSpellSlots.size()
                 + ", configuredInnateTraits=" + character.getTraitline().getStringList("innateTraits").size()
                 + ", innateTraits=" + character.getTraitline().getInnateTraits().size()
-                + ", configuredLevels=" + character.getTraitline().getLevelInfo().size());
+                + ", hasBonuses=" + character.getTraitline().hasBonuses());
         setAttributesForLevel(level, movementSpeedLevel);
         applyTraits(level);
         populateSlots();
@@ -774,11 +773,10 @@ public class CharacterCastingManager implements Listener {
             return;
         }
 
-        Map<Integer, LevelInfo> levelInfoMap = traitline.getLevelInfo();
         HClass characterClass = hCharacter.getHClass();
         Map<Attribute, HClass.AttributeCurve> attributeCurves = characterClass == null ? Map.of() : characterClass.getAttributeCurves();
 
-        if (levelInfoMap.isEmpty() && attributeCurves.isEmpty()) {
+        if (!traitline.hasBonuses() && attributeCurves.isEmpty()) {
             applyMovementSpeed(movementSpeedLevel, null, null);
             return;
         }
@@ -795,30 +793,14 @@ public class CharacterCastingManager implements Listener {
             }
         }
 
-        // Calculate cumulative attribute bonuses up to the character's level
-        Map<Attribute, Double> cumulativeAttributes = new HashMap<>();
-
-        int maxLevelToCheck = Math.max(characterLevel, movementSpeedLevel);
-        for (int level = 1; level <= maxLevelToCheck; level++) {
-            LevelInfo levelInfo = levelInfoMap.get(level);
-            if (levelInfo != null && levelInfo.getBaseAttributeBonus() != null) {
-                for (Map.Entry<Attribute, Double> entry : levelInfo.getBaseAttributeBonus().entrySet()) {
-                    Attribute attribute = entry.getKey();
-                    int effectiveLevel = Attribute.MOVEMENT_SPEED.equals(attribute) ? movementSpeedLevel : characterLevel;
-                    if (level > effectiveLevel) {
-                        continue;
-                    }
-                    Double bonus = entry.getValue();
-                    cumulativeAttributes.merge(attribute, bonus, Double::sum);
-                }
-            }
-        }
+        Map<Attribute, Double> bonuses = traitline.getBonuses(characterLevel);
 
         // A configured curve replaces the default base plus the discipline's level bonuses.
-        attributeCurves.keySet().forEach(attribute -> cumulativeAttributes.putIfAbsent(attribute, 0.0));
-        applyMovementSpeed(movementSpeedLevel, cumulativeAttributes.remove(Attribute.MOVEMENT_SPEED),
+        attributeCurves.keySet().forEach(attribute -> bonuses.putIfAbsent(attribute, 0.0));
+        applyMovementSpeed(movementSpeedLevel, traitline.getBonuses(movementSpeedLevel).get(Attribute.MOVEMENT_SPEED),
                 attributeCurves.get(Attribute.MOVEMENT_SPEED));
-        for (Map.Entry<Attribute, Double> entry : cumulativeAttributes.entrySet()) {
+        bonuses.remove(Attribute.MOVEMENT_SPEED);
+        for (Map.Entry<Attribute, Double> entry : bonuses.entrySet()) {
             Attribute attribute = entry.getKey();
             if (player.getAttribute(attribute) != null) {
                 HClass.AttributeCurve curve = attributeCurves.get(attribute);

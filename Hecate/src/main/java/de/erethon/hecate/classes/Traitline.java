@@ -2,7 +2,9 @@ package de.erethon.hecate.classes;
 
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.casting.SpecialActionKey;
+import de.erethon.hecate.progression.LevelBonus;
 import de.erethon.hecate.progression.LevelInfo;
+import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.trait.TraitSlot;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookAPI;
@@ -11,6 +13,8 @@ import de.erethon.spellbook.utils.SpellbookTranslator;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -53,6 +57,8 @@ public class Traitline extends YamlConfiguration {
     private final HashSet<String> accessoryTags = new HashSet<>();
     private final HashSet<String> weaponTags = new HashSet<>();
     private Map<Integer, LevelInfo> levelInfo = new HashMap<>();
+    private final Map<Attribute, LevelBonus> levelBonuses = new HashMap<>();
+    private final Set<Integer> levelsWithMessage = new HashSet<>();
 
     public Traitline(File file) throws IOException, InvalidConfigurationException {
         load(file);
@@ -414,41 +420,84 @@ public class Traitline extends YamlConfiguration {
                 traitMap.put(level, traits);
             }
         }
-        if (contains("characterLevels")) {
-            for (String outerKey : getConfigurationSection("characterLevels").getKeys(false)) {
-                int level = Integer.parseInt(outerKey);
-                ConfigurationSection levelSection = getConfigurationSection("characterLevels." + outerKey);
-                if (levelSection == null) {
-                    continue;
-                }
-                ConfigurationSection attributeSection = levelSection.getConfigurationSection("attributes");
-                if (attributeSection == null) {
-                    continue;
-                }
-                HashMap<Attribute, Double> attributes = new HashMap<>();
-                for (String attributeName : attributeSection.getKeys(false)) {
-                    try {
-                        Attribute attribute = Attribute.valueOf(attributeName.toUpperCase());
-                        attributes.put(attribute, attributeSection.getDouble(attributeName));
-                    } catch (IllegalArgumentException e) {
-                        Hecate.log("Unknown attribute '" + attributeName + "' found under 'attributes' in class file " + getId());
+        loadLevels(translator);
+    }
+
+    private void loadLevels(SpellbookTranslator translator) {
+        levelInfo.clear();
+        levelBonuses.clear();
+        levelsWithMessage.clear();
+        // Older files have a table with one entry per level.
+        ConfigurationSection table = getConfigurationSection("characterLevels");
+        if (table != null) {
+            for (String key : table.getKeys(false)) {
+                int level = Integer.parseInt(key);
+                Map<Attribute, Double> attributes = new HashMap<>();
+                ConfigurationSection attributeSection = table.getConfigurationSection(key + ".attributes");
+                if (attributeSection != null) {
+                    for (String name : attributeSection.getKeys(false)) {
+                        Attribute attribute = levelAttribute(name);
+                        if (attribute != null) attributes.put(attribute, attributeSection.getDouble(name));
                     }
                 }
-                ConfigurationSection messageSection = levelSection.getConfigurationSection("message");
-                if (messageSection == null) {
-                    continue;
-                }
-                for (String key : messageSection.getKeys(false)) {
-                    if (key.equals("de")) {
-                        translator.registerTranslation("characterlevel." + id + "." + level, messageSection.getString(key), Locale.GERMANY);
-                    } else {
-                        translator.registerTranslation("characterlevel." + id + "." + level, messageSection.getString(key), Locale.US);
-                    }
-                }
-                LevelInfo info = new LevelInfo(level, "characterlevel." + id + "." + level, attributes);
-                levelInfo.put(level, info);
+                registerLevelMessage(translator, level, table.getConfigurationSection(key + ".message"));
+                levelInfo.put(level, new LevelInfo(level, levelMessageKey(level), attributes));
             }
         }
+        List<String> problems = new ArrayList<>();
+        LevelBonus.read(this, problems).forEach((name, bonus) -> {
+            Attribute attribute = levelAttribute(name);
+            if (attribute != null) levelBonuses.put(attribute, bonus);
+        });
+        problems.forEach(problem -> Hecate.log("Discipline " + id + ": " + problem));
+        for (int level = 1; level <= LevelUtil.MAX_CHARACTER_LEVEL; level++) {
+            registerLevelMessage(translator, level, getConfigurationSection("levelUpMessage"));
+            registerLevelMessage(translator, level, getConfigurationSection("levelMessages." + level));
+        }
+    }
+
+    private @Nullable Attribute levelAttribute(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+        Attribute attribute = key == null ? null : Registry.ATTRIBUTE.get(key);
+        if (attribute == null) Hecate.log("Unknown attribute '" + name + "' in the level bonuses of discipline " + id);
+        return attribute;
+    }
+
+    private void registerLevelMessage(SpellbookTranslator translator, int level, @Nullable ConfigurationSection message) {
+        if (message == null) return;
+        String german = message.getString("de", "");
+        String english = message.getString("en", german);
+        if (english.isBlank() && german.isBlank()) return;
+        translator.registerTranslation(levelMessageKey(level), withLevel(english.isBlank() ? german : english, level), Locale.US);
+        translator.registerTranslation(levelMessageKey(level), withLevel(german.isBlank() ? english : german, level), Locale.GERMANY);
+        levelsWithMessage.add(level);
+    }
+
+    private static String withLevel(String text, int level) {
+        return text.replace("<level>", String.valueOf(level));
+    }
+
+    private String levelMessageKey(int level) {
+        return "characterlevel." + id + "." + level;
+    }
+
+    /** @return the translation key of the text for reaching this level, null if there is none */
+    public @Nullable String getLevelMessage(int level) {
+        return levelsWithMessage.contains(level) ? levelMessageKey(level) : null;
+    }
+
+    /** @return what the discipline adds to the attributes of a character of this level */
+    public Map<Attribute, Double> getBonuses(int level) {
+        Map<Attribute, Double> bonuses = new HashMap<>();
+        levelInfo.forEach((from, info) -> {
+            if (from >= 1 && from <= level) info.getBaseAttributeBonus().forEach((attribute, bonus) -> bonuses.merge(attribute, bonus, Double::sum));
+        });
+        levelBonuses.forEach((attribute, bonus) -> bonuses.put(attribute, bonus.valueAt(level)));
+        return bonuses;
+    }
+
+    public boolean hasBonuses() {
+        return !levelInfo.isEmpty() || !levelBonuses.isEmpty();
     }
 
     public void refreshSpellbookReferences() {
