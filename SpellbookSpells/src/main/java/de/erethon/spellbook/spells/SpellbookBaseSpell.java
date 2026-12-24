@@ -131,8 +131,10 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         spellAddedPlaceholders.clear();
         placeholderNames.clear();
         addBaseDataPlaceholdersOrdered();
+        int calculated = spellAddedPlaceholders.size(); // Everything before was typed into the spell file and stays as it is.
         getCoefficientValuePlaceholders(caster);
         addSpellPlaceholders();
+        TooltipNumbers.round(spellAddedPlaceholders.subList(calculated, spellAddedPlaceholders.size()));
         addPlayerCoefficientPlaceholders(caster);
         addTooltipValuePlaceholders(caster);
         return spellAddedPlaceholders;
@@ -205,7 +207,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
                         + Math.max(0, Math.max(
                                 living.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue(),
                                 living.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue()))
-                        * data.getDouble("resistanceCoefficient")), VALUE_COLOR);
+                        * data.getDouble("resistanceCoefficient")), 2, VALUE_COLOR); // A share from 0.10 to 0.25
         addTooltipValue("tooltip.shieldBash", data.getDouble("counterDamage")
                 + Math.min(100, Math.max(0, physical)) * 0.2, ATTR_PHYSICAL_COLOR);
         double physicalResistance = Math.max(0, living.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue());
@@ -219,10 +221,11 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     }
 
     private void addTooltipValue(String name, double value, TextColor color) {
-        double rounded = Math.round(value * 100.0) / 100.0;
-        String display = rounded == Math.rint(rounded)
-                ? String.valueOf((long) rounded) : String.valueOf(rounded);
-        spellAddedPlaceholders.add(Component.text(display, color));
+        addTooltipValue(name, value, 1, color);
+    }
+
+    private void addTooltipValue(String name, double value, int places, TextColor color) {
+        spellAddedPlaceholders.add(Component.text(TooltipNumbers.format(value, places), color));
         placeholderNames.add(name);
     }
 
