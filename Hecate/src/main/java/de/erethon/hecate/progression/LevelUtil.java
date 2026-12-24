@@ -66,7 +66,38 @@ public class LevelUtil {
         return fetchLevel(character.getCharacterID(), OwnerType.CHARACTER, "xp_job", JOB_BASE_XP, JOB_GROWTH_FACTOR);
     }
 
+    /** Extra experience for what players earn themselves. May be asked from any thread. */
+    @FunctionalInterface
+    public interface EarnedBonus {
+        /** @return the experience to add to the earned amount */
+        long extra(Player player, long earned);
+    }
+
+    private static volatile EarnedBonus earnedBonus;
+
+    /** Sets who adds to the experience that players earn, or null for nobody. */
+    public static void setEarnedBonus(EarnedBonus bonus) {
+        earnedBonus = bonus;
+    }
+
+    private static long withBonus(Player player, long earned) {
+        EarnedBonus bonus = earnedBonus;
+        if (bonus == null || player == null) return earned;
+        try {
+            return earned + Math.max(0, bonus.extra(player, earned));
+        } catch (RuntimeException ex) {
+            Hecate.log("Failed to add bonus XP for " + player.getName() + ": " + ex.getMessage());
+            return earned;
+        }
+    }
+
+    /** Gives experience that the character earned, including any bonus. */
     public static void giveCharacterXp(HCharacter character, long amount) {
+        giveCharacterXp(character, amount, true);
+    }
+
+    /** @param earned whether bonuses apply */
+    public static void giveCharacterXp(HCharacter character, long amount, boolean earned) {
         giveXp(
                 character.getCharacterID(),
                 OwnerType.CHARACTER,
@@ -91,7 +122,8 @@ public class LevelUtil {
                     if (hecate.getMasteryManager() != null && character.getPlayer() != null) {
                         Bukkit.getScheduler().runTask(hecate, () -> hecate.getMasteryManager().grantOverflowXp(character.getPlayer(), overflow));
                     }
-                }
+                },
+                earned
         );
     }
 
@@ -109,7 +141,8 @@ public class LevelUtil {
                 "player",
                 "alliance",
                 newLevel -> { },
-                null
+                null,
+                false
         );
     }
 
@@ -127,11 +160,18 @@ public class LevelUtil {
                 "player",
                 "exploration",
                 newLevel -> { },
-                null
+                null,
+                false
         );
     }
 
+    /** Gives job experience that the character earned, including any bonus. */
     public static void giveJobXp(HCharacter character, long amount) {
+        giveJobXp(character, amount, true);
+    }
+
+    /** @param earned whether bonuses apply */
+    public static void giveJobXp(HCharacter character, long amount, boolean earned) {
         giveXp(
                 character.getCharacterID(),
                 OwnerType.CHARACTER,
@@ -145,7 +185,8 @@ public class LevelUtil {
                 "character",
                 "job",
                 newLevel -> { },
-                null
+                null,
+                earned
         );
     }
 
@@ -153,7 +194,7 @@ public class LevelUtil {
             UUID ownerId,
             OwnerType ownerType,
             String currency,
-            long amount,
+            long baseAmount,
             double baseXp,
             double growthFactor,
             long maxXp,
@@ -162,15 +203,19 @@ public class LevelUtil {
             String targetLabel,
             String messageType,
             IntConsumer levelUpHandler,
-            java.util.function.LongConsumer overflowHandler
+            java.util.function.LongConsumer overflowHandler,
+            boolean earned
     ) {
-        if (amount <= 0) return;
+        if (baseAmount <= 0) return;
         XpKey key = new XpKey(ownerId, ownerType, currency);
         xpQueues.compute(key, (k, tail) -> {
             CompletableFuture<Void> start = (tail == null) ? CompletableFuture.completedFuture(null) : tail;
             CompletableFuture<Void> next = start.thenCompose(ignored -> economyService.getBalance(ownerId, ownerType, currency)
                     .thenApply(currentXp -> {
                         long spaceLeft = maxXp - currentXp;
+                        // Experience that would be lost at the highest level must not use up a bonus.
+                        boolean counts = spaceLeft > 0 || overflowHandler != null;
+                        long amount = earned && counts ? withBonus(player, baseAmount) : baseAmount;
                         if (overflowHandler != null && amount > Math.max(0, spaceLeft)) {
                             overflowHandler.accept(amount - Math.max(0, spaceLeft));
                         }

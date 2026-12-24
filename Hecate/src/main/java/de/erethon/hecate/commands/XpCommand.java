@@ -145,7 +145,7 @@ public class XpCommand extends ECommand {
                     MessageUtil.sendMessage(sender, "<red>" + target.getName() + " has no active character.");
                     return;
                 }
-                LevelUtil.giveCharacterXp(character, amount);
+                LevelUtil.giveCharacterXp(character, amount, false);
                 MessageUtil.sendMessage(sender, "<green>Gave " + amount + " character XP to " + target.getName());
                 break;
             case "alliance":
@@ -162,7 +162,7 @@ public class XpCommand extends ECommand {
                     MessageUtil.sendMessage(sender, "<red>" + target.getName() + " has no active character.");
                     return;
                 }
-                LevelUtil.giveJobXp(jobChar, amount);
+                LevelUtil.giveJobXp(jobChar, amount, false);
                 MessageUtil.sendMessage(sender, "<green>Gave " + amount + " job XP to " + target.getName());
                 break;
             default:
