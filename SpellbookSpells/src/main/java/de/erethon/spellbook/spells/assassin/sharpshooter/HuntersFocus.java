@@ -120,7 +120,7 @@ public class HuntersFocus extends SharpshooterBaseSpell {
 
     private void updateSight() {
         if (sightDisplay != null && sightDisplay.isValid())
-            sightDisplay.teleport(caster.getLocation().add(0, 2.25, 0));
+            SkillVfx.move(sightDisplay, caster.getLocation().add(0, 2.25, 0));
     }
     private void revealInvisibleEnemies() {
         for (LivingEntity entity : caster.getLocation().getNearbyLivingEntities(trueSightRadius)) {

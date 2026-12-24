@@ -7,9 +7,9 @@ import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.ShotPath;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
-import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -21,7 +21,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
-import org.bukkit.util.RayTraceResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +64,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
         startLoc.getWorld().spawnParticle(Particle.FLASH, startLoc, 1, 0, 0, 0, 0, Color.RED);
         createMuzzle(startLoc, direction);
 
+        ShotPath path = ShotPath.trace(startLoc, direction, lanceRange);
         List<LivingEntity> hitTargets = new ArrayList<>();
         final boolean[] hadHeadshot = {false};
         ItemDisplay lance = trackVfx(SkillVfx.projectile(startLoc, direction,
@@ -77,18 +77,15 @@ public class PiercingRound extends SharpshooterBaseSpell {
             @Override
             public void run() {
                 Location previousLoc = currentLoc.clone();
-                double remaining = lanceRange - distanceTraveled;
-                if (remaining <= 0) { this.cancel(); return; }
-                double stepLength = Math.min(lanceSpeed, remaining);
-                RayTraceResult blockHit = currentLoc.getWorld().rayTraceBlocks(currentLoc, direction,
-                        stepLength, FluidCollisionMode.NEVER, true);
-                if (blockHit != null) stepLength = Math.max(0, blockHit.getHitPosition().distance(currentLoc.toVector()) - 0.05);
-                Vector step = direction.clone().multiply(stepLength);
-                currentLoc.add(step);
-                distanceTraveled += stepLength;
+                double length = path.length();
+                distanceTraveled = Math.min(length, distanceTraveled + lanceSpeed);
+                currentLoc = path.at(distanceTraveled).toLocation(startLoc.getWorld());
 
                 createLanceTrail(currentLoc);
-                if (lance.isValid()) lance.teleport(currentLoc);
+                if (lance.isValid()) {
+                    SkillVfx.move(lance, currentLoc);
+                    SkillVfx.orientProjectile(lance, currentLoc.toVector().subtract(previousLoc.toVector()));
+                }
 
                 BoundingBox searchBox = BoundingBox.of(previousLoc, currentLoc).expand(lanceWidth);
                 for (LivingEntity entity : currentLoc.getNearbyLivingEntities(lanceSpeed + lanceWidth)) {
@@ -102,7 +99,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
                         }
                     }
                 }
-                if (blockHit != null || distanceTraveled >= lanceRange || hitTargets.size() >= 5) {
+                if (distanceTraveled >= length || hitTargets.size() >= 5) {
                     createImpactEffect(currentLoc);
                     this.cancel();
                 }
@@ -119,7 +116,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
                     caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.8f, 1.8f);
                 }
 
-                createFullLanceEffect(startLoc, currentLoc);
+                createFullLanceEffect(path, distanceTraveled);
             }
         }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L));
     }
@@ -139,11 +136,10 @@ public class PiercingRound extends SharpshooterBaseSpell {
                 SoundCategory.PLAYERS, 0.8f, 1.5f);
     }
 
-    private void createFullLanceEffect(Location start, Location end) {
-        Vector span = end.toVector().subtract(start.toVector());
-        int count = Math.max(2, Math.min(10, (int) Math.ceil(span.length() / 3.5)));
+    private void createFullLanceEffect(ShotPath path, double length) {
+        int count = Math.max(2, Math.min(10, (int) Math.ceil(length / 3.5)));
         for (int i = 0; i < count; i++) SkillSignatureVfx.accent(
-                start.clone().add(span.clone().multiply((i + 0.5) / count)),
+                path.at(length * (i + 0.5) / count).toLocation(caster.getWorld()),
                 getClass(), "wake", 1.4f, 17);
     }
     private boolean checkHeadshot(LivingEntity target, Location segmentStart, Location segmentEnd) {

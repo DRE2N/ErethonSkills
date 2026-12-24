@@ -14,6 +14,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -33,6 +34,7 @@ public class VanguardBasicAttack extends SpellTrait implements Listener {
     private UUID pendingTarget;
     private int pendingTick = -1;
     private float pendingCharge;
+    private boolean wasReady = true;
 
     public VanguardBasicAttack(TraitData data, LivingEntity caster) {
         super(data, caster);
@@ -49,6 +51,17 @@ public class VanguardBasicAttack extends SpellTrait implements Listener {
     protected void onRemove() {
         HandlerList.unregisterAll(this);
         super.onRemove();
+    }
+
+    /** Tells only the player that the next hit is a full one, the vanilla indicator is easy to miss in a fight. */
+    @Override
+    protected void onTick() {
+        if (!(caster instanceof Player player)) return;
+        boolean ready = player.getAttackCooldown() >= 0.99f;
+        if (ready && !wasReady && caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY)) {
+            player.playSound(player, Sound.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.PLAYERS, 0.7f, 1.7f);
+        }
+        wasReady = ready;
     }
 
     private boolean weaponHit(EntityDamageByEntityEvent event) {

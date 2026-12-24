@@ -120,7 +120,7 @@ public class DaggerThrow extends ShadowBaseSpell implements Listener {
         if (arrow != null && !arrow.isDead()) {
             Location arrowLoc = arrow.getLocation();
             if (daggerDisplay != null && daggerDisplay.isValid()) {
-                daggerDisplay.teleport(arrowLoc);
+                SkillVfx.move(daggerDisplay, arrowLoc);
                 SkillVfx.orientProjectile(daggerDisplay, arrow.getVelocity());
             }
             if (currentTicks % 3 == 0) SkillSignatureVfx.accent(arrowLoc, getClass(),
@@ -142,7 +142,7 @@ public class DaggerThrow extends ShadowBaseSpell implements Listener {
         }
 
         if (markSigil != null && markSigil.isValid())
-            markSigil.teleport(target.getEyeLocation().add(0, 0.38, 0));
+            markSigil.teleport(markLocation(target));
 
         target.getWorld().spawnParticle(Particle.SMOKE, target.getLocation().add(0, 2, 0), 2, 0.3, 0.1, 0.3, 0.01);
     }
@@ -172,8 +172,13 @@ public class DaggerThrow extends ShadowBaseSpell implements Listener {
     }
 
     private void createMarkDisplays(LivingEntity marked) {
-        markSigil = trackVfx(SkillVfx.billboard(marked.getEyeLocation().add(0, 0.38, 0),
-                "sig_assassin_shadow_daggerthrow_wake_f4", 0.95f));
+        markSigil = trackVfx(SkillVfx.billboard(markLocation(marked),
+                "sig_assassin_shadow_daggerthrow_wake_f4", 1.5f));
+    }
+
+    /** Clear of the head, the name and the health bar. */
+    private static Location markLocation(LivingEntity marked) {
+        return marked.getLocation().add(0, marked.getHeight() + 1.35, 0);
     }
 
 }

@@ -74,7 +74,7 @@ public class BladeSlash extends BladeweaverBaseSpell {
             cleanup();
             return;
         }
-        swordDisplay.teleport(currentLocation);
+        SkillVfx.move(swordDisplay, currentLocation);
         SkillVfx.orientProjectile(swordDisplay, moveDirection);
         distanceTraveled += projectileSpeed;
 

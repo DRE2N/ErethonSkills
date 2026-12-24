@@ -31,6 +31,8 @@ import java.util.List;
 /** Short fishing-rod tap that wins spacing without a long forced pull. */
 public class Harpoon extends SwordstormBaseSpell implements Listener {
 
+    private static final int MOB_HALT_TICKS = 20;
+
     private final double range = data.getDouble("range", 8);
     private final double projectileSpeed = data.getDouble("projectileSpeed", 1.5);
     private Snowball hook;
@@ -71,7 +73,7 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
             double fraction = (index + 1.0) / (line.size() + 1.0);
             ItemDisplay segment = line.get(index);
             if (segment.isValid()) {
-                segment.teleport(start.clone().add(span.clone().multiply(fraction)));
+                SkillVfx.move(segment, start.clone().add(span.clone().multiply(fraction)));
                 SkillVfx.orientProjectile(segment, span);
             }
         }
@@ -86,10 +88,15 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
             if (hurt(target, pull, chain)) {
                 if (chain != null) chain.mark(target);
                 if (pull != null) pull.pull(target);
-                if (!BossControl.apply(caster, target, 15) && pull == null && target instanceof Player player) {
-                    player.setSprinting(false);
-                    Vector velocity = player.getVelocity();
-                    player.setVelocity(velocity.multiply(0.8));
+                if (!BossControl.apply(caster, target, 15) && pull == null) {
+                    if (target instanceof Player player) {
+                        player.setSprinting(false);
+                        Vector velocity = player.getVelocity();
+                        player.setVelocity(velocity.multiply(0.8));
+                    } else {
+                        target.setVelocity(new Vector(0, Math.min(0, target.getVelocity().getY()), 0));
+                        target.addEffect(caster, Spellbook.getEffectData("Stun"), MOB_HALT_TICKS, 1);
+                    }
                 }
                 target.getWorld().playSound(target.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE,
                         0.9f, 0.9f);

@@ -47,6 +47,16 @@ public final class SkillVfx {
         return plane(location, effectId, scale, Display.Billboard.FIXED, projectileRotation(direction));
     }
 
+    /**
+     * Moves an effect without turning it. A display adds the rotation of its location to its own, so the view direction
+     * of a creature must not come along.
+     */
+    public static void move(Display display, Location location) {
+        Location target = location.clone();
+        target.setRotation(0, 0);
+        display.teleport(target);
+    }
+
     /** Update a projectile whose travel vector changes, such as a returning blade. */
     public static void orientProjectile(ItemDisplay display, Vector direction) {
         if (display == null || !display.isValid()) return;

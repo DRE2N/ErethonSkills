@@ -197,7 +197,7 @@ public class KineticLauncher extends SharpshooterBaseSpell {
         for (int i = 0; i < tetherSegments.size(); i++) {
             ItemDisplay segment = tetherSegments.get(i);
             if (segment.isValid()) {
-                segment.teleport(start.clone().add(span.clone().multiply(
+                SkillVfx.move(segment, start.clone().add(span.clone().multiply(
                         (i + 0.5) / tetherSegments.size())));
                 SkillVfx.orientProjectile(segment, span);
             }

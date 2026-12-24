@@ -26,6 +26,7 @@ import java.util.List;
 
 public class WarStomp extends VanguardBaseSpell {
 
+    private static final double MOB_JOLT = 0.45;
     private static final String SEISMIC_TAG = "vanguard.seismic";
 
     private final double shockwaveRadius = data.getDouble("shockwaveRadius", 4.0);
@@ -75,6 +76,8 @@ public class WarStomp extends VanguardBaseSpell {
             if (!BossControl.apply(caster, entity, bossControlPressure)) {
                 entity.addEffect(caster, stunEffectData,
                         entity instanceof Player ? playerInterruptTicks : mobStaggerTicks, 1);
+                // The stun pulls creatures back down, so this is a jolt and not a launch.
+                if (!(entity instanceof Player)) entity.setVelocity(entity.getVelocity().setY(MOB_JOLT));
             }
             entity.getTags().add(SEISMIC_TAG);
             new BukkitRunnable() {

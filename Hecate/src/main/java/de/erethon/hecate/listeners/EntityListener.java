@@ -17,6 +17,7 @@ import de.erethon.spellbook.teams.TeamManager;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
@@ -143,7 +144,13 @@ public class EntityListener implements Listener {
         if (!displayManager.hasStatusDisplay(entity)) {
             displayManager.addStatusDisplay(entity, new EntityStatusDisplay(entity));
         }
-        displayManager.getStatusDisplay(entity).updateStatusDisplay();
+        // The effect is only added after the event, and other listeners may still cancel it.
+        Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> {
+            EntityStatusDisplay display = displayManager.getStatusDisplay(entity);
+            if (display != null) {
+                display.updateStatusDisplay();
+            }
+        });
     }
 
     @EventHandler

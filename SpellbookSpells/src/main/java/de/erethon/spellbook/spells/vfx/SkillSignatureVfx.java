@@ -136,7 +136,7 @@ public final class SkillSignatureVfx {
                 }
                 Frame frame = interpolate(profile.frames(), age);
                 Location next = position(base, castRight, castForward, frame);
-                display.teleport(next);
+                SkillVfx.move(display, next);
                 int artFrame = Math.min(ART_FRAMES - 1,
                         age * ART_FRAMES / Math.max(1, profile.frames().getLast().tick()));
                 display.setItemStack(SkillVfx.item(signature.effectId() + "_f" + artFrame));
@@ -179,7 +179,7 @@ public final class SkillSignatureVfx {
                     double other = (quadrant < 2 ? -offset : offset);
                     Location fragmentPosition = next.clone().add(castRight.clone().multiply(side));
                     fragmentPosition.add(0, other, 0);
-                    fragment.teleport(fragmentPosition);
+                    SkillVfx.move(fragment, fragmentPosition);
                     float fragmentSize = Math.max(0.01f, signature.scale() * frame.size());
                     fragment.setTransformation(new Transformation(new Vector3f(), rotation,
                             new Vector3f(fragmentSize), new Quaternionf()));
@@ -203,7 +203,7 @@ public final class SkillSignatureVfx {
 
     private static void transformLayer(ItemDisplay display, Location location, float size,
                                        Profile profile, Vector forward, float roll) {
-        display.teleport(location);
+        SkillVfx.move(display, location);
         Quaternionf rotation = sceneRotation(profile, forward, roll);
         display.setTransformation(new Transformation(new Vector3f(), rotation,
                 new Vector3f(size), new Quaternionf()));

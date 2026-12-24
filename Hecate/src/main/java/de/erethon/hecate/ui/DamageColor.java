@@ -7,6 +7,9 @@ import net.kyori.adventure.text.format.TextColor;
 public class DamageColor {
 
     public static TextColor getColorForDamageType(PDamageType type) {
+        if (type == null) {
+            return NamedTextColor.WHITE;
+        }
         switch (type) {
             case AIR -> {
                 return TextColor.color(0x00FFFF);

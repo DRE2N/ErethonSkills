@@ -30,6 +30,7 @@ public class ChargingSlash extends SwordstormBaseSpell {
 
     private static final Color SPRINT_COLOR = Color.fromRGB(0xFF8A3C);
     private static final int CHARGE = 4;
+    private static final int MAX_TARGETS = 5;
 
     private final double range = data.getDouble("range", 4.5);
     private final double laneHalfWidth = data.getDouble("laneHalfWidth", 0.8);
@@ -74,17 +75,17 @@ public class ChargingSlash extends SwordstormBaseSpell {
                 strike(inCone(origin, committed, reach, sweep.angle()), sweep.targets(), committed,
                         strong, sweep.factor(), false);
             } else if (run != null) {
-                strike(inLane(origin, committed, reach), run.targets(), committed, strong, 1, true);
+                strike(inLane(origin, committed, reach), Math.max(MAX_TARGETS, run.targets()), committed, strong, 1, true);
                 run.run(committed);
             } else if (echo != null) {
-                strike(inLane(origin, committed, reach), 1, committed, strong, echo.firstHit(), true);
+                strike(inLane(origin, committed, reach), MAX_TARGETS, committed, strong, echo.firstHit(), true);
                 echo.echo(origin, committed, laneHalfWidth * 2, (echoReach, factor) -> {
                     if (canStrike(origin)) {
-                        strike(inLane(origin, committed, echoReach), 1, committed, strong, factor, true);
+                        strike(inLane(origin, committed, echoReach), MAX_TARGETS, committed, strong, factor, true);
                     }
                 });
             } else {
-                strike(inLane(origin, committed, reach), 1, committed, strong, 1, true);
+                strike(inLane(origin, committed, reach), MAX_TARGETS, committed, strong, 1, true);
             }
         }, charge);
         return true;

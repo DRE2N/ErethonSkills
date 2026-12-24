@@ -8,10 +8,10 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.ShotPath;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
-import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -24,7 +24,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
-import org.bukkit.util.RayTraceResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,7 +93,8 @@ public class SingularityCannon extends SharpshooterBaseSpell {
 
     /** The ground below the beam, for as far as it reaches. */
     private void showBeamLane() {
-        Vector beam = targetDirection.clone().multiply(visibleBeamRange(caster.getEyeLocation()));
+        ShotPath path = beamPath(caster.getEyeLocation());
+        Vector beam = path.at(path.length()).subtract(caster.getEyeLocation().toVector());
         double climb = Math.abs(beam.getY());
         double length = beam.setY(0).length();
         if (length < 1) return;
@@ -112,7 +112,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
 
     private void createChannelVFX() {
         Location muzzle = caster.getEyeLocation().add(targetDirection.clone().multiply(1.5));
-        if (cannonDisplay != null && cannonDisplay.isValid()) cannonDisplay.teleport(muzzle);
+        if (cannonDisplay != null && cannonDisplay.isValid()) SkillVfx.move(cannonDisplay, muzzle);
         if (currentTicks % 5 == 0) {
             SkillSignatureVfx.accent(muzzle, getClass(), "wake",
                     1.6f + currentTicks / (float) customChannelDuration, 9);
@@ -127,14 +127,14 @@ public class SingularityCannon extends SharpshooterBaseSpell {
     }
 
     private void buildPreview(Location start) {
-        double visibleRange = visibleBeamRange(start);
+        ShotPath path = beamPath(start);
         for (int i = 1; i <= 12; i++) SkillSignatureVfx.accent(
-                start.clone().add(targetDirection.clone().multiply(visibleRange * i / 13.0)),
+                path.at(path.length() * i / 13.0).toLocation(start.getWorld()),
                 getClass(), "lead", 0.9f, 18);
     }
     private void fireSingularityBeam() {
         Location startLoc = caster.getEyeLocation();
-        double visibleRange = visibleBeamRange(startLoc);
+        ShotPath path = beamPath(startLoc);
 
         caster.getWorld().playSound(startLoc, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 2.0f, 0.8f);
         caster.getWorld().playSound(startLoc, Sound.ENTITY_WITHER_SPAWN, SoundCategory.PLAYERS, 1.5f, 2.0f);
@@ -143,10 +143,9 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         SkillSignatureVfx.accent(startLoc.clone().add(targetDirection.clone().multiply(1.5)),
                 getClass(), "main", 5.5f, 24);
 
-        Location endLoc = startLoc.clone().add(targetDirection.clone().multiply(visibleRange));
-        createMassiveBeamEffect(startLoc, endLoc);
+        createMassiveBeamEffect(path);
 
-        List<LivingEntity> hitTargets = findTargetsInBeam(startLoc, targetDirection, visibleRange);
+        List<LivingEntity> hitTargets = findTargetsInBeam(path);
 
         for (int i = 0; i < hitTargets.size(); i++) {
             LivingEntity target = hitTargets.get(i);
@@ -182,25 +181,22 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         createGlobalBeamEffects(startLoc);
     }
 
-    private void createMassiveBeamEffect(Location start, Location end) {
-        Vector span = end.toVector().subtract(start.toVector());
-        int count = Math.max(4, Math.min(24, (int) Math.ceil(span.length() / 1.5)));
+    private void createMassiveBeamEffect(ShotPath path) {
+        int count = Math.max(4, Math.min(24, (int) Math.ceil(path.length() / 1.5)));
         for (int i = 0; i < count; i++) SkillSignatureVfx.accent(
-                start.clone().add(span.clone().multiply((i + 0.5) / count)),
+                path.at(path.length() * (i + 0.5) / count).toLocation(caster.getWorld()),
                 getClass(), i % 3 == 0 ? "main" : "wake", i % 3 == 0 ? 2.2f : 1.4f,
                 25);
     }
-    private double visibleBeamRange(Location start) {
-        RayTraceResult hit = start.getWorld().rayTraceBlocks(start, targetDirection, beamRange,
-                FluidCollisionMode.NEVER, true);
-        return hit == null ? beamRange : Math.max(0, hit.getHitPosition().distance(start.toVector()) - 0.1);
+    private ShotPath beamPath(Location start) {
+        return ShotPath.trace(start, targetDirection, beamRange);
     }
 
-    private List<LivingEntity> findTargetsInBeam(Location start, Vector direction, double visibleRange) {
+    private List<LivingEntity> findTargetsInBeam(ShotPath path) {
         List<LivingEntity> targets = new ArrayList<>();
 
-        for (double distance = 0; distance < visibleRange; distance += 1.0) {
-            Location checkLoc = start.clone().add(direction.clone().multiply(distance));
+        for (double distance = 0; distance < path.length(); distance += 1.0) {
+            Location checkLoc = path.at(distance).toLocation(caster.getWorld());
 
             for (LivingEntity entity : checkLoc.getNearbyLivingEntities(beamWidth)) {
                 if (entity != caster && !targets.contains(entity) && Spellbook.canAttack(caster, entity)) {

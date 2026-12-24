@@ -90,7 +90,7 @@ public class GravitySnare extends SharpshooterBaseSpell {
                 }
 
                 currentLoc.add(direction.clone().multiply(projectileSpeed));
-                projectile.teleport(currentLoc);
+                SkillVfx.move(projectile, currentLoc);
                 if (ticks >= maxTicks) {
                     deploySnare(currentLoc);
                     projectile.remove();

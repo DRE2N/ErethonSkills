@@ -77,7 +77,7 @@ public class Impale extends VanguardBaseSpell {
 
         // Track target with windup display
         if (windupDisplay != null && windupDisplay.isValid() && !hasStruck)
-            windupDisplay.teleport(warnedPoint.clone().add(0, 1.2, 0));
+            SkillVfx.move(windupDisplay, warnedPoint.clone().add(0, 1.2, 0));
 
         if (ticksElapsed == windupTicks && !hasStruck) {
             executeThrust();

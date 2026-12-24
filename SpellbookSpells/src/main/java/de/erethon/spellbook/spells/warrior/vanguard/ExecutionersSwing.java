@@ -84,7 +84,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
 
     private void updateChannelDisplay() {
         if (channelDisplay != null && channelDisplay.isValid() && target != null && target.isValid())
-            channelDisplay.teleport(target.getLocation().add(0, 2.25, 0));
+            SkillVfx.move(channelDisplay, target.getLocation().add(0, 2.25, 0));
     }
 
     private void playChannelStartEffect() {

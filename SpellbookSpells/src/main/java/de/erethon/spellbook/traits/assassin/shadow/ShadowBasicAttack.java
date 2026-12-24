@@ -106,6 +106,10 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
     public void onJump(PlayerInputEvent event) {
         if (event.getPlayer() != caster || event.getPlayer().isSneaking()
                 || !event.getInput().isJump() || caster.isOnGround() || usedAirJump) return;
+        // The event also fires for other keys while jump is still held.
+        if (event.getPlayer().getCurrentInput().isJump()) return;
+        // Outside of combat, the same key press belongs to the Wind Step mastery.
+        if (!caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY)) return;
         Vector boost = caster.getEyeLocation().getDirection().setY(0);
         if (boost.lengthSquared() > 0.01) boost.normalize().multiply(doubleJumpMultiplier);
         boost.setY(doubleJumpVelocity);
