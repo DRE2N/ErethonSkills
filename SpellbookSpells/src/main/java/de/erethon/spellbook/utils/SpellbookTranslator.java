@@ -9,13 +9,22 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public class SpellbookTranslator extends MiniMessageTranslator {
+
+    private static final Pattern VALUE = Pattern.compile("(<arg:\\d+>)(?!</arg)");
+    private static final Pattern SYMBOL = Pattern.compile("<(#[0-9a-fA-F]{6})>(\\+?[✨⚔✚♦])(?!</)");
 
     private final Map<String, Map<Locale, String>> translations = new HashMap<>();
 
     public void registerTranslation(String key, String translation, Locale locale) {
-        translations.computeIfAbsent(key, k -> new HashMap<>()).put(locale, translation);
+        translations.computeIfAbsent(key, k -> new HashMap<>()).put(locale, containColors(translation));
+    }
+
+    /** Values and scaling symbols color only themselves. Without a closing tag the rest of the line takes their color. */
+    static String containColors(String text) {
+        return SYMBOL.matcher(VALUE.matcher(text).replaceAll("$1</arg>")).replaceAll("<$1>$2</$1>");
     }
 
     @Override
