@@ -68,6 +68,7 @@ import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -302,10 +303,7 @@ public class HPlayerListener implements Listener {
         if (character != null && character.isInCastMode()) {
             character.switchCastMode(CombatModeReason.PLUGIN, false);
         }
-        // Remove lingering spell effects
-        for (SpellEffect effect : event.getPlayer().getEffects()) {
-            effect.onRemove();
-        }
+        clearEffects(event.getPlayer());
     }
 
     @EventHandler
@@ -322,6 +320,7 @@ public class HPlayerListener implements Listener {
 
     @EventHandler
     private void onRespawn(PlayerPostRespawnEvent event) {
+        clearEffects(event.getPlayer()); // The killing spell may have applied more effects after the death
         LevelUtil.displayCharLevel(event.getPlayer());
     }
 
@@ -333,8 +332,13 @@ public class HPlayerListener implements Listener {
             event.getPlayer().sendMessage(deathMessage);
         }
 
-        // Remove lingering spell effects
-        for (SpellEffect effect : event.getPlayer().getEffects()) {
+        clearEffects(event.getPlayer());
+    }
+
+    /** Ends all spell effects. They would keep running on the player after a respawn otherwise. */
+    private void clearEffects(Player player) {
+        for (SpellEffect effect : new ArrayList<>(player.getEffects())) {
+            player.getEffects().remove(effect);
             effect.onRemove();
         }
     }
