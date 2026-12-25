@@ -179,7 +179,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void healNearbyAllies() {
         double healingPower = Math.min(100, Math.max(0,
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double amount = Math.min(caster.getMaxHealth() * 0.1, healAmount + healingPower * 0.12);
+        double amount = Math.min(caster.getMaxHealth() * 0.2, healAmount + healingPower * 0.12);
         healOne(caster, amount);
         for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), healRange, healRange, healRange)) {
             if (entity instanceof LivingEntity target && entity != caster && isAlly(target)) {
@@ -199,7 +199,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
 
     private void healOne(LivingEntity target, double amount) {
         double adjusted = HealingContext.isPlayerCombat(caster, target) ? amount * 0.65 : amount;
-        target.heal(adjusted);
+        CombatSourceContext.heal(this, target, adjusted);
         showHeal(target);
     }
 

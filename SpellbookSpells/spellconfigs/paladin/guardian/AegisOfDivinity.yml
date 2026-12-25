@@ -8,8 +8,8 @@ innerRadius: 5
 outerRadius: 8
 resurrectionRange: 8
 sanctuaryDuration: 160
-healMin: 25
-healMax: 50
+healMin: 40
+healMax: 100
 chargePerStop: 0.12
 maximumCharge: 1.2
 whirlHealing: 2.5
@@ -19,12 +19,12 @@ coefficients:
     blast:
       minecraft:advantage_magical: 1.5
     heal:
-      minecraft:stat_healingpower: 1.0
+      minecraft:stat_healingpower: 1.8
   entities:
     blast:
       minecraft:advantage_magical: 3.0
     heal:
-      minecraft:stat_healingpower: 1.0
+      minecraft:stat_healingpower: 1.8
 description:
   en:
   - '<!i><#757575>Guardian | Ultimate'
@@ -39,7 +39,7 @@ description:
   - '<!i><#C8C8BF>Blast: mobs <arg:12> / players <arg:14>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×1.5 players'
   - '<!i><#C8C8BF>Each stop: +12%, up to +120%'
-  - '<!i><#C8C8BF>Heal: <arg:13> (25–50 <#2ECC71>✚<#C8C8BF>); a quarter again every 2 s'
+  - '<!i><#C8C8BF>Heal: <arg:13> (40–100 <#2ECC71>✚<#C8C8BF>); a quarter again every 2 s'
   - '<!i><#C8C8BF>Healing within <arg:2> blocks, dome <arg:3> blocks'
   de:
   - '<!i><#757575>Wächter | Ultimative Fähigkeit'
@@ -55,7 +55,7 @@ description:
   - '<!i><#C8C8BF>Explosion: Kreaturen <arg:12> / Spieler <arg:14>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×1.5 Spieler'
   - '<!i><#C8C8BF>Je Stopp: +12%, bis zu +120%'
-  - '<!i><#C8C8BF>Heilung: <arg:13> (25–50 <#2ECC71>✚<#C8C8BF>); alle 2 s erneut ein Viertel'
+  - '<!i><#C8C8BF>Heilung: <arg:13> (40–100 <#2ECC71>✚<#C8C8BF>); alle 2 s erneut ein Viertel'
   - '<!i><#C8C8BF>Heilung in <arg:2> Blöcken, Kuppel <arg:3> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with

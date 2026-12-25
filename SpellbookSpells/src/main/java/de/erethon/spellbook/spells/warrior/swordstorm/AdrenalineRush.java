@@ -98,7 +98,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
             caster.heal(amount);
         } else {
             LivingEntity receiver = shared.receiver();
-            receiver.heal(amount * shared.factor(receiver));
+            CombatSourceContext.heal(this, receiver, amount * shared.factor(receiver));
             if (receiver != caster) shared.shared(receiver);
         }
         showHit(target, target.getLocation().toVector().subtract(caster.getLocation().toVector()), 0.9f);

@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger.druid;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
@@ -103,7 +104,7 @@ public class SpiritGrove extends DruidBaseSpell {
                 continue;
             }
             int seeds = consumeSeeds(entity);
-            entity.heal(heal * (1 + seeds * seedPulseBonus));
+            CombatSourceContext.heal(this, entity, heal * (1 + seeds * seedPulseBonus));
             applyRegeneration(entity, regenerationDuration + seeds * 10, 1);
             if (seeds == 0) {
                 addSeed(entity, 1);

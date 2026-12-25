@@ -30,8 +30,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Leaps to the aimed ally and shouts there. Everyone around takes much less from the next hit, and monsters turn to
- * the caster. Without an ally in view the caster shouts where they stand.
+ * Leaps to the aimed ally and shouts there. Everyone around takes much less from hits until their guard is used up, and
+ * monsters turn to the caster. Without an ally in view the caster shouts where they stand.
  */
 @Controls(Control.TAUNT)
 public class ShoutOfResolve extends GuardianBaseSpell implements Listener, MovementSkill {
@@ -43,7 +43,11 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     private final int activeTicks = data.getInt("activeTicks", 60);
     private final double basePrevented = data.getDouble("basePrevented", 10);
     private final double resistanceCoefficient = data.getDouble("resistanceCoefficient", 0.2);
+    private final double preventedShare = data.getDouble("preventedShare", 0.7);
+    private final double maximumHealthFraction = data.getDouble("maximumHealthFraction", 0.35);
     private final Map<LivingEntity, ItemDisplay> guarded = new HashMap<>();
+    /** What the guard of each can still take. */
+    private final Map<LivingEntity, Double> left = new HashMap<>();
     private LivingEntity ally;
     private boolean leaping;
 
@@ -127,6 +131,10 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     private void guard(LivingEntity entity) {
         ItemDisplay dome = trackVfx(SkillModel.spawn(entity.getLocation(), THEME, "dome", new Vector3f(0.4f), new Quaternionf()));
         guarded.put(entity, dome);
+        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
+                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
+        left.put(entity, Math.min(entity.getMaxHealth() * maximumHealthFraction,
+                basePrevented + Math.min(100, resistance) * resistanceCoefficient));
         float width = entity.getWidth() > 1 ? (float) entity.getWidth() * 1.9f : 1.9f;
         var plugin = Spellbook.getInstance().getImplementer();
         trackVfxTask(Bukkit.getScheduler().runTaskLater(plugin, () -> SkillModel.pose(dome, new Vector3f(),
@@ -136,17 +144,21 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onIncomingHit(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof LivingEntity entity) || event.getDamage() <= 0) return;
-        ItemDisplay dome = guarded.remove(entity);
+        ItemDisplay dome = guarded.get(entity);
         if (dome == null) return;
-        dome.remove();
-        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
-                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
-        double prevented = Math.min(event.getDamage() * 0.5, Math.min(entity.getMaxHealth() * 0.2,
-                basePrevented + Math.min(100, resistance) * resistanceCoefficient));
+        double guard = left.get(entity);
+        double prevented = Math.min(event.getDamage() * preventedShare, guard);
         event.setDamage(Math.max(0, event.getDamage() - prevented));
+        SkillSound.play(entity, "guardian/block", 1f, 1.2f);
+        if (guard - prevented > 0.01) {
+            left.put(entity, guard - prevented);
+            return;
+        }
+        guarded.remove(entity);
+        left.remove(entity);
+        dome.remove();
         SkillModel.scatter(middle(entity), null, THEME, "shard", 10, 1.8, 1, 0.5f, 9);
         SkillModel.pop(middle(entity), THEME, "shell", 1.8f, 2.8f, 6);
-        SkillSound.play(entity, "guardian/block", 1f, 1.2f);
     }
 
     @Override

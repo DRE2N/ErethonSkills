@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.utils.SpellbookFeedback;
@@ -90,7 +91,7 @@ public class SpiritGrove extends RangerBaseSpell {
                 Particle particle = Particle.DUST;
                 player.getWorld().spawnParticle(particle, player.getLocation().add(0, 1, 0), 5, 0.2, 0.2, 0.2);
             } else {
-                player.heal(Spellbook.getScaledValue(data, caster, player, Attribute.STAT_HEALINGPOWER));
+                CombatSourceContext.heal(this, player, Spellbook.getScaledValue(data, caster, player, Attribute.STAT_HEALINGPOWER));
                 TargetedParticles.spawnForOthers(Particle.HEART, player, player.getLocation().add(0, 1, 0), 2, 0.2, 0.2, 0.2);
             }
         }

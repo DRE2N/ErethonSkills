@@ -97,7 +97,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
     private void heal(LivingEntity target) {
         double healing = Math.min(target.getMaxHealth() * 0.25, baseHealing + healingPowerCoefficient
                 * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100));
-        target.heal(HealingContext.isPlayerCombat(caster, target) ? healing * playerCombatMultiplier : healing);
+        CombatSourceContext.heal(this, target, HealingContext.isPlayerCombat(caster, target) ? healing * playerCombatMultiplier : healing);
         showHeal(target);
         SkillSound.play(target, "hierophant/heal", 0.7f, 1f);
     }

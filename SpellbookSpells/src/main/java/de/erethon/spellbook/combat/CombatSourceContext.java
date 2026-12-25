@@ -2,6 +2,7 @@ package de.erethon.spellbook.combat;
 
 import de.erethon.papyrus.combat.CombatContext;
 import de.erethon.spellbook.api.SpellEffect;
+import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.SpellbookSpell;
 import org.bukkit.entity.LivingEntity;
 
@@ -38,6 +39,17 @@ public final class CombatSourceContext {
                 action
         );
         CombatContext.runSpell(spell, papyrusAwareAction);
+    }
+
+    /** Heals someone and lets everything that counts healing know whose it was. */
+    public static void heal(SpellbookSpell spell, LivingEntity target, double amount) {
+        runSpell(spell, () -> target.heal(amount));
+    }
+
+    /** Heals someone and lets everything that counts healing know whose it was. */
+    public static void heal(SpellTrait trait, LivingEntity target, double amount) {
+        String id = trait.getData().getId();
+        run(new Source("trait:" + id, humanize(id), Kind.TRAIT, trait.getCaster()), () -> target.heal(amount));
     }
 
     public static void run(Source source, Runnable action) {

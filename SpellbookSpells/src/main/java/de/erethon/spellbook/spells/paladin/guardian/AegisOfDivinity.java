@@ -176,9 +176,9 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
 
     private void heal(double share) {
         for (LivingEntity ally : center.getNearbyLivingEntities(innerRadius, 4, innerRadius, this::isAlly)) {
-            double heal = Math.min(ally.getMaxHealth() * 0.35,
+            double heal = Math.min(ally.getMaxHealth() * 0.5,
                     Spellbook.getRangedValue(data, caster, ally, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal")) * share;
-            ally.heal(HealingContext.isPlayerCombat(caster, ally) ? heal * 0.65 : heal);
+            CombatSourceContext.heal(this, ally, HealingContext.isPlayerCombat(caster, ally) ? heal * 0.65 : heal);
             showHeal(ally);
         }
     }

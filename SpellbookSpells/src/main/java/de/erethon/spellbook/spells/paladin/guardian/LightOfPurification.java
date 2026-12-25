@@ -35,6 +35,7 @@ public class LightOfPurification extends GuardianBaseSpell {
     private final double baseHealing = data.getDouble("baseHealing", 7);
     private final double healingPowerCoefficient = data.getDouble("healingPowerCoefficient", 0.2);
     private final double playerCombatMultiplier = data.getDouble("playerCombatMultiplier", 0.5);
+    private final double maximumHealthFraction = data.getDouble("maximumHealthFraction", 0.2);
     private final EffectData resistance = Spellbook.getEffectData("Resistance");
 
     public LightOfPurification(LivingEntity caster, SpellData spellData) {
@@ -105,7 +106,7 @@ public class LightOfPurification extends GuardianBaseSpell {
         double heal = baseHealing + healingPower * healingPowerCoefficient;
         if (HealingContext.isPlayerCombat(caster, ally)) heal *= playerCombatMultiplier;
         ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth()
-                + Math.min(heal, ally.getMaxHealth() * 0.1)));
+                + Math.min(heal, ally.getMaxHealth() * maximumHealthFraction)));
         if (resistance != null) ally.addEffect(caster, resistance, 40, 1);
         showHeal(ally);
         return negative.size();

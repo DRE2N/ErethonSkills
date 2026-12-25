@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import org.bukkit.FluidCollisionMode;
@@ -199,7 +200,7 @@ public class ChainOfPurification extends HierophantBaseSpell {
 
     private void rescue() {
         double healing = Math.min(ally.getMaxHealth() * 0.25, healing());
-        ally.heal(HealingContext.isPlayerCombat(caster, ally) ? healing * playerCombatMultiplier : healing);
+        CombatSourceContext.heal(this, ally, HealingContext.isPlayerCombat(caster, ally) ? healing * playerCombatMultiplier : healing);
         showHeal(ally);
         SkillSound.play(ally, "hierophant/heal", 0.9f, 1f);
         SafeLanding.grant(ally);

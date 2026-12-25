@@ -2,12 +2,12 @@ class: paladin.guardian.BastionOfResolve
 name:
   en: Bastion of Resolve
   de: Bastion der Entschlossenheit
-cooldown: 25
-energyCost: 45
+cooldown: 20
+energyCost: 35
 range: 4
-duration: 6
-baseAbsorb: 18
-resistanceCoefficient: 0.5
+duration: 8
+baseAbsorb: 60
+resistanceCoefficient: 1.0
 projectileCharge: 6
 whirlHealing: 2.5
 whirlHealingPowerCoefficient: 0.05
@@ -32,7 +32,7 @@ description:
   - '<!i><#C8C8BF>Burst: mobs <arg:9> / players <arg:10>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×0.9 players'
   - '<!i><#C8C8BF>Plus 35% of what the dome took'
-  - '<!i><#C8C8BF>Takes <arg:19> damage (18–68 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); at most 40% of your health'
+  - '<!i><#C8C8BF>Takes <arg:19> damage (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); at most 70% of your health'
   - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s'
   de:
   - '<!i><#757575>Wächter'
@@ -48,7 +48,7 @@ description:
   - '<!i><#C8C8BF>Explosion: Kreaturen <arg:9> / Spieler <arg:10>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×0.9 Spieler'
   - '<!i><#C8C8BF>Dazu 35% dessen, was die Kuppel abfing'
-  - '<!i><#C8C8BF>Fängt <arg:19> Schaden ab (18–68 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); max. 40% deiner LP'
+  - '<!i><#C8C8BF>Fängt <arg:19> Schaden ab (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); max. 70% deiner LP'
   - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with

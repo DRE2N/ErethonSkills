@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillModel;
@@ -134,7 +135,7 @@ public class WaveOfHealing extends GuardianBaseSpell {
     private void heal(LivingEntity target, double amount) {
         healed.add(target);
         double whole = HealingContext.isPlayerCombat(caster, target) ? amount * playerCombatMultiplier : amount;
-        target.heal(Math.min(whole, target.getMaxHealth() * maximumHealthFraction));
+        CombatSourceContext.heal(this, target, Math.min(whole, target.getMaxHealth() * maximumHealthFraction));
         showHeal(target);
     }
 

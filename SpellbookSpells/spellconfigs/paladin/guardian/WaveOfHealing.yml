@@ -2,18 +2,18 @@ class: paladin.guardian.WaveOfHealing
 name:
   en: Wave of Healing
   de: Welle der Heilung
-cooldown: 20
+cooldown: 14
 energyCost: 10
 range: 14
 speed: 1.1
 width: 3
 returnShare: 0.5
-baseHealing: 18
-healingPowerCoefficient: 0.35
+baseHealing: 30
+healingPowerCoefficient: 0.6
 healingPerDevotion: 0.15
 maximumDevotionSpend: 40
 playerCombatMultiplier: 0.65
-maximumHealthFraction: 0.3
+maximumHealthFraction: 0.45
 description:
   en:
   - '<!i><#757575>Guardian'
@@ -24,7 +24,7 @@ description:
   - ' '
   - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Heal: <arg:12> (18–53 <#2ECC71>✚<#C8C8BF>); at most 30% health'
+  - '<!i><#C8C8BF>Heal: <arg:12> (30–90 <#2ECC71>✚<#C8C8BF>); at most 45% health'
   - '<!i><#C8C8BF>Up to <arg:9> spare Devotion: +<arg:8> heal for each'
   - '<!i><#C8C8BF>Range: <arg:2> blocks; fighting players: 65%'
   de:
@@ -36,7 +36,7 @@ description:
   - ' '
   - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Heilung: <arg:12> (18–53 <#2ECC71>✚<#C8C8BF>); höchstens 30% Leben'
+  - '<!i><#C8C8BF>Heilung: <arg:12> (30–90 <#2ECC71>✚<#C8C8BF>); höchstens 45% Leben'
   - '<!i><#C8C8BF>Bis zu <arg:9> übrige Hingabe: je +<arg:8> Heilung'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; gegen Spieler: 65%'
 # This list contains all placeholders that can be used in this spell.

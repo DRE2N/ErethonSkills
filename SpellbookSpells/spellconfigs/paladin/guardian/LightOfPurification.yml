@@ -2,13 +2,13 @@ class: paladin.guardian.LightOfPurification
 name:
   en: Light of Purification
   de: Licht der Reinigung
-cooldown: 15
-energyCost: 30
+cooldown: 12
+energyCost: 20
 range: 5
 effectsToRemove: 2
 devotionPerEffect: 5
-baseHealing: 7
-healingPowerCoefficient: 0.2
+baseHealing: 14
+healingPowerCoefficient: 0.35
 playerCombatMultiplier: 0.5
 coefficients:
   players:
@@ -29,7 +29,7 @@ description:
   - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.2 mobs / ×0.6 players'
   - '<!i><#C8C8BF>Radius: <arg:2> blocks; removes up to <arg:3> effects'
-  - '<!i><#C8C8BF>Heal: <arg:12> (7–27 <#2ECC71>✚<#C8C8BF>); at most 10% health'
+  - '<!i><#C8C8BF>Heal: <arg:12> (14–49 <#2ECC71>✚<#C8C8BF>); at most 20% health'
   - '<!i><#C8C8BF>Devotion back: <arg:4> for each effect, up to 10'
   de:
   - '<!i><#757575>Wächter'
@@ -42,7 +42,7 @@ description:
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.2 Kreaturen / ×0.6 Spieler'
   - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; entfernt bis zu <arg:3> Effekte'
-  - '<!i><#C8C8BF>Heilung: <arg:12> (7–27 <#2ECC71>✚<#C8C8BF>); höchstens 10% Leben'
+  - '<!i><#C8C8BF>Heilung: <arg:12> (14–49 <#2ECC71>✚<#C8C8BF>); höchstens 20% Leben'
   - '<!i><#C8C8BF>Hingabe zurück: <arg:4> je Effekt, bis zu 10'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with

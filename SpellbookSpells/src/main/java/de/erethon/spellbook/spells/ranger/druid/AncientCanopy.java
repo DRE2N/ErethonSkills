@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger.druid;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
@@ -93,7 +94,7 @@ public class AncientCanopy extends DruidBaseSpell {
                 entity.getWorld().spawnParticle(Particle.SPORE_BLOSSOM_AIR, entity.getLocation().add(0, 1, 0), 8, 0.35, 0.45, 0.35, 0.02);
                 continue;
             }
-            entity.heal(heal * (1 + seeds * seedBurstFactor));
+            CombatSourceContext.heal(this, entity, heal * (1 + seeds * seedBurstFactor));
             applyRegeneration(entity, pulseInterval + 20 + seeds * 10, 1);
             if (resistance != null) {
                 entity.addEffect(caster, resistance, resistanceDuration, 1);

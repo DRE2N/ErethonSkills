@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
@@ -113,7 +114,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
             amount *= playerCombatHealingMultiplier;
         }
         pulsesDelivered++;
-        treatmentTarget.heal(amount);
+        CombatSourceContext.heal(this, treatmentTarget, amount);
         SkillSignatureVfx.accent(treatmentTarget.getLocation().add(0, 1, 0), getClass(),
                 "wake", 1.3f, 12);
         treatmentTarget.getWorld().playSound(treatmentTarget.getLocation(),

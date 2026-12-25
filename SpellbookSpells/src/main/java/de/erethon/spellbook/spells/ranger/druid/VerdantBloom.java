@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger.druid;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
@@ -55,7 +56,7 @@ public class VerdantBloom extends DruidBaseSpell {
                 addSeed(bloomTarget, 1);
             }
         } else {
-            bloomTarget.heal(primaryHeal * (1 + targetSeeds * seedHealBonus));
+            CombatSourceContext.heal(this, bloomTarget, primaryHeal * (1 + targetSeeds * seedHealBonus));
             applyRegeneration(bloomTarget, regenerationDuration + targetSeeds * 15, 1);
             if (targetSeeds == 0) {
                 addSeed(bloomTarget, 1);
@@ -83,7 +84,7 @@ public class VerdantBloom extends DruidBaseSpell {
                 continue;
             }
             int seeds = consumeSeeds(nearby);
-            nearby.heal(splashHeal * (1 + seeds * seedHealBonus));
+            CombatSourceContext.heal(this, nearby, splashHeal * (1 + seeds * seedHealBonus));
             applyRegeneration(nearby, regenerationDuration / 2 + seeds * 10, 1);
             if (seeds == 0) {
                 addSeed(nearby, 1);

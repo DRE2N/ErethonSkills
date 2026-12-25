@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger.druid;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
@@ -52,7 +53,7 @@ public class Lifeweave extends DruidBaseSpell {
         double heal = Spellbook.getRangedValue(data, caster, weaveTarget, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal");
         double shield = Spellbook.getRangedValue(data, caster, weaveTarget, Attribute.STAT_HEALINGPOWER, shieldMin, shieldMax, "shield") * (1 + seeds * seedShieldBonus);
 
-        weaveTarget.heal(heal);
+        CombatSourceContext.heal(this, weaveTarget, heal);
         applyRegeneration(weaveTarget, regenerationDuration + seeds * 20, 1);
         if (resistance != null && seeds > 0) {
             weaveTarget.addEffect(caster, resistance, resistanceDuration + seeds * 10, 1);
@@ -65,7 +66,7 @@ public class Lifeweave extends DruidBaseSpell {
                 return false;
             }
             maxHealth.addTransientModifier(shieldModifier);
-            weaveTarget.heal(shield);
+            CombatSourceContext.heal(this, weaveTarget, shield);
         }
 
         TargetedParticles.spawnForOthers(Particle.HEART, weaveTarget, weaveTarget.getLocation().add(0, 1.2, 0), 4 + seeds, 0.35, 0.45, 0.35);

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
@@ -119,7 +120,7 @@ public class HolyFire extends InquisitorBaseSpell {
                 * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100)) * share;
         for (LivingEntity ally : center.getNearbyLivingEntities(radius, 2.5, radius, this::isAlly)) {
             double capped = Math.min(ally.getMaxHealth() * 0.1 * share, healing);
-            ally.heal(HealingContext.isPlayerCombat(caster, ally) ? capped * playerCombatMultiplier : capped);
+            CombatSourceContext.heal(this, ally, HealingContext.isPlayerCombat(caster, ally) ? capped * playerCombatMultiplier : capped);
             SkillModel.scatter(ally.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 3, 1.6, 0.4, 0.3f, 12);
         }
     }

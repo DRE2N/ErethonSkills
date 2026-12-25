@@ -2,35 +2,35 @@ class: paladin.guardian.ShoutOfResolve
 name:
   en: Shout of Resolve
   de: Ruf der Entschlossenheit
-cooldown: 28
+cooldown: 20
 energyCost: 20
 range: 6
 leapRange: 16
-activeTicks: 60
-basePrevented: 10
-resistanceCoefficient: 0.2
+activeTicks: 100
+basePrevented: 25
+resistanceCoefficient: 0.4
 description:
   en:
   - '<!i><#757575>Guardian'
   - ' '
   - '<!i><#C8C8BF>Aim at an ally to leap to them. Your shout guards everyone'
-  - '<!i><#C8C8BF>around you against their next hit and draws monsters to you.'
+  - '<!i><#C8C8BF>around you against hits and draws monsters to you.'
   - ' '
   - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
   - '<!i><#C8C8BF>Leap: <arg:3> blocks; shout: <arg:2> blocks'
-  - '<!i><#C8C8BF>Prevents up to <arg:17> damage (10–30 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), for 3 s'
+  - '<!i><#C8C8BF>Takes 70% of each hit, up to <arg:17> damage (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), for 5 s'
   de:
   - '<!i><#757575>Wächter'
   - ' '
   - '<!i><#C8C8BF>Ziele auf einen Verbündeten, um zu ihm zu springen. Dein Ruf'
-  - '<!i><#C8C8BF>schützt alle um dich vor dem nächsten Treffer und lockt'
+  - '<!i><#C8C8BF>schützt alle um dich vor Treffern und lockt'
   - '<!i><#C8C8BF>Kreaturen zu dir.'
   - ' '
   - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
   - '<!i><#C8C8BF>Sprung: <arg:3> Blöcke; Ruf: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Verhindert bis zu <arg:17> Schaden (10–30 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), 3 s lang'
+  - '<!i><#C8C8BF>Fängt 70% jedes Treffers ab, bis zu <arg:17> Schaden (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), 5 s lang'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.combat.CombatSourceContext;
 import org.bukkit.util.Vector;
 import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -35,7 +36,7 @@ public class HealingGround extends DisciplineTrait {
                 entity -> (entity == caster || isAlly(entity)) && entity.getLocation().distanceSquared(center) <= radius * radius + 1,
                 pulses * 20, 20, entity -> {
                     double amount = Math.min(each, entity.getMaxHealth() * 0.1);
-                    entity.heal(HealingContext.isPlayerCombat(caster, entity) ? amount * 0.65 : amount);
+                    CombatSourceContext.heal(this, entity, HealingContext.isPlayerCombat(caster, entity) ? amount * 0.65 : amount);
                     SkillModel.scatter(entity.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, "star", 3, entity.getHeight(), 0.4, 0.3f, 14);
                 });
     }

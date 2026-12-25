@@ -72,7 +72,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         center = caster.getLocation().clone();
         double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
                 + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
-        remainingAbsorb = Math.min(caster.getMaxHealth() * 0.4,
+        remainingAbsorb = Math.min(caster.getMaxHealth() * data.getDouble("maximumHealthFraction", 0.7),
                 baseAbsorb + Math.min(100, resistance) * resistanceCoefficient);
         sanctuary = telegraphCircle(center, radius).lasting(keepAliveTicks).timer();
         if (wandering != null) {
