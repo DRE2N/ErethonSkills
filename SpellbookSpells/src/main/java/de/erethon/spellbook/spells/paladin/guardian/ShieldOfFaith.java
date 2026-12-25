@@ -301,7 +301,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
         if (ended) return;
         if (counter && currentlyBlocking) releaseCounter();
         cleanup();
-        caster.getActiveSpells().remove(this);
+        endSpell();
     }
 
     @Override

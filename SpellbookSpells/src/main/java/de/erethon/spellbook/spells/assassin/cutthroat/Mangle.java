@@ -32,6 +32,11 @@ public class Mangle extends CutthroatBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return delay;
+    }
+
+    @Override
     protected boolean onPrecast() {
         target = aimed(reach, 25);
         if (target == null) {

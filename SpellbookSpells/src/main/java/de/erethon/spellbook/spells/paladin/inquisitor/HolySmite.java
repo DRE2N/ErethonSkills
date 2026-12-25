@@ -48,6 +48,11 @@ public class HolySmite extends InquisitorBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return delay;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         point = goal();

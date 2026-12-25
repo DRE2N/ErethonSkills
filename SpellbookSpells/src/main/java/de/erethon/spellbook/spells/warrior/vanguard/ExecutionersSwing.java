@@ -38,6 +38,11 @@ public class ExecutionersSwing extends VanguardBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return windup;
+    }
+
+    @Override
     protected boolean onPrecast() {
         if (!super.onPrecast()) return false;
         target = aimed(range, 30);

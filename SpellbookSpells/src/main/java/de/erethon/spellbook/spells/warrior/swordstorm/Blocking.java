@@ -225,7 +225,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
     private void endNow() {
         if (ended) return;
         cleanup();
-        caster.getActiveSpells().remove(this);
+        endSpell();
     }
 
     @Override

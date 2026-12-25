@@ -534,14 +534,29 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         return best;
     }
 
+    /** How long the skill winds up before it takes effect. An interrupt can stop it until then. */
+    protected int castTicks() {
+        return 0;
+    }
+
+    /** Whether the skill is still winding up or channeled. Buffs, areas and forms it left behind are no cast. */
+    public boolean isCasting() {
+        return !interrupted && !shouldRemove() && (isChanneling || currentTicks < castTicks());
+    }
+
     /**
      * Stops whatever the target is casting. Players are kept from casting for another moment.
      *
      * @return whether there was anything to stop
      */
     protected boolean breakCasts(LivingEntity target) {
-        if (target.getActiveSpells().isEmpty()) return false;
-        for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) spell.interrupt();
+        boolean stopped = false;
+        for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) {
+            if (!(spell instanceof SpellbookBaseSpell cast ? cast.isCasting() : spell.isChanneling)) continue;
+            spell.interrupt();
+            stopped = true;
+        }
+        if (!stopped) return false;
         if (target instanceof Player) target.addEffect(caster, Spellbook.getEffectData("Silence"), 10, 1);
         return true;
     }

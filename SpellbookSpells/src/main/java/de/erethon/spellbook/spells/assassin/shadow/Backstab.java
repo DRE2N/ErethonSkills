@@ -39,6 +39,11 @@ public class Backstab extends ShadowBaseSpell implements MovementSkill {
     }
 
     @Override
+    protected int castTicks() {
+        return strikeDelay;
+    }
+
+    @Override
     protected boolean onPrecast() {
         target = aimed(reach, 14);
         if (target == null) {

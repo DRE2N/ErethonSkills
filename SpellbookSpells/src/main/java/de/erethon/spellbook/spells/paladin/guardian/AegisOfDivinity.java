@@ -8,6 +8,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
@@ -205,13 +206,18 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         heal(0.4 + 0.4 * charge);
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    /** Comes before everything that treats this as a death. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         Player saved = event.getEntity();
         if (rescueUsed || ended || saved.getWorld() != center.getWorld() || !isAlly(saved)
                 || saved.getLocation().distance(center) > resurrectionRange) return;
         event.setCancelled(true);
         rescueUsed = true;
+        // Whatever brought them down would do it again with its next tick.
+        for (SpellEffect effect : List.copyOf(saved.getEffects())) {
+            if (!effect.data.isPositive()) saved.removeEffect(effect.data);
+        }
         if (saved.getLocation().distance(center) > innerRadius) saved.teleport(center);
         saved.setHealth(Math.max(1, saved.getMaxHealth() * 0.2));
         SkillModel.flash(saved.getLocation(), saved.getLocation().toVector().add(new Vector(0, 12, 0)), THEME, "beam", 2.4f, 16);

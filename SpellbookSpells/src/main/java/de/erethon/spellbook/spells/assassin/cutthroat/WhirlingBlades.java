@@ -53,6 +53,11 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return charge;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         area = telegraphCircle(caster.getLocation(), radius).charge(charge).follow(caster).show();

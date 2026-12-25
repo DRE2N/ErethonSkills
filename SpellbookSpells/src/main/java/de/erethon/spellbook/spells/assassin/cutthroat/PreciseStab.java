@@ -31,6 +31,11 @@ public class PreciseStab extends CutthroatBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return delay;
+    }
+
+    @Override
     protected boolean onPrecast() {
         GhostlyRiposte ready = DisciplineTrait.find(caster, GhostlyRiposte.class);
         if (ready != null) {

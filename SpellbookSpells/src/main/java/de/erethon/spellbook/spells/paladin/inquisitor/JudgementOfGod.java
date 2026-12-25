@@ -57,6 +57,11 @@ public class JudgementOfGod extends InquisitorBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return warmupTicks;
+    }
+
+    @Override
     protected boolean onPrecast() {
         if (!super.onPrecast()) return false;
         LivingEntity enemy = aimed(range, 12);

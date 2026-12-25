@@ -115,6 +115,10 @@ public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
             SpellbookFeedback.send(caster, SpellbookCommonMessages.NOT_FRIENDLY);
             return false;
         }
+        if (!friendly && !Spellbook.canAttack(caster, (LivingEntity) target)) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_TARGET);
+            return false;
+        }
         this.target = (LivingEntity) target;
         return true;
     }

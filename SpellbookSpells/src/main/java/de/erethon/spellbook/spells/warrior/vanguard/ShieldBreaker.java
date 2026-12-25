@@ -42,6 +42,11 @@ public class ShieldBreaker extends VanguardBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return windupTicks;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         way = facing();

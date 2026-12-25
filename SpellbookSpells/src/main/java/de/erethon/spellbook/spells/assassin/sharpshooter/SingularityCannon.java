@@ -77,6 +77,11 @@ public class SingularityCannon extends SharpshooterBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return chargeTicks;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         aim = caster.getEyeLocation().getDirection();

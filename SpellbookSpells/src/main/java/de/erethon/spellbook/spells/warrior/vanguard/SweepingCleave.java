@@ -38,6 +38,11 @@ public class SweepingCleave extends VanguardBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return DELAY;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         way = facing();

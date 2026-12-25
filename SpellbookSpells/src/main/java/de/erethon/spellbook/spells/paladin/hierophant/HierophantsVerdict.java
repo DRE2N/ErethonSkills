@@ -51,6 +51,11 @@ public class HierophantsVerdict extends HierophantBaseSpell {
     }
 
     @Override
+    protected int castTicks() {
+        return delay;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         useKindled();

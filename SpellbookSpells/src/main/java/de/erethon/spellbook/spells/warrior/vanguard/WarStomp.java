@@ -57,6 +57,11 @@ public class WarStomp extends VanguardBaseSpell {
         keepAliveTicks = WINDUP + Math.max(SEISMIC_TICKS, slabTicks) + 2;
     }
 
+    @Override
+    protected int castTicks() {
+        return WINDUP;
+    }
+
     /** Throws the slabs that stand in front of the caster. */
     static int launch(LivingEntity caster, Vector way, double reach, double halfAngle) {
         int launched = 0;
