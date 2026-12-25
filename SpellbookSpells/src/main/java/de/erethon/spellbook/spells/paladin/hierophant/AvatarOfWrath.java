@@ -35,7 +35,8 @@ import java.util.Set;
 
 /**
  * Burning wings lift the caster up. They glide where they look, and pressing the key again dives at the aimed place.
- * After the impact the wings stay for a while: every skill is kindled for free and weapon hits cut through a group.
+ * The cast makes all other skills ready again. After the impact the wings stay for a while: every skill is kindled
+ * for free and weapon hits cut through a group.
  */
 @Controls(Control.LAUNCH)
 public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, MovementSkill {
@@ -82,6 +83,8 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
+        // Every other skill is ready again, so that the free kindled casts can be used.
+        caster.getUsedSpells().keySet().removeIf(used -> !used.equals(data));
         floorY = caster.getLocation().getY();
         Location back = back();
         leftWing = trackVfx(SkillModel.spawn(back, THEME, "wing_left", new Vector3f(0.4f), new Quaternionf()));

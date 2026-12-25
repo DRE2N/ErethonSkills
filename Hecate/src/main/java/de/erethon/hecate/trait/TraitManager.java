@@ -73,7 +73,7 @@ public final class TraitManager implements Listener {
         return casting != null && casting.isScaledPvP();
     }
 
-    /** @param level the level the character currently fights at */
+    /** @param level the level that counts for unlocks, see {@link CharacterCastingManager#getUnlockLevel} */
     public boolean isOpen(@NotNull HCharacter character, @NotNull Traitline discipline, @NotNull TraitSlot slot, int level) {
         Traitline.SlotOptions options = discipline.getTraitSlots().get(slot);
         return options != null && (isScaledPvP(character) || level >= options.level());

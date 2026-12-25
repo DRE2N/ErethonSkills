@@ -280,7 +280,7 @@ public class CharacterCastingManager implements Listener {
     public void refreshUnlockedSkills(int characterLevel) {
         if (!isInCastMode || !Bukkit.isPrimaryThread()) return;
         // A scripted fight can lend skills the character has not earned yet
-        characterLevel = getFightingLevel(characterLevel);
+        characterLevel = getUnlockLevel(characterLevel);
         Traitline traitline = character.getTraitline();
         if (traitline == null) return;
         List<SpellData> defaults = traitline.getHotbarLayout();
@@ -432,7 +432,7 @@ public class CharacterCastingManager implements Listener {
                 + ", innateTraits=" + character.getTraitline().getInnateTraits().size()
                 + ", hasBonuses=" + character.getTraitline().hasBonuses());
         setAttributesForLevel(level, movementSpeedLevel);
-        applyTraits(level);
+        applyTraits(getUnlockLevel(character.getLevel()));
         populateSlots();
         updateSkillUI();
         player.getPersistentDataContainer().set(PERSISTENT_CASTING_KEY, PersistentDataType.BOOLEAN, true);
@@ -501,6 +501,11 @@ public class CharacterCastingManager implements Listener {
     /** The level the character fights at, which differs from their own while they are scaled. */
     public int getFightingLevel(int characterLevel) {
         return scaledLevelMode ? scaledLevel : characterLevel;
+    }
+
+    /** The level that opens skills and traits. Scaling can lend some, but never takes away what is already unlocked. */
+    public int getUnlockLevel(int characterLevel) {
+        return Math.max(characterLevel, getFightingLevel(characterLevel));
     }
 
     private void updateUI() {
@@ -738,7 +743,7 @@ public class CharacterCastingManager implements Listener {
             updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
         }
         List<SpellData> traitlineSpells = character.getTraitline().getHotbarLayout();
-        int characterLevel = getFightingLevel(character.getLevel());
+        int characterLevel = getUnlockLevel(character.getLevel());
         // Populate the player's slots
         for (int i = 0; i < 8; i++) {
             if (i >= traitlineSpells.size()) {
@@ -935,7 +940,7 @@ public class CharacterCastingManager implements Listener {
         this.scaledPvP = scaledPvP;
         // Crossing a border must not restart the traits when nothing about them can differ.
         if (changed && isInCastMode) {
-            applyTraits(getFightingLevel(character.getLevel()));
+            applyTraits(getUnlockLevel(character.getLevel()));
         }
         if (isInCastMode) {
             int level = character.getLevel();
