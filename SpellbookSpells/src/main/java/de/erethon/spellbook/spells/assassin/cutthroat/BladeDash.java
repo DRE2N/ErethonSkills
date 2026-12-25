@@ -72,6 +72,11 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
         return true;
     }
 
+    @Override
+    public boolean isDodge() {
+        return true;
+    }
+
     private Vector direction() {
         double yaw = Math.toRadians(caster.getLocation().getYaw());
         Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));

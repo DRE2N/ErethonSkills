@@ -54,6 +54,11 @@ public class OpenCut extends DisciplineTrait {
         if (crosses(start, start.clone().add(direction.clone().multiply(3)))) burst();
     }
 
+    /** The dash itself opens and crosses cuts when it ends. */
+    @Override
+    public void onDodgeSkill(Vector direction) {
+    }
+
     private double width() {
         return data.getDouble("width", 2);
     }

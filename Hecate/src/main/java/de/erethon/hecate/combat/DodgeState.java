@@ -69,6 +69,12 @@ public final class DodgeState {
         evaded = false;
     }
 
+    /** Opens the evade window for a skill, which costs no endurance. */
+    void evadeBySkill(long tick, @NotNull DodgeConfig config) {
+        evadeUntilTick = Math.max(evadeUntilTick, tick + config.getEvadeTicks());
+        evaded = false;
+    }
+
     /**
      * Notes that the current dodge avoided something.
      * @return true for the first thing it avoided

@@ -17,6 +17,18 @@ class DodgeStateTest {
     }
 
     @Test
+    void aSkillAvoidsHitsWithoutEndurance() {
+        DodgeConfig config = DodgeConfig.defaults();
+        DodgeState state = new DodgeState();
+        state.reset(config);
+        state.evadeBySkill(100, config);
+        assertEquals(true, state.isEvading(100 + config.getEvadeTicks() - 1));
+        assertEquals(false, state.isEvading(100 + config.getEvadeTicks()));
+        assertEquals(config.getMaxEndurance(), state.getEndurance(), 1e-6);
+        assertEquals(true, state.canDodge(101, config));
+    }
+
+    @Test
     void enduranceComesBackAtTheChosenSpeed() {
         double normal = DodgeConfig.defaults().getRegenPerSecond();
         assertEquals(normal, recoveredInASecond(1), 1e-6);

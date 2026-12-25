@@ -1,5 +1,7 @@
 package de.erethon.hecate.ui;
 
+import org.jetbrains.annotations.Nullable;
+import java.util.Objects;
 import org.bukkit.Bukkit;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.bossbar.BossBar;
@@ -45,6 +47,9 @@ public final class BossHealthBar {
     private final BossBar health;
     private final BossBar plain;
     private final BossBar plainBreak = BossBar.bossBar(Component.empty(), 1, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+    /** One line of text below the bars. Its strip is hidden like that of the others. */
+    private final BossBar hint = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
+    private @Nullable Component shownHint;
     /** Who sees it, and whether painted. */
     private final Map<UUID, Boolean> viewers = new HashMap<>();
     private int shown = -1;
@@ -68,6 +73,7 @@ public final class BossHealthBar {
         if (painted) {
             player.showBossBar(name);
             player.showBossBar(health);
+            if (shownHint != null) player.showBossBar(hint);
         } else {
             player.showBossBar(plain);
             if (shownBreak >= 0) player.showBossBar(plainBreak);
@@ -81,6 +87,7 @@ public final class BossHealthBar {
     private void remove(Player player) {
         player.hideBossBar(name);
         player.hideBossBar(health);
+        player.hideBossBar(hint);
         player.hideBossBar(plain);
         player.hideBossBar(plainBreak);
     }
@@ -109,6 +116,22 @@ public final class BossHealthBar {
         });
         plain.progress((float) pixels / FILL_WIDTH);
         plain.color(broken ? BossBar.Color.YELLOW : BossBar.Color.RED);
+    }
+
+    /** Says below the bars what to do right now. Without the pack it only shows while there is something to break.
+     *  @param text null to say nothing */
+    public void hint(@Nullable Component text) {
+        if (Objects.equals(text, shownHint)) return;
+        boolean changed = (text == null) != (shownHint == null);
+        shownHint = text;
+        hint.name(text == null ? Component.empty() : text.font(NAME_FONT));
+        plainBreak.name(text == null ? Component.empty() : text);
+        if (changed) viewers.forEach((id, painted) -> {
+            Player player = painted ? Bukkit.getPlayer(id) : null;
+            if (player == null) return;
+            if (text != null) player.showBossBar(hint);
+            else player.hideBossBar(hint);
+        });
     }
 
     private static int pixels(double share, int width) {

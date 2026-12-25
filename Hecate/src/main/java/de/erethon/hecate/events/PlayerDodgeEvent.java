@@ -10,12 +10,20 @@ public class PlayerDodgeEvent extends PlayerEvent {
 
     private static final HandlerList handlers = new HandlerList();
 
-    public PlayerDodgeEvent(@NotNull Player player) {
+    private final boolean skill;
+
+    public PlayerDodgeEvent(@NotNull Player player, boolean skill) {
         super(player);
+        this.skill = skill;
     }
 
     public static HandlerList getHandlerList() {
         return handlers;
+    }
+
+    /** Whether a skill that counts as a dodge did it, instead of the dodge itself. */
+    public boolean isSkill() {
+        return skill;
     }
 
     @Override

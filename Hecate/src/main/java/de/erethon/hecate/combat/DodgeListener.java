@@ -1,5 +1,8 @@
 package de.erethon.hecate.combat;
 
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.events.MovementSkillEvent;
+import de.erethon.hecate.events.PlayerDodgeEvent;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.spellbook.api.SpellEffectAddEvent;
@@ -69,7 +72,7 @@ public final class DodgeListener implements Listener {
             return;
         }
         state.dodge(tick, config);
-        new de.erethon.hecate.events.PlayerDodgeEvent(player).callEvent();
+        new PlayerDodgeEvent(player, false).callEvent();
         Vector direction = direction(player.getLocation().getYaw(), event.getInput(), tap);
         List<DisciplineTrait> traits = traits(player);
         double strength = config.getStrength();
@@ -84,6 +87,24 @@ public final class DodgeListener implements Listener {
         Location feet = player.getLocation();
         player.getWorld().spawnParticle(Particle.CLOUD, feet.add(0, 0.1, 0), 6, 0.25, 0.05, 0.25, 0.02);
         player.getWorld().playSound(feet, Sound.ENTITY_PHANTOM_FLAP, 0.6f, 1.6f);
+    }
+
+    /** Some dashes are dodges too. */
+    @EventHandler
+    public void onMovementSkill(MovementSkillEvent event) {
+        DodgeConfig config = plugin.getDodgeConfig();
+        Player player = event.getPlayer();
+        if (!config.isEnabled() || !(event.getSpell() instanceof MovementSkill skill) || !skill.isDodge()) return;
+        HCharacter character = combatCharacter(player);
+        if (character == null) return;
+        character.getCastingManager().getDodgeState().evadeBySkill(Bukkit.getCurrentTick(), config);
+        new PlayerDodgeEvent(player, true).callEvent();
+        Vector direction = player.getVelocity().setY(0);
+        direction = direction.lengthSquared() < 0.01 ? player.getLocation().getDirection().setY(0) : direction;
+        if (direction.lengthSquared() > 0) direction.normalize();
+        for (DisciplineTrait trait : traits(player)) {
+            trait.onDodgeSkill(direction.clone());
+        }
     }
 
     /** A copy, as reacting to a dodge may change the traits. */

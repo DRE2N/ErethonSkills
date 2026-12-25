@@ -48,7 +48,7 @@ public final class HintListener implements Listener {
 
     @EventHandler
     public void onDodge(PlayerDodgeEvent event) {
-        manager.learned(event.getPlayer(), Hint.DODGE);
+        if (!event.isSkill()) manager.learned(event.getPlayer(), Hint.DODGE);
     }
 
     @EventHandler

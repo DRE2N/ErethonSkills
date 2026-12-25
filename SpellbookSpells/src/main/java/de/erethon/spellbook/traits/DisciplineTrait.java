@@ -63,6 +63,11 @@ public abstract class DisciplineTrait extends SpellTrait {
     public void onDodge(Vector direction) {
     }
 
+    /** Called when a skill of the caster counts as a dodge. */
+    public void onDodgeSkill(Vector direction) {
+        onDodge(direction);
+    }
+
     /** Called when a hit went through the caster because of a dodge. */
     public void onEvade(Entity attacker) {
     }
