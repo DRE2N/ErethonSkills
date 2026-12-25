@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 public final class DodgeState {
 
     private double endurance;
+    private double recovery = 1;
     enum Tap { LEFT, RIGHT, SPRINT, SNEAK }
     private Tap lastTap;
     private long lastPress = Long.MIN_VALUE;
@@ -23,6 +24,11 @@ public final class DodgeState {
         endurance = Math.clamp(endurance + amount, 0.0, config.getMaxEndurance());
     }
 
+    /** Makes endurance come back faster or slower, for example in a dungeon. 1 is normal. Lasts until it is changed or the player leaves. */
+    public void setRecovery(double recovery) {
+        this.recovery = Math.max(0, recovery);
+    }
+
     public void clearInput() {
         lastTap = null;
         lastPress = Long.MIN_VALUE;
@@ -31,7 +37,7 @@ public final class DodgeState {
 
     /** Called once per server tick. */
     public void tick(@NotNull DodgeConfig config) {
-        endurance = Math.min(config.getMaxEndurance(), endurance + config.getRegenPerSecond() / 20.0);
+        endurance = Math.min(config.getMaxEndurance(), endurance + config.getRegenPerSecond() * recovery / 20.0);
     }
 
     /**

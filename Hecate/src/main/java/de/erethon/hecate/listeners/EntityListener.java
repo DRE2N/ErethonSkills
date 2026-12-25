@@ -180,8 +180,10 @@ public class EntityListener implements Listener {
         BukkitRunnable channelSound = new BukkitRunnable() {
             @Override
             public void run() {
-                if (!entity.isChanneling()) {
+                // Removed entities keep channeling forever
+                if (!entity.isValid() || !entity.isChanneling()) {
                     cancel();
+                    return;
                 }
                 float pitch = 1.5f - ((float) spell.currentChannelTicks / duration);
                 entity.playSound(Sound.sound(org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, Sound.Source.RECORD, 0.66f, pitch));
@@ -193,10 +195,14 @@ public class EntityListener implements Listener {
         BukkitRunnable updateChannelProgress = new BukkitRunnable() {
             @Override
             public void run() {
-                if (!entity.isChanneling()) {
+                // Removed entities keep channeling forever
+                if (!entity.isValid() || !entity.isChanneling()) {
                     cancel();
+                    return;
                 }
-                displayManager.getStatusDisplay(entity).updateChannelProgress(spell.currentChannelTicks, duration);
+                if (displayManager.hasStatusDisplay(entity)) {
+                    displayManager.getStatusDisplay(entity).updateChannelProgress(spell.currentChannelTicks, duration);
+                }
             }
         };
         updateChannelProgress.runTaskTimer(Hecate.getInstance(), 0, 1);
