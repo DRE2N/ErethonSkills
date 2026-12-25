@@ -88,6 +88,11 @@ public interface CharacterDao {
             "FROM Characters WHERE character_id = :characterId AND deleted_at IS NULL")
     Optional<FlatData> findCharacterById(@Bind("characterId") UUID characterId);
 
+    /** Like {@link #findCharacterById(UUID)}, but nobody else can change or lock the character until the transaction ends. */
+    @SqlQuery("SELECT character_id, player_id, level, class_id, created_at, locked_by, skills, traitline, selected_traits, deleted_at, deleted_by, gamemode " +
+            "FROM Characters WHERE character_id = :characterId AND deleted_at IS NULL FOR UPDATE")
+    Optional<FlatData> findCharacterByIdForUpdate(@Bind("characterId") UUID characterId);
+
     @SqlQuery("SELECT playerdata FROM Characters WHERE character_id = :characterId AND deleted_at IS NULL")
     Optional<byte[]> findCharacterPlayerData(@Bind("characterId") UUID characterId);
 

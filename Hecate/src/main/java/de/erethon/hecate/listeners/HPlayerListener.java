@@ -251,7 +251,7 @@ public class HPlayerListener implements Listener {
         if (event.getAction().isRightClick() && event.hasBlock() && event.getClickedBlock() != null && event.getClickedBlock().getType() == Material.ENDER_CHEST) {
             Player player = event.getPlayer();
             HPlayer hPlayer = cache.getHPlayer(player);
-            Hecate.getInstance().getDatabaseManager().loadBankData(hPlayer.getPlayerId()).thenAccept(bank -> {
+            Hecate.getInstance().getDatabaseManager().openBank(hPlayer.getPlayerId()).thenAccept(bank -> {
                 if (bank == null) {
                     MessageUtil.sendMessage(player, "<red>Failed to load bank data.");
                     return;
@@ -334,7 +334,7 @@ public class HPlayerListener implements Listener {
         LevelUtil.displayCharLevel(event.getPlayer());
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     private void onDeath(PlayerDeathEvent event) {
         Component deathMessage = event.deathMessage();
         event.deathMessage(null);

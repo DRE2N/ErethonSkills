@@ -105,7 +105,7 @@ public class ArenaCommand extends ECommand implements TabCompleter {
 
     private void leave(Player player) {
         if (Hecate.getInstance().getArenaManager().isInMatch(player.getUniqueId())) {
-            Hecate.getInstance().getArenaManager().getMatch(player.getUniqueId()).cancel("leave");
+            Hecate.getInstance().getArenaManager().getMatch(player.getUniqueId()).forfeit(player.getUniqueId(), "leave");
             return;
         }
         Hecate.getInstance().getArenaManager().getQueueManager().leave(player);

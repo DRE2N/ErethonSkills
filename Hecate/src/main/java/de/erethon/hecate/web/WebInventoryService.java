@@ -82,10 +82,10 @@ public class WebInventoryService {
         if (slot < 0 || quantity <= 0) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return databaseManager.loadBankData(playerId).thenCompose(bank -> {
+        return databaseManager.takeFromBank(playerId, bank -> {
             ItemStack[] contents = bank.getContents();
             if (slot >= contents.length || !isPresent(contents[slot]) || contents[slot].getAmount() < quantity) {
-                return CompletableFuture.completedFuture(Optional.empty());
+                return Optional.empty();
             }
             ItemStack source = contents[slot];
             ItemStack taken = source.clone();
@@ -96,8 +96,7 @@ public class WebInventoryService {
                 contents[slot] = null;
             }
             bank.setContents(contents);
-            return databaseManager.saveBankData(playerId, bank.serialize(), bank.getUnlockedPages())
-                    .thenApply(success -> success ? Optional.of(new WebTakenItem(itemId, quantity, taken, null)) : Optional.empty());
+            return Optional.of(new WebTakenItem(itemId, quantity, taken, null));
         });
     }
 
@@ -105,9 +104,9 @@ public class WebInventoryService {
         if (slot < 0 || quantity <= 0) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return databaseManager.queryAsync(handle -> {
+        return databaseManager.transactionAsync(handle -> {
             CharacterDao dao = handle.attach(CharacterDao.class);
-            Optional<CharacterDao.FlatData> character = dao.findCharacterById(characterId);
+            Optional<CharacterDao.FlatData> character = dao.findCharacterByIdForUpdate(characterId);
             if (character.isEmpty() || !character.get().getPlayerId().equals(playerId) || character.get().getLockedBy() != null) {
                 return Optional.<WebTakenItem>empty();
             }

@@ -10,7 +10,9 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -47,7 +49,10 @@ public class BankInventory implements InventoryHolder, Listener {
         Bukkit.getPluginManager().registerEvents(this, Hecate.getInstance());
         loadPage(0);
         viewer.closeDialog();
-        viewer.openInventory(inventory);
+        if (!viewer.isOnline() || viewer.openInventory(inventory) == null) { // Left while the bank was loading, or not allowed to open it
+            release();
+            return;
+        }
         // Nothing opens from the bank, so no window ever leads back to it
         rhea().enter(viewer, "bank", player -> { });
         viewer.playSound(viewer, Sound.BLOCK_CHEST_OPEN, SoundCategory.RECORDS, 1.0f, 1.0f);
@@ -110,7 +115,8 @@ public class BankInventory implements InventoryHolder, Listener {
         }
     }
 
-    @EventHandler
+    // Late, so a click that isn't allowed is already cancelled before a stack is moved by hand
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryClick(InventoryClickEvent event) {
         if (event.getInventory().getHolder() != this) {
             return;
@@ -136,10 +142,42 @@ public class BankInventory implements InventoryHolder, Listener {
             }
             return;
         }
+        if (slot >= 54 && event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && !event.isCancelled()) {
+            event.setCancelled(true);
+            moveIntoPage(event);
+        }
         if (bank.getOwner().getPlayerId().equals(viewer.getUniqueId()) || isOwner) {
             // Save to ensure data consistency if the owner is the viewer
             Hecate.getInstance().getDatabaseManager().savePlayerData(bank.getOwner());
         }
+    }
+
+    /** Left to itself, a shift-clicked stack also goes into the free slots between the buttons, which are never saved. */
+    private void moveIntoPage(InventoryClickEvent event) {
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked == null || clicked.isEmpty()) {
+            return;
+        }
+        ItemStack rest = clicked.clone();
+        for (int i = 0; i < Bank.SLOTS_PER_PAGE && !rest.isEmpty(); i++) {
+            ItemStack stored = inventory.getItem(i);
+            if (stored == null || !stored.isSimilar(rest)) {
+                continue;
+            }
+            int moved = Math.min(rest.getAmount(), stored.getMaxStackSize() - stored.getAmount());
+            if (moved > 0) {
+                inventory.setItem(i, stored.asQuantity(stored.getAmount() + moved));
+                rest.subtract(moved);
+            }
+        }
+        for (int i = 0; i < Bank.SLOTS_PER_PAGE && !rest.isEmpty(); i++) {
+            ItemStack stored = inventory.getItem(i);
+            if (stored == null || stored.isEmpty()) {
+                inventory.setItem(i, rest.clone());
+                rest.setAmount(0);
+            }
+        }
+        event.setCurrentItem(rest.isEmpty() ? null : rest);
     }
 
     @EventHandler
@@ -176,7 +214,12 @@ public class BankInventory implements InventoryHolder, Listener {
             Hecate.getInstance().getDatabaseManager().savePlayerData(bank.getOwner());
         }
 
+        release();
+    }
 
+    /** Frees the bank for others. Whatever changed has to be handed over for saving before this. */
+    private void release() {
+        Hecate.getInstance().getDatabaseManager().closeBank(bank.getOwner().getPlayerId());
         InventoryClickEvent.getHandlerList().unregister(this);
         InventoryCloseEvent.getHandlerList().unregister(this);
         InventoryDragEvent.getHandlerList().unregister(this);

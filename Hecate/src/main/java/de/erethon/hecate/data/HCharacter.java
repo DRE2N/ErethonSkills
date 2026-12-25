@@ -84,6 +84,7 @@ public class HCharacter {
         return endurance;
     }
     private boolean isInCastMode = false;
+    private int castModeRequest; // Counts the requested switches, so an entry that still waits for its save can be outdated
     private final ItemStack[] hotbar = new ItemStack[9];
     private ItemStack offhandItem;
     private ItemStack castingItem; // Store the original casting item for restoration
@@ -266,12 +267,13 @@ public class HCharacter {
 
     /**
      * Saves only the character's player NBT data to the database using CharacterDao.
+     * Does nothing while inventory saving is off, as the player then carries things that aren't the character's.
      *
      * @param castModeSwitch Indicates if this save is happening due to a cast mode switch.
      * @return CompletableFuture indicating completion.
      */
     public CompletableFuture<Void> saveCharacterPlayerData(boolean castModeSwitch) {
-        if (!saveInventory && !castModeSwitch) { // Don't save if inventory saving is off AND it's not a cast mode switch
+        if (!saveInventory) {
             return CompletableFuture.completedFuture(null);
         }
 
@@ -314,7 +316,7 @@ public class HCharacter {
             tag.discard("Paper.OriginWorld");
             tag.discard("UUID");
             if (newCharacter) {
-                for (String key : List.of("Inventory", "EnderItems", "SelectedItemSlot", "XpLevel", "XpP",
+                for (String key : List.of("Inventory", "equipment", "EnderItems", "SelectedItemSlot", "XpLevel", "XpP",
                         "XpTotal", "XpSeed", "active_effects", "respawn", "RootVehicle", "ender_pearls")) {
                     tag.discard(key);
                 }
@@ -613,6 +615,19 @@ public class HCharacter {
     }
 
     public void switchCastMode(CombatModeReason reason, boolean newMode) {
+        Player player = getPlayer();
+        if (player == null || !player.isOnline()) return;
+        if (!newMode && reason != CombatModeReason.ARENA && plugin.getArenaManager() != null && plugin.getArenaManager().isInMatch(player.getUniqueId())) {
+            player.sendMessage(net.kyori.adventure.text.Component.translatable("hecate.arena.match.combat_locked"));
+            return;
+        }
+        int request = ++castModeRequest;
+        if (newMode == isInCastMode) {
+            if (!newMode) { // An entry may still have been waiting. The real hotbar is in the inventory until it goes through.
+                forgetStoredHands();
+            }
+            return;
+        }
         if (newMode) {
             refreshContentReferences();
             if (hClass == null || traitline == null) {
@@ -627,12 +642,6 @@ public class HCharacter {
             castingManager.setUltimateLocked(ultimateLocked);
             castingManager.setHudHidden(hudHidden);
         }
-        Player player = getPlayer();
-        if (player == null || !player.isOnline()) return;
-        if (!newMode && reason != CombatModeReason.ARENA && plugin.getArenaManager() != null && plugin.getArenaManager().isInMatch(player.getUniqueId())) {
-            player.sendMessage(net.kyori.adventure.text.Component.translatable("hecate.arena.match.combat_locked"));
-            return;
-        }
 
         if (newMode) {
             for (int i = 0; i < 9; i++) {
@@ -646,12 +655,11 @@ public class HCharacter {
             saveCharacterPlayerData(true)
                     .thenRunAsync(() -> {
                         Bukkit.getScheduler().runTask(plugin, () -> {
+                            if (request != castModeRequest) return; // Cancelled or replaced in the meantime
                             try {
                                 if (player.isDead()) {
                                     // The real hotbar is still in the inventory and drops or stays with it
-                                    shouldSaveHotbarSeparately = false;
-                                    offhandItem = null;
-                                    castingItem = null;
+                                    forgetStoredHands();
                                 } else if (player.isOnline()) { // Double-check player online status
                                     castingManager.switchCastMode(reason, true, weapon);
                                     isInCastMode = true;
@@ -673,12 +681,16 @@ public class HCharacter {
                 }
                 // Restore the offhand item
                 player.getInventory().setItemInOffHand(offhandItem);
-                offhandItem = null;
-                castingItem = null; // Clear the casting item reference
-                shouldSaveHotbarSeparately = false;
+                forgetStoredHands();
                 saveCharacterPlayerData(false);
             }
         }
+    }
+
+    private void forgetStoredHands() {
+        shouldSaveHotbarSeparately = false;
+        offhandItem = null;
+        castingItem = null;
     }
 
     public void setScaledPvP(boolean scaledPvP) {

@@ -124,7 +124,7 @@ public class BankCommand extends ECommand {
                 }
             }
         }
-        Hecate.getInstance().getDatabaseManager().loadBankData(targetPlayerId).thenAccept(bank -> {
+        Hecate.getInstance().getDatabaseManager().openBank(targetPlayerId).thenAccept(bank -> {
             if (bank == null) {
                 MessageUtil.sendMessage(admin, "<red>Failed to load bank data for player " + playerName);
                 return;

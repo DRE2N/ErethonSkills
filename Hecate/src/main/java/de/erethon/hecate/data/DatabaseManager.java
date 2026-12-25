@@ -47,6 +47,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class DatabaseManager extends EDatabaseManager implements Listener {
@@ -55,6 +56,10 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
     private final Map<UUID, CompletableFuture<Void>> playerWrites = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<Void>> disconnectWrites = new ConcurrentHashMap<>();
+    /** Bank reads and writes in the order they were asked for. A change based on an outdated bank would undo another. */
+    private final SerialWork<UUID> bankWork = new SerialWork<>();
+    /** How many windows show a player's bank or are about to. */
+    private final Map<UUID, Integer> openBanks = new ConcurrentHashMap<>();
     private final PlayerDao playerDao;
     private final CharacterDao characterDao;
     private final BankDao bankDao;
@@ -759,7 +764,51 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
     // --- Bank Methods ---
 
+    /** Loads the bank for a window. It has to be given back with {@link #closeBank(UUID)}, unless this fails. */
+    public CompletableFuture<Bank> openBank(UUID playerId) {
+        openBanks.merge(playerId, 1, Integer::sum);
+        return loadBankData(playerId).whenComplete((bank, error) -> {
+            if (error != null) closeBank(playerId);
+        });
+    }
+
+    /** Call this after the window's changes were handed to {@link #saveBankData(UUID, byte[], int)}. */
+    public void closeBank(UUID playerId) {
+        openBanks.computeIfPresent(playerId, (id, windows) -> windows > 1 ? windows - 1 : null);
+    }
+
+    /**
+     * Takes something out of the bank and saves it, with nothing else getting in between.
+     * Refused while the bank is open, as the window would write the taken items back.
+     *
+     * @param take changes the bank. If it returns nothing, nothing is saved.
+     * @return what was taken, or nothing if it wasn't saved
+     */
+    public <T> CompletableFuture<Optional<T>> takeFromBank(UUID playerId, Function<Bank, Optional<T>> take) {
+        return bankWork.run(playerId, () -> {
+            if (openBanks.containsKey(playerId)) {
+                return CompletableFuture.completedFuture(Optional.empty());
+            }
+            return readBank(playerId).thenCompose(bank -> {
+                Optional<T> taken = take.apply(bank);
+                if (taken.isEmpty()) {
+                    return CompletableFuture.completedFuture(taken);
+                }
+                return writeBank(playerId, bank.serialize(), bank.getUnlockedPages())
+                        .thenApply(saved -> saved ? taken : Optional.<T>empty());
+            });
+        });
+    }
+
     public CompletableFuture<Bank> loadBankData(UUID playerId) {
+        return bankWork.run(playerId, () -> readBank(playerId));
+    }
+
+    public CompletableFuture<Boolean> saveBankData(UUID playerId, byte[] contents, int unlockedPages) {
+        return bankWork.run(playerId, () -> writeBank(playerId, contents, unlockedPages));
+    }
+
+    private CompletableFuture<Bank> readBank(UUID playerId) {
         HPlayer hPlayer = uuidToHPlayerMap.get(playerId);
         if (hPlayer == null) {
             hPlayer = new HPlayer(playerId);
@@ -778,7 +827,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         });
     }
 
-    public CompletableFuture<Boolean> saveBankData(UUID playerId, byte[] contents, int unlockedPages) {
+    private CompletableFuture<Boolean> writeBank(UUID playerId, byte[] contents, int unlockedPages) {
         return queryAsync(handle -> bankDao.upsertBank(playerId, contents, unlockedPages) > 0)
                 .exceptionally(ex -> {
                     Hecate.log("Error saving bank data for " + playerId + ": " + ex.getMessage());
@@ -949,6 +998,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 e.printStackTrace();
             }
         }
+        bankWork.pending().join();
         Hecate.log("Saved " + saved + "/" + players + " players before shutdown.");
         super.close();
     }

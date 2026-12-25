@@ -468,6 +468,10 @@ public class CharacterCastingManager implements Listener {
         if (hudHidden || !CombatHud.painted(player) || !player.isOnline()) {
             return;
         }
+        if (!plugin.isEnabled()) { // Nothing can be scheduled during shutdown
+            player.sendActionBar(Component.empty());
+            return;
+        }
         closeHudTask = new BukkitRunnable() {
             private int frame = Math.min(hudFrame, CombatHud.FRAME_FULL) - 1;
 

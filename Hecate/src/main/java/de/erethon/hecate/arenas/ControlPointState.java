@@ -31,9 +31,10 @@ public class ControlPointState {
         return Math.max(0.0f, Math.min(1.0f, progressTicks / (float) requiredTicks));
     }
 
+    /** Counts one tick for the team that holds the majority on the point, or against its progress if there is none. */
     public void contest(int team) {
         if (team < 0) {
-            progressTicks = Math.max(0, progressTicks - 5);
+            progressTicks = Math.max(0, progressTicks - 1);
             return;
         }
         if (progressTeam != team) {
@@ -41,7 +42,7 @@ public class ControlPointState {
             progressTicks = 0;
         }
         int requiredTicks = (owner == -1 ? definition.captureSeconds() : definition.neutralizeSeconds()) * 20;
-        progressTicks += 5;
+        progressTicks++;
         if (progressTicks >= requiredTicks) {
             owner = team;
             progressTicks = 0;

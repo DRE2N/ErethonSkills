@@ -234,7 +234,12 @@ public class ArenaManager implements Listener {
 
     public void shutdown() {
         for (ArenaMatch match : new ArrayList<>(activeMatches)) {
-            match.cancel("shutdown");
+            try {
+                match.cancel("shutdown");
+            } catch (RuntimeException e) { // The players still have to be saved after this
+                Hecate.log("Unable to end arena match " + match.getId() + " during shutdown: " + e.getMessage());
+                e.printStackTrace();
+            }
         }
     }
 
@@ -243,7 +248,7 @@ public class ArenaManager implements Listener {
         queueManager.removeInvalid(event.getPlayer());
         ArenaMatch match = getMatch(event.getPlayer().getUniqueId());
         if (match != null) {
-            match.cancel("quit");
+            match.forfeit(event.getPlayer().getUniqueId(), "quit");
         }
     }
 
@@ -257,7 +262,7 @@ public class ArenaManager implements Listener {
         }, 80L);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void onDeath(PlayerDeathEvent event) {
         ArenaMatch match = getMatch(event.getPlayer().getUniqueId());
         if (match != null) {

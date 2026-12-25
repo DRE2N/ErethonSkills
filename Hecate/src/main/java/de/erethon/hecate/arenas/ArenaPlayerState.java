@@ -27,7 +27,6 @@ public class ArenaPlayerState {
     private final double health;
     private final int foodLevel;
     private final float saturation;
-    private final boolean wasInCastMode;
     private final SpellbookTeam spellbookTeam;
     private final HCharacter character;
 
@@ -40,7 +39,6 @@ public class ArenaPlayerState {
         this.health = player.getHealth();
         this.foodLevel = player.getFoodLevel();
         this.saturation = player.getSaturation();
-        this.wasInCastMode = character.isInCastMode();
         this.spellbookTeam = Spellbook.getInstance().getTeamManager().getTeam(player);
         this.character = character;
     }
@@ -129,10 +127,6 @@ public class ArenaPlayerState {
             }
         }
         return items;
-    }
-
-    public boolean wasInCastMode() {
-        return wasInCastMode;
     }
 
     public HCharacter getCharacter() {

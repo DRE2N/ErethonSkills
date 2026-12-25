@@ -113,6 +113,8 @@ public class ArenaMatch {
                     cancel("missing character");
                     return;
                 }
+                // Skills on the hotbar would be taken for the player's items and handed back after the match
+                character.switchCastMode(CombatModeReason.ARENA, false);
                 character.saveCharacterPlayerData(false).join();
                 ArenaPlayerState playerState = new ArenaPlayerState(player, character);
                 states.put(uuid, playerState);
@@ -134,6 +136,9 @@ public class ArenaMatch {
                 }
                 character.switchCastMode(CombatModeReason.ARENA, true);
                 Bukkit.getScheduler().runTaskLater(Hecate.getInstance(), () -> {
+                    if (state == ArenaMatchState.COMPLETE) {
+                        return;
+                    }
                     character.setScaledPvP(true, manager.getMaxArenaLevel(character));
                     Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> healToFull(player));
                 }, 10L);
@@ -276,6 +281,9 @@ public class ArenaMatch {
         removePayloadDisplay();
         forEachPlayer(player -> player.sendMessage(Component.translatable("hecate.arena.escort.round_swap")));
         Bukkit.getScheduler().runTaskLater(Hecate.getInstance(), () -> {
+            if (state != ArenaMatchState.INTERMISSION) { // Ended during the break
+                return;
+            }
             for (ArenaTeamEntry team : teams) {
                 Location spawn = arena.getTeamSpawns().get(team.getId()).toBukkit();
                 for (UUID uuid : team.getPlayers()) {
@@ -564,6 +572,17 @@ public class ArenaMatch {
         player.getEffects().clear();
     }
 
+    /** Ends the match because a player gave it up. The other team wins it. */
+    public void forfeit(UUID player, String reason) {
+        ArenaTeamEntry team = getTeam(player);
+        if (team == null || Bukkit.isStopping()) {
+            cancel(reason);
+            return;
+        }
+        finish(1 - team.getId(), reason);
+    }
+
+    /** Ends the match without a winner. */
     public void cancel(String reason) {
         if (state == ArenaMatchState.COMPLETE) {
             return;
@@ -605,9 +624,7 @@ public class ArenaMatch {
             ArenaPlayerState state = entry.getValue();
             HCharacter character = state.getCharacter();
             character.setScaledPvP(false);
-            if (character.isInCastMode() && !state.wasInCastMode()) {
-                character.switchCastMode(CombatModeReason.ARENA, false);
-            }
+            character.switchCastMode(CombatModeReason.ARENA, false); // Before the real inventory returns, or it would be overwritten
             if (player != null && player.isOnline()) {
                 Spellbook.getInstance().getTeamManager().setTeam(player, state.getSpellbookTeam());
                 state.restore(player);
