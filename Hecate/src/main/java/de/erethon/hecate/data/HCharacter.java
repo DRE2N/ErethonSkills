@@ -73,6 +73,7 @@ public class HCharacter {
 
     private CharacterCastingManager castingManager;
     private boolean ultimateLocked;
+    private boolean hudHidden;
     private de.erethon.hecate.combat.DodgeState endurance;
 
     public de.erethon.hecate.combat.DodgeState getEnduranceState() {
@@ -624,6 +625,7 @@ public class HCharacter {
         if (castingManager == null) {
             castingManager = new CharacterCastingManager(this);
             castingManager.setUltimateLocked(ultimateLocked);
+            castingManager.setHudHidden(hudHidden);
         }
         Player player = getPlayer();
         if (player == null || !player.isOnline()) return;
@@ -705,6 +707,12 @@ public class HCharacter {
     public void setUltimateLocked(boolean locked) {
         ultimateLocked = locked;
         if (castingManager != null) castingManager.setUltimateLocked(locked);
+    }
+
+    /** Leaves the action bar to someone else, or takes it back. Also works before the character first fights. */
+    public void setHudHidden(boolean hidden) {
+        hudHidden = hidden;
+        if (castingManager != null) castingManager.setHudHidden(hidden);
     }
 
     public CharacterCastingManager getCastingManager() { return castingManager; }

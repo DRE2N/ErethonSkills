@@ -86,6 +86,7 @@ public class CharacterCastingManager implements Listener {
     private UltimateWindup ultimateWindup;
     private long ultimateReadyAtMillis;
     private boolean ultimateLocked;
+    private boolean hudHidden;
 
     private final NamespacedKey castingMarker = new NamespacedKey(plugin, "casting_marker");
     private long castingItemNameSetTick = -1;
@@ -261,6 +262,14 @@ public class CharacterCastingManager implements Listener {
         if (ultimateLocked == locked) return;
         ultimateLocked = locked;
         refreshUnlockedSkills(character.getLevel());
+    }
+
+    /** Keeps the console out of the action bar. It unfolds again when it comes back. */
+    public void setHudHidden(boolean hidden) {
+        if (hudHidden == hidden) return;
+        hudHidden = hidden;
+        hudFrame = 0;
+        hudLive.forget();
     }
 
     private boolean isAvailable(SpellData spell, Traitline traitline, int characterLevel) {
@@ -442,7 +451,7 @@ public class CharacterCastingManager implements Listener {
 
     /** Folds the painted console back up, from the stage it reached, and then clears the action bar. */
     private void closeHud() {
-        if (!CombatHud.painted(player) || !player.isOnline()) {
+        if (hudHidden || !CombatHud.painted(player) || !player.isOnline()) {
             return;
         }
         closeHudTask = new BukkitRunnable() {
@@ -610,6 +619,7 @@ public class CharacterCastingManager implements Listener {
     }
 
     private void updateHud() {
+        if (hudHidden) return;
         Traitline traitline = character.getTraitline();
         if (traitline == null) {
             player.sendParsedActionBar("<red>Internal error: No traitline found.");

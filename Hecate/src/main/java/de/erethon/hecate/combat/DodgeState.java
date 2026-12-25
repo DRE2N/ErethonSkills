@@ -9,6 +9,7 @@ public final class DodgeState {
 
     private double endurance;
     private double recovery = 1;
+    private boolean locked;
     enum Tap { LEFT, RIGHT, BACK, SPRINT, SNEAK }
     private Tap lastTap;
     private long lastPress = Long.MIN_VALUE;
@@ -28,6 +29,11 @@ public final class DodgeState {
     /** Makes endurance come back faster or slower, for example in a dungeon. 1 is normal. Lasts until it is changed or the player leaves. */
     public void setRecovery(double recovery) {
         this.recovery = Math.max(0, recovery);
+    }
+
+    /** Takes dodging away, for example from someone who lies on the ground. Lasts until it is changed or the player leaves. */
+    public void setLocked(boolean locked) {
+        this.locked = locked;
     }
 
     public void clearInput() {
@@ -57,7 +63,7 @@ public final class DodgeState {
     }
 
     public boolean canDodge(long tick, @NotNull DodgeConfig config) {
-        return endurance + 1e-9 >= config.getCost()
+        return !locked && endurance + 1e-9 >= config.getCost()
                 && (lastDodgeTick == Long.MIN_VALUE || tick - lastDodgeTick >= config.getCooldownTicks());
     }
 

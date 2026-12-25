@@ -17,6 +17,17 @@ class DodgeStateTest {
     }
 
     @Test
+    void nobodyDodgesWhileItIsLocked() {
+        DodgeConfig config = DodgeConfig.defaults();
+        DodgeState state = new DodgeState();
+        state.reset(config);
+        state.setLocked(true);
+        assertEquals(false, state.canDodge(100, config));
+        state.setLocked(false);
+        assertEquals(true, state.canDodge(100, config));
+    }
+
+    @Test
     void aSkillAvoidsHitsWithoutEndurance() {
         DodgeConfig config = DodgeConfig.defaults();
         DodgeState state = new DodgeState();
