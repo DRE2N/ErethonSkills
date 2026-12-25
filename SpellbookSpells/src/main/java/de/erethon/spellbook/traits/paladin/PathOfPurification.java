@@ -22,7 +22,7 @@ public class PathOfPurification extends SpellTrait implements Listener {
         super(data, caster);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         if (event.getEntity().getKiller() != caster) return;
         caster.addEffect(caster, effectData, duration, stacks);

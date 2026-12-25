@@ -50,6 +50,11 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
     }
 
     @Override
+    public boolean isActing() {
+        return dashing;
+    }
+
+    @Override
     protected boolean onPrecast() {
         CutthroatBasicAttack hunter = CutthroatBasicAttack.of(caster);
         free = hunter != null && hunter.isDashFree();

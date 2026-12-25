@@ -44,6 +44,11 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
     }
 
     @Override
+    public boolean isActing() {
+        return leaping;
+    }
+
+    @Override
     protected boolean onPrecast() {
         target = aimed(reach, 14);
         if (target == null) {

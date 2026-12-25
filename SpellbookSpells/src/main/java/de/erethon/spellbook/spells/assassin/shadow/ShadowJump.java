@@ -37,6 +37,11 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
     }
 
     @Override
+    public boolean isActing() {
+        return currentTicks <= DASH_TICKS;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         way = direction();

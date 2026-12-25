@@ -19,7 +19,7 @@ public class Outlast extends SpellTrait implements Listener {
         super(data, caster);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         if (event.getEntity().getKiller() == null || event.getEntity().getKiller() != caster) return;
         caster.setHealth(Math.min(caster.getHealth() + healthOnKill + Spellbook.getScaledValue(data, caster, Attribute.STAT_HEALINGPOWER), caster.getMaxHealth()));

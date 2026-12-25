@@ -121,7 +121,7 @@ public class EntityListener implements Listener {
         event.getPlayer().displayName(Component.empty());
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         if (displayManager.hasStatusDisplay(event.getEntity())) {
             displayManager.removeStatusDisplay(event.getEntity());

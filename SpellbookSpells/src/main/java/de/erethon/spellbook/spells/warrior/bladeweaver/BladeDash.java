@@ -47,6 +47,11 @@ public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
     }
 
     @Override
+    public boolean isActing() {
+        return dashing;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         start = caster.getLocation();

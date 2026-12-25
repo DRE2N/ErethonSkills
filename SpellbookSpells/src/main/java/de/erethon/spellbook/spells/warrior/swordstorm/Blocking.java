@@ -75,6 +75,11 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
     }
 
     @Override
+    public boolean isActing() {
+        return currentlyBlocking;
+    }
+
+    @Override
     protected boolean onPrecast() {
         // Prevent double casts. A rejected cast stays in the list, so it must not count as a running block.
         for (SpellbookSpell spell : caster.getActiveSpells()) {
@@ -199,7 +204,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     private void onDeath(PlayerDeathEvent event) {
         if (event.getPlayer() == caster) {
             endNow();

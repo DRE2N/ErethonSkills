@@ -544,6 +544,18 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         return !interrupted && !shouldRemove() && (isChanneling || currentTicks < castTicks());
     }
 
+    /** Whether the skill needs its caster to act: a cast, a leap, a spin or a raised guard. A stun ends it. */
+    public boolean isActing() {
+        return isCasting();
+    }
+
+    /** Stops whatever the target is doing itself. Buffs, areas and forms it left behind go on without it. */
+    public static void stopActing(LivingEntity target) {
+        for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) {
+            if (spell instanceof SpellbookBaseSpell skill ? skill.isActing() : spell.isChanneling) spell.interrupt();
+        }
+    }
+
     /**
      * Stops whatever the target is casting. Players are kept from casting for another moment.
      *

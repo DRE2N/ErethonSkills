@@ -21,7 +21,7 @@ public class Atonement extends SpellTrait implements Listener {
         super(data, caster);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         if (event.getEntity().getLocation().distanceSquared(caster.getLocation()) > range * range) return;
         if (!Spellbook.canAttack(caster, event.getEntity())) return;

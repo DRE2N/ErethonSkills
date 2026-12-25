@@ -123,7 +123,7 @@ public class ChainsOfPain extends InquisitorBaseSpell implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         if (target == null || secondTarget == null) return;
         if (event.getEntity() == target || event.getEntity() == secondTarget) {

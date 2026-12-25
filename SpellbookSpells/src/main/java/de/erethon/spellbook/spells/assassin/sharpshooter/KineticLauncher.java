@@ -51,6 +51,11 @@ public class KineticLauncher extends SharpshooterBaseSpell implements MovementSk
     }
 
     @Override
+    public boolean isActing() {
+        return !released;
+    }
+
+    @Override
     protected boolean onPrecast() {
         if (!super.onPrecast()) return false;
         Location eye = caster.getEyeLocation();

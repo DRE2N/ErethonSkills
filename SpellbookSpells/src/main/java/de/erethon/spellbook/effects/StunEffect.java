@@ -3,7 +3,7 @@ package de.erethon.spellbook.effects;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellEffect;
-import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
@@ -59,9 +59,7 @@ public class StunEffect extends SpellEffect {
 
     @Override
     public void onApply() {
-        for (SpellbookSpell spell : target.getActiveSpells()) {
-            spell.interrupt();
-        }
+        SpellbookBaseSpell.stopActing(target);
         AttributeInstance gravity = target.getAttribute(Attribute.GRAVITY);
         if (gravity != null && gravity.getModifier(key) == null) {
             gravity.addTransientModifier(modifier);

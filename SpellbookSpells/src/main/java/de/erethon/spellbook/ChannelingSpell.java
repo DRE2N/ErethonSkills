@@ -24,6 +24,11 @@ public class ChannelingSpell extends SpellbookBaseSpell implements Listener {
         Bukkit.getServer().getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
     }
 
+    @Override
+    public boolean isCasting() {
+        return !interrupted && currentTicks < channelTime;
+    }
+
     protected void onInterrupt() {}
 
     protected void onChannelFinish() {}

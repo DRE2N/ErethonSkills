@@ -72,6 +72,11 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     }
 
     @Override
+    public boolean isActing() {
+        return currentlyBlocking;
+    }
+
+    @Override
     protected boolean onPrecast() {
         for (SpellbookSpell spell : caster.getActiveSpells()) {
             // A rejected cast stays in the list, so it must not count as a running block.

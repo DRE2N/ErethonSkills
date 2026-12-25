@@ -57,6 +57,11 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     }
 
     @Override
+    public boolean isActing() {
+        return leaping;
+    }
+
+    @Override
     protected boolean onPrecast() {
         return super.onPrecast() && hasEnergy(caster, data);
     }

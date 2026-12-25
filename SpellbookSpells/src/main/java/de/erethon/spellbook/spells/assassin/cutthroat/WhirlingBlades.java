@@ -53,6 +53,11 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     }
 
     @Override
+    public boolean isActing() {
+        return turn < TURNS;
+    }
+
+    @Override
     protected int castTicks() {
         return charge;
     }

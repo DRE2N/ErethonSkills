@@ -21,7 +21,7 @@ public class FeelTheRush extends SpellTrait implements Listener {
         super(data, caster);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         if (event.getEntity().getKiller() == null || event.getEntity().getKiller() != caster) return;
         event.getEntity().getKiller().addEffect(caster, effectData, duration, stacks);

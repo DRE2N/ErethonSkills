@@ -20,7 +20,7 @@ public class BrutalPassion extends SpellTrait implements Listener {
     public BrutalPassion(TraitData data, LivingEntity caster) {
         super(data, caster);
     }
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         if (event.getEntity().getKiller() == null || event.getEntity().getKiller() != caster) return;
         for (Map.Entry<SpellData, Long> entry : caster.getUsedSpells().entrySet()) {

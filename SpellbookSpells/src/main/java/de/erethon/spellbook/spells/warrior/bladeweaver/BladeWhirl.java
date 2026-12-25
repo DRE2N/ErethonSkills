@@ -47,6 +47,11 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     }
 
     @Override
+    public boolean isActing() {
+        return turn < TURNS;
+    }
+
+    @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         radius = whirlRadius * (isInDemonForm() ? demonRadiusMultiplier : 1);
