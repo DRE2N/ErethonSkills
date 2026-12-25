@@ -14,6 +14,7 @@ public final class DodgeState {
     private long lastPress = Long.MIN_VALUE;
     private long lastDodgeTick = Long.MIN_VALUE;
     private long evadeUntilTick = Long.MIN_VALUE;
+    private boolean evaded;
 
     public void reset(@NotNull DodgeConfig config) {
         endurance = config.getMaxEndurance();
@@ -65,6 +66,17 @@ public final class DodgeState {
         endurance = Math.max(0, endurance - config.getCost());
         lastDodgeTick = tick;
         evadeUntilTick = tick + config.getEvadeTicks();
+        evaded = false;
+    }
+
+    /**
+     * Notes that the current dodge avoided something.
+     * @return true for the first thing it avoided
+     */
+    boolean evade() {
+        boolean first = !evaded;
+        evaded = true;
+        return first;
     }
 
     public boolean isEvading(long tick) {

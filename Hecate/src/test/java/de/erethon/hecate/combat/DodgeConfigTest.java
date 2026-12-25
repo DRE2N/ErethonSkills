@@ -60,9 +60,12 @@ class DodgeConfigTest {
         state.dodge(100, config);
         assertTrue(state.isEvading(111));
         assertFalse(state.isEvading(112));
+        assertTrue(state.evade());
+        assertFalse(state.evade(), "one cue per dodge");
         assertFalse(state.canDodge(104, config), "cooldown");
         assertTrue(state.canDodge(108, config));
         state.dodge(108, config);
+        assertTrue(state.evade(), "a new dodge has its own cue");
         assertFalse(state.canDodge(200, config), "out of endurance");
         for (int i = 0; i < 167; i++) state.tick(config);
         assertTrue(state.canDodge(300, config));

@@ -12,6 +12,7 @@ import de.erethon.hecate.combat.DodgeState.Tap;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Dodge in combat mode: double-tap left or right to roll sideways. Sprint and sneak bindings
@@ -147,8 +149,7 @@ public final class DodgeListener implements Listener {
         }
         event.setCancelled(true);
         Player player = (Player) event.getEntity();
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_NODAMAGE, 0.8f, 1.4f);
-        player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, player.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
+        showEvade(player);
         for (DisciplineTrait trait : traits(player)) {
             trait.onEvade(event.getDamager());
         }
@@ -158,6 +159,30 @@ public final class DodgeListener implements Listener {
     public void onEffect(SpellEffectAddEvent event) {
         if (event.getData() != null && !event.getData().isPositive() && isEvading(event.getTarget())) {
             event.setCancelled(true);
+            // Drawbacks of the player's own skills are not something they dodged.
+            if (event.getEffect().getCaster() != event.getTarget()) {
+                showEvade((Player) event.getTarget());
+            }
         }
+    }
+
+    /** Once per dodge, as many skills hit several times or add an effect to their damage. */
+    private void showEvade(Player player) {
+        HCharacter character = combatCharacter(player);
+        if (character == null || !character.getCastingManager().getDodgeState().evade()) {
+            return;
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Location location = player.getLocation();
+        Sound whoosh = switch (random.nextInt(3)) {
+            case 0 -> Sound.ENTITY_BREEZE_DEFLECT;
+            case 1 -> Sound.ENTITY_BREEZE_SLIDE;
+            default -> Sound.ENTITY_PLAYER_ATTACK_SWEEP;
+        };
+        player.getWorld().playSound(location, whoosh, SoundCategory.PLAYERS,
+                0.5f, random.nextFloat(1.3f, 1.6f));
+        // Only the dodging player hears that it worked.
+        player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, random.nextFloat(1.4f, 1.8f));
+        player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, location.add(0, 1, 0), 1, 0, 0, 0, 0);
     }
 }
