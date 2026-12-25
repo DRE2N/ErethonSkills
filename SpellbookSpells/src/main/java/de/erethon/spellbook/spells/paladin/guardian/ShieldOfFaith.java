@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -36,6 +38,7 @@ import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
 /** Raises the shield against everything from the front. Letting go strikes back, much harder right after a blocked hit. */
+@Controls(Control.KNOCKBACK)
 public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
 
     private static final int PERFECT_TICKS = 12;

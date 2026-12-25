@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -31,6 +33,7 @@ import org.joml.Vector3f;
  * For a while afterwards an attack becomes Blade Whirl and Blade Chains call the demon's blade.
  * In demon form the portal left behind bursts.
  */
+@Controls(Control.LAUNCH)
 public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
     private static final NamespacedKey FULL_AT_KEY = new NamespacedKey("spellbook", "bladeweaver_step_full_at");

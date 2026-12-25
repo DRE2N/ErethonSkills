@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -31,6 +33,7 @@ import java.util.UUID;
  * An orb that opens a gravity field where it hits, or in the middle of its way if the key is pressed again.
  * A shot into the field bursts it: everyone inside is hurt and thrown together. A full shot hurts twice as much.
  */
+@Controls({Control.PULL, Control.SLOW, Control.LAUNCH})
 public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
 
     private static final int OPENING_TICKS = 6;

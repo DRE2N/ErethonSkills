@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 /** Fire breaks out around the caster and throws enemies back. Kindled it hits harder and leaves a burning ring. */
+@Controls(Control.KNOCKBACK)
 public class WrathfulBurst extends HierophantBaseSpell {
 
     private static final int FLAMES = 14;

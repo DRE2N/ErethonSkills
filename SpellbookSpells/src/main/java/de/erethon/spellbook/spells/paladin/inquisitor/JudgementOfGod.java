@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
@@ -29,6 +31,7 @@ import java.util.Set;
  * A trial: spears close a circle and chain everyone inside. Judgement they gather until the great spear falls makes the
  * verdict heavier. A dash that gets far enough tears the chain.
  */
+@Controls({Control.PULL, Control.LAUNCH})
 public class JudgementOfGod extends InquisitorBaseSpell {
 
     private static final int SPEARS = 8;

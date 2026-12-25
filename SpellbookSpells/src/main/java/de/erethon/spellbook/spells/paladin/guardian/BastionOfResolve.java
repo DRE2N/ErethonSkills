@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -36,6 +38,7 @@ import java.util.List;
  * A dome that takes the hits of everyone inside and stops enemy projectiles. Pressing the key again or sneaking bursts
  * it: the more it took, the harder.
  */
+@Controls(Control.KNOCKBACK)
 public class BastionOfResolve extends GuardianBaseSpell implements Listener, Recastable {
 
     private final WanderingBastion wandering = DisciplineTrait.find(caster, WanderingBastion.class);

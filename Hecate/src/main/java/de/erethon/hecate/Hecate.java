@@ -1,5 +1,6 @@
 package de.erethon.hecate;
 
+import de.erethon.hecate.ui.ControlLine;
 import de.erethon.hecate.combat.CombatConfig;
 import de.erethon.hecate.combat.DodgeConfig;
 import de.erethon.hecate.combat.UltimateConfig;
@@ -229,7 +230,7 @@ public final class Hecate extends EPlugin {
                         locale = Locale.US;
                     }
                     int i = 0;
-                    for (String line : value) {
+                    for (String line : ControlLine.add(value, ControlLine.of("spells", data.getString("class")), locale == Locale.GERMANY)) {
                         reg.registerTranslation("hecate.spellbook.spell.description." + data.getId() + "." + i, line, locale);
                         i++;
                     }
@@ -272,7 +273,7 @@ public final class Hecate extends EPlugin {
                         locale = Locale.US;
                     }
                     int i = 0;
-                    for (String line : value) {
+                    for (String line : ControlLine.add(value, ControlLine.of("traits", data.getString("class")), locale == Locale.GERMANY)) {
                         reg.registerTranslation("hecate.spellbook.trait.description." + data.getId() + "." + i, line, locale);
                         i++;
                     }

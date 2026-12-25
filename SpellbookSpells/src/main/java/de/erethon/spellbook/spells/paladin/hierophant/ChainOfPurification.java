@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import org.bukkit.FluidCollisionMode;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.spellbook.api.SpellData;
@@ -25,6 +27,7 @@ import java.util.Map;
  * pulls an aimed ally out of danger and heals them. An ally who sneaks stays where they are. A chain that meets the planted
  * spear of an ally takes hold there, flies on at the closest enemy and pulls to the spear.
  */
+@Controls(Control.PULL)
 public class ChainOfPurification extends HierophantBaseSpell {
 
     private static final int PULL_TICKS = 11;

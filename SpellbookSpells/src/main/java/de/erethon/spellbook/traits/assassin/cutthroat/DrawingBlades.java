@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.api.TraitData;
@@ -10,6 +12,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
 /** Whirling Blades reaches further and draws enemies in. It needs longer to start and no longer spreads wounds. */
+@Controls(Control.PULL)
 public class DrawingBlades extends DisciplineTrait {
 
     public DrawingBlades(TraitData data, LivingEntity caster) {

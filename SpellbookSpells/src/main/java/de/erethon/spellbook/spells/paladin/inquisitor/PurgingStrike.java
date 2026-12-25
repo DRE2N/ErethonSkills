@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
@@ -12,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /** A hooked sweep that takes one good effect and stops a cast. Stopping one at the right moment gives full Judgement. */
+@Controls({Control.STUN, Control.INTERRUPT})
 public class PurgingStrike extends InquisitorBaseSpell {
 
     private final double range = data.getDouble("range", 4.5);

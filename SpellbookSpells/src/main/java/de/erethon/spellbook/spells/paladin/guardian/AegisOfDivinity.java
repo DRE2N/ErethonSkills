@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -39,6 +41,7 @@ import java.util.Set;
  * A sanctuary under a dome. It heals allies, throws out whoever enters, stops projectiles and saves one ally from death.
  * Everything it stops charges the blast it ends with. Pressing the key again ends it early.
  */
+@Controls(Control.KNOCKBACK)
 public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Recastable {
 
     private static final int SWORDS = 6;

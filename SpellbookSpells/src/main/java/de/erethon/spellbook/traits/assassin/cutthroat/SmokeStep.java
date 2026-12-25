@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.Spellbook;
@@ -15,6 +17,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 /** A dodge leaves smoke behind. Enemies in it are slow and lose sight of you. Dodges are shorter. */
+@Controls(Control.SLOW)
 public class SmokeStep extends DisciplineTrait {
 
     public SmokeStep(TraitData data, LivingEntity caster) {

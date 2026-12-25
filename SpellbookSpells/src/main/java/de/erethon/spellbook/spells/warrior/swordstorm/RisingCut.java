@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.swordstorm;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -18,6 +20,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** An upward cut that stops a cast and throws the target up. Sword hits before it lands are much stronger. */
+@Controls({Control.LAUNCH, Control.INTERRUPT})
 public class RisingCut extends SwordstormBaseSpell {
 
     private final double range = data.getDouble("range", 4.5);

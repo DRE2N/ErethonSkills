@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillModel;
@@ -18,6 +20,7 @@ import org.bukkit.util.Vector;
 import java.util.Comparator;
 
 /** Dodging forward rams the first enemy in the way. It costs devotion and the dodge ends there. */
+@Controls({Control.KNOCKBACK, Control.SLOW})
 public class RammingStep extends DisciplineTrait {
 
     public RammingStep(TraitData data, LivingEntity caster) {

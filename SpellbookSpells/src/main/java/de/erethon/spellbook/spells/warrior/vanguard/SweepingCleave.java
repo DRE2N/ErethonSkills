@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.vanguard;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
@@ -17,6 +19,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** A wide swing that throws everyone in front aside. It hits shaken enemies harder and launches slabs of Groundbreaker. */
+@Controls(Control.KNOCKBACK)
 public class SweepingCleave extends VanguardBaseSpell {
 
     private static final int DELAY = 4;

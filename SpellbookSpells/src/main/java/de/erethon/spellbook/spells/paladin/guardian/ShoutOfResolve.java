@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
@@ -31,6 +33,7 @@ import java.util.Map;
  * Leaps to the aimed ally and shouts there. Everyone around takes much less from the next hit, and monsters turn to
  * the caster. Without an ally in view the caster shouts where they stand.
  */
+@Controls(Control.TAUNT)
 public class ShoutOfResolve extends GuardianBaseSpell implements Listener, MovementSkill {
 
     private static final int LONGEST_LEAP = 16;

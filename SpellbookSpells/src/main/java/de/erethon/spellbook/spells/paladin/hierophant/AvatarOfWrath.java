@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -35,6 +37,7 @@ import java.util.Set;
  * Burning wings lift the caster up. They glide where they look, and pressing the key again dives at the aimed place.
  * After the impact the wings stay for a while: every skill is kindled for free and weapon hits cut through a group.
  */
+@Controls(Control.LAUNCH)
 public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, MovementSkill {
 
     private enum State {FLIGHT, DIVE, FORM, DONE}

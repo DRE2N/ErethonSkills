@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillModel;
@@ -14,6 +16,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
 /** A block at the last moment stops a hit almost entirely and throws the attacker back. A late one stops less. */
+@Controls(Control.KNOCKBACK)
 public class PlantedBlade extends DisciplineTrait {
 
     public PlantedBlade(TraitData data, LivingEntity caster) {

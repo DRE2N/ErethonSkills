@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.vanguard;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.EffectData;
@@ -16,6 +18,7 @@ import org.bukkit.util.Vector;
  * An overhead blow on the ground ahead. Whoever hides behind a block, Stability or Resistance loses it and is stunned,
  * everyone else is slowed.
  */
+@Controls({Control.SLOW, Control.STUN})
 public class ShieldBreaker extends VanguardBaseSpell {
 
     private final double range = data.getDouble("range", 4.5);

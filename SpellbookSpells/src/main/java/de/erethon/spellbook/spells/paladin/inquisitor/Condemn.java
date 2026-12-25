@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import java.util.List;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.spellbook.api.SpellData;
@@ -25,6 +27,7 @@ import java.util.Set;
  * Throws a spear of light through everyone on its way. It sticks where it lands until the key is pressed again, then it
  * flies back, hits everyone on that way too and drags them along. Smite and Holy Fire can use it while it is out.
  */
+@Controls(Control.PULL)
 public class Condemn extends InquisitorBaseSpell implements Recastable {
 
     private enum State {FLYING, STUCK, RETURNING, DONE}

@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -36,6 +38,7 @@ import java.util.UUID;
  * A beam the caster steers slowly. Where it ends it leaves a black hole that draws enemies in. Every shot of the caster
  * or an ally into the hole hits everyone it holds. In the end it collapses.
  */
+@Controls({Control.PULL, Control.LAUNCH})
 public class SingularityCannon extends SharpshooterBaseSpell {
 
     private static final NamespacedKey SLOW_KEY = new NamespacedKey("spellbook", "singularity_cannon");

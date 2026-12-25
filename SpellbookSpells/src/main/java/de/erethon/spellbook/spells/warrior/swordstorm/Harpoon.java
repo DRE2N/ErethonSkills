@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.swordstorm;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -26,6 +28,7 @@ import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
 /** Short fishing-rod tap that wins spacing without a long forced pull. */
+@Controls(Control.STUN)
 public class Harpoon extends SwordstormBaseSpell implements Listener {
 
     private static final int MOB_HALT_TICKS = 20;

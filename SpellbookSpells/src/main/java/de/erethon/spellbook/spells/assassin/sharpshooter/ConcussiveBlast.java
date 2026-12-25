@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
@@ -25,6 +27,7 @@ import org.joml.Vector3f;
  * A blast that goes off at once where the caster looks. It throws enemies away, and the caster as well if they fire it
  * at the ground or in the air. Enemies thrown against a wall are hurt again and slowed.
  */
+@Controls({Control.KNOCKBACK, Control.SLOW})
 public class ConcussiveBlast extends SharpshooterBaseSpell {
 
     private static final int SLAM_DELAY = 4;

@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.Set;
 
 /** A heavy blow that splits the ground ahead. Kindled a wall of fire runs on from it and takes enemies along. */
+@Controls(Control.KNOCKBACK)
 public class HierophantsVerdict extends HierophantBaseSpell {
 
     private static final int FLAMES = 7;

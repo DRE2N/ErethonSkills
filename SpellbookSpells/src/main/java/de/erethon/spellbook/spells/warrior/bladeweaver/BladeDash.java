@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.MovementSkill;
@@ -22,6 +24,7 @@ import java.util.UUID;
  * Charges blade first. The first enemy in the way is cut up into the air and the caster follows.
  * In demon form the charge goes through everyone.
  */
+@Controls(Control.LAUNCH)
 public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
 
     private final double dashDistance = data.getDouble("dashDistance", 8.0);

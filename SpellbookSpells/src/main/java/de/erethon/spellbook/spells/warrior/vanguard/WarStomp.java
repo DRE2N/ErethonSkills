@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.vanguard;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -27,6 +29,7 @@ import java.util.Set;
  * Jumps and breaks the ground. Slabs of rock stay standing around the crater, and Sweeping Cleave sends those in front
  * of it flying.
  */
+@Controls({Control.LAUNCH, Control.STUN})
 public class WarStomp extends VanguardBaseSpell {
 
     static final String SEISMIC_TAG = "vanguard.seismic";

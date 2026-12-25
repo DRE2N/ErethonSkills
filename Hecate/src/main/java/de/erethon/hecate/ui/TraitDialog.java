@@ -1,5 +1,6 @@
 package de.erethon.hecate.ui;
 
+import de.erethon.spellbook.combat.Control;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.classes.Traitline;
 import de.erethon.hecate.data.HCharacter;
@@ -223,11 +224,15 @@ public final class TraitDialog {
         };
     }
 
-    /** First line is what the trait does, the rest what it costs. */
+    /** First line is what the trait does, the rest what it costs. How it controls enemies stands above. */
     private static Component description(TraitData trait, boolean german) {
         List<String> lines = trait.getStringList("description." + (german ? "de" : "en"));
         if (lines.isEmpty()) lines = trait.getStringList("description.en");
         Component result = Component.empty();
+        List<Control> controls = ControlLine.of("traits", trait.getString("class"));
+        if (!controls.isEmpty()) {
+            result = result.append(Component.text(ControlLine.text(controls, german), TextColor.color(0x6EC8FF))).append(Component.newline());
+        }
         for (int i = 0; i < lines.size(); i++) {
             if (i > 0) result = result.append(Component.newline());
             result = result.append(Component.text(DisciplineText.plain(lines.get(i)), i == 0 ? DisciplineText.LIGHT : COST));

@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -33,6 +35,7 @@ import java.util.List;
  * skill at its strongest. Pressing the key again ends it at once with a leap to the aimed place and a slam.
  * If the time runs out, the slam comes down where the caster stands.
  */
+@Controls(Control.LAUNCH)
 public class Weave extends BladeweaverBaseSpell implements Recastable {
 
     private static final NamespacedKey KEY = new NamespacedKey("spellbook", "bladeweaver_weave");

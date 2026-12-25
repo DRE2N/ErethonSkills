@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
@@ -15,6 +17,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
 /** Tears all Wounds of an enemy open. Each makes the blow stronger, and any of them interrupts what the enemy casts. */
+@Controls(Control.INTERRUPT)
 public class Mangle extends CutthroatBaseSpell {
 
     private final int reach = data.getInt("range", 4);

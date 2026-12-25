@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import org.bukkit.util.Vector;
 import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -18,6 +20,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 /** A dodged hit opens a counter with the sword. Dodges are shorter. */
+@Controls(Control.SLOW)
 public class BladeCounter extends DisciplineTrait implements Listener {
 
     private int readyUntil;

@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -24,6 +26,7 @@ import java.util.List;
  * Chains shoot out in a cone, hold for a moment and drag everyone they caught in front of the caster.
  * Cast after Blade Step, or in demon form, the demon's blade falls on the place they are dragged to.
  */
+@Controls({Control.PULL, Control.SLOW})
 public class BladeChains extends BladeweaverBaseSpell {
 
     private static final int FLIGHT_TICKS = 4;
