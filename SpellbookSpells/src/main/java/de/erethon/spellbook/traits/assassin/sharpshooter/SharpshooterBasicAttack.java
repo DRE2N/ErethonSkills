@@ -8,6 +8,7 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.slikey.effectlib.effect.LineEffect;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -33,7 +34,7 @@ import org.bukkit.util.Vector;
 public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     // The Sharpshooter's basic attack is a charged shot that deals bonus damage based on the charge time.
-    // Charging starts with left click, and is released with left click again or after a certain time.
+    // Charging starts with left click, and is released with left click again or after a certain time. An early click waits for the shot.
     // The shot can hit a target up to 64 blocks away, and deals bonus damage based on the distance to the target.
     // Additionally, hitting the head of the target deals 50% more damage.
 
@@ -53,6 +54,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     private int currentChargeTicks = -1;
     private int focusTicks = 0;
+    private int lastClickTick = -1;
+    private boolean fireWhenReady;
 
     private net.minecraft.world.entity.player.Player nmsPlayer;
     private float oldFov;
@@ -75,8 +78,13 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
             return;
         }
 
+        if (lastClickTick == Bukkit.getCurrentTick()) {
+            return;
+        }
+        lastClickTick = Bukkit.getCurrentTick();
         if (currentChargeTicks == -1) {
             currentChargeTicks = 0;
+            fireWhenReady = false;
             caster.getWorld().playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 1f, 1.3f);
             if (caster.getAttribute(Attribute.MOVEMENT_SPEED).getModifier(movementSpeedModifier.getKey()) != null) {
                 caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
@@ -86,11 +94,27 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
             nmsPlayer.getAbilities().setWalkingSpeed(0.1f); // This is badly named and only affects the FOV, not the actual walking speed.
             return;
         }
+        requestShot();
+    }
+
+    /** Clicking a creature within reach is an attack instead of a click into the air. While aiming it fires as well. */
+    @EventHandler(ignoreCancelled = true)
+    private void onMeleeWhileAiming(PrePlayerAttackEntityEvent event) {
+        if (event.getPlayer() != caster || currentChargeTicks < 0) {
+            return;
+        }
+        event.setCancelled(true);
+        if (lastClickTick == Bukkit.getCurrentTick()) {
+            return;
+        }
+        lastClickTick = Bukkit.getCurrentTick();
+        requestShot();
+    }
+
+    /** A click that comes too early is remembered and fires as soon as the shot is ready. */
+    private void requestShot() {
         if (currentChargeTicks < attackMinChargeTicks) {
-            currentChargeTicks = -1;
-            caster.getWorld().playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 1f, 0.5f);
-            caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
-            nmsPlayer.getAbilities().setWalkingSpeed(oldFov);
+            fireWhenReady = true;
             return;
         }
         releaseShot();
@@ -112,7 +136,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         if (currentChargeTicks >= 0) {
             currentChargeTicks++;
 
-            if (currentChargeTicks >= attackMaxChargeTicks) {
+            if (currentChargeTicks >= attackMaxChargeTicks
+                    || fireWhenReady && currentChargeTicks >= attackMinChargeTicks) {
                 releaseShot();
                 return;
             }
@@ -155,6 +180,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
                 < ray.getHitPosition().distanceSquared(shotOrigin.toVector())) {
             ray = null;
         }
+        RayTraceResult end = ray != null ? ray : blockRay;
+        showShot(shotOrigin, shotDirection, end == null ? attackRange : end.getHitPosition().distance(shotOrigin.toVector()));
         if (ray == null || ray.getHitEntity() == null || !(ray.getHitEntity() instanceof LivingEntity target) || target == caster || !Spellbook.canAttack(caster, target)) {
             currentChargeTicks = -1;
             caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_RESIN_BREAK, SoundCategory.RECORDS, 1f, 1.0f);
@@ -190,12 +217,21 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
 }
 
+    private void showShot(Location origin, Vector direction, double length) {
+        for (double distance = 1; distance < length; distance += 0.5) {
+            origin.getWorld().spawnParticle(Particle.ELECTRIC_SPARK,
+                    origin.clone().add(direction.clone().multiply(distance)), 1, 0, 0, 0, 0);
+        }
+        origin.getWorld().playSound(origin, Sound.ENTITY_FIREWORK_ROCKET_BLAST, SoundCategory.PLAYERS, 0.8f, 1.5f);
+    }
+
     @Override
     protected void onAdd() {
         super.onAdd();
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         CraftPlayer craftPlayer = (CraftPlayer) caster;
         nmsPlayer = craftPlayer.getHandle();
+        oldFov = nmsPlayer.getAbilities().getWalkingSpeed();
         craftPlayer.setMaxEnergy(100);
     }
 

@@ -26,6 +26,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -82,6 +83,7 @@ public class HPlayerListener implements Listener {
     private static final double DEFAULT_BASIC_ATTACK_RANGE = 3.0;
     private static final int RESISTED_HIT_SOUND_COOLDOWN_TICKS = 4;
     private static final Key DAMAGE_FONT = Key.key("hecate:combat_damage");
+    private static final TextColor CRITICAL_COLOR = TextColor.color(0xFFC83D);
     private static final Color DAMAGE_BACKGROUND = Color.fromARGB(130, 18, 17, 23);
 
     private final Hecate plugin = Hecate.getInstance();
@@ -135,7 +137,7 @@ public class HPlayerListener implements Listener {
             return;
         }
         if (event.getDamager() instanceof Player player) {
-            addDisplayDamage(player, target, damage, event.getDamageType());
+            addDisplayDamage(player, target, damage, event.getDamageType(), breakdown != null && breakdown.critical());
         }
     }
 
@@ -150,12 +152,16 @@ public class HPlayerListener implements Listener {
         viewer.playSound(impact, Sound.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 0.2f, 1.6f);
     }
 
-    private void addDisplayDamage(Player player, LivingEntity entity, double damage, PDamageType type) {
+    private void addDisplayDamage(Player player, LivingEntity entity, double damage, PDamageType type, boolean critical) {
         String rounded = BigDecimal.valueOf(Math.round(damage * 100.0), 2).stripTrailingZeros().toPlainString();
         TextColor color = TextColor.lerp(0.35f, DamageColor.getColorForDamageType(type), NamedTextColor.WHITE);
-        Component number = Component.text(rounded, color);
+        // Without a mark a critical hit looks like unexplained double damage
+        Component number = critical ? Component.text(rounded, CRITICAL_COLOR) : Component.text(rounded, color);
         if (player.hasMetadata(SkillVfx.LOADED_METADATA)) {
             number = number.font(DAMAGE_FONT);
+        }
+        if (critical) { // The damage font only has digits
+            number = number.append(Component.text("!").font(Style.DEFAULT_FONT));
         }
         Component text = number;
         TextDisplay display = entity.getWorld().spawn(entity.getLocation().add(0, 0,0), TextDisplay.class, textDisplay -> {

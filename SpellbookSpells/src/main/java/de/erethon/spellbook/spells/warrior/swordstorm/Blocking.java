@@ -40,6 +40,8 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
 
     // RMB: Block with your sword, reducing incoming damage but also reducing your movement speed.
 
+    private static final int RAISE_GRACE_TICKS = 5;
+
     private final double blockDamageMultiplier = data.getDouble("blockDamageMultiplier", 0.5);
     private final double movementSpeedReduction = data.getDouble("movementSpeedReduction", -0.05);
 
@@ -70,8 +72,9 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
 
     @Override
     protected boolean onPrecast() {
-        for (SpellbookSpell spell : caster.getActiveSpells()) { // Prevent double casts
-            if (spell instanceof Blocking blocking && !blocking.ended) {
+        // Prevent double casts. A rejected cast stays in the list, so it must not count as a running block.
+        for (SpellbookSpell spell : caster.getActiveSpells()) {
+            if (spell instanceof Blocking blocking && !blocking.ended && !blocking.shouldRemove()) {
                 return false;
             }
         }
@@ -128,7 +131,9 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
         super.onTick();
         if (!(caster instanceof Player player) || !player.isOnline() || player.isDead()
                 || player.getInventory().getHeldItemSlot() != blockingSlot
-                || !player.getInventory().getItemInMainHand().hasData(DataComponentTypes.BLOCKS_ATTACKS)) {
+                || !player.getInventory().getItemInMainHand().hasData(DataComponentTypes.BLOCKS_ATTACKS)
+                // A short tap can be released before the queued cast starts, then no release event follows.
+                || currentlyBlocking && Bukkit.getCurrentTick() - blockingSince > RAISE_GRACE_TICKS && !player.isHandRaised()) {
             keepAliveTicks = currentTicks;
             return;
         }
