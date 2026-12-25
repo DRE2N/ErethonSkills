@@ -43,7 +43,7 @@ dependencies {
     implementation(project(":SpellbookSpells"))
     implementation("de.erethon.rhea:Rhea:0.1.0-SNAPSHOT")
     compileOnly("de.erethon.tyche:Tyche:1.0-SNAPSHOT")
-    compileOnly("de.erethon.aergia:Aergia:1.0.1")
+    compileOnly("de.erethon.aergia:Aergia:1.0.2-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter-engine:5.11.0-M2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
