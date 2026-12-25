@@ -45,11 +45,13 @@ public final class DodgeConfig {
 
     private final boolean enabled;
     private final Key key;
+    private final boolean back;
     private final Map<Value, Double> values;
 
-    private DodgeConfig(boolean enabled, Key key, Map<Value, Double> values) {
+    private DodgeConfig(boolean enabled, Key key, boolean back, Map<Value, Double> values) {
         this.enabled = enabled;
         this.key = key;
+        this.back = back;
         this.values = values;
     }
 
@@ -58,7 +60,7 @@ public final class DodgeConfig {
         for (Value value : Value.values()) {
             values.put(value, value.fallback);
         }
-        return new DodgeConfig(true, Key.STRAFE, values);
+        return new DodgeConfig(true, Key.STRAFE, true, values);
     }
 
     /** Lenient: missing or broken values fall back to defaults, out-of-range ones are clamped. */
@@ -72,7 +74,7 @@ public final class DodgeConfig {
             values.put(value, Math.clamp(raw, value.min, value.max));
         }
         values.put(Value.COST, Math.min(values.get(Value.COST), values.get(Value.MAX)));
-        return new DodgeConfig(config.getBoolean("enabled", true), parseKey(config.getString("key")), values);
+        return new DodgeConfig(config.getBoolean("enabled", true), parseKey(config.getString("key")), config.getBoolean("back", true), values);
     }
 
     private static Key parseKey(String raw) {
@@ -89,6 +91,9 @@ public final class DodgeConfig {
         List<String> errors = new ArrayList<>();
         if (config.contains("enabled") && !config.isBoolean("enabled")) {
             errors.add("enabled must be true or false.");
+        }
+        if (config.contains("back") && !config.isBoolean("back")) {
+            errors.add("back must be true or false.");
         }
         String key = config.getString("key");
         if (key == null) {
@@ -127,6 +132,11 @@ public final class DodgeConfig {
 
     public @NotNull Key getKey() {
         return key;
+    }
+
+    /** Whether double-tapping backwards dodges too. Only used with {@link Key#STRAFE}. */
+    public boolean isBack() {
+        return back;
     }
 
     public long getDoubleTapMillis() {

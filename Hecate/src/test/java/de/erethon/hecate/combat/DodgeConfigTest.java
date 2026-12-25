@@ -27,6 +27,18 @@ class DodgeConfigTest {
     }
 
     @Test
+    void dodgingBackIsOnUnlessTurnedOff() {
+        ConfigurationSection yaml = bundled();
+        yaml.set("back", null);
+        assertEquals(List.of(), DodgeConfig.validate(yaml));
+        assertTrue(DodgeConfig.load(yaml).isBack());
+        yaml.set("back", false);
+        assertFalse(DodgeConfig.load(yaml).isBack());
+        yaml.set("back", "maybe");
+        assertEquals(1, DodgeConfig.validate(yaml).size());
+    }
+
+    @Test
     void explicitSneakStillWorks() {
         ConfigurationSection yaml = bundled();
         yaml.set("key", "SNEAK");

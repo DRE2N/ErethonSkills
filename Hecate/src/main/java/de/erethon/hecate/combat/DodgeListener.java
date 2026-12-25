@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Dodge in combat mode: double-tap left or right to roll sideways. Sprint and sneak bindings
+ * Dodge in combat mode: double-tap left, right or backwards to roll that way. Sprint and sneak bindings
  * use the held direction, or backwards if none is held. The evade window cancels incoming entity
  * damage and negative effects, so it works against every skill without the skill knowing about it.
  */
@@ -51,7 +51,7 @@ public final class DodgeListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        Tap tap = pressed(config.getKey(), player.getCurrentInput(), event.getInput());
+        Tap tap = pressed(config.getKey(), config.isBack(), player.getCurrentInput(), event.getInput());
         if (tap == null) {
             return;
         }
@@ -97,13 +97,14 @@ public final class DodgeListener implements Listener {
         return result;
     }
 
-    static @Nullable Tap pressed(DodgeConfig.Key key, Input previous, Input current) {
+    static @Nullable Tap pressed(DodgeConfig.Key key, boolean back, Input previous, Input current) {
         return switch (key) {
             case STRAFE -> {
-                if (current.isLeft() == current.isRight()) yield null;
-                if (current.isLeft() && !previous.isLeft()) yield Tap.LEFT;
-                if (current.isRight() && !previous.isRight()) yield Tap.RIGHT;
-                yield null;
+                if (current.isLeft() != current.isRight()) {
+                    if (current.isLeft() && !previous.isLeft()) yield Tap.LEFT;
+                    if (current.isRight() && !previous.isRight()) yield Tap.RIGHT;
+                }
+                yield back && current.isBackward() && !previous.isBackward() && !current.isForward() ? Tap.BACK : null;
             }
             case SPRINT -> current.isSprint() && !previous.isSprint() ? Tap.SPRINT : null;
             case SNEAK -> current.isSneak() && !previous.isSneak() ? Tap.SNEAK : null;
@@ -111,8 +112,9 @@ public final class DodgeListener implements Listener {
     }
 
     static Vector direction(float yaw, Input input, Tap tap) {
-        if (tap != Tap.LEFT && tap != Tap.RIGHT) return direction(yaw, input);
+        if (tap != Tap.LEFT && tap != Tap.RIGHT && tap != Tap.BACK) return direction(yaw, input);
         double angle = Math.toRadians(yaw);
+        if (tap == Tap.BACK) return new Vector(Math.sin(angle), 0, -Math.cos(angle));
         return new Vector(Math.cos(angle), 0, Math.sin(angle)).multiply(tap == Tap.LEFT ? 1 : -1);
     }
 

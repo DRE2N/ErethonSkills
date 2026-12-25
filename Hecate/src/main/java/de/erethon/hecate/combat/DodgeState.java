@@ -9,7 +9,7 @@ public final class DodgeState {
 
     private double endurance;
     private double recovery = 1;
-    enum Tap { LEFT, RIGHT, SPRINT, SNEAK }
+    enum Tap { LEFT, RIGHT, BACK, SPRINT, SNEAK }
     private Tap lastTap;
     private long lastPress = Long.MIN_VALUE;
     private long lastDodgeTick = Long.MIN_VALUE;

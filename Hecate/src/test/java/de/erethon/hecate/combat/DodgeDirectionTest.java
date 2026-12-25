@@ -37,14 +37,33 @@ class DodgeDirectionTest {
         var back = new Keys(false, true, false, false);
         var left = new Keys(true, false, true, false);
         var right = new Keys(false, true, false, true);
-        assertNull(DodgeListener.pressed(key, idle, forward));
-        assertNull(DodgeListener.pressed(key, idle, back));
-        assertNull(DodgeListener.pressed(key, left, forward));
-        assertNull(DodgeListener.pressed(key, left, new Keys(false, false, true, false)));
-        assertEquals(LEFT, DodgeListener.pressed(key, forward, left));
-        assertEquals(RIGHT, DodgeListener.pressed(key, back, right));
+        assertNull(DodgeListener.pressed(key, false, idle, forward));
+        assertNull(DodgeListener.pressed(key, false, idle, back));
+        assertNull(DodgeListener.pressed(key, false, left, forward));
+        assertNull(DodgeListener.pressed(key, false, left, new Keys(false, false, true, false)));
+        assertEquals(LEFT, DodgeListener.pressed(key, false, forward, left));
+        assertEquals(RIGHT, DodgeListener.pressed(key, false, back, right));
         assertEquals(new Vector(1, 0, 0), DodgeListener.direction(0, left, LEFT));
         assertEquals(new Vector(-1, 0, 0), DodgeListener.direction(0, right, RIGHT));
+    }
+
+    @Test
+    void backDodgesStraightBackUnlessTurnedOff() {
+        var key = DodgeConfig.Key.STRAFE;
+        var idle = new Keys(false, false, false, false);
+        var back = new Keys(false, true, false, false);
+        var backLeft = new Keys(false, true, true, false);
+        assertEquals(BACK, DodgeListener.pressed(key, true, idle, back));
+        assertEquals(BACK, DodgeListener.pressed(key, true, new Keys(false, false, true, false), backLeft));
+        assertEquals(LEFT, DodgeListener.pressed(key, true, back, backLeft));
+        assertNull(DodgeListener.pressed(key, true, back, back), "holding it is not another press");
+        assertNull(DodgeListener.pressed(key, true, new Keys(true, false, false, false), new Keys(true, true, false, false)));
+        assertNull(DodgeListener.pressed(key, true, idle, new Keys(true, false, false, false)));
+        assertNull(DodgeListener.pressed(key, false, idle, back));
+        for (float yaw : new float[]{0, 90, -135}) {
+            Vector expected = DodgeListener.direction(yaw, back);
+            assertEquals(0, expected.distance(DodgeListener.direction(yaw, backLeft, BACK)), 1e-8);
+        }
     }
 
     @Test

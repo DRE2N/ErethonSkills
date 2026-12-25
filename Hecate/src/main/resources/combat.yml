@@ -3,6 +3,8 @@ dodge:
   enabled: true
   # Double-tap STRAFE (left or right), SNEAK or SPRINT.
   key: STRAFE
+  # With STRAFE, double-tapping backwards dodges too.
+  back: true
   # Maximum time between the two taps.
   doubleTapMillis: 300
   endurance:
