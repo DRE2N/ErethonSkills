@@ -14,6 +14,8 @@ import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.events.PlayerCastSkillEvent;
 import de.erethon.hecate.ui.CombatHud;
 import de.erethon.hecate.ui.SpellTooltip;
+import de.erethon.papyrus.telemetry.CastOutcome;
+import de.erethon.papyrus.telemetry.Telemetry;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -172,6 +174,8 @@ public class CharacterCastingManager implements Listener {
             spell.queue(player);
             updateCastingItemName(spell);
             Bukkit.getPluginManager().callEvent(new PlayerCastSkillEvent(player, spell, slot, false));
+        } else {
+            Telemetry.cast(player, spell, null, CastOutcome.COOLDOWN);
         }
     }
 
@@ -189,6 +193,7 @@ public class CharacterCastingManager implements Listener {
     private boolean recast(SpellData spell) {
         for (SpellbookSpell active : new ArrayList<>(player.getActiveSpells())) {
             if (active.getData() == spell && active instanceof Recastable recastable && recastable.recast()) {
+                Telemetry.cast(player, spell, active.getUuid(), CastOutcome.RECAST);
                 inputBuffer.clear();
                 return true;
             }
@@ -212,18 +217,22 @@ public class CharacterCastingManager implements Listener {
             return;
         }
         if (getUltimateCooldownMillis() > 0 || !player.canCast(spell)) {
+            Telemetry.cast(player, spell, null, CastOutcome.COOLDOWN);
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.6f);
             return;
         }
         if (!hasEnergyFor(spell)) {
+            Telemetry.cast(player, spell, null, CastOutcome.NO_ENERGY);
             return;
         }
         UltimateConfig config = plugin.getUltimateConfig();
+        boolean[] fired = new boolean[1];
         Runnable fire = () -> {
             // The energy can be spent or drained during the windup
             if (ultimateLocked || !player.canCast(spell) || !hasEnergyFor(spell)) {
                 return;
             }
+            fired[0] = true;
             spell.queue(player);
             updateCastingItemName(spell);
             ultimateReadyAtMillis = System.currentTimeMillis() + config.getCooldownSeconds() * 1000L;
@@ -233,7 +242,12 @@ public class CharacterCastingManager implements Listener {
             fire.run();
             return;
         }
-        ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode && !ultimateLocked, fire, () -> ultimateWindup = null);
+        ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode && !ultimateLocked, fire, () -> {
+            ultimateWindup = null;
+            if (!fired[0]) {
+                Telemetry.cast(player, spell, null, CastOutcome.CANCELLED);
+            }
+        });
     }
 
     private boolean hasEnergyFor(SpellData spell) {

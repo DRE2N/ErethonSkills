@@ -1,6 +1,7 @@
 package de.erethon.spellbook.combat;
 
 import de.erethon.papyrus.combat.CombatContext;
+import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.SpellbookSpell;
@@ -49,7 +50,9 @@ public final class CombatSourceContext {
     /** Heals someone and lets everything that counts healing know whose it was. */
     public static void heal(SpellTrait trait, LivingEntity target, double amount) {
         String id = trait.getData().getId();
-        run(new Source("trait:" + id, humanize(id), Kind.TRAIT, trait.getCaster()), () -> target.heal(amount));
+        try (CombatContext.Scope ignored = CombatContext.enter(CombatSource.trait(trait))) {
+            run(new Source("trait:" + id, humanize(id), Kind.TRAIT, trait.getCaster()), () -> target.heal(amount));
+        }
     }
 
     public static void run(Source source, Runnable action) {

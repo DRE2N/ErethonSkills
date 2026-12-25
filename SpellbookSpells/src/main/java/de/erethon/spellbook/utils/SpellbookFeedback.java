@@ -1,5 +1,7 @@
 package de.erethon.spellbook.utils;
 
+import de.erethon.papyrus.telemetry.CastOutcome;
+import de.erethon.papyrus.telemetry.Telemetry;
 import de.erethon.spellbook.api.SpellCaster;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -34,6 +36,7 @@ public final class SpellbookFeedback {
     }
 
     public static void send(SpellCaster caster, String message) {
+        noteProblem(message);
         if (caster instanceof LivingEntity entity) {
             long visibleUntil = System.currentTimeMillis() + DISPLAY_TIME_MILLIS;
             if (hudOwner.test(entity)) {
@@ -42,6 +45,18 @@ public final class SpellbookFeedback {
             }
             entity.sendParsedActionBar(message);
             VISIBLE_UNTIL.put(entity.getUniqueId(), visibleUntil);
+        }
+    }
+
+    /** These messages are the one place where every skill says why it cannot be used. */
+    private static void noteProblem(String message) {
+        switch (message) {
+            case SpellbookCommonMessages.NO_ENERGY -> Telemetry.castProblem(CastOutcome.NO_ENERGY);
+            case SpellbookCommonMessages.ON_COOLDOWN -> Telemetry.castProblem(CastOutcome.COOLDOWN);
+            case SpellbookCommonMessages.NO_TARGET, SpellbookCommonMessages.NO_TARGET_BLOCK, SpellbookCommonMessages.TARGET_TOO_FAR,
+                 SpellbookCommonMessages.NOT_ENEMY, SpellbookCommonMessages.NOT_FRIENDLY -> Telemetry.castProblem(CastOutcome.NO_TARGET);
+            default -> {
+            }
         }
     }
 
