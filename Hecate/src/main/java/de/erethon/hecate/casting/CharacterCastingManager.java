@@ -43,6 +43,7 @@ import org.bukkit.Material;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attributable;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -528,20 +529,17 @@ public class CharacterCastingManager implements Listener {
 
     private void updateUI() {
         // Only do the expensive skill UI update if any attributes have changed.
+        boolean changed = false;
         for (Attribute attribute : Registry.ATTRIBUTE) {
-            if (player.getAttribute(attribute) == null) {
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance == null) {
                 continue;
             }
-            if (cachedAttributes.containsKey(attribute)) {
-                double value = player.getAttribute(attribute).getValue();
-                if (cachedAttributes.get(attribute) != value) {
-                    cachedAttributes.put(attribute, value);
-                    updateSkillUI();
-                }
-            } else {
-                cachedAttributes.put(attribute, player.getAttribute(attribute).getValue());
-                updateSkillUI();
-            }
+            Double value = instance.getValue();
+            changed |= !value.equals(cachedAttributes.put(attribute, value));
+        }
+        if (changed) {
+            updateSkillUI();
         }
         // Always update cooldowns. The painted console sweeps its sockets instead of the vanilla overlay.
         boolean painted = CombatHud.painted(player);

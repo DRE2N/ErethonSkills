@@ -400,6 +400,7 @@ public class LevelUtil {
         CompletableFuture<Long> xpFuture = economyService.getBalance(character.getCharacterID(), OwnerType.CHARACTER, "xp_character");
         xpFuture.thenAccept(totalXp -> {
             int currentLevel = getLevelFromXp(totalXp, CHARACTER_BASE_XP, CHARACTER_GROWTH_FACTOR);
+            character.setLevel(currentLevel);
             float currentProgress = getProgressForCurrentLevel(currentLevel, totalXp, CHARACTER_BASE_XP, CHARACTER_GROWTH_FACTOR);
             // Ensure packet send happens on the main thread
             Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> {

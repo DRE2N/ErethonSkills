@@ -189,6 +189,7 @@ public final class Hecate extends EPlugin {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (Bukkit.getPluginManager().isPluginEnabled("Tyche")) {
                 LevelUtil.createCurrencies();
+                getServer().getPluginManager().registerEvents(new de.erethon.hecate.progression.ExperienceListener(), this);
                 File levelMessagesFile = new File(getDataFolder(), "levelMessages.yml");
                 if (!levelMessagesFile.exists()) {
                     return;

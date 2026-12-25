@@ -99,11 +99,8 @@ public final class ResourcePackServer implements AutoCloseable, Listener {
         server = HttpServer.create(new InetSocketAddress(bind, port), 0);
         server.createContext("/packs/", this::servePack);
         server.createContext("/github/resourcepack", this::receiveWebhook);
-        httpWorkers = Executors.newFixedThreadPool(2, task -> {
-            Thread thread = new Thread(task, "Hecate resource pack HTTP");
-            thread.setDaemon(true);
-            return thread;
-        });
+        // A download takes as long as the player's connection needs and must not keep others waiting
+        httpWorkers = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("Hecate resource pack HTTP").factory());
         server.setExecutor(httpWorkers);
         publicBase = localDevelopment
                 ? "http://127.0.0.1:" + server.getAddress().getPort()

@@ -152,6 +152,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP",
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS deleted_by VARCHAR(255)",
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS gamemode VARCHAR(20)",
+                "CREATE INDEX IF NOT EXISTS idx_characters_player_id ON Characters (player_id)",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS hint_state JSONB",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS last_known_name VARCHAR(16)",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_password_hash TEXT",
@@ -224,6 +225,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 }
             }
             hPlayer.setCharacters(characters);
+            characters.forEach(HCharacter::loadLevel); // The character selection shows them all
             UUID lastCharacter = playerDao.findLastCharacterId(playerId).orElse(null);
             if (characters.stream().anyMatch(character -> character.getCharacterID().equals(lastCharacter))) {
                 hPlayer.setLastCharacter(lastCharacter);

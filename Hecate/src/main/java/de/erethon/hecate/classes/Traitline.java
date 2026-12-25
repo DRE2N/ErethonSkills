@@ -7,6 +7,7 @@ import de.erethon.hecate.progression.LevelInfo;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.trait.TraitSlot;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.api.SpellLibrary;
 import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.utils.SpellbookTranslator;
@@ -38,6 +39,10 @@ public class Traitline extends YamlConfiguration {
     MiniMessage mm = MiniMessage.miniMessage();
     private String id;
     private File sourceFile;
+    private long loadedModified; // When the file was last changed as of loading it
+    /** What the ids in the file led to, including those without a match. */
+    private final Map<String, SpellData> resolvedSpells = new HashMap<>();
+    private final Map<String, TraitData> resolvedTraits = new HashMap<>();
     private Component displayName;
     private final List<Component> description = new ArrayList<>();
     private int initialLevelRequirement = 0;
@@ -214,8 +219,12 @@ public class Traitline extends YamlConfiguration {
     @SuppressWarnings("removal")
     @Override
     public void load(File file) throws IOException, InvalidConfigurationException {
+        long modified = file.lastModified();
         super.load(file);
         sourceFile = file;
+        loadedModified = -1; // Stays that way if the rest fails, so the next refresh tries again
+        resolvedSpells.clear();
+        resolvedTraits.clear();
         description.clear();
         traitMap.clear();
         spells.clear();
@@ -327,7 +336,7 @@ public class Traitline extends YamlConfiguration {
             accessoryTags.addAll(getStringList("accessoryTags"));
         }
         for (String id : getStringList("spells")) {
-            SpellData spell = SpellbookLookup.spell(id);
+            SpellData spell = resolveSpell(id);
             if (spell == null) {
                 Hecate.log("Unknown spell '" + id + "' found for 'spells' in traitline file " + id);
                 continue;
@@ -335,7 +344,7 @@ public class Traitline extends YamlConfiguration {
             spells.add(spell);
         }
         for (String id : getStringList("defaultSpellSlots")) {
-            SpellData spell = SpellbookLookup.spell(id);
+            SpellData spell = resolveSpell(id);
             if (spell == null) {
                 Hecate.log("Unknown spell '" + id + "' found for 'defaultSpellSlots' in traitline file " + id);
                 continue;
@@ -344,7 +353,7 @@ public class Traitline extends YamlConfiguration {
         }
         String ultimateId = getString("ultimate");
         if (ultimateId != null && !ultimateId.isBlank()) {
-            ultimate = SpellbookLookup.spell(ultimateId);
+            ultimate = resolveSpell(ultimateId);
             if (ultimate == null) {
                 Hecate.log("Unknown spell '" + ultimateId + "' found for 'ultimate' in traitline file " + id);
             } else {
@@ -366,7 +375,7 @@ public class Traitline extends YamlConfiguration {
                     Hecate.log("Invalid special action key '" + key + "' found in class file " + getId());
                     continue;
                 }
-                SpellData spellData = SpellbookLookup.spell(spellId);
+                SpellData spellData = resolveSpell(spellId);
                 if (spellData == null) {
                     Hecate.log("Unknown spell '" + spellId + "' found under 'spells' in class file " + getId());
                     continue;
@@ -375,7 +384,7 @@ public class Traitline extends YamlConfiguration {
             }
         }
         for (String id : getStringList("innateTraits")) {
-            TraitData trait = SpellbookLookup.trait(id);
+            TraitData trait = resolveTrait(id);
             if (trait == null) {
                 Hecate.log("Unknown trait '" + id + "' found for 'innateTraits' in traitline file " + getId());
                 continue;
@@ -387,7 +396,7 @@ public class Traitline extends YamlConfiguration {
             if (slotSection == null) continue;
             List<TraitData> options = new ArrayList<>();
             for (String traitId : slotSection.getStringList("traits")) {
-                TraitData trait = SpellbookLookup.trait(traitId);
+                TraitData trait = resolveTrait(traitId);
                 if (trait == null) {
                     Hecate.log("Unknown trait '" + traitId + "' found for 'traitSlots." + slot.key() + "' in traitline file " + getId());
                     continue;
@@ -404,7 +413,7 @@ public class Traitline extends YamlConfiguration {
                 List<TraitLineEntry> traits = new ArrayList<>();
                 for (String traitId : getConfigurationSection("traitLine." + level).getKeys(false)) {
                     ConfigurationSection traitSection = getConfigurationSection("traitLine." + level + "." + traitId);
-                    TraitData traitData = SpellbookLookup.trait(traitId);
+                    TraitData traitData = resolveTrait(traitId);
                     if (traitData == null) {
                         Hecate.log("Unknown trait '" + traitId + "' found in traitline file " + id);
                         continue;
@@ -421,6 +430,19 @@ public class Traitline extends YamlConfiguration {
             }
         }
         loadLevels(translator);
+        loadedModified = modified;
+    }
+
+    private @Nullable SpellData resolveSpell(String id) {
+        SpellData spell = SpellbookLookup.spell(id);
+        resolvedSpells.put(id, spell);
+        return spell;
+    }
+
+    private @Nullable TraitData resolveTrait(String id) {
+        TraitData trait = SpellbookLookup.trait(id);
+        resolvedTraits.put(id, trait);
+        return trait;
     }
 
     private void loadLevels(SpellbookTranslator translator) {
@@ -500,8 +522,9 @@ public class Traitline extends YamlConfiguration {
         return !levelInfo.isEmpty() || !levelBonuses.isEmpty();
     }
 
+    /** Loads the file again if it was edited or Spellbook replaced one of its entries. */
     public void refreshSpellbookReferences() {
-        if (sourceFile == null) {
+        if (sourceFile == null || isUpToDate()) {
             return;
         }
         try {
@@ -509,5 +532,12 @@ public class Traitline extends YamlConfiguration {
         } catch (IOException | InvalidConfigurationException e) {
             Hecate.log("Failed to refresh Spellbook references for discipline " + id + ": " + e.getMessage());
         }
+    }
+
+    private boolean isUpToDate() {
+        SpellLibrary library = SpellbookAPI.getInstance().getLibrary();
+        return sourceFile.lastModified() == loadedModified
+                && resolvedSpells.entrySet().stream().allMatch(entry -> library.getSpellByID(entry.getKey()) == entry.getValue())
+                && resolvedTraits.entrySet().stream().allMatch(entry -> library.getTraitByID(entry.getKey()) == entry.getValue());
     }
 }

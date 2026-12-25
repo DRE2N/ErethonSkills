@@ -45,7 +45,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 
 import static net.minecraft.server.MinecraftServer.getServer;
 
@@ -56,7 +55,8 @@ public class HCharacter {
 
     private final UUID characterID;
     private final HPlayer hPlayer;
-    private int level;
+    private volatile int level;
+    private volatile boolean levelLoaded; // Until then the level is the one of the last save
     private String classId;
     private String traitlineId;
     private HClass hClass;
@@ -731,21 +731,24 @@ public class HCharacter {
     public UUID getCharacterID() { return characterID; }
     public HPlayer getHPlayer() { return hPlayer; }
 
+    /** @return the level of the character. Only waits for the database if {@link #loadLevel()} never succeeded. */
     public int getLevel() {
-        try {
-            int resolvedLevel = Math.max(1, LevelUtil.getCharacterLevel(this).get());
-            this.level = resolvedLevel;
-            return resolvedLevel;
-        } catch (InterruptedException | ExecutionException e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
-            int fallbackLevel = Math.max(1, level);
-            Hecate.log("Failed to resolve Tyche level for character " + characterID
-                    + "; using persisted level " + fallbackLevel + ": " + e.getMessage());
-            return fallbackLevel;
-        }
+        return levelLoaded ? Math.max(1, level) : loadLevel().join();
     }
+
+    /** Reads the level from the experience in Tyche. Keeps the last known one if that fails. */
+    public CompletableFuture<Integer> loadLevel() {
+        return LevelUtil.getCharacterLevel(this).handle((resolved, error) -> {
+            if (error == null) {
+                setLevel(Math.max(1, resolved));
+            } else {
+                Hecate.log("Failed to resolve Tyche level for character " + characterID
+                        + "; using last known level " + Math.max(1, level) + ": " + error.getMessage());
+            }
+            return Math.max(1, level);
+        });
+    }
+
     public String getClassId() { return classId; }
     public HClass getHClass() { return hClass; }
     public void setHClass(HClass hClass) {
@@ -797,7 +800,10 @@ public class HCharacter {
     public String getGamemode() { return gamemode; }
     public void setGamemode(String gamemode) { this.gamemode = gamemode; }
 
-    public void setLevel(int level) { this.level = level; }
+    public void setLevel(int level) {
+        this.level = level;
+        levelLoaded = true;
+    }
     public void setSelectedTraits(Integer[] selectedTraits) { this.selectedTraits = selectedTraits; }
 
 

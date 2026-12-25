@@ -131,7 +131,8 @@ public class HPlayer {
             previous.setGamemode(session.getGameMode().name());
             saved = previous.saveToDatabase();
         }
-        return saved.thenCompose(ignored -> character.loadCharacterPlayerData(preloadedData))
+        return saved.thenCompose(ignored -> character.loadLevel())
+                .thenCompose(ignored -> character.loadCharacterPlayerData(preloadedData))
                 .handleAsync((ignored, error) -> {
                     selectingCharacter = false;
                     if (player != session || !session.isOnline()) return false;
