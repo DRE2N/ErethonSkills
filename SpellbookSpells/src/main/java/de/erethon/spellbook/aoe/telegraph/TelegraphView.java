@@ -1,6 +1,7 @@
 package de.erethon.spellbook.aoe.telegraph;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.VisualSettings;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import io.papermc.paper.entity.PlayerPostEffects;
 import net.kyori.adventure.key.Key;
@@ -56,18 +57,24 @@ final class TelegraphView {
     }
 
     private final Player player;
+    private final VisualSettings settings;
     private final Map<Telegraph, Shown> shown = new IdentityHashMap<>();
     private final boolean[] blocks = new boolean[TelegraphData.MAX_TELEGRAPHS];
     private World world;
     private int idleTicks;
 
-    TelegraphView(Player player) {
+    TelegraphView(Player player, VisualSettings settings) {
         this.player = player;
+        this.settings = settings;
         this.world = player.getWorld();
     }
 
-    static boolean isSupported(Player player) {
-        return SkillVfx.availableTo(player);
+    static boolean isSupported(Player player, VisualSettings settings) {
+        return settings.painted() && SkillVfx.availableTo(player);
+    }
+
+    VisualSettings settings() {
+        return settings;
     }
 
     /** @return false when nothing is left to do for this player */
@@ -127,7 +134,7 @@ final class TelegraphView {
         blocks[block] = true;
         Location center = telegraph.center();
         Location location = center.clone().add(0, TelegraphData.ANCHOR_HEIGHT, 0);
-        TextDisplay display = createDisplay(location, new Vector3f(), telegraph.encode(block, danger));
+        TextDisplay display = createDisplay(location, new Vector3f(), telegraph.encode(block, danger, settings.warning()));
         display.setTeleportDuration(GLIDE_TICKS);
 
         Shown created = new Shown();
@@ -214,7 +221,7 @@ final class TelegraphView {
     private void refresh(Telegraph telegraph, Shown current) {
         if (current.version != telegraph.version()) {
             current.version = telegraph.version();
-            current.display.text(glyphs(telegraph.encode(current.block, current.danger)));
+            current.display.text(glyphs(telegraph.encode(current.block, current.danger, settings.warning())));
             sendData(current.display);
         }
         Location center = telegraph.center();

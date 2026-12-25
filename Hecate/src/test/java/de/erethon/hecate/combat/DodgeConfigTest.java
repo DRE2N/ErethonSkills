@@ -82,4 +82,27 @@ class DodgeConfigTest {
         for (int i = 0; i < 167; i++) state.tick(config);
         assertTrue(state.canDodge(300, config));
     }
+
+    @Test
+    void playersChooseTheirControlsButNotTheStrength() {
+        DodgeConfig server = DodgeConfig.defaults();
+        assertSame(server, server.with(CombatPreferences.DEFAULT));
+
+        DodgeConfig own = server.with(new CombatPreferences(DodgeConfig.Key.SNEAK, false, 450, true));
+        assertEquals(DodgeConfig.Key.SNEAK, own.getKey());
+        assertFalse(own.isBack());
+        assertEquals(450, own.getDoubleTapMillis());
+        assertEquals(server.getCost(), own.getCost());
+        assertEquals(server.getEvadeTicks(), own.getEvadeTicks());
+        assertEquals(server.getStrength(), own.getStrength());
+        assertEquals(300, server.getDoubleTapMillis(), "the server keeps its own value");
+    }
+
+    @Test
+    void theServerCannotTurnTheKeyOff() {
+        ConfigurationSection yaml = bundled();
+        yaml.set("key", "NONE");
+        assertEquals(1, DodgeConfig.validate(yaml).size());
+        assertEquals(DodgeConfig.Key.STRAFE, DodgeConfig.load(yaml).getKey());
+    }
 }

@@ -2,6 +2,7 @@ package de.erethon.hecate;
 
 import de.erethon.hecate.ui.ControlLine;
 import de.erethon.hecate.combat.CombatConfig;
+import de.erethon.hecate.combat.CombatPreferences;
 import de.erethon.hecate.combat.DodgeConfig;
 import de.erethon.hecate.combat.UltimateConfig;
 import de.erethon.hecate.combat.DodgeListener;
@@ -44,12 +45,16 @@ import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Pig;
 import org.bukkit.event.HandlerList;
 
 import java.io.File;
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashSet;
@@ -60,6 +65,7 @@ import java.util.Set;
 public final class Hecate extends EPlugin {
 
     private CombatConfig combatConfig = CombatConfig.defaults();
+    private final Map<UUID, CombatPreferences> combatPreferences = new HashMap<>();
     private de.erethon.hecate.hint.HintManager hintManager;
     private de.erethon.hecate.hint.HintDialog hintDialog;
     private de.erethon.hecate.mastery.MasteryManager masteryManager;
@@ -519,6 +525,24 @@ public final class Hecate extends EPlugin {
 
     public DodgeConfig getDodgeConfig() {
         return combatConfig.dodge();
+    }
+
+    /** With the controls the player chose. */
+    public DodgeConfig getDodgeConfig(Player player) {
+        return combatConfig.dodge().with(getCombatPreferences(player));
+    }
+
+    public CombatPreferences getCombatPreferences(Player player) {
+        return combatPreferences.getOrDefault(player.getUniqueId(), CombatPreferences.DEFAULT);
+    }
+
+    /** Lasts until the player leaves, so whoever stores the choice has to set it on every join. */
+    public void setCombatPreferences(Player player, CombatPreferences preferences) {
+        combatPreferences.put(player.getUniqueId(), preferences);
+    }
+
+    public void forgetCombatPreferences(Player player) {
+        combatPreferences.remove(player.getUniqueId());
     }
 
     public UltimateConfig getUltimateConfig() {

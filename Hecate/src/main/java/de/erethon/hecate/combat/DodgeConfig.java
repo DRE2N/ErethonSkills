@@ -15,8 +15,8 @@ import java.util.Map;
  */
 public final class DodgeConfig {
 
-    /** Which key is double-tapped to dodge. */
-    public enum Key { STRAFE, SNEAK, SPRINT }
+    /** Which key is double-tapped to dodge. NONE is only for players who turned it off, not for the configuration. */
+    public enum Key { STRAFE, SNEAK, SPRINT, NONE }
 
     enum Value {
         DOUBLE_TAP("doubleTapMillis", 300, 100, 600, false),
@@ -80,7 +80,8 @@ public final class DodgeConfig {
     private static Key parseKey(String raw) {
         if (raw != null) {
             try {
-                return Key.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+                Key key = Key.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+                return key == Key.NONE ? Key.STRAFE : key;
             } catch (IllegalArgumentException ignored) {
             }
         }
@@ -124,6 +125,19 @@ public final class DodgeConfig {
 
     private static String format(double value, boolean decimal) {
         return decimal ? String.format(Locale.ROOT, "%.2f", value) : String.valueOf((long) value);
+    }
+
+    /** The same dodge with the controls of one player. */
+    public @NotNull DodgeConfig with(@NotNull CombatPreferences preferences) {
+        if (preferences.dodgeKey() == null && preferences.dodgeBack() == null && preferences.doubleTapMillis() == 0) {
+            return this;
+        }
+        Map<Value, Double> own = new EnumMap<>(values);
+        if (preferences.doubleTapMillis() != 0) {
+            own.put(Value.DOUBLE_TAP, Math.clamp((double) preferences.doubleTapMillis(), Value.DOUBLE_TAP.min, Value.DOUBLE_TAP.max));
+        }
+        return new DodgeConfig(enabled, preferences.dodgeKey() == null ? key : preferences.dodgeKey(),
+                preferences.dodgeBack() == null ? back : preferences.dodgeBack(), own);
     }
 
     public boolean isEnabled() {

@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Dodge in combat mode: double-tap left, right or backwards to roll that way. Sprint and sneak bindings
+ * Dodge in combat mode: double-tap left, right or backwards to roll that way. Players choose the key themselves. Sprint and sneak bindings
  * use the held direction, or backwards if none is held. The evade window cancels incoming entity
  * damage and negative effects, so it works against every skill without the skill knowing about it.
  */
@@ -49,11 +49,11 @@ public final class DodgeListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onInput(PlayerInputEvent event) {
-        DodgeConfig config = plugin.getDodgeConfig();
+        Player player = event.getPlayer();
+        DodgeConfig config = plugin.getDodgeConfig(player);
         if (!config.isEnabled()) {
             return;
         }
-        Player player = event.getPlayer();
         Tap tap = pressed(config.getKey(), config.isBack(), player.getCurrentInput(), event.getInput());
         if (tap == null) {
             return;
@@ -129,6 +129,7 @@ public final class DodgeListener implements Listener {
             }
             case SPRINT -> current.isSprint() && !previous.isSprint() ? Tap.SPRINT : null;
             case SNEAK -> current.isSneak() && !previous.isSneak() ? Tap.SNEAK : null;
+            case NONE -> null;
         };
     }
 

@@ -1,6 +1,7 @@
 package de.erethon.spellbook.aoe.telegraph;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.VisualSettings.WarningColor;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -16,7 +17,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * An area drawn onto the ground. Purely visual: it shows where something happens, the spell decides what.
- * Allies see it in the colours of its style, enemies of the caster in warning red.
+ * Allies see it in the colours of its style, enemies of the caster in their warning colour, which is red by default.
  * <p>
  * Without a charge an area appears at once and stays until it is closed or {@link #lasting(long)} runs out.
  * With {@link #charge(int)} it fills up and bursts when the time is over, so the charge should end with the hit.
@@ -30,8 +31,6 @@ public final class Telegraph implements AutoCloseable {
     /** After that many ticks the start of an endless area no longer matters. */
     private static final int SETTLED_TICKS = 100;
     private static final double MIN_HEIGHT = 5;
-    private static final int DANGER_PRIMARY = 0xFF2A1C;
-    private static final int DANGER_SECONDARY = 0xFF7A4A;
 
     private final int shape;
     private final int seed = ThreadLocalRandom.current().nextInt(256);
@@ -115,7 +114,7 @@ public final class Telegraph implements AutoCloseable {
         return this;
     }
 
-    /** Replaces the colours of the style. Enemies still see red. */
+    /** Replaces the colours of the style. Enemies still see their warning colour. */
     public Telegraph color(@Nullable Color color) {
         this.color = color;
         return this;
@@ -316,19 +315,24 @@ public final class Telegraph implements AutoCloseable {
         return !aura && caster != null && Spellbook.canAttack(caster, viewer);
     }
 
-    int[] encode(int block, boolean danger) {
+    /** Areas without a caster belong to the world and may hurt, so they do not count. */
+    boolean isOfAlly(Player viewer) {
+        return caster != null && caster != viewer && !Spellbook.canAttack(caster, viewer);
+    }
+
+    int[] encode(int block, boolean danger, WarningColor warning) {
         return TelegraphData.encode(block, shape | TelegraphData.volumeShape(volume), style.ordinal(),
                 flags | TelegraphData.volumeFlags(volume) | (danger ? TelegraphData.DANGER : 0),
                 settled ? -1 : start, charge, isEndless() ? -1 : charge + active, sizeA, sizeB, height, inner, yaw, halfAngle,
-                primary(danger), secondary(danger), end, seed);
+                primary(danger, warning), secondary(danger, warning), end, seed);
     }
 
-    int primary(boolean danger) {
-        return danger ? DANGER_PRIMARY : color != null ? color.asRGB() : style.primary();
+    int primary(boolean danger, WarningColor warning) {
+        return danger ? warning.primary() : color != null ? color.asRGB() : style.primary();
     }
 
-    private int secondary(boolean danger) {
-        return danger ? DANGER_SECONDARY : color != null ? color.mixColors(Color.WHITE).asRGB() : style.secondary();
+    private int secondary(boolean danger, WarningColor warning) {
+        return danger ? warning.secondary() : color != null ? color.mixColors(Color.WHITE).asRGB() : style.secondary();
     }
 
     /** Points of the outline around the centre, for players the shader cannot reach. */

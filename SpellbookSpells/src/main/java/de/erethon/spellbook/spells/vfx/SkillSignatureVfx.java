@@ -85,12 +85,12 @@ public final class SkillSignatureVfx {
         if (direction == null) {
             // The same picture over and over looks like a particle, so every one is turned a little.
             rotations.add(new Quaternionf().rotateZ((float) Math.toRadians(ThreadLocalRandom.current().nextDouble(-20, 20))));
-            displays.add(SkillVfx.billboard(location, asset + "_f0", 0.01f));
+            displays.add(SkillVfx.extra(SkillVfx.billboard(location, asset + "_f0", 0.01f)));
             offset.z = IN_FRONT;
         } else {
             for (Quaternionf rotation : List.of(SkillVfx.upright(direction, 0), SkillVfx.lying(direction, 0))) {
                 rotations.add(rotation.mul(SkillVfx.artRotation(asset)));
-                displays.add(SkillVfx.plane(location, asset + "_f0", 0.01f, Display.Billboard.FIXED, rotations.getLast()));
+                displays.add(SkillVfx.extra(SkillVfx.plane(location, asset + "_f0", 0.01f, Display.Billboard.FIXED, rotations.getLast())));
             }
         }
         int lifetime = Math.max(2, ticks);
@@ -173,8 +173,9 @@ public final class SkillSignatureVfx {
                 : right.clone().multiply(hand).add(new Vector(0, 0.28, 0)).normalize();
         List<ItemDisplay> images = new ArrayList<>(SWING_IMAGES);
         for (int i = 0; i < SWING_IMAGES; i++) {
-            images.add(SkillVfx.plane(caster.getLocation().add(0, 1.1, 0), asset + "_f" + (3 + i), 0.01f,
-                    Display.Billboard.FIXED, new Quaternionf()));
+            ItemDisplay image = SkillVfx.plane(caster.getLocation().add(0, 1.1, 0), asset + "_f" + (3 + i), 0.01f,
+                    Display.Billboard.FIXED, new Quaternionf());
+            images.add(i == 0 ? image : SkillVfx.extra(image));
         }
         new BukkitRunnable() {
             private int age;
@@ -240,15 +241,15 @@ public final class SkillSignatureVfx {
         }
         Location initial = position(origin, right, forward, profile.frames().getFirst());
         ItemDisplay display = sceneLayer(initial, signature.effectId() + "_f0", 0.05f, profile, forward);
-        ItemDisplay lead = sceneLayer(initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward);
-        ItemDisplay wake = sceneLayer(initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward);
+        ItemDisplay lead = SkillVfx.extra(sceneLayer(initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward));
+        ItemDisplay wake = SkillVfx.extra(sceneLayer(initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward));
         ItemDisplay twin = profile.directional() ? SkillVfx.plane(initial, signature.effectId() + "_f0", 0.01f,
                 Display.Billboard.FIXED, SkillVfx.lying(forward, 0)) : null;
         List<ItemDisplay> fragments = new ArrayList<>(signature.assemble() ? 4 : 0);
         if (signature.assemble()) {
             for (int quadrant = 0; quadrant < 4; quadrant++) {
                 String asset = signature.effectId() + "_q" + quadrant + "_f0";
-                fragments.add(sceneLayer(initial, asset, 0.05f, profile, forward));
+                fragments.add(SkillVfx.extra(sceneLayer(initial, asset, 0.05f, profile, forward)));
             }
         }
         if (profile.frames().getLast().tick() < 1) {

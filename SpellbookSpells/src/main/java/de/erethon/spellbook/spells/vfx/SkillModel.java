@@ -89,7 +89,7 @@ public final class SkillModel {
     public static void ring(Location center, Vector axis, String theme, float from, float to, int ticks) {
         Quaternionf rotation = SkillVfx.projectileRotation(axis)
                 .rotateX((float) (ThreadLocalRandom.current().nextDouble() * Math.PI / 2));
-        ItemDisplay ring = spawn(center, theme, "ring_0", new Vector3f(from), rotation);
+        ItemDisplay ring = SkillVfx.extra(spawn(center, theme, "ring_0", new Vector3f(from), rotation));
         later(1, () -> pose(ring, new Vector3f(), new Vector3f(to), rotation, ticks));
         for (int frame = 1; frame < RING_FRAMES; frame++) {
             ItemStack item = item(theme, "ring_" + frame);
@@ -103,7 +103,7 @@ public final class SkillModel {
     /** A model that changes its size and turns once, then goes. */
     public static void pop(Location center, String theme, String shape, float from, float to, int ticks) {
         Quaternionf start = new Quaternionf().rotateY((float) (ThreadLocalRandom.current().nextDouble() * Math.PI * 2));
-        ItemDisplay display = spawn(center, theme, shape, new Vector3f(from), start);
+        ItemDisplay display = SkillVfx.extra(spawn(center, theme, shape, new Vector3f(from), start));
         later(1, () -> pose(display, new Vector3f(), new Vector3f(to), new Quaternionf(start).rotateY(2f), ticks));
         later(ticks + 1, display::remove);
     }
@@ -147,7 +147,7 @@ public final class SkillModel {
             Quaternionf rotation = SkillVfx.projectileRotation(way);
             float piece = size * (float) random.nextDouble(0.6, 1.3);
             Vector3f end = way.clone().multiply(distance * random.nextDouble(0.5, 1.2)).toVector3f();
-            ItemDisplay display = spawn(center, theme, shape, new Vector3f(piece), rotation);
+            ItemDisplay display = SkillVfx.extra(spawn(center, theme, shape, new Vector3f(piece), rotation));
             later(1, () -> pose(display, end, new Vector3f(GONE), rotation, ticks));
             later(ticks + 1, display::remove);
         }

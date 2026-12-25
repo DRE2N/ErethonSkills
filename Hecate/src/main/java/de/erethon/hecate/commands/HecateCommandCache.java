@@ -28,7 +28,6 @@ public class HecateCommandCache extends ECommandCache {
         addCommand(new ArchetypeCommand());
         addCommand(new CharacterCommand());
         addCommand(new ResourcepackCommand());
-        addCommand(new ToggleCommand()); // Temporary
         addCommand(new AdminCommand());
         addCommand(new BankCommand());
         addCommand(new WebAccountCommand());

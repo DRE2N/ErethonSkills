@@ -1,7 +1,10 @@
 package de.erethon.spellbook.spells.vfx;
 
+import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.VisualSettings;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.key.Key;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -28,6 +31,20 @@ public final class SkillVfx {
 
     public static boolean availableTo(LivingEntity caster) {
         return caster instanceof Player player && player.hasMetadata(LOADED_METADATA);
+    }
+
+    /**
+     * Marks a display as decoration, which players can turn off. Nothing that shows where a skill goes or what it hits
+     * may be marked.
+     */
+    static ItemDisplay extra(ItemDisplay display) {
+        if (VisualSettings.isUnchanged()) return display;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!VisualSettings.of(player).extras()) {
+                player.hideEntity(Spellbook.getInstance().getImplementer(), display);
+            }
+        }
+        return display;
     }
 
     public static ItemStack item(String effectId) {

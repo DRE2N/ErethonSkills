@@ -1,6 +1,7 @@
 package de.erethon.spellbook.aoe.telegraph;
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
+import de.erethon.spellbook.VisualSettings;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -46,38 +47,44 @@ public final class TelegraphManager implements Listener {
         }
         telegraphs.removeIf(telegraph -> !telegraph.tick());
         for (Player player : Bukkit.getOnlinePlayers()) {
-            update(player, visibleTo(player));
+            VisualSettings settings = VisualSettings.of(player);
+            update(player, settings, visibleTo(player, settings));
         }
     }
 
-    private List<Telegraph> visibleTo(Player player) {
+    private List<Telegraph> visibleTo(Player player, VisualSettings settings) {
         List<Telegraph> visible = new ArrayList<>();
         Location here = player.getLocation();
         for (Telegraph telegraph : telegraphs) {
             Location center = telegraph.center();
             double range = RANGE + telegraph.reach();
             if (center.getWorld() == here.getWorld() && center.distanceSquared(here) <= range * range
-                    && telegraph.isVisibleTo(player)) {
+                    && telegraph.isVisibleTo(player) && (settings.alliedAreas() || !telegraph.isOfAlly(player))) {
                 visible.add(telegraph);
             }
         }
         return visible;
     }
 
-    private void update(Player player, List<Telegraph> visible) {
+    private void update(Player player, VisualSettings settings, List<Telegraph> visible) {
         TelegraphView view = views.get(player.getUniqueId());
-        if (!TelegraphView.isSupported(player)) {
+        if (view != null && !view.settings().equals(settings)) {
+            view.hide();
+            views.remove(player.getUniqueId());
+            view = null;
+        }
+        if (!TelegraphView.isSupported(player, settings)) {
             if (view != null) {
                 view.hide();
                 views.remove(player.getUniqueId());
             }
             if (ticks % DUST_INTERVAL == 0) {
-                visible.forEach(telegraph -> drawDust(player, telegraph));
+                visible.forEach(telegraph -> drawDust(player, telegraph, settings));
             }
             return;
         }
         if (view == null && !visible.isEmpty()) {
-            view = new TelegraphView(player);
+            view = new TelegraphView(player, settings);
             views.put(player.getUniqueId(), view);
         }
         if (view != null && !view.update(visible)) {
@@ -85,11 +92,11 @@ public final class TelegraphManager implements Listener {
         }
     }
 
-    private static void drawDust(Player player, Telegraph telegraph) {
+    private static void drawDust(Player player, Telegraph telegraph, VisualSettings settings) {
         if (!telegraph.isRunning()) {
             return;
         }
-        Particle.DustOptions dust = new Particle.DustOptions(Color.fromRGB(telegraph.primary(telegraph.isDangerTo(player))), 1);
+        Particle.DustOptions dust = new Particle.DustOptions(Color.fromRGB(telegraph.primary(telegraph.isDangerTo(player), settings.warning())), 1);
         drawOutline(player, telegraph, 1, dust);
         double progress = telegraph.progress();
         if (progress < 1) {
@@ -117,6 +124,7 @@ public final class TelegraphManager implements Listener {
 
     @EventHandler
     private void onQuit(PlayerQuitEvent event) {
+        VisualSettings.forget(event.getPlayer().getUniqueId());
         views.remove(event.getPlayer().getUniqueId());
     }
 

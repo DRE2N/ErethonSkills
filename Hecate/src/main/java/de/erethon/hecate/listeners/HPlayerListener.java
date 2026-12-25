@@ -153,6 +153,9 @@ public class HPlayerListener implements Listener {
     }
 
     private void addDisplayDamage(Player player, LivingEntity entity, double damage, PDamageType type, boolean critical) {
+        if (!plugin.getCombatPreferences(player).damageNumbers()) {
+            return;
+        }
         String rounded = BigDecimal.valueOf(Math.round(damage * 100.0), 2).stripTrailingZeros().toPlainString();
         TextColor color = TextColor.lerp(0.35f, DamageColor.getColorForDamageType(type), NamedTextColor.WHITE);
         // Without a mark a critical hit looks like unexplained double damage
@@ -305,6 +308,7 @@ public class HPlayerListener implements Listener {
     @EventHandler
     public void onDisconnect(PlayerQuitEvent event) {
         lastResistedHitSound.remove(event.getPlayer().getUniqueId());
+        plugin.forgetCombatPreferences(event.getPlayer());
         HCharacter character = cache.getCurrentCharacter(event.getPlayer());
         if (character != null && character.isInCastMode()) {
             character.switchCastMode(CombatModeReason.PLUGIN, false);
