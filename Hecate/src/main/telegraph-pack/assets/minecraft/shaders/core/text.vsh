@@ -43,6 +43,7 @@ layout(location = 10) flat out vec4 hudData;
 layout(location = 11) out vec2 hudLocal;
 layout(location = 12) flat out float guiText;
 #include <hecate:combat_hud.glsl>
+#include <hecate:screen_edge.glsl>
 #endif
 
 layout(location = 0) in vec3 Position;
@@ -80,6 +81,7 @@ void main() {
     hudLocal = vec2(0.0);
     if (gui) {
         hudVertex(UV0, Color, hudData, hudLocal, vertexColor);
+        gl_Position.xy += edgeShift(Color, ProjMat) * vec2(ProjMat[0][0], ProjMat[1][1]);
     }
 #endif
 
