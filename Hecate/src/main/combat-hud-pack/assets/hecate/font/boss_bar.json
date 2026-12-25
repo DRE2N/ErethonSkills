@@ -116,6 +116,123 @@
       "chars": [
         "\ue345"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_frame.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue348\ue349\ue34a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_1.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue350"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_2.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue351"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_4.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue352"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_8.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue353"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_16.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue354"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_32.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue355"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_broken_1.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue358"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_broken_2.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue359"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_broken_4.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue35a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_broken_8.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue35b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_broken_16.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue35c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/boss_break_fill_broken_32.png",
+      "ascent": 4,
+      "height": 16,
+      "chars": [
+        "\ue35d"
+      ]
     }
   ]
 }
