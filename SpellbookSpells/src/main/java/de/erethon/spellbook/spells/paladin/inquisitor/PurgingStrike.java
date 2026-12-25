@@ -1,23 +1,20 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
-import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.combat.BossControl;
-import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.attribute.Attribute;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
-/** A committed spear interrupt. Judgement strengthens one control hit and is spent on contact. */
+/** A hooked sweep that takes one good effect and stops a cast. Stopping one at the right moment gives full Judgement. */
 public class PurgingStrike extends InquisitorBaseSpell {
 
-    private final int range = data.getInt("range", 3);
+    private final double range = data.getDouble("range", 4.5);
     private final EffectData stun = Spellbook.getEffectData("Stun");
 
     public PurgingStrike(LivingEntity caster, SpellData spellData) {
@@ -26,40 +23,42 @@ public class PurgingStrike extends InquisitorBaseSpell {
 
     @Override
     protected boolean onPrecast() {
-        return super.onPrecast() && lookForTarget(range);
+        if (!super.onPrecast()) return false;
+        target = aimed(range, 35);
+        return target != null || lookForTarget((int) Math.ceil(range)) && Spellbook.canAttack(caster, target);
     }
 
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        if (target == null || !target.isValid() || !Spellbook.canAttack(caster, target)
-                || !caster.getWorld().equals(target.getWorld())
-                || !caster.hasLineOfSight(target)
-                || caster.getLocation().distanceSquared(target.getLocation()) > range * range) {
-            return true;
-        }
-        int stacks = Math.min(3, getJudgementStacksOnTarget(target));
-        double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true,
-                Attribute.ADVANTAGE_PHYSICAL);
-        double before = target.getHealth() + target.getAbsorptionAmount();
-        CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
-        if (target.getHealth() + target.getAbsorptionAmount() >= before) return true;
-        if (stacks > 0) removeJudgement(target);
+        Vector way = middle(target).subtract(middle(caster)).toVector();
+        if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
+        way.normalize();
+        caster.swingMainHand();
+        SkillModel.cut(middle(caster).add(way.clone().multiply(1.6)), way, THEME, "sweep", 4.2f, -25, 7);
+        SkillSound.play(caster, "inquisitor/purge", 1f, 1f);
+        if (!spearHit(target, 1)) return true;
+        showHit(target, way, 1.2f);
 
-        // Bosses use the Papyrus/Aether bar. Players get only a brief interrupt.
-        if (!BossControl.apply(caster, target, 35 + 7 * stacks) && stun != null) {
-            target.addEffect(caster, stun, target instanceof Player ? 4 : 10, 1);
+        boolean stopped = breakCasts(target);
+        if (stopped) {
+            judge(target, MOST_JUDGEMENT);
+            SkillModel.pop(middle(target), THEME, "shell", 0.6f, 3f, 8);
+            SkillModel.ring(middle(target), way, THEME, 0.4f, 4f, 9);
+            SkillSound.play(target, "inquisitor/silenced", 1.1f, 1f);
+        } else {
+            judge(target, 1);
+        }
+        if (!BossControl.apply(caster, target, stopped ? 60 : 35) && stun != null) {
+            target.addEffect(caster, stun, target instanceof Player ? 4 : 12, 1);
         }
         for (SpellEffect effect : target.getEffects()) {
-            if (effect.data != null && effect.data.isPositive()) {
-                target.removeEffect(effect.data);
-                break;
-            }
+            if (effect.data == null || !effect.data.isPositive()) continue;
+            target.removeEffect(effect.data);
+            SkillModel.scatter(middle(target), new Vector(0, 1, 0), THEME, "star", 8, 2, 0.6, 0.4f, 12);
+            break;
         }
-        SkillSignatureVfx.accent(target.getLocation().add(0, 1.15, 0), getClass(),
-                stacks > 0 ? "main" : "wake", 2.5f, 14);
-        target.getWorld().playSound(target.getLocation(), Sound.BLOCK_CONDUIT_DEACTIVATE,
-                0.9f, stacks > 0 ? 0.75f : 1.1f);
+        triggerTraits(target);
         return true;
     }
 }

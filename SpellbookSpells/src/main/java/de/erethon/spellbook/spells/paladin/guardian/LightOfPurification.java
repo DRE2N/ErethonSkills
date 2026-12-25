@@ -11,12 +11,17 @@ import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.paladin.guardian.AimedLight;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +53,8 @@ public class LightOfPurification extends GuardianBaseSpell {
         Location center = aimed == null ? caster.getLocation() : aimed.center();
         int charge = aimed == null ? 6 : aimed.charge();
         telegraphCircle(center, radius).volume(TelegraphVolume.PILLAR).charge(charge).show();
-        center.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.75f, 1.35f);
+        SkillSound.play(center, "guardian/light", 1f, 1f);
+        descend(center, charge);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
             if (!caster.isValid() || caster.isDead() || caster.getWorld() != center.getWorld()) return;
             boolean reachesCaster = aimed == null
@@ -61,17 +67,29 @@ public class LightOfPurification extends GuardianBaseSpell {
                         || entity.getLocation().distanceSquared(center) > radius * radius) continue;
                 if (Spellbook.canAttack(caster, entity)) {
                     if (enemies++ < 8) strike(entity);
-                } else if (allies++ < 8) {
+                } else if (isAlly(entity) && allies++ < 8) {
                     removed += cleanseAndHeal(entity);
                 }
             }
             caster.setEnergy(Math.min(caster.getMaxEnergy(), caster.getEnergy()
                     + Math.min(10, removed * devotionPerEffect)));
-            center.getWorld().spawnParticle(Particle.ENCHANTED_HIT, center.clone().add(0, 0.5, 0),
-                    12, radius * 0.45, 0.25, radius * 0.45, 0.02);
-            center.getWorld().playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.5f);
+            SkillModel.ring(center.clone().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 1f, (float) radius * 2, 11);
+            SkillModel.pop(center.clone().add(0, 0.6, 0), THEME, "shell", 0.6f, (float) radius * 1.6f, 8);
+            SkillSound.play(center, "guardian/purify", 1f, 1f);
         }, charge);
         return true;
+    }
+
+    /** The light falls from above and widens when it arrives. */
+    private void descend(Location center, int charge) {
+        Quaternionf upright = SkillVfx.projectileRotation(new Vector(0, 1, 0));
+        ItemDisplay pillar = SkillModel.spawn(center.clone().add(0, 5, 0), THEME, "pillar", new Vector3f(10, 0.3f, 0.3f), upright);
+        var plugin = Spellbook.getInstance().getImplementer();
+        float wide = (float) radius * 1.3f;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> SkillModel.pose(pillar, new Vector3f(), new Vector3f(10, wide, wide), upright, charge), 1);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> SkillModel.pose(pillar, new Vector3f(), new Vector3f(12, 0.02f, 0.02f),
+                new Quaternionf(upright).rotateX(1.5f), 10), charge + 2);
+        Bukkit.getScheduler().runTaskLater(plugin, pillar::remove, charge + 13);
     }
 
     private int cleanseAndHeal(LivingEntity ally) {
@@ -89,7 +107,7 @@ public class LightOfPurification extends GuardianBaseSpell {
         ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth()
                 + Math.min(heal, ally.getMaxHealth() * 0.1)));
         if (resistance != null) ally.addEffect(caster, resistance, 40, 1);
-        ally.getWorld().spawnParticle(Particle.ENCHANTED_HIT, ally.getEyeLocation(), 8, 0.25, 0.3, 0.25);
+        showHeal(ally);
         return negative.size();
     }
 
@@ -98,6 +116,9 @@ public class LightOfPurification extends GuardianBaseSpell {
                 Attribute.ADVANTAGE_MAGICAL);
         double before = enemy.getHealth() + enemy.getAbsorptionAmount();
         CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));
-        if (enemy.getHealth() + enemy.getAbsorptionAmount() < before) BossControl.apply(caster, enemy, 30);
+        if (enemy.getHealth() + enemy.getAbsorptionAmount() < before) {
+            BossControl.apply(caster, enemy, 30);
+            SkillModel.scatter(middle(enemy), new Vector(0, 1, 0), THEME, "shard", 7, 1.8, 0.8, 0.5f, 9);
+        }
     }
 }

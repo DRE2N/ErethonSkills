@@ -254,7 +254,11 @@ vec3 clarity(Telegraph t, ivec2 size) {
     float open = smoothstep(0.10, 0.55, length(aim * vec2(0.8, 1.0)));
     // Light above the horizon hides more than light at the feet.
     open *= mix(0.45, 1.0, smoothstep(0.05, -0.30, aim.y));
-    float light = mix(1.0, 0.06 + 0.60 * open, inside);
+    float most = 0.05 + 0.48 * open;
+    // These surround their caster for as long as they last.
+    if (t.volume == VOLUME_TEMPEST) most *= 0.4;
+    if (t.volume == VOLUME_BLADES || t.volume == VOLUME_FLAMES) most *= 0.55;
+    float light = mix(1.0, most, inside);
     if (t.volume == VOLUME_SINGULARITY) {
         // The shooter stands in the lane and should see what they fire. It is over in a moment.
         return vec3(max(light, 0.62), max(light, 0.62), 1.0);

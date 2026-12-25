@@ -1,6 +1,9 @@
 class: paladin.inquisitor.PurgingStrike
-cooldown: 18
-range: 3
+name:
+  en: Purging Strike
+  de: Läuternder Schlag
+cooldown: 14
+range: 4.5
 coefficients:
   players:
     damage:
@@ -8,30 +11,52 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_physical: 2.3
-name:
-  de: Läuternder Schlag
-  en: Purging Strike
 description:
   en:
-  - <!i><#757575>Inquisitor
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Aimed spear hit. On contact, consume up to 3 Judgement
-  - <#94958B>to strengthen one interrupt and strip one positive effect.
-  - <#94958B>Boss control is 35 plus 7 per consumed stack.
-  - <#94958B>Players are interrupted for 4 ticks; ordinary mobs for 10.
+  - '<!i><#C8C8BF>Hook an enemy, stop them for a moment and take one good effect.'
+  - '<!i><#C8C8BF>Stop a skill while it is used for full Judgement.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:2> / players <arg:3>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.3 mobs / ×1.6 players'
+  - '<!i><#C8C8BF>Reach: <arg:1> blocks; otherwise gives 1 Judgement'
   de:
-  - <!i><#757575>Inquisitor
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Gezielter Speerhieb. Beim Treffer werden bis zu 3
-  - <#94958B>Urteils-Stacks für einen kurzen Unterbrecher verbraucht.
-  - <#94958B>Boss-Kontrolle beträgt 35 plus 7 pro Stack.
+  - '<!i><#C8C8BF>Hake einen Feind ein, halte ihn kurz auf und nimm ihm einen'
+  - '<!i><#C8C8BF>guten Effekt.'
+  - '<!i><#C8C8BF>Unterbrich eine laufende Fähigkeit für volles Urteil.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:2> / Spieler <arg:3>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.3 Kreaturen / ×1.6 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; sonst gibt es 1 Urteil'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': range
   '2': coefficients.entities.damage.minecraft:advantage_physical
+  '3': coefficients.players.damage.minecraft:advantage_physical
+  '4': tooltip.physical
+  '5': tooltip.magical
+  '6': tooltip.heal
+  '7': tooltip.castHeal
+  '8': tooltip.hitHeal
+  '9': tooltip.shieldHeal
+  '10': tooltip.holyFireImmediate
+  '11': tooltip.holyFireFinish
+  '12': tooltip.absorb
+  '13': tooltip.guard
+  '14': tooltip.prevented
+  '15': tooltip.flankBonus
+  '16': tooltip.shadowBuffer
+  '17': tooltip.shieldBash
+  '18': tooltip.echoPhysicalGuard
+  '19': tooltip.echoMagicalGuard
+  '20': tooltip.launchPhysicalGuard
+  '21': tooltip.launchMagicalGuard
+  '22': tooltip.celestialMagicBonus

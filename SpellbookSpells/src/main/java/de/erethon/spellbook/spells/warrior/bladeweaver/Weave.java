@@ -1,75 +1,79 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
-import de.erethon.spellbook.utils.SpellbookFeedback;
-
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.SafeLanding;
+import de.erethon.spellbook.utils.SpellbookCommonMessages;
+import de.erethon.spellbook.utils.SpellbookFeedback;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
+import java.util.List;
 
 /**
- * Weave - Ultimate transformation ability.
- * Requires full energy to cast. Transforms the Bladeweaver into demon form,
- * empowering all abilities and granting stat bonuses.
- * All other abilities gain enhanced demon form versions while active.
+ * Turns the caster into the sword demon: larger, faster, with two blades that hover behind the shoulders and every
+ * skill at its strongest. Pressing the key again ends it at once with a leap to the aimed place and a slam.
+ * If the time runs out, the slam comes down where the caster stands.
  */
-public class Weave extends BladeweaverBaseSpell {
+public class Weave extends BladeweaverBaseSpell implements Recastable {
 
-    private final int transformDuration = data.getInt("transformDuration", 300); // 15 seconds
+    private static final NamespacedKey KEY = new NamespacedKey("spellbook", "bladeweaver_weave");
+    /** Sooner than this the key was pressed twice by accident. */
+    private static final int EARLIEST_SLAM = 15;
+    private static final int SWING_TICKS = 5;
+
+    private final int transformDuration = data.getInt("transformDuration", 200);
     private final double damageBonus = Math.clamp(data.getDouble("damageBonus", 0.25), 0, 0.35);
     private final double speedBonus = Math.clamp(data.getDouble("speedBonus", 0.12), 0, 0.2);
     private final double resistanceBonus = Math.clamp(data.getDouble("resistanceBonus", 0.15), 0, 0.2);
+    private final double sizeBonus = Math.clamp(data.getDouble("sizeBonus", 0.2), 0, 0.5);
     private final int energyRequired = data.getInt("energyRequired", 100);
+    private final double slamRange = data.getDouble("slamRange", 14);
+    private final double slamRadius = data.getDouble("slamRadius", 5);
+    private final int slamDelay = Math.max(6, data.getInt("slamDelay", 12));
+    private final double slamLaunch = data.getDouble("slamLaunch", 0.75);
 
-    private final AttributeModifier damageModifier = new AttributeModifier(
-        NamespacedKey.fromString("spellbook:bladeweaver_weave_damage"),
-        damageBonus,
-        AttributeModifier.Operation.ADD_SCALAR
-    );
-
-    private final AttributeModifier speedModifier = new AttributeModifier(
-        NamespacedKey.fromString("spellbook:bladeweaver_weave_speed"),
-        speedBonus,
-        AttributeModifier.Operation.ADD_SCALAR
-    );
-
-    private final AttributeModifier resistanceModifier = new AttributeModifier(
-        NamespacedKey.fromString("spellbook:bladeweaver_weave_resistance"),
-        resistanceBonus,
-        AttributeModifier.Operation.ADD_SCALAR
-    );
-
-    private boolean transformed = false;
-
+    private boolean transformed;
+    private int slamAt = -1;
+    private Location slamPlace;
+    private Telegraph slamArea;
     private Telegraph sigil;
+    private ItemDisplay head;
+    private ItemDisplay leftBlade;
+    private ItemDisplay rightBlade;
+    private int swing = SWING_TICKS;
 
     public Weave(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = transformDuration;
+        keepAliveTicks = transformDuration + slamDelay + 5;
         energyBuildUpFromUse = 0; // Ultimate doesn't build energy
     }
 
     @Override
     protected boolean onPrecast() {
-        if (isInDemonForm()) {
-            SpellbookFeedback.send(caster, "<red>Already in Demon Form!");
-            return false;
-        }
-
+        if (isInDemonForm()) return false;
         if (caster.getEnergy() < energyRequired) {
-            SpellbookFeedback.send(caster, "<red>Not enough energy! (" + (int)caster.getEnergy() + "/" + energyRequired + ")");
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_ENERGY);
             return false;
         }
-
         return super.onPrecast();
     }
 
@@ -77,122 +81,185 @@ public class Weave extends BladeweaverBaseSpell {
     public boolean onCast() {
         if (!super.onCast()) return false;
         caster.setEnergy(0);
-        enterDemonForm();
+        transformed = true;
+        caster.getTags().add(DEMON_FORM_TAG);
+        modify(Attribute.ADVANTAGE_PHYSICAL, damageBonus);
+        modify(Attribute.MOVEMENT_SPEED, speedBonus);
+        modify(Attribute.RESISTANCE_PHYSICAL, resistanceBonus);
+        modify(Attribute.RESISTANCE_MAGICAL, resistanceBonus);
+        modify(Attribute.SCALE, sizeBonus);
+
+        Location middle = caster.getLocation().add(0, 1.2, 0);
+        SkillSound.play(caster, "bladeweaver/demon", 1.8f, 1f);
+        SkillModel.ring(middle, new Vector(0, 1, 0), THEME, 0.6f, 8f, 12);
+        SkillModel.ring(middle, new Vector(1, 0.4, 0), THEME, 0.4f, 5f, 10);
+        SkillModel.ring(middle, new Vector(0, 0.4, 1), THEME, 0.4f, 5f, 10);
+        SkillModel.pop(middle, THEME, "shell", 0.8f, 5f, 8);
+        SkillModel.scatter(middle, new Vector(0, 1, 0), THEME, "shard", 24, 4, 1.2, 1f, 14);
+        sigil = telegraphCircle(caster.getLocation(), 1.65).volume(TelegraphVolume.LOOM).aura().follow(caster)
+                .lasting(transformDuration).timer().show();
+        head = trackVfx(SkillModel.spawn(place(0, 0, 0), THEME, "demon", new Vector3f(0.05f), facing()));
+        leftBlade = trackVfx(SkillModel.spawn(place(-1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
+        rightBlade = trackVfx(SkillModel.spawn(place(1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
+        // It would sit in front of their own eyes.
+        if (caster instanceof Player player) player.hideEntity(Spellbook.getInstance().getImplementer(), head);
         return true;
     }
 
-    private void enterDemonForm() {
-        transformed = true;
-        caster.getTags().add(DEMON_FORM_TAG);
-
-        caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).addTransientModifier(damageModifier);
-        caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(speedModifier);
-        caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).addTransientModifier(resistanceModifier);
-        caster.getAttribute(Attribute.RESISTANCE_MAGICAL).addTransientModifier(resistanceModifier);
-
-        playTransformationEffect();
-        sigil = telegraphCircle(caster.getLocation(), 1.65).volume(TelegraphVolume.LOOM).aura().follow(caster)
-                .lasting(transformDuration).timer().show();
+    private void modify(Attribute attribute, double amount) {
+        AttributeInstance instance = caster.getAttribute(attribute);
+        if (instance == null) return;
+        instance.removeModifier(KEY);
+        if (amount != 0) instance.addTransientModifier(new AttributeModifier(KEY, amount, AttributeModifier.Operation.ADD_SCALAR));
     }
 
-    private void playTransformationEffect() {
-        Location loc = caster.getLocation();
-        bladeFlash(loc.clone().add(0, 1.25, 0), "", 4.1f, 20);
-        caster.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, loc.clone().add(0, 1, 0), 1);
-        for (int ring = 0; ring < 4; ring++) {
-            final int ringNum = ring;
-            for (int j = 0; j < 8; j++) {
-                double angle = (Math.PI * 2 * j / 8) + (ring * Math.PI / 4);
-                double radius = 1.5 + ring * 0.3;
-                double x = Math.cos(angle) * radius;
-                double z = Math.sin(angle) * radius;
-                double y = ring * 0.6;
+    @Override
+    public boolean recast() {
+        if (!transformed) return false;
+        if (currentTicks >= EARLIEST_SLAM && slamAt < 0) leap();
+        return true;
+    }
 
-                Location particleLoc = loc.clone().add(x, y, z);
-                caster.getWorld().spawnParticle(Particle.FLAME, particleLoc, 3, 0.1, 0.1, 0.1, 0.05);
-                caster.getWorld().spawnParticle(Particle.DUST, particleLoc, 5, 0.1, 0.1, 0.1, 0,
-                    new Particle.DustOptions(BLADEWEAVER_DEMON, 1.5f));
-            }
-        }
-
-        for (int i = 0; i < 8; i++) {
-            double angle = Math.PI * 2 * i / 8;
-            double x = Math.cos(angle) * 2;
-            double z = Math.sin(angle) * 2;
-            caster.getWorld().spawnParticle(Particle.SWEEP_ATTACK, loc.clone().add(x, 1, z), 1);
-        }
-
-        caster.getWorld().playSound(loc, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.8f, 1.5f);
-        caster.getWorld().playSound(loc, Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.5f);
-        caster.getWorld().playSound(loc, Sound.ITEM_FIRECHARGE_USE, 1.0f, 0.7f);
-        caster.getWorld().playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 0.5f, 0.5f);
+    /** Every attack is repeated by the demon's own blades. */
+    @Override
+    public double onAttack(LivingEntity target, double damage, de.erethon.papyrus.PDamageType type) {
+        if (swing >= SWING_TICKS) swing = 0;
+        return damage;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-
         if (!transformed) return;
-        if (currentTicks % 24 == 0) SkillSignatureVfx.accent(caster.getLocation().add(0, 1.5, 0),
-                getClass(), "main", 2.8f, 22);
-        if (currentTicks % 5 == 0) {
-            spawnAmbientParticles();
+        if (slamAt < 0 && currentTicks >= transformDuration) prepareSlam(ground(caster.getLocation()));
+        if (slamAt >= 0) {
+            // The caster hangs in the air for a moment and then comes down with the blade.
+            if (currentTicks < slamAt - 4) {
+                caster.setVelocity(new Vector(0, Math.max(0, caster.getVelocity().getY() * 0.2), 0));
+            } else if (currentTicks < slamAt && !caster.isOnGround()) {
+                caster.setVelocity(new Vector(0, -1.6, 0));
+            }
+            if (currentTicks >= slamAt) {
+                slam();
+                return;
+            }
+        } else if (currentTicks >= transformDuration - 60 && currentTicks % 20 == 0) {
+            SkillSound.playTo(caster, "bladeweaver/ready", 0.8f, 0.7f);
         }
+        showBody();
+    }
 
-        if (currentTicks >= transformDuration - 60 && currentTicks % 20 == 0) {
-            playWarningEffect();
+    /* The body of the demon */
+
+    private Quaternionf facing() {
+        return SkillVfx.projectileRotation(caster.getLocation().getDirection().setY(0));
+    }
+
+    private Location place(double right, double up, double back) {
+        double yaw = Math.toRadians(caster.getLocation().getYaw());
+        Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vector side = new Vector(-forward.getZ(), 0, forward.getX());
+        return caster.getLocation().add(0, caster.getHeight() * 0.78 + up, 0)
+                .add(side.multiply(right)).add(forward.multiply(-back));
+    }
+
+    private void showBody() {
+        float open = Math.min(1f, currentTicks / 8f);
+        double breath = Math.sin(currentTicks * 0.13) * 0.07;
+        SkillVfx.move(head, place(0, 0.32 + breath * 0.4, 0));
+        SkillModel.pose(head, new Vector3f(), new Vector3f(1.25f * open), facing(), 1);
+        if (swing < SWING_TICKS) swing++;
+        double strike = swing < SWING_TICKS ? Math.sin(swing / (double) SWING_TICKS * Math.PI) : 0;
+        blade(leftBlade, -1, open, breath, strike);
+        blade(rightBlade, 1, open, breath, strike);
+        if (currentTicks % 6 == 0) {
+            SkillModel.scatter(place(0, -0.6, 0.2), new Vector(0, 1, 0), THEME, "shard", 2, 1.6, 0.6, 0.4f, 10);
         }
     }
 
-    private void spawnAmbientParticles() {
-        Location loc = caster.getLocation().add(0, 1, 0);
-
-        caster.getWorld().spawnParticle(Particle.FLAME, loc, 1, 0.3, 0.5, 0.3, 0.01);
-        double angle = currentTicks * 0.1;
-        double x = Math.cos(angle) * 0.8;
-        double z = Math.sin(angle) * 0.8;
-        Location groundLoc = caster.getLocation().add(x, 0.1, z);
-        caster.getWorld().spawnParticle(Particle.DUST, groundLoc, 2, 0.1, 0.05, 0.1, 0,
-            new Particle.DustOptions(BLADEWEAVER_DEMON, 0.8f));
+    private void blade(ItemDisplay blade, int side, float open, double breath, double strike) {
+        SkillVfx.move(blade, place(side * (1.25 - 0.35 * strike), 0.45 + breath * side, 0.55 - 1.7 * strike));
+        // At rest the tips point up and outwards. In a blow they come forward and down.
+        Quaternionf rotation = facing().rotateY((float) (-side * (0.5 - 0.9 * strike))).rotateZ((float) (1.95 - 2.5 * strike));
+        SkillModel.pose(blade, new Vector3f(), new Vector3f(2.3f * open), rotation, 1);
     }
 
-    private void playWarningEffect() {
-        caster.getWorld().spawnParticle(Particle.DUST, caster.getLocation().add(0, 2.5, 0), 10, 0.3, 0.1, 0.3, 0,
-            new Particle.DustOptions(BLADEWEAVER_DEMON, 1.0f));
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.5f);
+    /* The end */
 
+    private void leap() {
+        Location eye = caster.getEyeLocation();
+        Vector direction = eye.getDirection();
+        RayTraceResult hit = eye.getWorld().rayTraceBlocks(eye, direction, slamRange, FluidCollisionMode.NEVER, true);
+        Location aimed = hit == null ? eye.clone().add(direction.multiply(slamRange))
+                // A step back, so that a wall does not swallow the caster.
+                : hit.getHitPosition().subtract(direction.multiply(0.6)).toLocation(eye.getWorld());
+        Location ground = ground(aimed);
+        Location above = ground.clone().add(0, 4.5, 0);
+        above.setRotation(eye.getYaw(), eye.getPitch());
+        Vector shift = above.toVector().subtract(caster.getLocation().toVector());
+        if (caster.getWorld().hasCollisionsIn(caster.getBoundingBox().shift(shift))) {
+            above = ground.clone().add(0, 0.05, 0);
+            above.setRotation(eye.getYaw(), eye.getPitch());
+            shift = above.toVector().subtract(caster.getLocation().toVector());
+            if (caster.getWorld().hasCollisionsIn(caster.getBoundingBox().shift(shift))) {
+                prepareSlam(ground(caster.getLocation()));
+                return;
+            }
+        }
+        for (Location gate : List.of(caster.getLocation().add(0, 1, 0), above.clone().add(0, 1, 0))) {
+            SkillModel.pop(gate, THEME, "portal", 0.5f, 3.6f, 8);
+        }
+        SkillSound.play(caster, "bladeweaver/step", 1f, 0.7f);
+        caster.teleport(above, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        SafeLanding.grant(caster);
+        prepareSlam(ground);
     }
 
-    @Override
-    protected void onTickFinish() {
+    /** The place below, or the place itself if there is only air. */
+    private Location ground(Location at) {
+        RayTraceResult floor = at.getWorld().rayTraceBlocks(at.clone().add(0, 0.2, 0), new Vector(0, -1, 0), 12, FluidCollisionMode.NEVER, true);
+        Location ground = floor == null ? at.clone() : floor.getHitPosition().toLocation(at.getWorld());
+        ground.setRotation(0, 0);
+        return ground;
+    }
+
+    private void prepareSlam(Location ground) {
+        slamPlace = ground;
+        slamAt = currentTicks + slamDelay;
+        keepAliveTicks = slamAt + 2;
+        if (sigil != null) sigil.close();
+        slamArea = telegraphCircle(ground, slamRadius).volume(TelegraphVolume.ERUPTION).charge(slamDelay).show();
+        DemonBlade.fall(ground, 9f, slamDelay, Math.toRadians(caster.getLocation().getYaw()));
+        SkillSound.play(ground, "bladeweaver/call", 1.8f, 0.75f);
+    }
+
+    private void slam() {
+        DemonBlade.impact(slamPlace, (float) slamRadius);
+        SkillModel.pop(slamPlace.clone().add(0, 0.5, 0), THEME, "shell", 1f, (float) slamRadius * 2, 8);
+        for (LivingEntity target : enemies(slamPlace, slamRadius, 4)) {
+            if (!hit(target, 1, "slamDamage")) continue;
+            Vector out = target.getLocation().toVector().subtract(slamPlace.toVector()).setY(0);
+            if (out.lengthSquared() > 0.01) out.normalize().multiply(0.25);
+            showHit(target, new Vector(0, 1, 0), 1.8f);
+            launch(target, out, slamLaunch, 60);
+        }
         exitDemonForm();
-        super.onTickFinish();
+        endSpell();
     }
 
     private void exitDemonForm() {
         if (!transformed) return;
-
         transformed = false;
         caster.getTags().remove(DEMON_FORM_TAG);
-
-        caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).removeModifier(damageModifier);
-        caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(speedModifier);
-        caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).removeModifier(resistanceModifier);
-        caster.getAttribute(Attribute.RESISTANCE_MAGICAL).removeModifier(resistanceModifier);
-
+        for (Attribute attribute : List.of(Attribute.ADVANTAGE_PHYSICAL, Attribute.MOVEMENT_SPEED,
+                Attribute.RESISTANCE_PHYSICAL, Attribute.RESISTANCE_MAGICAL, Attribute.SCALE)) {
+            modify(attribute, 0);
+        }
         if (sigil != null) sigil.close();
-        playExitEffect();
-    }
-
-    private void playExitEffect() {
-        Location loc = caster.getLocation();
-
-        Particle.DustOptions fadingDust = new Particle.DustOptions(BLADEWEAVER_PRIMARY, 1.2f);
-        caster.getWorld().spawnParticle(Particle.DUST, loc.clone().add(0, 1, 0), 30, 0.5, 1, 0.5, 0, fadingDust);
-        caster.getWorld().spawnParticle(Particle.SMOKE, loc.clone().add(0, 1, 0), 20, 0.5, 1, 0.5, 0.05);
-
-        caster.getWorld().playSound(loc, Sound.ENTITY_BLAZE_DEATH, 0.6f, 1.5f);
-        caster.getWorld().playSound(loc, Sound.BLOCK_FIRE_EXTINGUISH, 0.8f, 1.0f);
+        if (slamArea != null) slamArea.close();
+        for (ItemDisplay display : List.of(head, leftBlade, rightBlade)) display.remove();
+        SkillModel.scatter(caster.getLocation().add(0, 1.2, 0), null, THEME, "shard", 14, 2.4, 1, 0.6f, 12);
+        SkillSound.play(caster, "bladeweaver/demon_end", 1f, 1f);
     }
 
     @Override
@@ -201,4 +268,3 @@ public class Weave extends BladeweaverBaseSpell {
         super.cleanup();
     }
 }
-

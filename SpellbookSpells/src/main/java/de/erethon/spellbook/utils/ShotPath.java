@@ -83,6 +83,11 @@ public final class ShotPath {
         return corners.getLast().clone();
     }
 
+    /** Start, bends and end. */
+    public List<Vector> corners() {
+        return corners.stream().map(Vector::clone).toList();
+    }
+
     /** Whether a block ended the shot before its range did. */
     public boolean isBlocked() {
         return blocked;

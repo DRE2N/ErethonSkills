@@ -1,52 +1,71 @@
 class: assassin.cutthroat.PreciseStab
-energyCost: 30
-targetRaySize: 0.2
-bleedStacksRequired: 1
-woundDuration: 7
-focusedBonusPlayers: 0.3
-focusedBonusEntities: 0.55
-waveDamageMultiplier: 0.65
-furyWaveRange: 6.0
-furyWaveAngle: 60.0
 name:
-  de: Präziser Stich
   en: Precise Stab
-description:
-  de:
-    - <!i><#757575>Halsabschneider
-    - ' '
-    - <#94958B>Trifft ein einzelnes Ziel. Ohne Wunde fügt der Stich eine Wunde zu.
-    - <#94958B>Mit Wunde verbraucht er sie für einen mächtigen Treffer.
-    - <#94958B>Beim Schleichen wird die Wunde stattdessen zu einer Blutwelle.
-    - <#94958B>Ausweichen oder Sichtschutz während des Ausholens verhindert den Treffer.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energie: <arg:0>'
-    - '<!i><yellow>   <#94958B>Schaden: <arg:7>'
-    - '<!i><yellow>   <#94958B>Wellenreichweite: <arg:5> Blöcke'
-  en:
-    - <!i><#757575>Cutthroat
-    - ' '
-    - <#94958B>Strike one target. Without a Wound, the stab applies one.
-    - <#94958B>With a Wound, it spends it for a heavy focused hit.
-    - <#94958B>Sneak to spend the Wound on a blood wave instead.
-    - <#94958B>Moving out of range or behind cover during the windup avoids the hit.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energy: <arg:0>'
-    - '<!i><yellow>   <#94958B>Damage: <arg:7>'
-    - '<!i><yellow>   <#94958B>Wave range: <arg:5> blocks'
+  de: Präziser Stich
+cooldown: 0
+energyCost: 25
+range: 4
+strikeDelay: 4
+rearDegrees: 70
+rearMultiplier: 1.3
+woundDuration: 7
 coefficients:
   players:
-    minecraft:advantage_physical: 1.3
+    damage:
+      minecraft:advantage_physical: 1.3
   entities:
-    minecraft:advantage_physical: 1.3
+    damage:
+      minecraft:advantage_physical: 1.5
+description:
+  en:
+  - '<!i><#757575>Cutthroat'
+  - ' '
+  - '<!i><#C8C8BF>Step in and stab. It opens a Wound.'
+  - '<!i><#C8C8BF>From behind: two Wounds and ×<arg:5> damage.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:7> / players <arg:8>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.5 mobs / ×1.3 players'
+  - '<!i><#C8C8BF>Wound: <arg:6> s; reach: <arg:2> blocks'
+  de:
+  - '<!i><#757575>Halsabschneider'
+  - ' '
+  - '<!i><#C8C8BF>Tritt heran und stich zu. Das öffnet eine Wunde.'
+  - '<!i><#C8C8BF>Von hinten: zwei Wunden und ×<arg:5> Schaden.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:7> / Spieler <arg:8>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.5 Kreaturen / ×1.3 Spieler'
+  - '<!i><#C8C8BF>Wunde: <arg:6> s; Reichweite: <arg:2> Blöcke'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
-  '0': energyCost
-  '1': targetRaySize
-  '2': bleedStacksRequired
-  '3': focusedBonusPlayers
-  '4': focusedBonusEntities
-  '5': furyWaveRange
-  '6': furyWaveAngle
-  '7': coefficients.entities.minecraft:advantage_physical
-  '8': waveDamageMultiplier
-  '9': woundDuration
+  '0': cooldown
+  '1': energyCost
+  '2': range
+  '3': strikeDelay
+  '4': rearDegrees
+  '5': rearMultiplier
+  '6': woundDuration
+  '7': coefficients.entities.damage.minecraft:advantage_physical
+  '8': coefficients.players.damage.minecraft:advantage_physical
+  '9': tooltip.physical
+  '10': tooltip.magical
+  '11': tooltip.heal
+  '12': tooltip.castHeal
+  '13': tooltip.hitHeal
+  '14': tooltip.shieldHeal
+  '15': tooltip.holyFireImmediate
+  '16': tooltip.holyFireFinish
+  '17': tooltip.absorb
+  '18': tooltip.guard
+  '19': tooltip.prevented
+  '20': tooltip.flankBonus
+  '21': tooltip.shadowBuffer
+  '22': tooltip.shieldBash
+  '23': tooltip.echoPhysicalGuard
+  '24': tooltip.echoMagicalGuard
+  '25': tooltip.launchPhysicalGuard
+  '26': tooltip.launchMagicalGuard
+  '27': tooltip.celestialMagicBonus

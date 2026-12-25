@@ -3,6 +3,11 @@ package de.erethon.spellbook.spells;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 
+import de.erethon.papyrus.PDamageType;
+import de.erethon.spellbook.combat.CombatSourceContext;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.entity.Mob;
+import org.bukkit.util.BoundingBox;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.animation.Animation;
 import de.erethon.spellbook.aoe.AoE;
@@ -13,6 +18,7 @@ import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.events.MovementSkillEvent;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.Targeted;
 import net.kyori.adventure.key.Key;
@@ -23,17 +29,22 @@ import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+import java.util.Collection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targeted {
+
+    private boolean ticking;
 
     public static final int CD_PLACEHOLDER = 0;
     public static TextColor VALUE_COLOR = TextColor.fromCSSHexString("#027DCA");
@@ -93,6 +104,9 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     public boolean onCast() {
         boolean cast = super.onCast();
         if (cast) SkillSignatureVfx.cast(caster, target, getClass());
+        if (cast && this instanceof MovementSkill && caster instanceof Player player) {
+            new MovementSkillEvent(player, this).callEvent();
+        }
         return cast;
     }
 
@@ -115,6 +129,29 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     /**
      * Cleans up all active animations
      */
+    /**
+     * Ends the spell. Unlike a plain change of keepAliveTicks this also works in events and recasts: the queue drops a
+     * spell that is over before its own tick without cleaning it up.
+     */
+    protected final void endSpell() {
+        keepAliveTicks = ticking ? currentTicks : currentTicks + 1;
+    }
+
+    @Override
+    public void tick() {
+        boolean stopped = interrupted;
+        ticking = true;
+        try {
+            super.tick();
+        } finally {
+            ticking = false;
+        }
+        if (!stopped) return;
+        // An interrupted spell is cleaned up now, but the queue would keep it forever.
+        cancel();
+        caster.getActiveSpells().remove(this);
+    }
+
     protected void cleanupAnimations() {
         for (Animation animation : activeAnimations) {
             animation.stop();
@@ -441,5 +478,100 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         }
         this.target = (LivingEntity) result.getHitEntity();
         return true;
+    }
+
+    /** @return whether the target lost health */
+    protected boolean hit(LivingEntity target, double factor, Attribute attribute, PDamageType type) {
+        return hit(target, factor, attribute, type, null);
+    }
+
+    /**
+     * @param coefficients the name of the coefficients in the config, or null for the usual ones
+     * @return whether the target lost health
+     */
+    protected boolean hit(LivingEntity target, double factor, Attribute attribute, PDamageType type, String coefficients) {
+        double damage = factor * (coefficients == null
+                ? Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, attribute)
+                : Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, attribute, coefficients));
+        double before = target.getHealth() + target.getAbsorptionAmount();
+        CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, type));
+        return target.getHealth() + target.getAbsorptionAmount() < before;
+    }
+
+    /** The visible enemy closest to the crosshair. Mobs take the one they fight. */
+    protected LivingEntity aimed(double reach, double degrees) {
+        if (caster instanceof Mob mob && mob.getTarget() != null
+                && mob.getTarget().getLocation().distanceSquared(mob.getLocation()) <= reach * reach) return mob.getTarget();
+        return closestToCrosshair(reach, degrees, entity -> Spellbook.canAttack(caster, entity));
+    }
+
+    /** The visible ally closest to the crosshair: players, or creatures that fight on their side. */
+    protected LivingEntity aimedAlly(double reach, double degrees) {
+        return closestToCrosshair(reach, degrees, entity -> isAlly(entity) && entity != caster);
+    }
+
+    /** Whether someone counts as an ally of the caster. Animals and villagers do not. */
+    protected boolean isAlly(LivingEntity entity) {
+        if (entity == caster) return true;
+        if (entity.isInvulnerable() || Spellbook.canAttack(caster, entity)) return false;
+        return entity instanceof Player || !(caster instanceof Player) || Spellbook.getInstance().getTeamManager().isInSameTeam(caster, entity);
+    }
+
+    private LivingEntity closestToCrosshair(double reach, double degrees, Predicate<LivingEntity> filter) {
+        Location eye = caster.getEyeLocation();
+        Vector direction = eye.getDirection();
+        LivingEntity best = null;
+        double smallest = Math.toRadians(degrees);
+        for (LivingEntity entity : eye.getNearbyLivingEntities(reach)) {
+            if (entity == caster || !filter.test(entity) || !caster.hasLineOfSight(entity)) continue;
+            Vector way = entity.getBoundingBox().getCenter().subtract(eye.toVector());
+            // Large and close creatures cover more of the view.
+            double angle = way.angle(direction) - Math.atan2(entity.getWidth() / 2, way.length());
+            if (way.length() > reach + entity.getWidth() / 2 || !(angle < smallest)) continue;
+            smallest = angle;
+            best = entity;
+        }
+        return best;
+    }
+
+    /**
+     * Stops whatever the target is casting. Players are kept from casting for another moment.
+     *
+     * @return whether there was anything to stop
+     */
+    protected boolean breakCasts(LivingEntity target) {
+        if (target.getActiveSpells().isEmpty()) return false;
+        for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) spell.interrupt();
+        if (target instanceof Player) target.addEffect(caster, Spellbook.getEffectData("Silence"), 10, 1);
+        return true;
+    }
+
+    /** Whether the caster would fit there. */
+    protected boolean fits(Location feet) {
+        BoundingBox body = caster.getBoundingBox();
+        Vector shift = feet.toVector().subtract(caster.getLocation().toVector());
+        return !feet.getWorld().hasCollisionsIn(body.shift(shift).expand(-0.02).shift(0, 0.05, 0));
+    }
+
+    /** The floor at or a little below a place, or the place itself. */
+    protected static Location floor(Location at) {
+        RayTraceResult floor = at.getWorld().rayTraceBlocks(at.clone().add(0, 0.6, 0), new Vector(0, -1, 0), 4,
+                FluidCollisionMode.NEVER, true);
+        Location result = at.clone();
+        if (floor != null) result.setY(floor.getHitPosition().getY());
+        return result;
+    }
+
+    /** Enemies in a circle around a place, up to a bit above and below it. */
+    protected Collection<LivingEntity> enemies(Location center, double radius, double height) {
+        return center.getWorld().getNearbyLivingEntities(center, radius + 1, height, radius + 1, entity -> {
+            if (entity == caster || !Spellbook.canAttack(caster, entity)) return false;
+            Vector way = entity.getLocation().toVector().subtract(center.toVector()).setY(0);
+            return way.length() - entity.getWidth() / 2 <= radius;
+        });
+    }
+
+    protected static Location middle(LivingEntity entity) {
+        return entity.getLocation().add(0, entity.getHeight() * 0.55, 0);
     }
 }

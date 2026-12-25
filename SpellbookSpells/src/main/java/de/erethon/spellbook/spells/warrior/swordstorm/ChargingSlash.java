@@ -6,7 +6,8 @@ import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.warrior.swordstorm.EchoingSlash;
 import de.erethon.spellbook.traits.warrior.swordstorm.Slipstream;
@@ -15,8 +16,6 @@ import de.erethon.spellbook.traits.warrior.swordstorm.WideSweep;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -67,12 +66,13 @@ public class ChargingSlash extends SwordstormBaseSpell {
                     .volume(strong ? TelegraphVolume.LIGHTNING : TelegraphVolume.NONE)
                     .color(strong ? SPRINT_COLOR : null).charge(charge).show();
         }
-        caster.getWorld().playSound(origin, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.65f, 0.75f);
+        SkillSound.play(caster, "swordstorm/draw", 0.8f, strong ? 0.9f : 1.1f);
         if (run != null) run.brace();
         if (slipstream != null) slipstream.open(origin, committed);
 
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
             if (!canStrike(origin) || caster.getLocation().distanceSquared(origin) > 9) return;
+            showSlash(origin, committed, reach, strong, sweep != null);
             if (sweep != null) {
                 strike(inCone(origin, committed, reach, sweep.angle()), sweep.targets(), committed,
                         strong, sweep.factor(), false);
@@ -91,6 +91,21 @@ public class ChargingSlash extends SwordstormBaseSpell {
             }
         }, charge);
         return true;
+    }
+
+    /** The body goes along with the cut, more so out of a sprint. */
+    private void showSlash(Location origin, Vector direction, double reach, boolean strong, boolean wide) {
+        caster.swingMainHand();
+        if (caster.isOnGround() && !caster.isSneaking()) caster.setVelocity(direction.clone().multiply(strong ? 0.75 : 0.35).setY(0.08));
+        Location middle = origin.clone().add(0, 1.1, 0).add(direction.clone().multiply(reach * (wide ? 0.35 : 0.45)));
+        SkillModel.cut(middle, direction, THEME, "sweep", (float) reach * (wide ? 1.7f : 1.1f), wide ? 5 : strong ? -35 : 25, 7);
+        if (!wide) {
+            SkillModel.cut(middle.clone().add(direction), direction, THEME, "crescent", (float) reach * 0.8f, strong ? 35 : 90, 7);
+            SkillModel.flash(origin.clone().add(0, 1, 0).add(direction), origin.toVector().add(new Vector(0, 1, 0)).add(direction.clone().multiply(reach)),
+                    THEME, "beam_glow", strong ? 1.4f : 0.8f, 7);
+        }
+        if (strong) SkillModel.ring(origin.clone().add(0, 1, 0).add(direction.clone().multiply(1.2)), direction, THEME, 0.4f, 3.4f, 8);
+        SkillSound.play(caster, strong ? "swordstorm/storm" : "swordstorm/slash", 1f, 1f);
     }
 
     private boolean canStrike(Location origin) {
@@ -134,12 +149,7 @@ public class ChargingSlash extends SwordstormBaseSpell {
         if (target.getHealth() + target.getAbsorptionAmount() >= before) return;
         BossControl.apply(caster, target, sprinting ? 35 : 25);
         if (push) target.setVelocity(target.getVelocity().add(direction.clone().multiply(0.22)));
-        target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG,
-                sprinting ? 1.0f : 0.75f, sprinting ? 0.85f : 1.15f);
-        target.getWorld().spawnParticle(Particle.SWEEP_ATTACK, target.getEyeLocation(), 2,
-                0.2, 0.2, 0.2, 0.02);
-        SkillSignatureVfx.accent(target.getEyeLocation(), getClass(),
-                sprinting ? "main" : "wake", sprinting ? 1.35f : 1.1f, 7);
-        caster.swingMainHand();
+        showHit(target, direction, sprinting ? 1.4f : 1);
+        SkillSound.play(target, "swordstorm/hit", 0.9f, sprinting ? 0.9f : 1.1f);
     }
 }

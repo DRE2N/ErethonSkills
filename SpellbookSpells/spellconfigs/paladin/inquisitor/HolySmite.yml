@@ -1,8 +1,16 @@
 class: paladin.inquisitor.HolySmite
-cooldown: 12
-range: 10
-impactRadius: 1.1
-bonusPerStack: 0.22
+name:
+  en: Holy Smite
+  de: Heiliger Schlag
+cooldown: 9
+range: 16
+impactRadius: 2.5
+delayTicks: 8
+bonusPerStack: 0.35
+healPerJudgement: 5
+healingPowerCoefficient: 0.08
+mostHealedStacks: 6
+playerCombatMultiplier: 0.65
 coefficients:
   players:
     damage:
@@ -10,32 +18,65 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_magical: 3.0
-name:
-  de: Heiliger Schlag
-  en: Holy Smite
 description:
   en:
-  - <!i><#757575>Inquisitor
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Mark a fixed landing point. A radiant spear falls
-  - <#94958B>after 8 ticks and hits one enemy still inside it.
-  - <#94958B>Each Judgement stack adds 22% damage on contact.
-  - <#94958B>Moving or using cover makes the sentence miss.
+  - '<!i><#C8C8BF>A spear falls from the sky on the enemy you aim at, or on your'
+  - '<!i><#C8C8BF>thrown spear if you aim at nobody.'
+  - '<!i><#C8C8BF>Spends all Judgement in the area for damage and healing.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>↔  <#94958B>Cast range: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:11>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×2.1 players'
+  - '<!i><#C8C8BF>Each Judgement: +35% damage on its bearer'
+  - '<!i><#C8C8BF>Each Judgement also heals you: <arg:10> (5–13 <#2ECC71>✚<#C8C8BF>), up to <arg:7>'
+  - '<!i><#C8C8BF>Range: <arg:1> blocks; radius: <arg:2>'
   de:
-  - <!i><#757575>Inquisitor
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Markiere einen festen Landepunkt. Ein Speer fällt
-  - <#94958B>nach 8 Ticks auf einen Gegner, der noch darin steht.
-  - <#94958B>Jeder Urteils-Stack erhöht den Schaden um 22%.
-  - <#94958B>Bewegung oder Deckung verhindern den Treffer.
+  - '<!i><#C8C8BF>Ein Speer fällt auf den anvisierten Feind, oder auf deinen'
+  - '<!i><#C8C8BF>geworfenen Speer, wenn du auf niemanden zielst.'
+  - '<!i><#C8C8BF>Verbraucht alles Urteil im Bereich für Schaden und Heilung.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>↔  <#94958B>Reichweite: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×2.1 Spieler'
+  - '<!i><#C8C8BF>Je Urteil: +35% Schaden am Träger'
+  - '<!i><#C8C8BF>Je Urteil Heilung für dich: <arg:10> (5–13 <#2ECC71>✚<#C8C8BF>), bis zu <arg:7>'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; Radius: <arg:2>'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': range
   '2': impactRadius
-  '3': bonusPerStack
+  '3': delayTicks
+  '4': bonusPerStack
+  '5': healPerJudgement
+  '6': healingPowerCoefficient
+  '7': mostHealedStacks
+  '8': playerCombatMultiplier
+  '9': coefficients.entities.damage.minecraft:advantage_magical
+  '10': healPerStack
+  '11': coefficients.players.damage.minecraft:advantage_magical
+  '12': tooltip.physical
+  '13': tooltip.magical
+  '14': tooltip.heal
+  '15': tooltip.castHeal
+  '16': tooltip.hitHeal
+  '17': tooltip.shieldHeal
+  '18': tooltip.holyFireImmediate
+  '19': tooltip.holyFireFinish
+  '20': tooltip.absorb
+  '21': tooltip.guard
+  '22': tooltip.prevented
+  '23': tooltip.flankBonus
+  '24': tooltip.shadowBuffer
+  '25': tooltip.shieldBash
+  '26': tooltip.echoPhysicalGuard
+  '27': tooltip.echoMagicalGuard
+  '28': tooltip.launchPhysicalGuard
+  '29': tooltip.launchMagicalGuard
+  '30': tooltip.celestialMagicBonus

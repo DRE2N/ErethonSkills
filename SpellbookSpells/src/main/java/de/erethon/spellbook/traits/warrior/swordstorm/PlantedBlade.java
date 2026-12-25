@@ -1,5 +1,8 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.TraitData;
@@ -7,7 +10,6 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
@@ -37,6 +39,13 @@ public class PlantedBlade extends DisciplineTrait {
         });
         caster.addEnergy(data.getInt("energy", 10));
         show(Telegraph.circle(spot, 2).volume(TelegraphVolume.LIGHTNING).strike(8).aura());
-        spot.getWorld().playSound(spot, Sound.BLOCK_ANVIL_LAND, 0.5f, 1.8f);
+        Vector way = chest(attacker).toVector().subtract(chest(caster).toVector());
+        if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
+        Location edge = chest(caster).add(way.clone().normalize().multiply(0.9));
+        SkillModel.pop(edge, SwordstormBaseSpell.THEME, "star", 0.4f, 2.2f, 6);
+        SkillModel.ring(edge, way, SwordstormBaseSpell.THEME, 0.3f, 3.4f, 8);
+        SkillModel.scatter(edge, way, SwordstormBaseSpell.THEME, "shard", 12, 2.4, 0.7, 0.5f, 9);
+        SkillSound.play(spot, "swordstorm/parry", 1.2f, 0.8f);
+        SkillSound.playTo(caster, "swordstorm/ready", 0.8f, 1.3f);
     }
 }

@@ -1,32 +1,58 @@
 class: assassin.sharpshooter.KineticLauncher
-cooldown: 20
-range: 24
-duration: 5
-pullSpeed: 1.0
-launchThreshold: 2.5
-forwardLaunchPower: 0.8
-upwardLaunchPower: 0.75
 name:
-  de: Kinetischer Werfer
   en: Kinetic Launcher
+  de: Kinetischer Werfer
+cooldown: 8
+range: 28
+pullSpeed: 1.5
+steering: 0.3
+arrivalDistance: 1.9
+arrivalHop: 0.6
 description:
   en:
-  - '<!i><#757575>Sharpshooter | Right Click'
+  - '<!i><#757575>Sharpshooter'
   - ' '
-  - '<#94958B>Attach a visible tether to solid terrain, then press again to travel.'
-  - '<#94958B>Cover breaks the pull; opponents can guard the landing point.'
-  - '<#94958B>Landing grants brief protection scaled by resistance.'
-  - '<#94958B>The anchor expires after 5 seconds.'
+  - '<!i><#C8C8BF>Shoot a hook that pulls you along. Look to the side'
+  - '<!i><#C8C8BF>to curve. Press again to let go and keep your speed.'
+  - '<!i><#C8C8BF>You take no fall damage from the flight.'
   - ' '
-  - '<!i><yellow>📏 <#94958B>Range: 24 blocks'
-  - '<!i><yellow>⏱ <#94958B>Cooldown: 20s'
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Range: <arg:1> blocks'
   de:
-  - '<!i><#757575>Scharfschütze | Rechtsklick'
+  - '<!i><#757575>Scharfschütze'
   - ' '
-  - '<#94958B>Verbinde dich mit festem Gelände und drücke erneut für den Zug.'
-  - '<#94958B>Deckung stoppt den Zug; Gegner können den Landepunkt bewachen.'
-  - '<#94958B>Die Landung gibt kurzen Schutz, verstärkt durch Resistenz.'
-  - '<#94958B>Der Anker endet nach 5 Sekunden.'
+  - '<!i><#C8C8BF>Schieße einen Haken, der dich mitzieht. Schau zur Seite,'
+  - '<!i><#C8C8BF>um zu lenken. Drücke erneut, um loszulassen und deine'
+  - '<!i><#C8C8BF>Geschwindigkeit zu behalten. Kein Fallschaden.'
   - ' '
-  - '<!i><yellow>📏 <#94958B>Reichweite: 24 Blöcke'
-  - '<!i><yellow>⏱ <#94958B>Abklingzeit: 20s'
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': range
+  '2': pullSpeed
+  '3': steering
+  '4': arrivalDistance
+  '5': arrivalHop
+  '6': tooltip.physical
+  '7': tooltip.magical
+  '8': tooltip.heal
+  '9': tooltip.castHeal
+  '10': tooltip.hitHeal
+  '11': tooltip.shieldHeal
+  '12': tooltip.holyFireImmediate
+  '13': tooltip.holyFireFinish
+  '14': tooltip.absorb
+  '15': tooltip.guard
+  '16': tooltip.prevented
+  '17': tooltip.flankBonus
+  '18': tooltip.shadowBuffer
+  '19': tooltip.shieldBash
+  '20': tooltip.echoPhysicalGuard
+  '21': tooltip.echoMagicalGuard
+  '22': tooltip.launchPhysicalGuard
+  '23': tooltip.launchMagicalGuard
+  '24': tooltip.celestialMagicBonus

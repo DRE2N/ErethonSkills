@@ -1,64 +1,149 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.SafeLanding;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
 
-/** A short team call that blunts one committed hit for each nearby ally. */
-public class ShoutOfResolve extends GuardianBaseSpell implements Listener {
+/**
+ * Leaps to the aimed ally and shouts there. Everyone around takes much less from the next hit, and monsters turn to
+ * the caster. Without an ally in view the caster shouts where they stand.
+ */
+public class ShoutOfResolve extends GuardianBaseSpell implements Listener, MovementSkill {
+
+    private static final int LONGEST_LEAP = 16;
 
     private final double range = data.getDouble("range", 6);
-    private final int activeTicks = data.getInt("activeTicks", 40);
+    private final double leapRange = data.getDouble("leapRange", 16);
+    private final int activeTicks = data.getInt("activeTicks", 60);
     private final double basePrevented = data.getDouble("basePrevented", 10);
     private final double resistanceCoefficient = data.getDouble("resistanceCoefficient", 0.2);
-    private final Set<UUID> protectedTargets = new HashSet<>();
+    private final Map<LivingEntity, ItemDisplay> guarded = new HashMap<>();
+    private LivingEntity ally;
+    private boolean leaping;
 
     public ShoutOfResolve(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = activeTicks;
-        tickInterval = 1;
+    }
+
+    @Override
+    protected boolean onPrecast() {
+        return super.onPrecast() && hasEnergy(caster, data);
     }
 
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
-        caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_0, 0.9f, 1.1f);
-        caster.getWorld().spawnParticle(Particle.END_ROD, caster.getLocation().add(0, 1, 0),
-                8, 1.2, 0.8, 1.2, 0.04);
+        ally = aimedAlly(leapRange, 14);
+        if (ally == null || ally.getLocation().distance(caster.getLocation()) < 3) {
+            shout();
+            return true;
+        }
+        leaping = true;
+        keepAliveTicks = LONGEST_LEAP + activeTicks;
+        SafeLanding.grant(caster);
+        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, 3f, 8);
+        SkillSound.play(caster, "guardian/leap", 1f, 1f);
         return true;
+    }
+
+    @Override
+    protected void onTick() {
+        super.onTick();
+        if (leaping) fly();
+        guarded.forEach((entity, dome) -> {
+            if (dome.isValid()) SkillVfx.move(dome, entity.getLocation());
+        });
+    }
+
+    private void fly() {
+        if (!ally.isValid() || ally.isDead() || ally.getWorld() != caster.getWorld() || currentTicks >= LONGEST_LEAP) {
+            land();
+            return;
+        }
+        Vector way = ally.getLocation().toVector().subtract(caster.getLocation().toVector());
+        double distance = way.length();
+        if (distance < 2.2) {
+            land();
+            return;
+        }
+        Location chest = middle(caster);
+        SkillModel.flash(chest.clone().subtract(caster.getVelocity()), chest.toVector(), THEME, "beam_glow", 1.6f, 8);
+        double lift = currentTicks < 3 && distance > 5 ? 0.3 : 0;
+        caster.setVelocity(way.normalize().multiply(Math.min(1.6, distance * 0.35)).add(new Vector(0, lift, 0)));
+    }
+
+    private void land() {
+        leaping = false;
+        caster.setVelocity(caster.getVelocity().multiply(0.15));
+        shout();
+    }
+
+    private void shout() {
+        keepAliveTicks = currentTicks + activeTicks;
+        Location center = caster.getLocation();
+        telegraphCircle(center, range).volume(TelegraphVolume.WAVE).aura().strike(16).show();
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) range * 2, 11);
+        SkillModel.ring(center.clone().add(0, 1.2, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) range * 1.3f, 9);
+        SkillSound.play(caster, "guardian/shout", 1.3f, 1f);
+        for (LivingEntity entity : center.getNearbyLivingEntities(range)) {
+            if (isAlly(entity)) {
+                guard(entity);
+            } else if (entity instanceof Mob mob && Spellbook.canAttack(caster, mob) && caster.hasLineOfSight(mob)
+                    && !BossControl.apply(caster, mob, 10)) {
+                mob.setTarget(caster);
+            }
+        }
+        triggerTraits(guarded.keySet());
+    }
+
+    private void guard(LivingEntity entity) {
+        ItemDisplay dome = trackVfx(SkillModel.spawn(entity.getLocation(), THEME, "dome", new Vector3f(0.4f), new Quaternionf()));
+        guarded.put(entity, dome);
+        float width = entity.getWidth() > 1 ? (float) entity.getWidth() * 1.9f : 1.9f;
+        var plugin = Spellbook.getInstance().getImplementer();
+        trackVfxTask(Bukkit.getScheduler().runTaskLater(plugin, () -> SkillModel.pose(dome, new Vector3f(),
+                new Vector3f(width, (float) entity.getHeight() * 2.4f, width), new Quaternionf().rotateY(1), 5), 1));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onIncomingHit(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity target) || event.getDamage() <= 0
-                || target.getWorld() != caster.getWorld()
-                || target.getLocation().distanceSquared(caster.getLocation()) > range * range
-                || Spellbook.canAttack(caster, target)
-                || !protectedTargets.add(target.getUniqueId())) return;
+        if (!(event.getEntity() instanceof LivingEntity entity) || event.getDamage() <= 0) return;
+        ItemDisplay dome = guarded.remove(entity);
+        if (dome == null) return;
+        dome.remove();
         double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
                 + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
-        double prevented = Math.min(event.getDamage() * 0.5,
-                Math.min(target.getMaxHealth() * 0.2,
-                        basePrevented + Math.min(100, resistance) * resistanceCoefficient));
+        double prevented = Math.min(event.getDamage() * 0.5, Math.min(entity.getMaxHealth() * 0.2,
+                basePrevented + Math.min(100, resistance) * resistanceCoefficient));
         event.setDamage(Math.max(0, event.getDamage() - prevented));
-        target.getWorld().playSound(target.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.9f, 1.2f);
-        target.getWorld().spawnParticle(Particle.ENCHANTED_HIT, target.getEyeLocation(),
-                4, 0.3, 0.4, 0.3, 0.05);
+        SkillModel.scatter(middle(entity), null, THEME, "shard", 10, 1.8, 1, 0.5f, 9);
+        SkillModel.pop(middle(entity), THEME, "shell", 1.8f, 2.8f, 6);
+        SkillSound.play(entity, "guardian/block", 1f, 1.2f);
     }
 
     @Override

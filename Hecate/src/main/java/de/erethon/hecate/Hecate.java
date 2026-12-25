@@ -4,6 +4,8 @@ import de.erethon.hecate.combat.CombatConfig;
 import de.erethon.hecate.combat.DodgeConfig;
 import de.erethon.hecate.combat.UltimateConfig;
 import de.erethon.hecate.combat.DodgeListener;
+import de.erethon.hecate.combat.FlowConfig;
+import de.erethon.hecate.combat.SwingCancelListener;
 import de.erethon.bedrock.compatibility.Internals;
 import de.erethon.bedrock.database.BedrockDBConnection;
 import de.erethon.bedrock.plugin.EPlugin;
@@ -149,6 +151,7 @@ public final class Hecate extends EPlugin {
         getServer().getPluginManager().registerEvents(new EntityListener(), this);
         loadCombatConfig();
         getServer().getPluginManager().registerEvents(new DodgeListener(this), this);
+        getServer().getPluginManager().registerEvents(new SwingCancelListener(this), this);
         hintManager = new de.erethon.hecate.hint.HintManager(this);
         hintDialog = new de.erethon.hecate.hint.HintDialog(hintManager);
         getServer().getPluginManager().registerEvents(new de.erethon.hecate.hint.HintListener(this, hintManager), this);
@@ -517,6 +520,10 @@ public final class Hecate extends EPlugin {
 
     public UltimateConfig getUltimateConfig() {
         return combatConfig.ultimate();
+    }
+
+    public FlowConfig getFlowConfig() {
+        return combatConfig.flow();
     }
 
     public void initFolders() {

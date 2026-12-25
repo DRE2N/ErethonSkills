@@ -1,5 +1,12 @@
 package de.erethon.spellbook.traits;
 
+import java.util.function.IntConsumer;
+import java.util.function.BooleanSupplier;
+import org.joml.Vector3f;
+import org.joml.Quaternionf;
+import org.bukkit.entity.ItemDisplay;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatContext;
 import de.erethon.papyrus.combat.CombatSource;
@@ -35,6 +42,7 @@ public abstract class DisciplineTrait extends SpellTrait {
 
     private final Set<BukkitRunnable> tasks = new HashSet<>();
     private final Set<Telegraph> shown = new HashSet<>();
+    private final Set<ItemDisplay> models = new HashSet<>();
     private boolean attached;
 
     protected DisciplineTrait(TraitData data, LivingEntity caster) {
@@ -83,6 +91,8 @@ public abstract class DisciplineTrait extends SpellTrait {
         tasks.clear();
         shown.forEach(Telegraph::close);
         shown.clear();
+        models.forEach(ItemDisplay::remove);
+        models.clear();
         super.onRemove();
     }
 
@@ -136,6 +146,62 @@ public abstract class DisciplineTrait extends SpellTrait {
     /** A ring around a creature that tells everyone something is up with it. */
     protected Telegraph sign(LivingEntity entity, double radius, int ticks) {
         return show(Telegraph.circle(entity.getLocation(), radius).aura().follow(entity).lasting(ticks).timer());
+    }
+
+    /** A model that turns above a creature for as long as the condition holds. */
+    protected void carry(LivingEntity bearer, String theme, String shape, float size, int ticks, BooleanSupplier holds) {
+        ItemDisplay model = keep(SkillModel.spawn(above(bearer), theme, shape, 0.05f), ticks);
+        during(model, ticks, holds, age -> {
+            if (!bearer.isValid() || bearer.isDead() || bearer.getWorld() != model.getWorld()) {
+                model.remove();
+                return;
+            }
+            SkillVfx.move(model, above(bearer));
+            float grown = size * Math.min(1, age / 5f);
+            SkillModel.pose(model, new Vector3f(), new Vector3f(grown), new Quaternionf().rotateY(age * 0.12f), 1);
+        });
+    }
+
+    private static Location above(LivingEntity bearer) {
+        return bearer.getLocation().add(0, bearer.getHeight() + 0.7, 0);
+    }
+
+    /** Light between the caster and someone else, seen while the condition holds. */
+    protected void link(LivingEntity other, String theme, float width, int ticks, BooleanSupplier holds) {
+        ItemDisplay beam = keep(SkillModel.beam(chest(caster), chest(other).toVector(), theme, "beam_twist", width), ticks);
+        during(beam, ticks, () -> true, age -> {
+            boolean seen = other.isValid() && other.getWorld() == beam.getWorld() && caster.getWorld() == beam.getWorld() && holds.getAsBoolean();
+            if (seen) SkillModel.stretch(beam, chest(caster).toVector(), chest(other).toVector(), width);
+            else SkillModel.pose(beam, new Vector3f(), new Vector3f(0.01f), new Quaternionf(), 1);
+        });
+    }
+
+    protected static Location chest(LivingEntity entity) {
+        return entity.getLocation().add(0, entity.getHeight() * 0.6, 0);
+    }
+
+    /** Removes the model after that time, or together with the trait. */
+    protected ItemDisplay keep(ItemDisplay model, int ticks) {
+        models.removeIf(old -> !old.isValid());
+        models.add(model);
+        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), model::remove, ticks);
+        return model;
+    }
+
+    private void during(ItemDisplay model, int ticks, BooleanSupplier holds, IntConsumer frame) {
+        new BukkitRunnable() {
+            private int age;
+
+            @Override
+            public void run() {
+                if (!model.isValid() || ++age > ticks || !usable() || !holds.getAsBoolean()) {
+                    model.remove();
+                    cancel();
+                    return;
+                }
+                frame.accept(age);
+            }
+        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 1, 1);
     }
 
     /* Fighting */

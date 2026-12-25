@@ -1,36 +1,87 @@
 class: warrior.vanguard.WarStomp
-cooldown: 14
-energyBuildUpFromUse: 15
-shockwaveRadius: 4.0
+name:
+  en: Groundbreaker
+  de: Erdbrecher
+cooldown: 45
+energyCost: 80
+shockwaveRadius: 5.0
 shockwaveHeight: 3.0
 playerInterruptTicks: 4
-mobStaggerTicks: 10
+mobStaggerTicks: 12
+bossControlPressure: 100
+slabs: 6
+slabTicks: 160
+slabDamage: 0.35
+slabRange: 14
+slabSpeed: 1.3
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.3
+      minecraft:advantage_physical: 1.8
   entities:
     damage:
-      minecraft:advantage_physical: 2.0
-name:
-  de: Schwerer Schritt
-  en: Heavy Step
+      minecraft:advantage_physical: 3.3
 description:
   en:
-    - <!i><#757575>Vanguard | Control
-    - ' '
-    - <#94958B>Commit to a visible one-second ground slam.
-    - <#94958B>Briefly interrupt players and stagger nearby mobs.
-    - <#94958B>Against bosses, pressure the active control bar instead.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
+  - '<!i><#757575>Vanguard | Ultimate'
+  - ' '
+  - '<!i><#C8C8BF>Jump and break the ground after 1 s. Everyone around is thrown'
+  - '<!i><#C8C8BF>up and <arg:7> slabs of rock stay standing.'
+  - '<!i><#C8C8BF>Sweeping Cleave sends the slabs flying.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Momentum: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:12> / players <arg:13>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×3.3 mobs / ×1.8 players'
+  - '<!i><#C8C8BF>Radius: <arg:2> blocks; slabs stand for 8 s'
+  - '<!i><#C8C8BF>Slab: 35% damage to the first enemy within <arg:10> blocks'
   de:
-    - <!i><#757575>Vorhut | Kontrolle
-    - ' '
-    - <#94958B>Hole eine Sekunde sichtbar zum Bodenschlag aus.
-    - <#94958B>Unterbrich Spieler kurz und erschüttere nahe Kreaturen.
-    - <#94958B>Bei Bossen belastet der Treffer stattdessen die Kontrollleiste.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
+  - '<!i><#757575>Vorhut | Ultimative Fähigkeit'
+  - ' '
+  - '<!i><#C8C8BF>Springe und brich nach 1 s den Boden auf. Alle um dich werden'
+  - '<!i><#C8C8BF>hochgeworfen und <arg:7> Felsplatten bleiben stehen.'
+  - '<!i><#C8C8BF>Fegender Spalt schleudert die Platten davon.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Momentum: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:12> / Spieler <arg:13>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×3.3 Kreaturen / ×1.8 Spieler'
+  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; Platten stehen 8 s'
+  - '<!i><#C8C8BF>Platte: 35% Schaden am ersten Feind in <arg:10> Blöcken'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
+  '1': energyCost
+  '2': shockwaveRadius
+  '3': shockwaveHeight
+  '4': playerInterruptTicks
+  '5': mobStaggerTicks
+  '6': bossControlPressure
+  '7': slabs
+  '8': slabTicks
+  '9': slabDamage
+  '10': slabRange
+  '11': slabSpeed
+  '12': coefficients.entities.damage.minecraft:advantage_physical
+  '13': coefficients.players.damage.minecraft:advantage_physical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

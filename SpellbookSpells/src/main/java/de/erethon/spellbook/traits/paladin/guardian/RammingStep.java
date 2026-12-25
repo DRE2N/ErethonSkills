@@ -1,5 +1,8 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -8,7 +11,6 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
@@ -44,7 +46,10 @@ public class RammingStep extends DisciplineTrait {
                 effect(target, "Slow", 30, 1);
             }
             show(Telegraph.circle(target.getLocation(), 1.5).volume(TelegraphVolume.WAVE).strike(8));
-            target.getWorld().playSound(target.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 1.0f, 0.8f);
+            SkillModel.thrust(chest(target), direction, GuardianBaseSpell.THEME, "shield", 2.4f, 7);
+            SkillModel.ring(chest(target), direction, GuardianBaseSpell.THEME, 0.4f, 3.2f, 8);
+            SkillModel.scatter(chest(target), direction, GuardianBaseSpell.THEME, "shard", 8, 2, 0.6, 0.45f, 9);
+            SkillSound.play(target, "guardian/bash", 1f, 0.9f);
         });
     }
 }

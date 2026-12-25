@@ -1,59 +1,81 @@
 class: assassin.sharpshooter.PiercingRound
-cooldown: 10
-energyCost: 50
-lanceSpeed: 3.0
-lanceRange: 32.0
-lanceWidth: 0.8
-headshotRangeFromEye: 0.4
+name:
+  en: Piercing Round
+  de: Durchschlagende Ladung
+cooldown: 1
+energyCost: 40
+lanceRange: 40.0
+lanceWidth: 0.7
+headshotRangeFromEye: 0.5
 headshotMultiplier: 1.5
 focusRefundPercentage: 0.5
-focusPerHeadshot: 25
+aimBonus: 0.5
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 1.6
+      minecraft:advantage_magical: 2.1
   entities:
     damage:
-      minecraft:advantage_magical: 2.2
-name:
-  de: Durchschlagende Ladung
-  en: Piercing Round
+      minecraft:advantage_magical: 3.0
 description:
   en:
-  - <!i><#757575>Sharpshooter
+  - '<!i><#757575>Sharpshooter'
   - ' '
-  - <#94958B>Fire a fast energy lance that pierces through all
-  - <#94958B>enemies in a line, dealing moderate damage to each.
-  - <#94958B>A confirmed headshot refunds up to 25 Focus. Cover stops the shot.
+  - '<!i><#C8C8BF>Fire a lance of light through up to 5 enemies at once.'
+  - '<!i><#C8C8BF>Cast it while aiming to add your charge.'
+  - '<!i><#C8C8BF>A headshot returns part of the Focus.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Energy Cost: <arg:1> Energy'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:3> blocks'
-  - '<!i><yellow>🎯 <#94958B>Headshot Multiplier: <arg:10>x'
-  - '<!i><yellow>⚡ <#94958B>Headshot Refund: <arg:11>%'
+  - '<!i><#C8C8BF>⚡ Focus: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×2.1 players'
+  - '<!i><#C8C8BF>Range: <arg:2> blocks'
+  - '<!i><#C8C8BF>Full charge: +<arg:10>% damage'
+  - '<!i><#C8C8BF>Headshot: ×<arg:5>, returns <arg:9>% Focus'
   de:
-  - <!i><#757575>Sharpshooter
+  - '<!i><#757575>Scharfschütze'
   - ' '
-  - <#94958B>Feuere eine schnelle Energielanze, die alle Feinde
-  - <#94958B>in einer Linie durchdringt und jedem moderaten
-  - <#94958B>Schaden zufügt. Bestätigte Kopfschüsse erstatten bis zu 25 Fokus. Deckung stoppt den Schuss.
+  - '<!i><#C8C8BF>Schieße eine Lichtlanze durch bis zu 5 Feinde zugleich.'
+  - '<!i><#C8C8BF>Beim Zielen gewirkt nutzt sie deine Aufladung.'
+  - '<!i><#C8C8BF>Ein Kopftreffer gibt einen Teil des Fokus zurück.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Energiekosten: <arg:1> Energie'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:3> Blöcke'
-  - '<!i><yellow>🎯 <#94958B>Kopfschuss Multiplikator: <arg:10>x'
-  - '<!i><yellow>⚡ <#94958B>Kopfschuss Rückerstattung: <arg:11>%'
+  - '<!i><#C8C8BF>⚡ Fokus: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×2.1 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Voll aufgeladen: +<arg:10>% Schaden'
+  - '<!i><#C8C8BF>Kopftreffer: ×<arg:5>, gibt <arg:9>% Fokus zurück'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': energyCost
-  '2': lanceSpeed
-  '3': lanceRange
-  '4': lanceWidth
-  '5': headshotRangeFromEye
-  '6': headshotMultiplier
-  '7': focusRefundPercentage
-  '8': focusPerHeadshot
-  '9': coefficients.entities.damage.minecraft:advantage_magical
-  '10': headshotMultiplier
-  '11': focusRefundPercentage
+  '2': lanceRange
+  '3': lanceWidth
+  '4': headshotRangeFromEye
+  '5': headshotMultiplier
+  '6': focusRefundPercentage
+  '7': aimBonus
+  '8': coefficients.entities.damage.minecraft:advantage_magical
+  '9': refundPercent
+  '10': aimBonusPercent
+  '11': coefficients.players.damage.minecraft:advantage_magical
+  '12': tooltip.physical
+  '13': tooltip.magical
+  '14': tooltip.heal
+  '15': tooltip.castHeal
+  '16': tooltip.hitHeal
+  '17': tooltip.shieldHeal
+  '18': tooltip.holyFireImmediate
+  '19': tooltip.holyFireFinish
+  '20': tooltip.absorb
+  '21': tooltip.guard
+  '22': tooltip.prevented
+  '23': tooltip.flankBonus
+  '24': tooltip.shadowBuffer
+  '25': tooltip.shieldBash
+  '26': tooltip.echoPhysicalGuard
+  '27': tooltip.echoMagicalGuard
+  '28': tooltip.launchPhysicalGuard
+  '29': tooltip.launchMagicalGuard
+  '30': tooltip.celestialMagicBonus

@@ -1,245 +1,423 @@
 package de.erethon.spellbook.traits.assassin.sharpshooter;
 
+import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatContext;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
-import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
-import de.slikey.effectlib.effect.LineEffect;
+import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.combat.ShotCatcher;
+import de.erethon.spellbook.spells.assassin.sharpshooter.ShotCharge;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.UseEffects;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Abilities;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
+/**
+ * Left click fires a quick shot at once. Holding right click aims: the shot gets stronger, letting go fires it.
+ * It never fires on its own. Aiming in the air slows the fall for a moment. Hits give Focus, headshots also heal.
+ */
 public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
-    // The Sharpshooter's basic attack is a charged shot that deals bonus damage based on the charge time.
-    // Charging starts with left click, and is released with left click again or after a certain time. An early click waits for the shot.
-    // The shot can hit a target up to 64 blocks away, and deals bonus damage based on the distance to the target.
-    // Additionally, hitting the head of the target deals 50% more damage.
+    public static final String THEME = "sharpshooter";
+    private static final NamespacedKey GLIDE_KEY = new NamespacedKey("spellbook", "sharpshooter_glide");
+    /** A click this shortly before the weapon is ready still counts. */
+    private static final int EARLY_CLICK_TICKS = 5;
+    /** The client lets go of the weapon when a skill key is pressed and takes it up again by itself. */
+    private static final int REGRIP_TICKS = 8;
+    private static final float AIM_USE_SECONDS = 3600;
 
-    private final int attackMinChargeTicks = data.getInt("attackMinChargeTicks", 20);
-    private final int attackMaxChargeTicks = data.getInt("attackMaxChargeTicks", 60);
+    private final int quickShotInterval = Math.max(1, data.getInt("quickShotInterval", 10));
+    private final ShotCharge charge = new ShotCharge(data.getInt("aimTicks", 20),
+            data.getDouble("quickShotPower", 0.5), data.getDouble("fullShotPower", 1.75));
     private final double attackRaySize = data.getDouble("attackRaySize", 0.2);
-    private final double attackRange = data.getDouble("attackRange", 64.0);
-    private final double headshotRangeFromEye = data.getDouble("headshotRangeFromEye", 0.33);
+    private final double attackRange = data.getDouble("attackRange", 32.0);
+    private final double headshotRangeFromEye = data.getDouble("headshotRangeFromEye", 0.5);
     private final double headshotMultiplier = data.getDouble("headshotMultiplier", 1.5);
-    private final double movementSpeedMultiplier = data.getDouble("movementSpeedMultiplier", 0.8);
+    private final double headshotHealing = data.getDouble("headshotHealing", 5);
+    private final double headshotHealingPowerCoefficient = data.getDouble("headshotHealingPowerCoefficient", 0.12);
+    private final double playerCombatHealingMultiplier = data.getDouble("playerCombatHealingMultiplier", 0.65);
+    private final double glideGravity = Math.clamp(data.getDouble("glideGravity", 0.2), 0, 1);
+    private final int glideTicks = data.getInt("glideTicks", 30);
     private final int focusPerSecond = data.getInt("focusPerSecond", 1);
     private final int focusPerBodyshot = data.getInt("focusPerBodyshot", 10);
     private final int focusPerHeadshot = data.getInt("focusPerHeadshot", 25);
-    private final double ultChargedShotDamageBonus = data.getDouble("ultChargedShotDamageBonus", 0.2);
 
-    private final AttributeModifier movementSpeedModifier = new AttributeModifier(NamespacedKey.fromString("spellbook:sharpshooter_basic_attack"), -movementSpeedMultiplier, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
-
-    private int currentChargeTicks = -1;
-    private int focusTicks = 0;
-    private int lastClickTick = -1;
+    private int focusTicks;
+    private int readyAt;
+    private int lastClick = -1;
     private boolean fireWhenReady;
-
-    private net.minecraft.world.entity.player.Player nmsPlayer;
-    private float oldFov;
+    private int aimTicks = -1;
+    private int regripUntil = -1;
+    private int airTicks;
+    private float zoom = 1;
+    private ItemDisplay reticle;
+    private ItemDisplay laser;
 
     public SharpshooterBasicAttack(TraitData data, LivingEntity caster) {
         super(data, caster);
     }
 
+    /** The client needs these components before the first right click: it aims like a bow and keeps walking. */
+    public static void makeAimable(ItemStack weapon) {
+        TraitData data = Bukkit.getServer().getSpellbookAPI().getLibrary().getTraitByID("SharpshooterBasicAttack");
+        double speed = data == null ? 0.65 : data.getDouble("aimMovementSpeed", 0.65);
+        weapon.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable().consumeSeconds(AIM_USE_SECONDS)
+                .animation(ItemUseAnimation.BOW).hasConsumeParticles(false).build());
+        weapon.setData(DataComponentTypes.USE_EFFECTS, UseEffects.useEffects()
+                .speedMultiplier((float) Math.clamp(speed, 0, 1)).canSprint(false).interactVibrations(false).build());
+    }
+
+    public static SharpshooterBasicAttack of(LivingEntity caster) {
+        for (SpellTrait trait : caster.getActiveTraits()) {
+            if (trait instanceof SharpshooterBasicAttack attack) return attack;
+        }
+        return null;
+    }
+
+    /** Hands the current charge to a skill, from 0 to 1. Aiming goes on from the start. */
+    public double takeCharge() {
+        if (aimTicks < 0) return 0;
+        double share = charge.share(aimTicks);
+        aimTicks = 0;
+        return share;
+    }
+
+    /* Input */
+
     @EventHandler
     private void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        if (player != caster || !event.getAction().isLeftClick() || event.getHand() != EquipmentSlot.HAND) {
-            return;
+        if (event.getPlayer() != caster || event.getHand() != EquipmentSlot.HAND || !isFighting()) return;
+        if (event.getAction().isRightClick()) {
+            startAiming();
+        } else if (event.getAction().isLeftClick()) {
+            click();
         }
-        if (!caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY)) {
-            return;
-        }
-        if (currentChargeTicks == -1 && (event.getClickedBlock() != null
-                || caster.getTargetEntity((int) caster.getAttribute(Attribute.ENTITY_INTERACTION_RANGE).getValue()) != null)) {
-            return;
-        }
-
-        if (lastClickTick == Bukkit.getCurrentTick()) {
-            return;
-        }
-        lastClickTick = Bukkit.getCurrentTick();
-        if (currentChargeTicks == -1) {
-            currentChargeTicks = 0;
-            fireWhenReady = false;
-            caster.getWorld().playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, 1f, 1.3f);
-            if (caster.getAttribute(Attribute.MOVEMENT_SPEED).getModifier(movementSpeedModifier.getKey()) != null) {
-                caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
-            }
-            caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(movementSpeedModifier);
-            oldFov = nmsPlayer.getAbilities().getWalkingSpeed();
-            nmsPlayer.getAbilities().setWalkingSpeed(0.1f); // This is badly named and only affects the FOV, not the actual walking speed.
-            return;
-        }
-        requestShot();
     }
 
-    /** Clicking a creature within reach is an attack instead of a click into the air. While aiming it fires as well. */
+    @EventHandler
+    private void onInteractEntity(PlayerInteractEntityEvent event) {
+        if (event.getPlayer() == caster && event.getHand() == EquipmentSlot.HAND && isFighting()) startAiming();
+    }
+
+    /** Clicking a creature within reach is an attack instead of a click into the air. The seeker always shoots. */
     @EventHandler(ignoreCancelled = true)
-    private void onMeleeWhileAiming(PrePlayerAttackEntityEvent event) {
-        if (event.getPlayer() != caster || currentChargeTicks < 0) {
-            return;
-        }
+    private void onMelee(PrePlayerAttackEntityEvent event) {
+        if (event.getPlayer() != caster || !isFighting()) return;
         event.setCancelled(true);
-        if (lastClickTick == Bukkit.getCurrentTick()) {
-            return;
-        }
-        lastClickTick = Bukkit.getCurrentTick();
-        requestShot();
+        click();
     }
 
-    /** A click that comes too early is remembered and fires as soon as the shot is ready. */
-    private void requestShot() {
-        if (currentChargeTicks < attackMinChargeTicks) {
+    @EventHandler
+    private void onStopUsing(PlayerStopUsingItemEvent event) {
+        if (event.getPlayer() != caster || aimTicks < 0) return;
+        int ticks = aimTicks;
+        stopAiming();
+        if (isFighting()) fire(ticks);
+    }
+
+    /** Every skill key interrupts the client. If right click is still held, a new use follows at once. */
+    @EventHandler
+    private void onSkillKey(PlayerItemHeldEvent event) {
+        if (event.getPlayer() == caster && aimTicks >= 0) regripUntil = Bukkit.getCurrentTick() + REGRIP_TICKS;
+    }
+
+    private void click() {
+        if (lastClick == Bukkit.getCurrentTick()) return;
+        lastClick = Bukkit.getCurrentTick();
+        int wait = readyAt - lastClick;
+        if (wait <= 0) {
+            fire(0);
+        } else if (wait <= EARLY_CLICK_TICKS) {
             fireWhenReady = true;
-            return;
         }
-        releaseShot();
+    }
+
+    private boolean isFighting() {
+        return caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY);
+    }
+
+    /* Aiming */
+
+    private void startAiming() {
+        regripUntil = -1;
+        if (aimTicks >= 0) return;
+        aimTicks = 0;
+    }
+
+    private void stopAiming() {
+        aimTicks = -1;
+        regripUntil = -1;
+        setGlide(false);
+        if (reticle != null) reticle.remove();
+        if (laser != null) laser.remove();
+        reticle = null;
+        laser = null;
+        setZoom(1);
     }
 
     @Override
     protected void onTick() {
-        if (!caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY)) {
+        if (!isFighting()) {
+            if (aimTicks >= 0) stopAiming();
             return;
         }
-        // Focus regeneration
-        if (focusTicks >= 20) {
+        if (++focusTicks >= 20) {
             focusTicks = 0;
             caster.addEnergy(focusPerSecond);
-        } else {
-            focusTicks++;
         }
-        // Shooting mechanic
-        if (currentChargeTicks >= 0) {
-            currentChargeTicks++;
+        airTicks = caster.isOnGround() ? 0 : airTicks + (aimTicks >= 0 ? 1 : 0);
+        int now = Bukkit.getCurrentTick();
+        if (fireWhenReady && now >= readyAt) {
+            fireWhenReady = false;
+            fire(0);
+        }
+        if (aimTicks < 0) return;
+        if (regripUntil >= 0 && now > regripUntil || regripUntil < 0 && aimTicks > 2 && !isHoldingAim()) {
+            // The button was let go while a skill key was pressed, or the weapon is gone. Nobody asked for a shot.
+            if (caster instanceof Player player) player.clearActiveItem();
+            if (aimTicks >= 0) stopAiming();
+            return;
+        }
+        aimTicks++;
+        setGlide(!caster.isOnGround() && airTicks <= glideTicks);
+        if (aimTicks == charge.fullTicks()) SkillSound.playTo(caster, "sharpshooter/ready", 0.8f, 1f);
+        if (aimTicks % 3 == 0) setZoom(1 - 0.24f * (float) charge.share(aimTicks));
+        showAim();
+    }
 
-            if (currentChargeTicks >= attackMaxChargeTicks
-                    || fireWhenReady && currentChargeTicks >= attackMinChargeTicks) {
-                releaseShot();
-                return;
-            }
-            if (currentChargeTicks % 5 != 0) {
-                return;
-            }
-            Location eye = caster.getEyeLocation();
-            LineEffect lineEffect = new LineEffect(Spellbook.getInstance().getEffectManager());
-            lineEffect.setLocation(eye.clone().add(eye.getDirection().multiply(0.5)));
-            Vector direction = caster.getEyeLocation().getDirection().normalize();
-            direction = direction.multiply((attackRange * (currentChargeTicks / (double) attackMaxChargeTicks)));
-            lineEffect.setTarget(eye.clone().add(direction));
-            lineEffect.duration = 5;
-            lineEffect.particle = Particle.DUST;
-            lineEffect.color = Color.AQUA;
-            lineEffect.particleData = 0;
-            lineEffect.particles = 8;
-            lineEffect.start();
-            if (currentChargeTicks % 20 == 0) {
-                caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME,
-                        SoundCategory.PLAYERS, 0.7f, 0.9f + currentChargeTicks / 80.0f);
-            }
+    private boolean isHoldingAim() {
+        return caster instanceof Player player && player.isHandRaised();
+    }
+
+    private void setGlide(boolean gliding) {
+        AttributeInstance gravity = caster.getAttribute(Attribute.GRAVITY);
+        if (gravity == null) return;
+        boolean active = gravity.getModifier(GLIDE_KEY) != null;
+        if (gliding && !active) {
+            gravity.addTransientModifier(new AttributeModifier(GLIDE_KEY, glideGravity - 1,
+                    AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+            caster.setFallDistance(0);
+        } else if (!gliding && active) {
+            gravity.removeModifier(GLIDE_KEY);
         }
     }
 
-    private void releaseShot() {
-        if (!caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY)) {
+    /** Only the shooter sees the mark they aim at. Everyone else sees where the shot will go. */
+    private void showAim() {
+        if (!(caster instanceof Player player)) return;
+        Location eye = caster.getEyeLocation();
+        Vector direction = eye.getDirection();
+        RayTraceResult hit = trace(eye, direction);
+        double distance = hit == null ? attackRange : hit.getHitPosition().distance(eye.toVector());
+        Vector end = eye.toVector().add(direction.clone().multiply(Math.max(0.5, distance - 0.15)));
+        boolean full = charge.isFull(aimTicks);
+        float size = (float) ((0.045 + 0.07 * (1 - charge.share(aimTicks))) * Math.max(3, distance));
+        Quaternionf rotation = SkillVfx.projectileRotation(direction).rotateX((float) Math.toRadians(90 * charge.share(aimTicks)));
+        if (reticle == null) {
+            reticle = SkillModel.spawn(end.toLocation(eye.getWorld()), THEME, "reticle", new Vector3f(size), rotation);
+            reticle.setVisibleByDefault(false);
+            player.showEntity(Spellbook.getInstance().getImplementer(), reticle);
+            laser = SkillModel.beam(muzzle(), end, THEME, "beam", 0.03f);
+            player.hideEntity(Spellbook.getInstance().getImplementer(), laser);
+        }
+        if (aimTicks == charge.fullTicks()) reticle.setItemStack(SkillModel.item(THEME, "reticle_full"));
+        if (aimTicks < charge.fullTicks() && aimTicks <= 1) reticle.setItemStack(SkillModel.item(THEME, "reticle"));
+        SkillVfx.move(reticle, end.toLocation(eye.getWorld()));
+        SkillModel.pose(reticle, new Vector3f(), new Vector3f(size), rotation, 1);
+        SkillModel.stretch(laser, muzzle().toVector(), end, full ? 0.09f : 0.03f);
+    }
+
+    /** The field of view follows the ratio of movement speed and this walking speed, which does nothing else. */
+    private void setZoom(float factor) {
+        if (factor == zoom || !(caster instanceof CraftPlayer player)) return;
+        zoom = factor;
+        ServerPlayer handle = player.getHandle();
+        Abilities real = handle.getAbilities();
+        if (factor == 1) {
+            handle.connection.send(new ClientboundPlayerAbilitiesPacket(real));
             return;
         }
-        caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
-        nmsPlayer.getAbilities().setWalkingSpeed(oldFov);
-        Location shotOrigin = caster.getEyeLocation();
-        Vector shotDirection = shotOrigin.getDirection().normalize();
-        RayTraceResult ray = caster.getWorld().rayTraceEntities(shotOrigin, shotDirection, attackRange,
-                attackRaySize, entity -> entity instanceof LivingEntity living
-                        && living != caster && Spellbook.canAttack(caster, living));
-        RayTraceResult blockRay = caster.getWorld().rayTraceBlocks(shotOrigin, shotDirection,
-                attackRange, FluidCollisionMode.NEVER, true);
-        if (ray != null && blockRay != null && blockRay.getHitPosition().distanceSquared(shotOrigin.toVector())
-                < ray.getHitPosition().distanceSquared(shotOrigin.toVector())) {
-            ray = null;
-        }
-        RayTraceResult end = ray != null ? ray : blockRay;
-        showShot(shotOrigin, shotDirection, end == null ? attackRange : end.getHitPosition().distance(shotOrigin.toVector()));
-        if (ray == null || ray.getHitEntity() == null || !(ray.getHitEntity() instanceof LivingEntity target) || target == caster || !Spellbook.canAttack(caster, target)) {
-            currentChargeTicks = -1;
-            caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_RESIN_BREAK, SoundCategory.RECORDS, 1f, 1.0f);
+        Abilities shown = new Abilities();
+        shown.invulnerable = real.invulnerable;
+        shown.flying = real.flying;
+        shown.mayfly = real.mayfly;
+        shown.instabuild = real.instabuild;
+        shown.setFlyingSpeed(real.getFlyingSpeed());
+        shown.setWalkingSpeed(real.getWalkingSpeed() / (2 * factor - 1));
+        handle.connection.send(new ClientboundPlayerAbilitiesPacket(shown));
+    }
+
+    /* Shooting */
+
+    private Location muzzle() {
+        return muzzle(caster);
+    }
+
+    /** Where the right hand holds the seeker. */
+    public static Location muzzle(LivingEntity shooter) {
+        Location eye = shooter.getEyeLocation();
+        Vector forward = eye.getDirection();
+        double yaw = Math.toRadians(eye.getYaw());
+        Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return eye.add(forward.multiply(0.9)).add(right.multiply(0.32)).add(0, -0.22, 0);
+    }
+
+    private RayTraceResult trace(Location eye, Vector direction) {
+        RayTraceResult block = eye.getWorld().rayTraceBlocks(eye, direction, attackRange, FluidCollisionMode.NEVER, true);
+        double reach = block == null ? attackRange : block.getHitPosition().distance(eye.toVector());
+        RayTraceResult creature = eye.getWorld().rayTraceEntities(eye, direction, Math.max(0.1, reach), attackRaySize,
+                entity -> entity instanceof LivingEntity living && Spellbook.canAttack(caster, living));
+        return creature != null ? creature : block;
+    }
+
+    private void fire(int ticks) {
+        int now = Bukkit.getCurrentTick();
+        if (now < readyAt) {
+            // Letting go right after a quick shot must not be lost.
+            if (readyAt - now <= EARLY_CLICK_TICKS) fireWhenReady = true;
             return;
         }
-        double baseDamage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_MAGICAL);
-        double chargeFraction = Math.min(1.0, currentChargeTicks / (double) attackMaxChargeTicks);
-        double damage = baseDamage * (1.0 + chargeFraction);
-        Location location = target.getEyeLocation();
-        BoundingBox boundingBox = new BoundingBox(location.getX() - headshotRangeFromEye, location.getY() - headshotRangeFromEye, location.getZ() - headshotRangeFromEye,
-                location.getX() + headshotRangeFromEye, location.getY() + headshotRangeFromEye, location.getZ() + headshotRangeFromEye);
-        boolean headshot = boundingBox.rayTrace(shotOrigin.toVector(), shotOrigin.getDirection(), attackRange) != null;
-        if (headshot) {
-            damage *= headshotMultiplier;
+        readyAt = now + quickShotInterval;
+        fireWhenReady = false;
+        double share = charge.share(ticks);
+        boolean full = charge.isFull(ticks);
+        Location eye = caster.getEyeLocation();
+        Vector direction = eye.getDirection();
+        RayTraceResult hit = trace(eye, direction);
+        double length = hit == null ? attackRange : hit.getHitPosition().distance(eye.toVector());
+        ShotCatcher.Hit caught = ShotCatcher.first(caster, eye, direction, length);
+        if (caught != null) length = caught.distance();
+        Location end = eye.clone().add(direction.clone().multiply(length));
+        showShot(end, direction, share, full);
+        if (caught != null) {
+            caught.catcher().caught(caster, share);
+        } else if (hit != null && hit.getHitEntity() instanceof LivingEntity target) {
+            SkillField.Crossing fire = SkillField.crossed(SkillField.Kind.FIRE, caster, eye, direction, length);
+            if (strike(target, eye, direction, end, ticks) && fire != null) setAlight(caster, target, fire, end);
         }
-        if (target.getTags().contains("singular_weakness_" + caster.getUniqueId())) {
-            damage *= (1 + ultChargedShotDamageBonus);
-        }
+    }
+
+    /** The shot went through the fire of an ally. */
+    public static void setAlight(LivingEntity shooter, LivingEntity target, SkillField.Crossing fire, Location end) {
+        SkillModel.flash(fire.place(), end.toVector(), "hierophant", "beam_twist", 0.6f, 8);
+        SkillSound.play(target, "hierophant/hit", 0.8f, 1.2f);
+        fire.field().combine(shooter, target);
+    }
+
+    /** @return whether the target lost health */
+    private boolean strike(LivingEntity target, Location eye, Vector direction, Location end, int ticks) {
+        boolean headshot = isHeadshot(target, eye, direction, headshotRangeFromEye, attackRange + 1);
+        double share = charge.share(ticks);
+        double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_MAGICAL)
+                * charge.power(ticks) * (headshot ? headshotMultiplier : 1);
         double before = target.getHealth() + target.getAbsorptionAmount();
+        // Quick shots come faster than the hurt cooldown of a creature.
+        target.setNoDamageTicks(0);
         try (CombatContext.Scope ignored = CombatContext.enter(CombatSource.trait(this))) {
             target.damage(damage, caster, PDamageType.MAGIC);
         }
-        if (target.getHealth() + target.getAbsorptionAmount() < before) {
-            BossControl.apply(caster, target, 10 + 5 * chargeFraction + (headshot ? 5 : 0));
-            caster.addEnergy(headshot ? focusPerHeadshot : focusPerBodyshot);
-            caster.getWorld().playSound(caster.getLocation(), headshot
-                    ? Sound.BLOCK_ANVIL_HIT : Sound.ENTITY_ARROW_HIT_PLAYER,
-                    SoundCategory.PLAYERS, headshot ? 1.0f : 0.65f, headshot ? 1.2f : 1.5f);
-            target.getWorld().spawnParticle(headshot ? Particle.CRIT : Particle.ENCHANTED_HIT,
-                    target.getEyeLocation(), headshot ? 12 : 5, 0.2, 0.2, 0.2, 0.08);
+        if (target.getHealth() + target.getAbsorptionAmount() >= before) return false;
+        BossControl.apply(caster, target, 4 + 11 * share + (headshot ? 5 : 0));
+        double worth = 0.5 + 0.5 * share;
+        caster.addEnergy((int) Math.round((headshot ? focusPerHeadshot : focusPerBodyshot) * worth));
+        if (headshot) {
+            heal(worth);
+            showHeadshot(caster, target, end, direction, 1 + (float) share);
+        } else {
+            SkillSound.playTo(caster, "sharpshooter/hit", 0.5f, 0.95f + 0.2f * (float) share);
+            SkillModel.scatter(end, direction.clone().multiply(-1), THEME, "shard", 3 + (int) (4 * share), 1.1, 0.9, 0.35f, 7);
         }
-        currentChargeTicks = -1;
+        return true;
+    }
 
-}
+    private void heal(double worth) {
+        double power = Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 80);
+        double amount = (headshotHealing + headshotHealingPowerCoefficient * power) * worth;
+        caster.heal(HealingContext.isPlayerCombat(caster) ? amount * playerCombatHealingMultiplier : amount);
+    }
 
-    private void showShot(Location origin, Vector direction, double length) {
-        for (double distance = 1; distance < length; distance += 0.5) {
-            origin.getWorld().spawnParticle(Particle.ELECTRIC_SPARK,
-                    origin.clone().add(direction.clone().multiply(distance)), 1, 0, 0, 0, 0);
+    public static boolean isHeadshot(LivingEntity target, Location from, Vector direction, double size, double length) {
+        Vector head = target.getEyeLocation().toVector();
+        return BoundingBox.of(head, size, size, size).rayTrace(from.toVector(), direction, length) != null;
+    }
+
+    public static void showHeadshot(LivingEntity shooter, LivingEntity target, Location at, Vector direction, float scale) {
+        SkillSound.playTo(shooter, "sharpshooter/headshot", 1f, 1f);
+        ItemDisplay star = SkillModel.spawn(at, THEME, "star", 0.4f);
+        star.setBillboard(Display.Billboard.CENTER);
+        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> SkillModel.pose(star,
+                new Vector3f(), new Vector3f(2.6f * scale), new Quaternionf().rotateZ(0.8f), 3), 1);
+        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), star::remove, 6);
+        SkillModel.ring(at, direction, THEME, 0.2f, 1.7f * scale, 8);
+        SkillModel.scatter(at, direction, THEME, "shard", 9, 2.2 * scale, 0.6, 0.5f, 10);
+    }
+
+    private void showShot(Location end, Vector direction, double share, boolean full) {
+        Location muzzle = muzzle();
+        float width = 0.12f + 0.3f * (float) share;
+        SkillModel.flash(muzzle, end.toVector(), THEME, "beam", width, full ? 7 : 4);
+        SkillModel.ring(muzzle, direction, THEME, 0.1f, 0.5f + 0.9f * (float) share, 5);
+        SkillSound.play(caster.getEyeLocation(), full ? "sharpshooter/full" : "sharpshooter/light",
+                full ? 1.6f : 0.9f, full ? 1f : 1.04f - 0.1f * (float) share);
+        if (!full) return;
+        // Air that the shot pushes aside on its way.
+        double length = end.distance(muzzle);
+        for (double distance = 3; distance < length - 1; distance += 6) {
+            SkillModel.ring(muzzle.clone().add(end.toVector().subtract(muzzle.toVector()).multiply(distance / length)),
+                    direction, THEME, 0.2f, 1.3f, 8);
         }
-        origin.getWorld().playSound(origin, Sound.ENTITY_FIREWORK_ROCKET_BLAST, SoundCategory.PLAYERS, 0.8f, 1.5f);
+        SkillModel.ring(end, direction, THEME, 0.2f, 1.6f, 7);
+        caster.swingMainHand();
     }
 
     @Override
     protected void onAdd() {
         super.onAdd();
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
-        CraftPlayer craftPlayer = (CraftPlayer) caster;
-        nmsPlayer = craftPlayer.getHandle();
-        oldFov = nmsPlayer.getAbilities().getWalkingSpeed();
-        craftPlayer.setMaxEnergy(100);
+        if (caster instanceof Player player) player.setMaxEnergy(100);
     }
 
     @Override
     protected void onRemove() {
         super.onRemove();
         HandlerList.unregisterAll(this);
-        caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
-        nmsPlayer.getAbilities().setWalkingSpeed(oldFov);
+        stopAiming();
     }
 }

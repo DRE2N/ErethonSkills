@@ -1,6 +1,13 @@
 class: paladin.inquisitor.SpearThrust
-cooldown: 8
-range: 3.5
+name:
+  en: Spear Thrust
+  de: Speerstoß
+cooldown: 6
+range: 5
+tipLength: 1.7
+tipDamage: 1.35
+width: 1.2
+maxTargets: 3
 coefficients:
   players:
     damage:
@@ -8,29 +15,55 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_physical: 2.0
-name:
-  de: Speerstoß
-  en: Spear Thrust
 description:
   en:
-  - <!i><#757575>Inquisitor
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Land a short spear hit, add one Judgement, and
-  - <#94958B>deal 25 boss control. At two existing stacks,
-  - <#94958B>also weaken the target briefly.
+  - '<!i><#C8C8BF>A long thrust through up to <arg:5> enemies. Gives 1 Judgement.'
+  - '<!i><#C8C8BF>Hit with the tip for 2 Judgement and 35% more damage.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.4 players'
+  - '<!i><#C8C8BF>Reach: <arg:1> blocks; the tip is the last <arg:2>'
   de:
-  - <!i><#757575>Inquisitor
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Triff mit dem Speer, füge ein Urteil hinzu
-  - <#94958B>und verursache 25 Boss-Kontrolle.
-  - <#94958B>Bei zwei bestehenden Stacks schwächt der Treffer.
+  - '<!i><#C8C8BF>Ein langer Stoß durch bis zu <arg:5> Feinde. Gibt 1 Urteil.'
+  - '<!i><#C8C8BF>Triff mit der Spitze für 2 Urteil und 35% mehr Schaden.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.4 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; die Spitze sind die letzten <arg:2>'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': range
-  '2': coefficients.entities.damage.minecraft:advantage_physical
+  '2': tipLength
+  '3': tipDamage
+  '4': width
+  '5': maxTargets
+  '6': coefficients.entities.damage.minecraft:advantage_physical
+  '7': coefficients.players.damage.minecraft:advantage_physical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

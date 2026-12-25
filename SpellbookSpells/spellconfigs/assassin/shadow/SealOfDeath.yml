@@ -1,9 +1,14 @@
 class: assassin.shadow.SealOfDeath
-duration: 4
-cooldown: 45
+name:
+  en: Seal of Death
+  de: Todessiegel
+cooldown: 0
 energyCost: 50
-range: 12
-armTicks: 12
+range: 16
+sealTicks: 80
+storedShare: 0.4
+storedLimit: 1.5
+splashRadius: 4
 splashMultiplier: 0.5
 coefficients:
   players:
@@ -12,27 +17,65 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_magical: 3.5
-name:
-  de: Todessiegel
-  en: Seal of Death
 description:
   en:
   - '<!i><#757575>Shadow | Ultimate'
   - ' '
-  - '<#94958B>Arm a visible seal on a dagger-marked enemy.'
-  - '<#94958B>After a brief warning, land a hit with clear sight to detonate it.'
-  - '<#94958B>The blast also strikes up to 3 nearby monsters.'
-  - '<#94958B>The victim can break sight or outlast the 4-second window.'
+  - '<!i><#C8C8BF>Seal an enemy for <arg:9> s. Then blades of shadow strike them from'
+  - '<!i><#C8C8BF>all sides.'
+  - '<!i><#C8C8BF>The seal stores <arg:10>% of the damage you deal to them'
+  - '<!i><#C8C8BF>and adds it to the blow. Press again to strike early.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Focus: 50'
-  - '<!i><yellow>📏 <#94958B>Range: 12 blocks'
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.5 mobs / ×2.0 players'
+  - '<!i><#C8C8BF>Stores up to ×<arg:5> the damage of the seal'
+  - '<!i><#C8C8BF>Splash: 50% within <arg:6> blocks'
   de:
-  - '<!i><#757575>Schatten | Ultimativ'
+  - '<!i><#757575>Schatten | Ultimative Fähigkeit'
   - ' '
-  - '<#94958B>Versiegle einen mit dem Dolch markierten Gegner sichtbar.'
-  - '<#94958B>Nach kurzer Warnung zündet ein Treffer bei freier Sicht das Siegel.'
-  - '<#94958B>Die Explosion trifft auch bis zu 3 nahe Monster.'
-  - '<#94958B>Das Ziel kann die Sicht brechen oder 4 Sekunden überstehen.'
+  - '<!i><#C8C8BF>Versiegle einen Feind für <arg:9> s. Dann treffen ihn Schatten-'
+  - '<!i><#C8C8BF>klingen von allen Seiten.'
+  - '<!i><#C8C8BF>Das Siegel speichert <arg:10>% deines Schadens an ihm'
+  - '<!i><#C8C8BF>und fügt ihn hinzu. Drücke erneut, um früher zuzuschlagen.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Fokus: 50'
-  - '<!i><yellow>📏 <#94958B>Reichweite: 12 Blöcke'
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.5 Kreaturen / ×2.0 Spieler'
+  - '<!i><#C8C8BF>Speichert höchstens ×<arg:5> des Siegelschadens'
+  - '<!i><#C8C8BF>Umkreis: 50% innerhalb von <arg:6> Blöcken'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyCost
+  '2': range
+  '3': sealTicks
+  '4': storedShare
+  '5': storedLimit
+  '6': splashRadius
+  '7': splashMultiplier
+  '8': coefficients.entities.damage.minecraft:advantage_magical
+  '9': sealSeconds
+  '10': storedPercent
+  '11': coefficients.players.damage.minecraft:advantage_magical
+  '12': tooltip.physical
+  '13': tooltip.magical
+  '14': tooltip.heal
+  '15': tooltip.castHeal
+  '16': tooltip.hitHeal
+  '17': tooltip.shieldHeal
+  '18': tooltip.holyFireImmediate
+  '19': tooltip.holyFireFinish
+  '20': tooltip.absorb
+  '21': tooltip.guard
+  '22': tooltip.prevented
+  '23': tooltip.flankBonus
+  '24': tooltip.shadowBuffer
+  '25': tooltip.shieldBash
+  '26': tooltip.echoPhysicalGuard
+  '27': tooltip.echoMagicalGuard
+  '28': tooltip.launchPhysicalGuard
+  '29': tooltip.launchMagicalGuard
+  '30': tooltip.celestialMagicBonus

@@ -1,9 +1,13 @@
 class: assassin.shadow.DaggerThrow
-duration: 8
-cooldown: 8
+name:
+  en: Dagger Throw
+  de: Dolchwurf
+cooldown: 0
 energyCost: 30
-speed: 2.0
-divergence: 0
+duration: 8
+range: 32
+speed: 2.4
+echoDamageMultiplier: 0.6
 coefficients:
   players:
     damage:
@@ -11,23 +15,57 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_physical: 1.6
-name:
-  de: Dolchwurf
-  en: Dagger Throw
 description:
   en:
   - '<!i><#757575>Shadow'
   - ' '
-  - '<#94958B>Throw an accurate, blockable dagger.'
-  - '<#94958B>A confirmed hit marks that enemy for 8 seconds and opens your combos.'
-  - '<#94958B>The mark is visible; it does not slow the victim.'
+  - '<!i><#C8C8BF>Throw a dagger. It marks the enemy it hits.'
+  - '<!i><#C8C8BF>Your echo throws one too, at the same place.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Focus: 30'
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.6 mobs / ×1.1 players'
+  - '<!i><#C8C8BF>Mark: <arg:2> s; range: <arg:3> blocks'
+  - '<!i><#C8C8BF>Echo: 60% damage'
   de:
   - '<!i><#757575>Schatten'
   - ' '
-  - '<#94958B>Wirf einen präzisen Dolch, der geblockt werden kann.'
-  - '<#94958B>Ein bestätigter Treffer markiert das Ziel für 8 Sekunden.'
-  - '<#94958B>Die Markierung ist sichtbar und verlangsamt nicht.'
+  - '<!i><#C8C8BF>Wirf einen Dolch. Er markiert den Feind, den er trifft.'
+  - '<!i><#C8C8BF>Dein Echo wirft auch einen, auf dieselbe Stelle.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Fokus: 30'
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.6 Kreaturen / ×1.1 Spieler'
+  - '<!i><#C8C8BF>Markierung: <arg:2> s; Reichweite: <arg:3> Blöcke'
+  - '<!i><#C8C8BF>Echo: 60% Schaden'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyCost
+  '2': duration
+  '3': range
+  '4': speed
+  '5': echoDamageMultiplier
+  '6': coefficients.entities.damage.minecraft:advantage_physical
+  '7': coefficients.players.damage.minecraft:advantage_physical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

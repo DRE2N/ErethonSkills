@@ -1,152 +1,136 @@
 package de.erethon.spellbook.spells.assassin.shadow;
 
 import de.erethon.papyrus.PDamageType;
-import de.erethon.papyrus.combat.CombatSource;
-import de.erethon.spellbook.Spellbook;
-import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.Facing;
+import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookFeedback;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.util.Vector;
 
-import java.util.List;
+/**
+ * Slips through an enemy to the other side and stabs. Whoever turns in time takes a weak hit; from behind it hits hard
+ * and gives the energy for a Shadow Jump back. A dagger mark is used up for more damage.
+ */
+public class Backstab extends ShadowBaseSpell implements MovementSkill {
 
-/** A shown short lunge followed by a manual weapon hit. Rear positioning earns the payoff. */
-public class Backstab extends ShadowBaseSpell implements Listener {
+    private final int reach = data.getInt("range", 9);
+    private final int strikeDelay = Math.max(1, data.getInt("strikeDelay", 5));
+    private final double rearDegrees = data.getDouble("rearDegrees", 70);
+    private final double rearMultiplier = data.getDouble("rearMultiplier", 1.7);
+    private final double markMultiplier = data.getDouble("markMultiplier", 1.4);
+    private final int rearEnergy = data.getInt("rearEnergy", 15);
+    private final double echoDamageMultiplier = data.getDouble("echoDamageMultiplier", 0.4);
 
-    private final int range = data.getInt("range", 8);
-    private final double baseFollowupMultiplier = data.getDouble("baseFollowupMultiplier", 1.15);
-    private final double flankBonusMin = data.getDouble("flankBonusMin", 1.6);
-    private final double flankBonusMax = data.getDouble("flankBonusMax", 2.2);
-    private final double flankBonusMagicalCoefficient = data.getDouble("flankBonusMagicalCoefficient", 0.0075);
     private Location landing;
-    private boolean arrived;
-    private boolean spent;
-    private Telegraph landingArea;
+    private Telegraph warning;
 
     public Backstab(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = 48;
-        tickInterval = 1;
+        keepAliveTicks = strikeDelay + 1;
     }
 
     @Override
     protected boolean onPrecast() {
-        lookForTarget(range);
-        if (target == null || !caster.hasLineOfSight(target) || !Spellbook.canAttack(caster, target)) {
-            SpellbookFeedback.send(caster, "<red>No visible target in range.");
+        target = aimed(reach, 14);
+        if (target == null) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_TARGET);
             return false;
         }
-        Vector approach = target.getLocation().toVector().subtract(caster.getLocation().toVector());
-        approach.setY(0);
-        if (approach.lengthSquared() < 0.01) return false;
-        landing = target.getLocation().clone().subtract(approach.normalize().multiply(1.7));
-        landing.setYaw(caster.getLocation().getYaw());
-        landing.setPitch(caster.getLocation().getPitch());
-        if (!isLandingOpen()) {
-            SpellbookFeedback.send(caster, "<red>Landing point is blocked.");
+        landing = landing();
+        if (landing == null) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_TARGET);
             return false;
         }
         return super.onPrecast();
     }
 
-    private boolean isLandingOpen() {
-        return landing.getBlock().isPassable()
-                && landing.clone().add(0, 1, 0).getBlock().isPassable();
+    /** Behind the enemy as the caster sees them, else beside them, else in front of them. */
+    private Location landing() {
+        Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
+        if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection().setY(0);
+        if (way.lengthSquared() < 0.01) way = new Vector(0, 0, 1);
+        way.normalize().multiply(target.getWidth() / 2 + 1.1);
+        for (int turn : new int[]{0, 40, -40, 80, -80, 130, -130, 180}) {
+            Location at = target.getLocation().add(way.clone().rotateAroundY(Math.toRadians(turn)));
+            at = floor(at);
+            if (!fits(at) || Math.abs(at.getY() - target.getLocation().getY()) > 1.5) at.setY(target.getLocation().getY());
+            if (!fits(at)) continue;
+            Vector look = target.getBoundingBox().getCenter().subtract(at.toVector().add(new Vector(0, caster.getEyeHeight(), 0)));
+            return at.setDirection(look);
+        }
+        return null;
     }
 
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        arrived = false;
-        spent = false;
-        landingArea = telegraphCircle(landing, 1.25).charge(8).show();
-        landing.getWorld().playSound(landing, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8f, 1.5f);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        Location start = caster.getLocation();
+        LivingEcho.smoke(start, 1.5f);
+        SkillModel.flash(start.clone().add(0, 1, 0), landing.toVector().add(new Vector(0, 1, 0)), THEME, "beam", 0.8f, 8);
+        caster.teleport(landing, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        caster.setFallDistance(0);
+        LivingEcho.smoke(landing, 1.2f);
+        SkillSound.play(landing, "shadow/jump", 1f, 0.8f);
+        warning = telegraphCircle(target.getLocation(), target.getWidth() / 2 + 0.6).charge(strikeDelay).follow(target).show();
         return true;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-        if (arrived || currentTicks < 8) return;
-        if (!caster.isValid() || target == null || !target.isValid() || target.isDead()
-                || target.getWorld() != caster.getWorld() || !isLandingOpen()
-                || !caster.hasLineOfSight(target)) {
-            currentTicks = keepAliveTicks;
-            return;
-        }
-        Location start = caster.getLocation().clone();
-        if (!caster.teleport(landing, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
-            currentTicks = keepAliveTicks;
-            return;
-        }
-        arrived = true;
-        SkillSignatureVfx.accent(start.add(0, 1, 0), getClass(), "wake", 1.7f, 14);
-        SkillSignatureVfx.accent(landing.clone().add(0, 1, 0), getClass(), "main", 2.6f, 15);
-        landing.getWorld().playSound(landing, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.25f);
+        if (currentTicks == strikeDelay) stab();
     }
 
-    private boolean isWeaponHit(EntityDamageByEntityEvent event) {
-        CombatSource source = event.getCombatSource();
-        return arrived && !spent && event.getDamager() == caster && event.getEntity() == target
-                && event.getDamageType() == PDamageType.PHYSICAL && source != null
-                && source.type() == CombatSource.Type.BASIC_ATTACK;
-    }
-
-    private boolean rearAngle() {
-        Vector facing = target.getLocation().getDirection().setY(0);
-        Vector toCaster = caster.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);
-        return facing.lengthSquared() > 0.01 && toCaster.lengthSquared() > 0.01
-                && facing.normalize().dot(toCaster.normalize()) < -0.45;
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void empowerFollowup(EntityDamageByEntityEvent event) {
-        if (!isWeaponHit(event) || event.getDamage() <= 0) return;
+    private void stab() {
+        caster.swingMainHand();
+        if (!target.isValid() || target.isDead() || target.getWorld() != caster.getWorld()
+                || target.getLocation().distance(caster.getLocation()) > 3.6 + target.getWidth() / 2) return;
         boolean marked = target.getTags().contains(ShadowMark.tag(caster));
-        boolean boss = BossControl.apply(caster, target, 0);
-        double magicalAdvantage = caster.getAttribute(Attribute.ADVANTAGE_MAGICAL) == null ? 0
-                : Math.max(0, caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue());
-        double multiplier = marked && (rearAngle() || boss)
-                ? Math.min(flankBonusMax, flankBonusMin + magicalAdvantage * flankBonusMagicalCoefficient)
-                : baseFollowupMultiplier;
-        event.setDamage(event.getDamage() * multiplier);
+        // Bosses are too large to be run around.
+        boolean rear = Facing.isExposed(caster, target, rearDegrees) || BossControl.apply(caster, target, 0);
+        double factor = (rear ? rearMultiplier : 1) * (marked ? markMultiplier : 1);
+        boolean confirmed = hit(target, factor, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL);
+        Location at = target.getLocation().add(0, target.getHeight() * 0.6, 0);
+        Vector direction = at.toVector().subtract(caster.getEyeLocation().toVector());
+        thrust(at, direction, rear);
+        LivingEcho echo = LivingEcho.of(caster);
+        if (echo != null && echo.location().distance(target.getLocation()) <= 12) {
+            // The echo appears on the other side and stabs along.
+            Location other = target.getLocation().add(target.getLocation().toVector().subtract(caster.getLocation().toVector())
+                    .setY(0).add(new Vector(0.001, 0, 0)).normalize().multiply(target.getWidth() / 2 + 1.1));
+            echo.moveTo(floor(other));
+            echo.swing(target);
+            hit(target, factor * echoDamageMultiplier, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL);
+            thrust(at, direction.clone().multiply(-1), false);
+        }
+        if (!confirmed) return;
+        if (marked) ShadowMark.consume(caster, target);
+        if (rear) caster.addEnergy(rearEnergy);
+        BossControl.apply(caster, target, rear && marked ? 50 : 20);
+        SkillSound.play(at, rear ? "shadow/backstab" : "shadow/hit", 1.1f, 1f);
+        if (marked) SkillModel.pop(at, THEME, "shell", 0.4f, 3f, 7);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void confirmFollowup(EntityDamageByEntityEvent event) {
-        if (!isWeaponHit(event) || event.getFinalDamage() <= 0) return;
-        spent = true;
-        boolean marked = ShadowMark.consume(caster, target);
-        boolean earned = marked && (rearAngle() || BossControl.apply(caster, target, 0));
-        BossControl.apply(caster, target, earned ? 50 : 15);
-        target.getWorld().playSound(target.getLocation(), earned
-                ? Sound.ENTITY_PLAYER_ATTACK_CRIT : Sound.ENTITY_PLAYER_ATTACK_STRONG,
-                earned ? 1.1f : 0.6f, earned ? 0.75f : 1.1f);
-        SkillSignatureVfx.accent(target.getEyeLocation(), getClass(),
-                earned ? "main" : "wake", earned ? 3.2f : 1.7f, 19);
+    private void thrust(Location at, Vector direction, boolean strong) {
+        if (direction.lengthSquared() < 0.01) return;
+        Vector way = direction.clone().normalize();
+        SkillModel.thrust(at, way, THEME, "dagger", strong ? 2.4f : 1.6f, 5);
+        SkillModel.ring(at, way, THEME, 0.2f, strong ? 3f : 1.6f, 8);
+        SkillModel.scatter(at, way, THEME, "shard", strong ? 14 : 5, strong ? 2.6 : 1.4, 0.5, 0.6f, 9);
     }
 
     @Override
     protected void cleanup() {
-        if (landingArea != null) landingArea.close();
-        HandlerList.unregisterAll(this);
+        if (warning != null) warning.close();
         super.cleanup();
     }
 }

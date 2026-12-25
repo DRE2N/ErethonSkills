@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.TraitData;
@@ -7,8 +9,6 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -26,9 +26,15 @@ public class SmokeStep extends DisciplineTrait {
         Location center = caster.getLocation();
         double radius = data.getDouble("radius", 2.5);
         int duration = data.getInt("duration", 60);
-        center.getWorld().playSound(center, Sound.BLOCK_FIRE_EXTINGUISH, 0.5f, 0.8f);
-        repeat(1, 5, duration / 5, () -> center.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE,
-                center.clone().add(0, 0.6, 0), 5, radius * 0.4, 0.4, radius * 0.4, 0.004));
+        SkillSound.play(center, "shadow/fade", 0.9f, 0.8f);
+        SkillModel.pop(center.clone().add(0, 0.9, 0), "shadow", "shell", 0.4f, (float) radius * 1.8f, 9);
+        repeat(1, 4, duration / 4, () -> {
+            double angle = Math.random() * Math.PI * 2;
+            double out = Math.sqrt(Math.random()) * radius * 0.8;
+            Location puff = center.clone().add(Math.cos(angle) * out, 0.3, Math.sin(angle) * out);
+            SkillModel.pop(puff.clone().add(0, 0.4, 0), "shadow", "orb", 0.3f, 1.7f, 14);
+            SkillModel.scatter(puff, new Vector(0, 1, 0), "shadow", "shard", 2, 1.8, 0.4, 0.7f, 16);
+        });
         zone(Telegraph.circle(center, radius), center, radius,
                 enemy -> enemy != caster && Spellbook.canAttack(caster, enemy), duration, 10, enemy -> {
                     effect(enemy, "Slow", 15, 1);

@@ -1,18 +1,17 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.util.Vector;
 
 /** An ally healed by Wave of Healing is bound to you. Part of what hits them hits you instead. */
 public class OathBond extends DisciplineTrait implements Listener {
@@ -31,14 +30,8 @@ public class OathBond extends DisciplineTrait implements Listener {
         bound = ally;
         until = now() + duration;
         sign = sign(ally, 1.2, duration);
-        repeat(1, 10, duration / 10, () -> {
-            if (bound != ally || !holds()) return;
-            Location from = caster.getLocation().add(0, 1, 0);
-            Vector way = ally.getLocation().add(0, 1, 0).toVector().subtract(from.toVector());
-            for (int step = 1; step < 8; step++) {
-                from.getWorld().spawnParticle(Particle.END_ROD, from.clone().add(way.clone().multiply(step / 8.0)), 1, 0, 0, 0, 0);
-            }
-        });
+        int end = until;
+        link(ally, GuardianBaseSpell.THEME, 0.22f, duration, () -> bound == ally && until == end && holds());
     }
 
     private boolean holds() {
@@ -57,6 +50,8 @@ public class OathBond extends DisciplineTrait implements Listener {
         event.setDamage(event.getDamage() * (1 - share));
         caster.setHealth(caster.getHealth() - taken);
         caster.playHurtAnimation(0);
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 1.0f, 0.7f);
+        SkillModel.flash(chest(bound), chest(caster).toVector(), GuardianBaseSpell.THEME, "beam_glow", 0.6f, 7);
+        SkillModel.scatter(chest(caster), null, GuardianBaseSpell.THEME, "shard", 5, 1.2, 1, 0.35f, 8);
+        SkillSound.play(caster, "guardian/block", 0.7f, 0.75f);
     }
 }

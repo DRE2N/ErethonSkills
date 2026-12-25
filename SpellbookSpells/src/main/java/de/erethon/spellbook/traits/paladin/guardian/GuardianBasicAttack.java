@@ -7,9 +7,9 @@ import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -17,6 +17,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.util.Vector;
 
 /** Confirmed weapon contacts build Devotion; the third returns a bounded self heal. */
 public class GuardianBasicAttack extends SpellTrait implements Listener {
@@ -57,9 +58,7 @@ public class GuardianBasicAttack extends SpellTrait implements Listener {
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
         double healing = Math.min(caster.getMaxHealth() * 0.1, 5 + healingPower * 0.12);
         caster.heal(HealingContext.isPlayerCombat(caster, target) ? healing * 0.5 : healing);
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE,
-                0.7f, 1.2f);
-        caster.getWorld().spawnParticle(Particle.END_ROD, caster.getEyeLocation(),
-                5, 0.3, 0.3, 0.3, 0.01);
+        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, 0.4f, 2.4f, 9);
+        SkillModel.scatter(caster.getLocation().add(0, 0.6, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, "star", 5, 1.4, 0.5, 0.4f, 12);
     }
 }

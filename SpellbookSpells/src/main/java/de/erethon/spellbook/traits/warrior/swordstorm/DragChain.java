@@ -1,11 +1,12 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -35,7 +36,9 @@ public class DragChain extends DisciplineTrait implements Listener {
         marked = target;
         until = now() + duration;
         sign = sign(target, 1.3, duration);
-        target.getWorld().playSound(target.getLocation(), Sound.BLOCK_CHAIN_PLACE, 1.0f, 0.8f);
+        int end = until;
+        carry(target, SwordstormBaseSpell.THEME, "reticle_full", 1f, duration, () -> marked == target && until == end);
+        SkillSound.play(target, "swordstorm/hook", 1f, 0.85f);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -45,7 +48,10 @@ public class DragChain extends DisciplineTrait implements Listener {
         int energy = data.getInt("energy", 10);
         ((LivingEntity) event.getDamager()).addEnergy(energy);
         caster.addEnergy(energy);
-        marked.getWorld().playSound(marked.getLocation(), Sound.BLOCK_CHAIN_BREAK, 0.9f, 1.3f);
-        marked.getWorld().spawnParticle(Particle.CRIT, marked.getEyeLocation(), 8, 0.3, 0.3, 0.3, 0.05);
+        LivingEntity helper = (LivingEntity) event.getDamager();
+        SkillModel.flash(chest(marked), chest(helper).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
+        SkillModel.flash(chest(marked), chest(caster).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
+        SkillModel.scatter(chest(marked), null, SwordstormBaseSpell.THEME, "shard", 7, 1.6, 1, 0.4f, 9);
+        SkillSound.play(marked, "swordstorm/hook", 0.8f, 1.3f);
     }
 }

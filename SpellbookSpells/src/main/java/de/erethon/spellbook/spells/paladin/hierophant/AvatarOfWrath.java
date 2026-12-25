@@ -2,163 +2,279 @@ package de.erethon.spellbook.spells.paladin.hierophant;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
-import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
-import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
-import de.erethon.spellbook.spells.paladin.PaladinBaseSpell;
-
+import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
+import de.erethon.spellbook.utils.SafeLanding;
+import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
-public class AvatarOfWrath extends HierophantBaseSpell {
+/**
+ * Burning wings lift the caster up. They glide where they look, and pressing the key again dives at the aimed place.
+ * After the impact the wings stay for a while: every skill is kindled for free and weapon hits cut through a group.
+ */
+public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, MovementSkill {
 
-    // The Hierophant becomes an avatar of wrath, gaining increased damage and attack range, cleaving attacks and emits a pulse of holy fire on every attack.
-    // The holy fire deals magic damage, burns and weakens nearby enemies.
-    // Normal attacks cleave in a cone and deal 50% increased damage. All other spells are disabled.
-    // Creates a burning ground effect around the caster that moves with them.
+    private enum State {FLIGHT, DIVE, FORM, DONE}
 
-    private final int duration = data.getInt("duration", 8);
-    private final double magicDamageBonus = data.getDouble("magicDamageBonus", 0.35);
-    private final double attackRangeBonus = data.getDouble("attackRangeBonus", 1.0);
-    private final double cleaveDamageMultiplier = data.getDouble("cleaveDamageMultiplier", 0.7);
-    private final double cleaveRadius = data.getDouble("cleaveRadius", 3.0);
-    private final double cleaveConeAngle = data.getDouble("cleaveConeAngle", 90.0);
-    private final double cleaveConeRange = data.getDouble("cleaveConeRange", 4.0);
-    private final int weaknessDurationMin = data.getInt("weaknessDurationMin", 4) * 20;
-    private final int weaknessDurationMax = data.getInt("weaknessDurationMax", 20) * 20;
-    private final int burningDurationMin = data.getInt("burningDurationMin", 4) * 20;
-    private final int burningDurationMax = data.getInt("burningDurationMax", 20) * 20;
-    private final int burningStacksMin = data.getInt("burningStacksMin", 1);
-    private final int burningStacksMax = data.getInt("burningStacksMax", 3);
-    private final double sizeIncrease = data.getDouble("sizeIncrease", 0.1);
+    private static final NamespacedKey KEY = new NamespacedKey("spellbook", "avatar_of_wrath");
+    private static final int LONGEST_DIVE = 24;
 
-    private final AttributeModifier bonusDamageModifier = new AttributeModifier(NamespacedKey.fromString("spellbook:avatar_wrath"), magicDamageBonus, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
-    private final AttributeModifier sizeModifier = new AttributeModifier(NamespacedKey.fromString("spellbook:avatar_wrath_size"), sizeIncrease, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
-    private final AttributeModifier attackRangeModifier = new AttributeModifier(NamespacedKey.fromString("spellbook:avatar_wrath_range"), attackRangeBonus, AttributeModifier.Operation.ADD_NUMBER);
-    private final EffectData weaknessEffect = Spellbook.getEffectData("Weakness");
-    private final EffectData burningEffect = Spellbook.getEffectData("Burning");
-
-    private AoE burningGroundAoE;
-    private boolean cleanedUp;
+    private final double flightHeight = data.getDouble("flightHeight", 6);
+    private final int flightTicks = data.getInt("flightTicks", 50);
+    private final double glideSpeed = data.getDouble("glideSpeed", 0.42);
+    private final double diveRange = data.getDouble("diveRange", 24);
+    private final double diveSpeed = data.getDouble("diveSpeed", 1.9);
+    private final double impactRadius = data.getDouble("impactRadius", 6);
+    private final double magicDamageBonus = data.getDouble("magicDamageBonus", 0.25);
+    private final double attackRangeBonus = data.getDouble("attackRangeBonus", 1);
+    private final double cleaveDamage = data.getDouble("cleaveDamage", 0.15);
+    private final double cleaveRange = data.getDouble("cleaveRange", 4);
+    private final Set<Attribute> changed = new HashSet<>();
+    private State state = State.FLIGHT;
+    private double floorY;
+    private int since;
+    private int lastCleave = -10;
+    private Location goal;
+    private Telegraph marker;
+    private ItemDisplay leftWing;
+    private ItemDisplay rightWing;
+    private ItemDisplay halo;
 
     public AvatarOfWrath(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = duration * 20;
+        keepAliveTicks = flightTicks + LONGEST_DIVE + duration * 20;
     }
 
-    @Override
-    protected boolean onPrecast() {
-        return super.onPrecast();
-    }
-
-    @Override
-    public boolean onCast() {
-        caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).addTransientModifier(bonusDamageModifier);
-        caster.getAttribute(Attribute.SCALE).addTransientModifier(sizeModifier);
-        caster.getAttribute(Attribute.ENTITY_INTERACTION_RANGE).addTransientModifier(attackRangeModifier);
-
-        burningGroundAoE = createCircularAoE(caster.getLocation(), 3, 1, keepAliveTicks)
-                .followEntity(caster)
-                .setTelegraphVolume(TelegraphVolume.SERAPH)
-                .onEnter((aoe, entity) -> {
-                    if (Spellbook.canAttack(caster, entity)) {
-                        int burningDuration = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, burningDurationMin, burningDurationMax, "burningDuration");
-                        int burningStacks = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, burningStacksMin, burningStacksMax, "burningStacks");
-                        entity.addEffect(entity, burningEffect, burningDuration, burningStacks);
-                    }
-                });
-
-        caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.5f);
-
-        return super.onCast();
-    }
-
-    @Override
-    public double onAttack(LivingEntity target, double damage, PDamageType type) {
-        damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_MAGICAL);
-
-        double finalDamage = damage;
-        Vector cleaveDirection = target.getLocation().subtract(caster.getLocation()).toVector();
-        telegraphCone(caster.getLocation(), cleaveConeRange, cleaveConeAngle, cleaveDirection).volume(TelegraphVolume.SLASH).strike(20).show();
-        createConeAoE(caster.getLocation(), cleaveConeRange, cleaveConeAngle, 2, cleaveDirection, 40)
-                .setTelegraphEnabled(false)
-                .onEnter((aoe, entity) -> {
-                    if (Spellbook.canAttack(caster, entity) && entity != target) {
-                        double cleaveDamage = finalDamage * cleaveDamageMultiplier;
-                        entity.damage(cleaveDamage, caster, PDamageType.MAGIC);
-
-                        int weaknessDuration = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, weaknessDurationMin, weaknessDurationMax, "weaknessDuration");
-                        entity.addEffect(entity, weaknessEffect, weaknessDuration, 1);
-
-                        int burningDuration = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, burningDurationMin, burningDurationMax, "burningDuration");
-                        int burningStacks = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, burningStacksMin, burningStacksMax, "burningStacks");
-                        entity.addEffect(entity, burningEffect, burningDuration, burningStacks);
-                    }
-                });
-
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                caster.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation().add(0, 1, 0),
-                        SkillVfx.availableTo(caster) ? 0 : 1);
-                caster.getWorld().playSound(target.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.5f, 1.5f);
-            }
-        }.runTaskLater(Spellbook.getInstance().getImplementer(), 3L);
-
-        return super.onAttack(target, damage, type);
-    }
-
-    @Override
-    public boolean onCast(SpellbookSpell spell) {
+    /** Whether the caster has landed and carries the wings. */
+    static boolean isIn(LivingEntity caster) {
+        for (SpellbookSpell spell : caster.getActiveSpells()) {
+            if (spell instanceof AvatarOfWrath avatar && avatar.state == State.FORM) return true;
+        }
         return false;
     }
 
     @Override
-    protected void onTickFinish() {
-        cleanup();
+    public boolean onCast() {
+        if (!super.onCast()) return false;
+        floorY = caster.getLocation().getY();
+        Location back = back();
+        leftWing = trackVfx(SkillModel.spawn(back, THEME, "wing_left", new Vector3f(0.4f), new Quaternionf()));
+        rightWing = trackVfx(SkillModel.spawn(back, THEME, "wing_right", new Vector3f(0.4f), new Quaternionf()));
+        halo = trackVfx(SkillModel.spawn(back, THEME, "halo", new Vector3f(0.2f), up()));
+        marker = telegraphCircle(aimedGround(), impactRadius).lasting(flightTicks + LONGEST_DIVE).show();
+        SafeLanding.grant(caster);
+        SkillModel.flash(caster.getLocation(), caster.getLocation().toVector().add(new Vector(0, 14, 0)), THEME, "beam", 2.4f, 14);
+        SkillModel.ring(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, 8f, 12);
+        SkillModel.scatter(caster.getLocation(), new Vector(0, 1, 0), THEME, "flame", 16, 4, 0.9, 1.6f, 13);
+        SkillSound.play(caster, "hierophant/avatar", 1.8f, 1f);
+        return true;
+    }
+
+    private Location back() {
+        double yaw = Math.toRadians(caster.getBodyYaw());
+        Location back = caster.getLocation().add(Math.sin(yaw) * 0.32, caster.getHeight() * 0.72, -Math.cos(yaw) * 0.32);
+        back.setRotation(0, 0);
+        return back;
+    }
+
+    private Location aimedGround() {
+        if (!(caster instanceof Player)) {
+            LivingEntity enemy = aimed(diveRange, 180);
+            return level(enemy == null ? caster.getLocation() : enemy.getLocation());
+        }
+        Location eye = caster.getEyeLocation();
+        RayTraceResult block = eye.getWorld().rayTraceBlocks(eye, eye.getDirection(), diveRange, FluidCollisionMode.NEVER, true);
+        Location at = block == null ? eye.clone().add(eye.getDirection().multiply(diveRange)) : block.getHitPosition().toLocation(eye.getWorld()).add(0, 0.1, 0);
+        Location ground = floor(at);
+        Location result = ground == null ? at : ground.clone();
+        result.setRotation(0, 0);
+        return result;
+    }
+
+    @Override
+    public boolean recast() {
+        if (state != State.FLIGHT || halo == null) return state == State.DIVE;
+        if (currentTicks >= 10) dive();
+        return true;
+    }
+
+    @Override
+    protected void onTick() {
+        super.onTick();
+        if (state == State.DONE || halo == null) return;
+        if (!caster.isValid() || caster.isDead()) {
+            end();
+            return;
+        }
+        switch (state) {
+            case FLIGHT -> fly();
+            case DIVE -> fall();
+            case FORM -> {
+                if (currentTicks % 12 == 0) SkillModel.scatter(back(), new Vector(0, 1, 0), THEME, "flame", 1, 1, 0.9, 0.7f, 10);
+                if (currentTicks - since >= duration * 20) end();
+            }
+            default -> { }
+        }
+        if (state != State.DONE) showWings();
+    }
+
+    private void fly() {
+        marker.move(aimedGround());
+        double missing = floorY + flightHeight - caster.getLocation().getY();
+        Vector glide = caster.getEyeLocation().getDirection().setY(0);
+        if (glide.lengthSquared() > 1.0E-4) glide.normalize().multiply(currentTicks < 8 ? 0.1 : glideSpeed);
+        caster.setVelocity(glide.setY(Math.clamp(missing * 0.22, -0.2, 0.95) + 0.05));
+        caster.setFallDistance(0);
+        boolean sneaks = caster instanceof Player player && player.isSneaking() && currentTicks >= 10;
+        if (sneaks || currentTicks >= (caster instanceof Player ? flightTicks : 20)) dive();
+    }
+
+    private void dive() {
+        state = State.DIVE;
+        since = currentTicks;
+        goal = aimedGround();
+        marker.move(goal);
+        SafeLanding.grant(caster);
+        SkillModel.ring(middle(caster), goal.toVector().subtract(caster.getLocation().toVector()), THEME, 0.6f, 5f, 9);
+        SkillSound.play(caster, "hierophant/dive", 1.6f, 1f);
+    }
+
+    private void fall() {
+        Vector way = goal.toVector().subtract(caster.getLocation().toVector());
+        double distance = way.length();
+        int ticks = currentTicks - since;
+        if (distance < 1.8 || ticks > 2 && caster.isOnGround() || ticks >= LONGEST_DIVE) {
+            impact();
+            return;
+        }
+        Location before = middle(caster);
+        caster.setFallDistance(0);
+        caster.setVelocity(way.multiply(Math.min(diveSpeed, distance) / distance));
+        SkillModel.flash(before.clone().subtract(caster.getVelocity()), before.toVector(), THEME, "beam_glow", 2.6f, 10);
+        SkillModel.scatter(before, caster.getVelocity().multiply(-1), THEME, "flame", 2, 1.5, 0.5, 1.1f, 9);
+    }
+
+    private void impact() {
+        state = State.FORM;
+        since = currentTicks;
+        keepAliveTicks = currentTicks + duration * 20 + 2;
+        caster.setVelocity(new Vector());
+        caster.setFallDistance(0);
+        marker.close();
+        Location center = level(caster.getLocation());
+        float size = (float) impactRadius * 2;
+        SkillModel.pop(center.clone().add(0, 0.8, 0), THEME, "shell", 1f, size * 1.1f, 9);
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.4f, 13);
+        SkillModel.ring(center.clone().add(0, 1.6, 0), new Vector(0, 1, 0), THEME, 1f, size, 9);
+        SkillModel.scatter(center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", 22, 4.5, 1.4, 2f, 14);
+        telegraphCircle(center, impactRadius).volume(TelegraphVolume.WAVE).strike(18).show();
+        SkillSound.play(center, "hierophant/impact", 2f, 1f);
+        Set<LivingEntity> struck = new HashSet<>();
+        for (LivingEntity enemy : enemies(center, impactRadius, 4)) {
+            if (!lightHit(enemy, 1)) continue;
+            struck.add(enemy);
+            burn(enemy);
+            Vector out = enemy.getLocation().toVector().subtract(center.toVector()).setY(0);
+            showHit(enemy, new Vector(0, 1, 0), 1.5f);
+            if (BossControl.apply(caster, enemy, 50)) continue;
+            if (out.lengthSquared() > 0.01) out.normalize();
+            enemy.setVelocity(out.multiply(enemy instanceof Player ? 0.35 : 0.5).setY(0.5));
+        }
+        if (!struck.isEmpty()) triggerTraits(struck);
+        modify(Attribute.ADVANTAGE_MAGICAL, magicDamageBonus, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
+        modify(Attribute.ENTITY_INTERACTION_RANGE, attackRangeBonus, AttributeModifier.Operation.ADD_NUMBER);
+    }
+
+    private void modify(Attribute attribute, double amount, AttributeModifier.Operation operation) {
+        AttributeInstance instance = caster.getAttribute(attribute);
+        if (instance == null) return;
+        instance.removeModifier(KEY);
+        instance.addTransientModifier(new AttributeModifier(KEY, amount, operation));
+        changed.add(attribute);
+    }
+
+    private void showWings() {
+        double beat = switch (state) {
+            case FLIGHT -> Math.sin(currentTicks * 0.55) * 28;
+            case DIVE -> -52;
+            default -> Math.sin(currentTicks * 0.14) * 9 - 14;
+        };
+        float grown = Math.min(1, (currentTicks + 1) / 9f);
+        float size = (state == State.FORM ? 2.6f : 3.6f) * grown;
+        Location back = back();
+        float yaw = (float) Math.toRadians(-caster.getBodyYaw());
+        // The wings look along +X like all shapes, while a body with yaw 0 looks along +Z.
+        Quaternionf forward = new Quaternionf().rotateY(yaw - (float) Math.PI / 2);
+        SkillVfx.move(leftWing, back);
+        SkillVfx.move(rightWing, back);
+        SkillModel.pose(leftWing, new Vector3f(), new Vector3f(size), new Quaternionf(forward).rotateX((float) Math.toRadians(-beat)), 1);
+        SkillModel.pose(rightWing, new Vector3f(), new Vector3f(size), new Quaternionf(forward).rotateX((float) Math.toRadians(beat)), 1);
+        // Behind the head, so that the caster does not look through it.
+        SkillVfx.move(halo, back.add(0, caster.getHeight() * 0.32, 0));
+        SkillModel.pose(halo, new Vector3f(), new Vector3f(1.5f * grown), new Quaternionf().rotateY(yaw), 1);
+    }
+
+    @Override
+    public double onAttack(LivingEntity target, double damage, PDamageType type) {
+        if (state == State.FORM && type == PDamageType.PHYSICAL && currentTicks - lastCleave >= 6) {
+            lastCleave = currentTicks;
+            // A tick later: this is still inside the hit.
+            Bukkit.getScheduler().runTask(Spellbook.getInstance().getImplementer(), () -> cleave(target));
+        }
+        return super.onAttack(target, damage, type);
+    }
+
+    private void cleave(LivingEntity target) {
+        if (state != State.FORM || !caster.isValid()) return;
+        Vector way = facing();
+        SkillModel.cut(middle(caster).add(way.clone().multiply(1.8)), way, THEME, "sweep", 5f, currentTicks % 2 == 0 ? 18 : -18, 7);
+        SkillSound.play(caster, "hierophant/cleave", 0.45f, 1f);
+        for (LivingEntity enemy : enemies(caster.getLocation(), cleaveRange, 2.5)) {
+            Vector toward = enemy.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
+            if (enemy != target && toward.lengthSquared() > 0.5 && toward.angle(way) > Math.toRadians(65)) continue;
+            if (lightHit(enemy, cleaveDamage)) burn(enemy);
+        }
+    }
+
+    private void end() {
+        state = State.DONE;
+        endSpell();
+        SkillModel.scatter(back(), null, THEME, "flame", 12, 2, 1, 1.1f, 12);
+        SkillSound.play(caster, "hierophant/fade", 1f, 0.8f);
     }
 
     @Override
     protected void cleanup() {
-        if (cleanedUp) {
-            return;
+        state = State.DONE;
+        if (marker != null) marker.close();
+        for (Attribute attribute : changed) {
+            AttributeInstance instance = caster.getAttribute(attribute);
+            if (instance != null) instance.removeModifier(KEY);
         }
-        cleanedUp = true;
-        if (burningGroundAoE != null) {
-            burningGroundAoE.end();
-            burningGroundAoE = null;
-        }
-        caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).removeModifier(bonusDamageModifier);
-        caster.getAttribute(Attribute.SCALE).removeModifier(sizeModifier);
-        caster.getAttribute(Attribute.ENTITY_INTERACTION_RANGE).removeModifier(attackRangeModifier);
+        changed.clear();
         super.cleanup();
-    }
-
-    @Override
-    protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, weaknessDurationMin, weaknessDurationMax, "weaknessDuration") / 20, VALUE_COLOR));
-        placeholderNames.add("weaknessDuration");
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, burningDurationMin, burningDurationMax, "burningDuration") / 20, VALUE_COLOR));
-        placeholderNames.add("burningDuration");
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, burningStacksMin, burningStacksMax, "burningStacks"), VALUE_COLOR));
-        placeholderNames.add("burningStacks");
     }
 }

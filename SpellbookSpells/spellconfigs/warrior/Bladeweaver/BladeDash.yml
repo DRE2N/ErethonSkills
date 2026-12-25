@@ -1,48 +1,47 @@
 class: warrior.bladeweaver.BladeDash
-cooldown: 5
+name:
+  en: Blade Dash
+  de: Klingenstoß
+cooldown: 6
 energyBuildUpFromUse: 12
 dashDistance: 8
-dashSpeed: 1.2
+dashSpeed: 1.4
 launchHeight: 0.8
 hitboxWidth: 1.5
-razorMarkStacks: 1
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 3
+      minecraft:advantage_physical: 2.6
   entities:
     damage:
-      minecraft:advantage_physical: 6
-name:
-  de: Klingenstoß
-  en: Blade Dash
+      minecraft:advantage_physical: 5.0
 description:
   en:
-  - <!i><#757575>Bladeweaver
+  - '<!i><#757575>Bladeweaver'
   - ' '
-  - <#94958B>Dash forward and launch the first enemy hit into the air.
-  - <#94958B>Applies Razor Mark to launched targets.
+  - '<!i><#C8C8BF>Charge blade first. The first enemy in your way is cut up'
+  - '<!i><#C8C8BF>into the air and you rise with them. Follow up while'
+  - '<!i><#C8C8BF>they fly!'
   - ' '
-  - '<#FF6600>⚔ Demon Form: <#94958B>Dash through ALL enemies in a line,'
-  - <#94958B>launching and damaging them all with increased height.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energy Gain: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Dash Distance: <arg:2> blocks'
-  - '<!i><yellow>⬆️ <#94958B>Launch Height: <arg:4>'
+  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5 mobs / ×2.6 players'
+  - '<!i><#C8C8BF>Charge: <arg:2> blocks'
+  - '<!i><#C8C8BF>Demon form: goes through everyone'
   de:
-  - <!i><#757575>Klingenweaver | Engagement
+  - '<!i><#757575>Klingenweber'
   - ' '
-  - <#94958B>Stürme vorwärts und schleudere den ersten getroffenen Feind
-  - <#94958B>in die Luft. Gibt Rasierklingen-Markierung auf geschleuderte Ziele.
+  - '<!i><#C8C8BF>Stürme mit der Klinge voran. Der erste Feind im Weg wird'
+  - '<!i><#C8C8BF>in die Luft geschleudert und du steigst mit ihm auf.'
+  - '<!i><#C8C8BF>Setze nach, solange er fliegt!'
   - ' '
-  - '<#FF6600>⚔ Dämonenform: <#94958B>Stürme durch ALLE Feinde in einer Linie,'
-  - <#94958B>schleudere und verletze sie alle mit erhöhter Höhe.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energiegewinn: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Sturmdistanz: <arg:2> Blöcke'
-  - '<!i><yellow>⬆️ <#94958B>Schleuderhöhe: <arg:4>'
+  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5 Kreaturen / ×2.6 Spieler'
+  - '<!i><#C8C8BF>Sturm: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Dämonenform: geht durch alle hindurch'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -53,5 +52,24 @@ availablePlaceholders:
   '3': dashSpeed
   '4': launchHeight
   '5': hitboxWidth
-  '6': razorMarkStacks
-  '7': coefficients.entities.damage.minecraft:advantage_physical
+  '6': coefficients.entities.damage.minecraft:advantage_physical
+  '7': coefficients.players.damage.minecraft:advantage_physical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

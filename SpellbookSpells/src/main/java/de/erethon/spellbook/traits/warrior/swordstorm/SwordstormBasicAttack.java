@@ -6,13 +6,11 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.combat.BossControl;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
-import de.erethon.spellbook.spells.warrior.swordstorm.BladeDance;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,6 +21,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.util.Vector;
 
 /** Three confirmed rapid sword hits build to one visible, stronger weapon strike. */
 public class SwordstormBasicAttack extends SpellTrait implements Listener {
@@ -101,27 +100,16 @@ public class SwordstormBasicAttack extends SpellTrait implements Listener {
                 && BossControl.apply(caster, (LivingEntity) event.getEntity(), 25)) {
             lastJumpControlTick = tick;
         }
-        if (consecutiveHits == consecutiveAttacksForBonus - 1) {
-            caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.45f, 1.65f);
-            if (SkillVfx.availableTo(caster)) {
-                SkillSignatureVfx.accent(caster.getLocation().add(0, 1.15, 0),
-                        BladeDance.class, "wake", 0.65f, 6);
-            } else {
-                caster.getWorld().spawnParticle(Particle.DUST, caster.getEyeLocation(), 4, 0.25, 0.25, 0.25, 0,
-                        new Particle.DustOptions(Color.fromRGB(165, 70, 185), 0.9f));
-            }
-        }
         if (consecutiveHits >= consecutiveAttacksForBonus) {
             consecutiveHits = 0;
             caster.addEnergy(10);
             BossControl.apply(caster, (LivingEntity) event.getEntity(), 20);
-            caster.getWorld().playSound(event.getEntity().getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT,
-                    0.9f, 1.0f);
-            event.getEntity().getWorld().spawnParticle(Particle.CRIT,
-                    event.getEntity().getLocation().add(0, 1, 0), 9, 0.3, 0.3, 0.3, 0.08);
-            if (SkillVfx.availableTo(caster)) SkillSignatureVfx.accent(
-                    event.getEntity().getLocation().add(0, 1.1, 0),
-                    BladeDance.class, "main", 1.0f, 8);
+            Location at = event.getEntity().getLocation().add(0, event.getEntity().getHeight() / 2, 0);
+            Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
+            SkillModel.cut(at, way, SwordstormBaseSpell.THEME, "sweep", 2.6f, 30, 6);
+            SkillModel.cut(at, way, SwordstormBaseSpell.THEME, "sweep", 2.6f, 150, 6);
+            SkillModel.scatter(at, way, SwordstormBaseSpell.THEME, "shard", 5, 1.5, 0.7, 0.35f, 7);
+            SkillSound.play(at, "swordstorm/third", 0.55f, 1f);
         } else {
             BossControl.apply(caster, (LivingEntity) event.getEntity(), 5);
         }

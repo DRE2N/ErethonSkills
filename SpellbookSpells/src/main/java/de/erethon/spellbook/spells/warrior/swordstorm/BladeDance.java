@@ -22,6 +22,7 @@ import org.bukkit.util.Vector;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Only creatures use it. For Swordstorms it is a part of Adrenaline Rush. */
 public class BladeDance extends SwordstormBaseSpell {
 
     // For several seconds, the Swordstorm enters a focused trance. Each basic attack during Blade Dance unleashes a secondary shockwave of energy that damages

@@ -1,10 +1,16 @@
 class: paladin.inquisitor.HolyFire
+name:
+  en: Holy Fire
+  de: Heiliges Feuer
 cooldown: 20
-duration: 3
-rangeMin: 0.8
-rangeMax: 3.0
-baseFinishHeal: 15
-bonusHealPerJudgementStack: 10
+duration: 5
+radius: 3.5
+pulseDamage: 0.2
+finalDamage: 1.0
+followSpeed: 1.4
+baseHealing: 4
+healingPowerCoefficient: 0.1
+playerCombatMultiplier: 0.65
 coefficients:
   players:
     damage:
@@ -12,52 +18,64 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_magical: 1.8
-name:
-  de: Heiliges Feuer
-  en: Holy Fire
 description:
   en:
-  - <!i><#757575>Inquisitor | Channeled
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Channel an expanding circle of holy fire around you.
-  - <#94958B>Damages enemies and applies Weakness while healing
-  - <#94958B>allies and granting them Regeneration. You recover on cast.
+  - '<!i><#C8C8BF>A ring of fire goes with you. It burns enemies, gives them'
+  - '<!i><#C8C8BF>Judgement and heals you and your allies.'
+  - '<!i><#C8C8BF>Throw your spear and the fire goes with it.'
   - ' '
-  - '<#FFD700>✦ Judgement:'
-  - <#94958B>Upon completion, heals based on Judgement stacks
-  - <#94958B>on damaged enemies.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⏱️ <#94958B>Duration: <arg:1>s'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:2>-<arg:3> blocks'
-  - '<!i><yellow>❤️ <#94958B>Base Heal: <arg:4>'
-  - '<!i><yellow>✦ <#94958B>Bonus Heal per Judgement: <arg:5>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×1.2 players'
+  - '<!i><#C8C8BF>20% twice a second, all of it in the final burst'
+  - '<!i><#C8C8BF>Heal: <arg:13> (4–14 <#2ECC71>✚<#C8C8BF>) each second'
+  - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:1> s'
   de:
-  - <!i><#757575>Inquisitor | Channeled
+  - '<!i><#757575>Inquisitor'
   - ' '
-  - <#94958B>Kanalisiere einen sich ausdehnenden Kreis heiligen Feuers.
-  - <#94958B>Schadet Feinden und gibt Schwäche, während Verbündete
-  - <#94958B>geheilt werden und Regeneration erhalten. Du heilst beim Wirken.
+  - '<!i><#C8C8BF>Ein Feuerring begleitet dich. Er verbrennt Feinde, gibt ihnen'
+  - '<!i><#C8C8BF>Urteil und heilt dich und deine Verbündeten.'
+  - '<!i><#C8C8BF>Wirf deinen Speer und das Feuer folgt ihm.'
   - ' '
-  - '<#FFD700>✦ Urteil:'
-  - <#94958B>Nach Abschluss heilt basierend auf Urteil-Stacks
-  - <#94958B>auf geschädigten Feinden.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⏱️ <#94958B>Dauer: <arg:1>s'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:2>-<arg:3> Blöcke'
-  - '<!i><yellow>❤️ <#94958B>Basis Heilung: <arg:4>'
-  - '<!i><yellow>✦ <#94958B>Bonus Heilung pro Urteil: <arg:5>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×1.2 Spieler'
+  - '<!i><#C8C8BF>20% zweimal pro Sekunde, alles beim letzten Ausbruch'
+  - '<!i><#C8C8BF>Heilung: <arg:13> (4–14 <#2ECC71>✚<#C8C8BF>) jede Sekunde'
+  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:1> s'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': duration
-  '2': rangeMin
-  '3': rangeMax
-  '4': baseFinishHeal
-  '5': bonusHealPerJudgementStack
-  '6': coefficients.entities.damage.minecraft:advantage_magical
-  '7': range
-
+  '2': radius
+  '3': pulseDamage
+  '4': finalDamage
+  '5': followSpeed
+  '6': baseHealing
+  '7': healingPowerCoefficient
+  '8': playerCombatMultiplier
+  '9': coefficients.entities.damage.minecraft:advantage_magical
+  '10': coefficients.players.damage.minecraft:advantage_magical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

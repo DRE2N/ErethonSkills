@@ -1,52 +1,60 @@
 class: warrior.vanguard.Impale
+name:
+  en: Impale
+  de: Aufspießen
 cooldown: 10
 energyBuildUpFromUse: 12
-range: 4
+range: 4.5
+halfAngle: 28
 healthThreshold: 0.4
 minBleedDuration: 4
 maxBleedDuration: 8
 minBleedStacks: 2
 maxBleedStacks: 4
-windupTicks: 8
+windupTicks: 7
 coefficients:
   players:
     damage:
       minecraft:advantage_physical: 1.6
+    bleedDuration:
+      minecraft:advantage_physical: 2.0
+    bleedStacks:
+      minecraft:advantage_physical: 0.05
   entities:
     damage:
       minecraft:advantage_physical: 2.4
-name:
-  de: Aufspießen
-  en: Impale
+    bleedDuration:
+      minecraft:advantage_physical: 2.0
+    bleedStacks:
+      minecraft:advantage_physical: 0.05
 description:
   en:
-  - <!i><#757575>Vanguard | Basic
+  - '<!i><#757575>Vanguard'
   - ' '
-  - <#94958B>A powerful forward thrust with your axe that deals
-  - <#94958B>high damage and applies Bleed. The shown point can be sidestepped.
+  - '<!i><#C8C8BF>Thrust your axe ahead. The first enemy it reaches bleeds.'
+  - '<!i><#C8C8BF>Below 40% health they bleed twice as long.'
   - ' '
-  - <#FF6600>⚔ If the target is below 40% health, the Bleed
-  - <#FF6600>⚔ effect's duration is doubled.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energy Gain: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:2> blocks'
-  - '<!i><yellow>🩸 <#94958B>Bleed Duration: <arg:4>-<arg:5>s'
-  - '<!i><yellow>🩸 <#94958B>Bleed Stacks: <arg:6>-<arg:7>'
+  - '<!i><#C8C8BF>⚡ Momentum gained: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:15>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.4 mobs / ×1.6 players'
+  - '<!i><#C8C8BF>Reach: <arg:2> blocks; strikes after 0.35 s'
+  - '<!i><#C8C8BF>Bleeding: <arg:14> (2–4 <#95A5A6>⚔<#C8C8BF>) for <arg:13> s (4–8 <#95A5A6>⚔<#C8C8BF>)'
+  - '<!i><#C8C8BF>Each stack: 25% of your <#95A5A6>⚔<#C8C8BF> every second'
   de:
-  - <!i><#757575>Vorhut | Basis
+  - '<!i><#757575>Vorhut'
   - ' '
-  - <#94958B>Ein kraftvoller Vorstoß mit deiner Axt, der hohen
-  - <#94958B>Schaden verursacht und Blutung anwendet. Der angezeigte Punkt kann umgangen werden.
+  - '<!i><#C8C8BF>Stoße deine Axt nach vorn. Der erste Feind, den sie erreicht,'
+  - '<!i><#C8C8BF>blutet.'
+  - '<!i><#C8C8BF>Unter 40% Leben blutet er doppelt so lange.'
   - ' '
-  - <#FF6600>⚔ Wenn das Ziel unter 40% Gesundheit hat, wird die
-  - <#FF6600>⚔ Dauer des Blutungseffekts verdoppelt.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energiegewinn: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:2> Blöcke'
-  - '<!i><yellow>🩸 <#94958B>Blutungsdauer: <arg:4>-<arg:5>s'
-  - '<!i><yellow>🩸 <#94958B>Blutungsstapel: <arg:6>-<arg:7>'
+  - '<!i><#C8C8BF>⚡ Momentum erhalten: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:15>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.4 Kreaturen / ×1.6 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; trifft nach 0,35 s'
+  - '<!i><#C8C8BF>Blutung: <arg:14> (2–4 <#95A5A6>⚔<#C8C8BF>) für <arg:13> s (4–8 <#95A5A6>⚔<#C8C8BF>)'
+  - '<!i><#C8C8BF>Je Stapel: 25% deiner <#95A5A6>⚔<#C8C8BF> pro Sekunde'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -54,13 +62,37 @@ availablePlaceholders:
   '0': cooldown
   '1': energyBuildUpFromUse
   '2': range
-  '3': healthThreshold
-  '4': minBleedDuration
-  '5': maxBleedDuration
-  '6': minBleedStacks
-  '7': maxBleedStacks
-  '8': windupTicks
-  '9': coefficients.entities.damage.minecraft:advantage_physical
-
-
-
+  '3': halfAngle
+  '4': healthThreshold
+  '5': minBleedDuration
+  '6': maxBleedDuration
+  '7': minBleedStacks
+  '8': maxBleedStacks
+  '9': windupTicks
+  '10': coefficients.entities.damage.minecraft:advantage_physical
+  '11': coefficients.entities.bleedDuration.minecraft:advantage_physical
+  '12': coefficients.entities.bleedStacks.minecraft:advantage_physical
+  '13': bleedDuration
+  '14': bleedStacks
+  '15': coefficients.players.damage.minecraft:advantage_physical
+  '16': coefficients.players.bleedDuration.minecraft:advantage_physical
+  '17': coefficients.players.bleedStacks.minecraft:advantage_physical
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

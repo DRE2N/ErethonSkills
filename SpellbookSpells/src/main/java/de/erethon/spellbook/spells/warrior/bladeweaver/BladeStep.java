@@ -1,210 +1,202 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
-import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.combat.CombatSourceContext;
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.traits.warrior.bladeweaver.BladeweaverBasicAttack;
+import io.papermc.paper.entity.TeleportFlag;
+import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
-
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
- * Blade Step - Short range forward dash with brief invincibility.
- * In demon form: Leaves a damaging afterimage with orbiting spectral swords that explodes after a short delay.
+ * Goes through a portal in the direction the caster walks and cannot be hurt for a moment. Two charges.
+ * For a while afterwards an attack becomes Blade Whirl and Blade Chains call the demon's blade.
+ * In demon form the portal left behind bursts.
  */
-public class BladeStep extends BladeweaverBaseSpell {
+public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
-    private static final NamespacedKey READY_KEY = new NamespacedKey("spellbook", "bladeweaver_step_ready_at");
+    private static final NamespacedKey FULL_AT_KEY = new NamespacedKey("spellbook", "bladeweaver_step_full_at");
+    private static final NamespacedKey UNTOUCHABLE_KEY = new NamespacedKey("spellbook", "bladeweaver_bladestep_invincible");
+    private static final int PORTAL_TICKS = 12;
+    private static final double STRIDE = 0.4;
 
-    private final double dashSpeed = data.getDouble("dashSpeed", 1.1);
-    private final int dashDurationTicks = data.getInt("dashDurationTicks", 2);
-    private final int invincibilityTicks = data.getInt("invincibilityTicks", 3);
-    private final int cooldownSeconds = data.getInt("cooldown", 12);
+    private final double teleportDistance = data.getDouble("teleportDistance", 6);
+    private final int invincibilityTicks = data.getInt("invincibilityTicks", 6);
+    private final StepCharges charges = charges(data);
+    private final double demonRechargeMultiplier = Math.clamp(data.getDouble("demonRechargeMultiplier", 0.5), 0.1, 1);
     private final double afterimageDamageRadius = data.getDouble("afterimageDamageRadius", 3.0);
-    private final int afterimageDelay = data.getInt("afterimageDelay", 15);
+    private final int afterimageDelay = data.getInt("afterimageDelay", 12);
 
-    private final AttributeModifier invincibilityModifier = new AttributeModifier(
-        NamespacedKey.fromString("spellbook:bladeweaver_bladestep_invincible"),
-        9999.0,
-        AttributeModifier.Operation.ADD_NUMBER
-    );
-
-    private Location startLocation;
-    private Location afterimageLocation;
-    private int afterimageTimer = -1;
-    private boolean invincible = false;
-    private boolean dashing = false;
-    private Vector dashDirection;
-    private int dashTicksRemaining = 0;
-
-    private Telegraph afterimageArea;
+    private Location start;
+    private Telegraph afterimage;
+    private boolean bursts;
 
     public BladeStep(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = invincibilityTicks + afterimageDelay + 10;
+        keepAliveTicks = Math.max(PORTAL_TICKS, Math.max(invincibilityTicks, afterimageDelay)) + 2;
+    }
+
+    private static StepCharges charges(SpellData data) {
+        return new StepCharges(data.getInt("charges", 2), data.getCooldown() * 1000L);
+    }
+
+    private static long fullAt(LivingEntity caster) {
+        return caster.getPersistentDataContainer().getOrDefault(FULL_AT_KEY, PersistentDataType.LONG, 0L);
+    }
+
+    /** Brings the next charge closer. */
+    public static void recharge(LivingEntity caster, SpellData step, long millis) {
+        if (fullAt(caster) <= System.currentTimeMillis()) return;
+        setFullAt(caster, step, fullAt(caster) - millis);
+    }
+
+    private static void setFullAt(LivingEntity caster, SpellData step, long fullAt) {
+        long now = System.currentTimeMillis();
+        caster.getPersistentDataContainer().set(FULL_AT_KEY, PersistentDataType.LONG, fullAt);
+        // The casting bar only knows when a skill was last used. It has to be ready as long as there is a charge.
+        long cooldown = step.getCooldown() * 1000L;
+        caster.getUsedSpells().put(step, now - cooldown + charges(step).untilNext(fullAt, now));
     }
 
     @Override
     protected boolean onPrecast() {
-        long readyAt = caster.getPersistentDataContainer().getOrDefault(READY_KEY, PersistentDataType.LONG, 0L);
-        return System.currentTimeMillis() >= readyAt && super.onPrecast();
+        return charges.available(fullAt(caster), System.currentTimeMillis()) > 0;
     }
 
     @Override
     public boolean onCast() {
-        caster.getPersistentDataContainer().set(READY_KEY, PersistentDataType.LONG,
-                System.currentTimeMillis() + cooldownSeconds * 1000L);
-        startLocation = caster.getLocation().clone();
-        dashDirection = caster.getLocation().getDirection().setY(0).normalize();
+        long now = System.currentTimeMillis();
+        long fullAt = charges.spend(fullAt(caster), now);
+        start = caster.getLocation();
+        Vector direction = direction();
+        Location end = destination(start, direction);
+        if (!super.onCast()) return false;
+        if (isInDemonForm()) fullAt -= (long) (charges.rechargeMillis() * (1 - demonRechargeMultiplier));
+        setFullAt(caster, data, fullAt);
+        setUntouchable(true);
+        Vector momentum = direction.clone().multiply(0.35).setY(Math.max(0, caster.getVelocity().getY() * 0.3));
+        caster.teleport(end, PlayerTeleportEvent.TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        caster.setVelocity(momentum);
+        caster.setFallDistance(0);
 
-        spawnDepartureEffect(startLocation);
-
-        if (!caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getModifiers().contains(invincibilityModifier)) {
-            caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).addTransientModifier(invincibilityModifier);
+        portal(start, direction);
+        portal(end, direction);
+        Location middle = start.clone().add(0, 1, 0);
+        if (end.distanceSquared(start) > 1) {
+            SkillModel.flash(middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.6f, 6);
+            SkillModel.flash(middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.9f, 7);
         }
-        if (!caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getModifiers().contains(invincibilityModifier)) {
-            caster.getAttribute(Attribute.RESISTANCE_MAGICAL).addTransientModifier(invincibilityModifier);
-        }
-        invincible = true;
+        SkillSound.play(start, "bladeweaver/step", 0.9f, 0.9f);
+        SkillSound.play(end, "bladeweaver/step", 1f, 1.1f);
 
-        dashing = true;
-        dashTicksRemaining = dashDurationTicks;
-
-        caster.getWorld().playSound(startLocation, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.5f);
-
+        BladeweaverBasicAttack trait = BladeweaverBasicAttack.of(caster);
+        if (trait != null) trait.openFollowUp();
         if (isInDemonForm()) {
-            afterimageLocation = startLocation.clone();
-            afterimageTimer = afterimageDelay;
-            createAfterimageAnimation();
+            bursts = true;
+            afterimage = telegraphCircle(start, afterimageDamageRadius).volume(TelegraphVolume.SLASH).charge(afterimageDelay).show();
         }
+        return true;
+    }
 
-        return super.onCast();
+    /** Where the caster walks, or where they look while they stand. */
+    private Vector direction() {
+        Vector forward = caster.getLocation().getDirection().setY(0);
+        if (forward.lengthSquared() < 1.0E-4) forward = new Vector(0, 0, 1);
+        forward.normalize();
+        if (!(caster instanceof Player player)) return forward;
+        Input input = player.getCurrentInput();
+        Vector right = new Vector(-forward.getZ(), 0, forward.getX());
+        Vector way = forward.clone().multiply((input.isForward() ? 1 : 0) - (input.isBackward() ? 1 : 0))
+                .add(right.multiply((input.isRight() ? 1 : 0) - (input.isLeft() ? 1 : 0)));
+        return way.lengthSquared() < 0.01 ? forward : way.normalize();
+    }
+
+    /** Goes along the way as long as the body fits. Single steps are climbed. */
+    private Location destination(Location from, Vector direction) {
+        Location at = from.clone();
+        BoundingBox body = caster.getBoundingBox().expand(-0.02);
+        for (double gone = 0; gone < teleportDistance; gone += STRIDE) {
+            Vector stride = direction.clone().multiply(Math.min(STRIDE, teleportDistance - gone));
+            BoundingBox next = body.clone().shift(stride);
+            if (from.getWorld().hasCollisionsIn(next)) {
+                stride.setY(1.02);
+                next = body.clone().shift(stride);
+                if (from.getWorld().hasCollisionsIn(next)
+                        || from.getWorld().hasCollisionsIn(body.clone().shift(0, 1.02, 0))) break;
+            }
+            body = next;
+            at.add(stride);
+        }
+        return at;
+    }
+
+    private void portal(Location feet, Vector direction) {
+        Location center = feet.clone().add(0, 1.05, 0);
+        Quaternionf rotation = SkillVfx.projectileRotation(direction);
+        ItemDisplay portal = trackVfx(SkillModel.spawn(center, THEME, "portal", new Vector3f(0.4f, 0.1f, 0.1f), rotation));
+        later(1, () -> SkillModel.pose(portal, new Vector3f(), new Vector3f(1.6f, 2.7f, 2f),
+                new Quaternionf(rotation).rotateX(1.2f), 4));
+        later(6, () -> SkillModel.pose(portal, new Vector3f(), new Vector3f(0.2f, 0.01f, 0.01f),
+                new Quaternionf(rotation).rotateX(3.4f), PORTAL_TICKS - 6));
+        SkillModel.scatter(center, null, THEME, "shard", 8, 1.6, 1, 0.45f, 9);
+    }
+
+    private void later(int ticks, Runnable action) {
+        var plugin = Spellbook.getInstance().getImplementer();
+        trackVfxTask(plugin.getServer().getScheduler().runTaskLater(plugin, action, ticks));
     }
 
     @Override
     protected void onTick() {
         super.onTick();
+        if (currentTicks == invincibilityTicks) setUntouchable(false);
+        if (bursts && currentTicks >= afterimageDelay) {
+            bursts = false;
+            burst();
+        }
+    }
 
-        // Handle dash velocity
-        if (dashing && dashTicksRemaining > 0) {
-            caster.setVelocity(dashDirection.clone().multiply(dashSpeed));
-            dashTicksRemaining--;
+    private void burst() {
+        Location center = start.clone().add(0, 1, 0);
+        SkillModel.ring(center, new Vector(0, 1, 0), THEME, 0.6f, (float) afterimageDamageRadius * 2.4f, 9);
+        SkillModel.scatter(center, null, THEME, "shard", 12, afterimageDamageRadius, 1, 0.7f, 10);
+        SkillSound.play(center, "bladeweaver/finisher", 1f, 1.2f);
+        for (LivingEntity target : enemies(start, afterimageDamageRadius, 2.5)) hit(target, 1, "afterimageDamage");
+    }
 
-            // Spawn trail particles
-            Particle.DustOptions dust = new Particle.DustOptions(getThemeColor(), 1.0f);
-            caster.getWorld().spawnParticle(Particle.DUST, caster.getLocation().add(0, 1, 0), 5, 0.2, 0.3, 0.2, 0, dust);
-
-            if (dashTicksRemaining == 0) {
-                dashing = false;
-                spawnArrivalEffect(caster.getLocation());
-                caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.8f);
+    private void setUntouchable(boolean untouchable) {
+        for (Attribute attribute : new Attribute[]{Attribute.RESISTANCE_PHYSICAL, Attribute.RESISTANCE_MAGICAL}) {
+            AttributeInstance instance = caster.getAttribute(attribute);
+            if (instance == null) continue;
+            instance.removeModifier(UNTOUCHABLE_KEY);
+            if (untouchable) {
+                instance.addTransientModifier(new AttributeModifier(UNTOUCHABLE_KEY, 9999, AttributeModifier.Operation.ADD_NUMBER));
             }
-        }
-
-        if (invincible && currentTicks >= invincibilityTicks) {
-            removeInvincibility();
-        }
-
-        if (afterimageTimer > 0) {
-            afterimageTimer--;
-            updateAfterimageAnimation();
-            if (afterimageTimer == 0) {
-                triggerAfterimageExplosion();
-            }
-        }
-    }
-
-    private void spawnDepartureEffect(Location loc) {
-        Location effectLoc = loc.clone().add(0, 1, 0);
-        bladeFlash(effectLoc, "", 2.5f, 14);
-        Particle.DustOptions dust = new Particle.DustOptions(getThemeColor(), 1.2f);
-        effectLoc.getWorld().spawnParticle(Particle.DUST, effectLoc, 30, 0.3, 0.5, 0.3, 0, dust);
-        effectLoc.getWorld().spawnParticle(Particle.SWEEP_ATTACK, effectLoc, 5, 0.5, 0.5, 0.5, 0);
-    }
-
-    private void spawnArrivalEffect(Location loc) {
-        Location effectLoc = loc.clone().add(0, 1, 0);
-        bladeFlash(effectLoc, "", 1.8f, 12);
-        Particle.DustOptions dust = new Particle.DustOptions(getThemeColor(), 1.2f);
-        effectLoc.getWorld().spawnParticle(Particle.DUST, effectLoc, 20, 0.3, 0.5, 0.3, 0, dust);
-        effectLoc.getWorld().spawnParticle(Particle.END_ROD, effectLoc, 10, 0.2, 0.3, 0.2, 0.05);
-    }
-
-    private void createAfterimageAnimation() {
-        Location center = afterimageLocation.clone().add(0, 1, 0);
-        afterimageArea = telegraphCircle(afterimageLocation, afterimageDamageRadius).volume(TelegraphVolume.SLASH).charge(afterimageDelay).show();
-
-        Particle.DustOptions demonDust = new Particle.DustOptions(BLADEWEAVER_DEMON, 1.5f);
-        for (double y = 0; y < 2; y += 0.2) {
-            center.getWorld().spawnParticle(Particle.DUST, afterimageLocation.clone().add(0, y, 0),
-                8, 0.15, 0.05, 0.15, 0, demonDust);
-        }
-    }
-
-    private void updateAfterimageAnimation() {
-        if (afterimageLocation == null) return;
-
-        Location center = afterimageLocation.clone().add(0, 1, 0);
-
-        if (afterimageTimer % 3 == 0) {
-            Particle.DustOptions demonDust = new Particle.DustOptions(BLADEWEAVER_DEMON, 1.0f);
-            center.getWorld().spawnParticle(Particle.DUST, center, 8, 0.3, 0.5, 0.3, 0, demonDust);
-            center.getWorld().spawnParticle(Particle.FLAME, center, 3, 0.2, 0.3, 0.2, 0.02);
-        }
-    }
-
-    private void triggerAfterimageExplosion() {
-        if (afterimageLocation == null) return;
-
-        Location center = afterimageLocation.clone().add(0, 1, 0);
-        bladeFlash(center, "", 3.8f, 14);
-
-        center.getWorld().spawnParticle(Particle.EXPLOSION, center, 1);
-        Particle.DustOptions demonDust = new Particle.DustOptions(BLADEWEAVER_DEMON, 2.0f);
-        center.getWorld().spawnParticle(Particle.DUST, center, 40, 1.5, 1, 1.5, 0, demonDust);
-
-        for (int i = 0; i < 8; i++) {
-            double angle = (Math.PI * 2 * i / 8);
-            double x = Math.cos(angle) * 1.5;
-            double z = Math.sin(angle) * 1.5;
-            center.getWorld().spawnParticle(Particle.SWEEP_ATTACK, center.clone().add(x, 0, z), 1);
-        }
-
-        center.getWorld().playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.3f);
-        center.getWorld().playSound(center, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 0.8f);
-
-        for (LivingEntity entity : center.getWorld().getNearbyLivingEntities(afterimageLocation, afterimageDamageRadius)) {
-            if (Spellbook.canAttack(caster, entity)) {
-                double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, entity, true, Attribute.ADVANTAGE_PHYSICAL, "afterimageDamage");
-                double before = entity.getHealth() + entity.getAbsorptionAmount();
-                CombatSourceContext.runSpell(this, () -> entity.damage(damage, caster, PDamageType.PHYSICAL));
-                if (entity.getHealth() + entity.getAbsorptionAmount() < before) grantBonusHealthForHit();
-            }
-        }
-    }
-
-    private void removeInvincibility() {
-        if (invincible) {
-            caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).removeModifier(invincibilityModifier);
-            caster.getAttribute(Attribute.RESISTANCE_MAGICAL).removeModifier(invincibilityModifier);
-            invincible = false;
         }
     }
 
     @Override
     protected void cleanup() {
-        if (afterimageArea != null) afterimageArea.close();
-        removeInvincibility();
-        dashing = false;
+        if (afterimage != null) afterimage.close();
+        setUntouchable(false);
         super.cleanup();
     }
 }

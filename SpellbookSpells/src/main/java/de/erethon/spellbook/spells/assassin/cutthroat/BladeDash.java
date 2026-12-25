@@ -1,172 +1,146 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
-import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
-import de.erethon.spellbook.api.EffectData;
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.BossControl;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.traits.DisciplineTrait;
+import de.erethon.spellbook.traits.assassin.cutthroat.CutthroatBasicAttack;
 import de.erethon.spellbook.traits.assassin.cutthroat.OpenCut;
 import de.erethon.spellbook.traits.assassin.cutthroat.ShadowReturn;
-
 import net.kyori.adventure.text.Component;
-import org.bukkit.*;
+import org.bukkit.Input;
+import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.BoundingBox;
-import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.HashSet;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
-public class BladeDash extends CutthroatBaseSpell {
+/** Cuts through everyone in a short lane the way the caster walks and wounds them. A kill makes the next one free. */
+public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
 
-
-    // The Cutthroat dashes forward, dealing damage to all enemies in its path.
-    // A confirmed cut applies the Cutthroat's single Wound state (Bleeding).
-    // After dashing, the Cutthroat gains energy based on the number of enemies hit.
-
-    private final double dashDistance = data.getDouble("distance", 6.0);
-    private final double dashSpeedMultiplier = data.getDouble("speedMultiplier", 1.8);
-    private final double sideDashStrength = data.getDouble("sideDashStrength", 1.5);
-    private final double damageWidth = data.getDouble("damageWidth", 1.5);
-    private final double energyPerTarget = data.getDouble("energyPerTarget", 5.0);
+    private final double distance = data.getDouble("distance", 6);
+    private final double speed = Math.max(0.3, data.getDouble("speedMultiplier", 1.4));
+    private final double width = data.getDouble("damageWidth", 1.4);
+    private final double energyPerTarget = data.getDouble("energyPerTarget", 5);
     private final int maximumEnergyReturn = data.getInt("maximumEnergyReturn", 20);
     private final int woundDurationMin = data.getInt("woundDurationMin", 5) * 20;
     private final int woundDurationMax = data.getInt("woundDurationMax", 10) * 20;
-
-    private final EffectData woundEffectData = Spellbook.getEffectData("Bleeding");
-    private final Set<LivingEntity> affected = new HashSet<>();
+    private final int longest = (int) Math.ceil(distance / speed) + 2;
+    private final Set<LivingEntity> struck = new HashSet<>();
+    private final Set<LivingEntity> passed = new HashSet<>();
+    private final OpenCut openCut = DisciplineTrait.find(caster, OpenCut.class);
+    private final ShadowReturn shadowReturn = DisciplineTrait.find(caster, ShadowReturn.class);
+    private Vector way;
+    private Location start;
+    private Vector last;
+    private boolean dashing;
+    private boolean free;
 
     public BladeDash(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
+        keepAliveTicks = longest + 1;
+    }
+
+    @Override
+    protected boolean onPrecast() {
+        CutthroatBasicAttack hunter = CutthroatBasicAttack.of(caster);
+        free = hunter != null && hunter.isDashFree();
+        if (free) energyCost = 0;
+        return super.onPrecast();
     }
 
     @Override
     public boolean onCast() {
-        if (!super.onCast()) {
-            return false;
-        }
-        Location location = caster.getLocation();
-        location.setPitch(-10);
-        Vector direction = location.getDirection().normalize();
-        Vector inputOffset = new Vector();
-        // Add dash to the left/right based on player input
-        if (caster instanceof Player player) {
-            Input input = player.getCurrentInput();
-            Vector right = direction.clone().crossProduct(new Vector(0, 1, 0)).normalize();
-            if (input.isLeft()) {
-                inputOffset.add(right.clone().multiply(-sideDashStrength));
-            }
-            if (input.isRight()) {
-                inputOffset.add(right.clone().multiply(sideDashStrength));
-            }
-        }
-        Vector forwardDash = direction.clone().multiply(dashDistance);
-        // Combine forward dash and side dash (inputOffset)
-        Vector dashVector = forwardDash.add(inputOffset);
-        Location startLocation = location.clone().add(0, 0.5, 0);
-        RayTraceResult obstacle = caster.getWorld().rayTraceBlocks(startLocation, dashVector.clone().normalize(),
-                dashVector.length());
-        Location endLocation = obstacle == null ? startLocation.clone().add(dashVector)
-                : obstacle.getHitPosition().toLocation(caster.getWorld()).subtract(dashVector.clone().normalize().multiply(0.4));
-        Vector actualDash = endLocation.toVector().subtract(startLocation.toVector());
-
-        playDashWindup(startLocation, endLocation, direction);
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (caster.isValid() && !caster.isDead()) {
-                    executeDash(startLocation, endLocation, actualDash);
-                }
-            }
-        }.runTaskLater(Spellbook.getInstance().getImplementer(), 4L);
-
+        if (!super.onCast()) return false;
+        if (free) CutthroatBasicAttack.of(caster).useFreeDash();
+        start = caster.getLocation();
+        last = start.toVector();
+        way = direction();
+        dashing = true;
+        caster.setVelocity(way.clone().multiply(speed).setY(0.1));
+        caster.swingMainHand();
+        SkillModel.ring(start.clone().add(0, 1, 0), way, THEME, 0.4f, free ? 3f : 2f, 8);
+        SkillSound.play(caster, "cutthroat/dash", 1f, free ? 1.2f : 1f);
         return true;
     }
 
-    private void playDashWindup(Location startLocation, Location endLocation, Vector direction) {
-        Vector path = endLocation.toVector().subtract(startLocation.toVector()).setY(0);
-        if (path.length() > 0.5) {
-            telegraphLane(startLocation, path, path.length(), damageWidth).charge(4).show();
+    private Vector direction() {
+        double yaw = Math.toRadians(caster.getLocation().getYaw());
+        Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
+        if (!(caster instanceof Player player)) return forward;
+        Input input = player.getCurrentInput();
+        Vector right = new Vector(-forward.getZ(), 0, forward.getX());
+        Vector result = forward.clone().multiply((input.isForward() ? 1 : 0) - (input.isBackward() ? 1 : 0))
+                .add(right.multiply((input.isRight() ? 1 : 0) - (input.isLeft() ? 1 : 0)));
+        return result.lengthSquared() < 0.01 ? forward : result.normalize();
+    }
+
+    @Override
+    protected void onTick() {
+        super.onTick();
+        if (!dashing) return;
+        Vector now = caster.getLocation().toVector();
+        double gone = now.clone().subtract(start.toVector()).setY(0).length();
+        boolean blocked = currentTicks > 2 && now.distanceSquared(last) < 0.01;
+        Vector chest = new Vector(0, 1, 0);
+        SkillModel.flash(last.toLocation(caster.getWorld()).add(chest), now.clone().add(chest), THEME, "beam", 0.45f, 9);
+        SkillModel.flash(last.toLocation(caster.getWorld()).add(chest), now.clone().add(chest), THEME, "beam_glow", 1.2f, 6);
+        strikeAlong(now);
+        last = now;
+        if (gone >= distance || blocked || currentTicks >= longest) {
+            finish();
+            return;
         }
-        caster.getWorld().playSound(startLocation, Sound.ENTITY_ENDERMAN_TELEPORT, 0.3f, 2.0f);
+        caster.setVelocity(way.clone().multiply(Math.min(speed, distance - gone + 0.3)).setY(Math.min(0.1, caster.getVelocity().getY())));
     }
-    private void executeDash(Location startLocation, Location endLocation, Vector dashVector) {
-        OpenCut openCut = DisciplineTrait.find(caster, OpenCut.class);
-        ShadowReturn shadowReturn = DisciplineTrait.find(caster, ShadowReturn.class);
-        Set<LivingEntity> affectedTargets = new HashSet<>();
-        BoundingBox dashPathBox = BoundingBox.of(startLocation, endLocation).expand(damageWidth / 2.0, 0.5, damageWidth / 2.0);
 
-        for (Entity entity : caster.getWorld().getNearbyEntities(dashPathBox)) {
-            if (entity instanceof LivingEntity living && !entity.equals(caster) && Spellbook.canAttack(caster, living)) {
-                affected.add(living);
-                living.getCollidableExemptions().add(caster.getUniqueId());
-
-                double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, living, true, Attribute.ADVANTAGE_PHYSICAL);
-                double before = living.getHealth() + living.getAbsorptionAmount();
-                CombatSourceContext.runSpell(this, () -> living.damage(damage, caster, PDamageType.PHYSICAL));
-                if (living.getHealth() + living.getAbsorptionAmount() < before) {
-                    BossControl.apply(caster, living, 15);
-                    int woundDuration = (int) Spellbook.getRangedValue(data, caster, living,
-                            Attribute.ADVANTAGE_MAGICAL, woundDurationMin, woundDurationMax, "woundDuration");
-                    if (openCut == null) living.addEffect(caster, woundEffectData, woundDuration, 1);
-                    affectedTargets.add(living);
-                    playSlashEffect(living.getLocation());
-                }
+    /** The whole way since the last tick counts, or fast dashes would jump over enemies. */
+    private void strikeAlong(Vector now) {
+        BoundingBox lane = BoundingBox.of(last, now.clone().add(way.clone().multiply(0.8)))
+                .expand(width / 2, 0.3, width / 2, width / 2, 2, width / 2);
+        for (LivingEntity enemy : caster.getWorld().getNearbyLivingEntities(caster.getLocation(), speed + 3)) {
+            if (enemy == caster || !Spellbook.canAttack(caster, enemy)) continue;
+            // Nobody stands in the way of the dash.
+            if (passed.add(enemy)) enemy.getCollidableExemptions().add(caster.getUniqueId());
+            if (!enemy.getBoundingBox().overlaps(lane) || struck.contains(enemy)
+                    || !hit(enemy, 1, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) continue;
+            struck.add(enemy);
+            BossControl.apply(caster, enemy, 15);
+            if (openCut == null) {
+                wound(enemy, (int) Spellbook.getRangedValue(data, caster, enemy, Attribute.ADVANTAGE_MAGICAL,
+                        woundDurationMin, woundDurationMax, "woundDuration"), 1);
             }
+            SkillModel.cut(middle(enemy), way, THEME, "crescent", 2.6f, struck.size() % 2 == 0 ? 0.7f : -0.7f, 6);
+            showHit(enemy, way, 1);
         }
-
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (LivingEntity target : affected) {
-                    if (target.isValid()) {
-                        target.getCollidableExemptions().remove(caster.getUniqueId());
-                    }
-                }
-                affected.clear();
-            }
-        }.runTaskLater(Spellbook.getInstance().getImplementer(), 8L);
-
-        int energyGain = Math.min(maximumEnergyReturn, (int) (affectedTargets.size() * energyPerTarget));
-        if (shadowReturn == null) caster.setEnergy(caster.getEnergy() + energyGain);
-        if (shadowReturn != null) shadowReturn.dashed(caster.getLocation());
-        if (openCut != null) openCut.dashed(startLocation, endLocation);
-
-        Vector velocity = dashVector.clone().normalize().multiply(dashSpeedMultiplier);
-        caster.setVelocity(velocity);
-
-        createDashTrail(startLocation, endLocation);
-        playDashSounds(startLocation);
-        triggerTraits(affectedTargets);
     }
 
-    private void createDashTrail(Location start, Location end) {
-        Vector direction = end.toVector().subtract(start.toVector());
-        SkillSignatureVfx.accent(start.clone().add(direction.clone().multiply(0.5)),
-                getClass(), "wake", 3.0f, 17, direction);
+    private void finish() {
+        dashing = false;
+        caster.setVelocity(way.clone().multiply(0.3).setY(Math.min(0.1, caster.getVelocity().getY())));
+        if (shadowReturn == null) {
+            caster.addEnergy(Math.min(maximumEnergyReturn, (int) (struck.size() * energyPerTarget)));
+        } else {
+            shadowReturn.dashed(start);
+        }
+        if (openCut != null) openCut.dashed(start.clone().add(0, 0.5, 0), caster.getLocation().add(0, 0.5, 0));
+        triggerTraits(struck);
     }
 
-    private void playSlashEffect(Location hitLocation) {
-        SkillSignatureVfx.accent(hitLocation.clone().add(0, 1, 0), getClass(),
-                "main", 2.2f, 16);
-    }
-
-    private void playDashSounds(Location location) {
-        location.getWorld().playSound(location, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 1.2f);
-        location.getWorld().playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.5f);
-        location.getWorld().playSound(location, Sound.ITEM_TRIDENT_THROW, 0.6f, 1.8f);
+    @Override
+    protected void cleanup() {
+        for (LivingEntity enemy : passed) {
+            enemy.getCollidableExemptions().remove(caster.getUniqueId());
+        }
+        super.cleanup();
     }
 
     @Override
@@ -175,5 +149,4 @@ public class BladeDash extends CutthroatBaseSpell {
                 woundDurationMin, woundDurationMax, "woundDuration") / 20, VALUE_COLOR));
         placeholderNames.add("woundDuration");
     }
-
 }

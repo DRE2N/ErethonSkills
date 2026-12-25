@@ -21,6 +21,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -287,18 +288,10 @@ public class Spellbook {
     }
 
     private static double getScaledValue(YamlConfiguration data, LivingEntity caster, boolean pvp, Attribute attribute, double multiplier) {
-        String coefficientPath = coefficientPath(pvp, null, attribute.getKey().toString());
-        if (pvp) {
-            if (!data.contains(coefficientPath)) {
-                recordMissingAttribute(data, attribute, "players.default");
-                return caster.getAttribute(attribute).getValue() * multiplier;
-            }
-        }
-        else {
-            if (!data.contains(coefficientPath)) {
-                recordMissingAttribute(data, attribute, "entities.default");
-                return caster.getAttribute(attribute).getValue() * multiplier;
-            }
+        String coefficientPath = defaultCoefficientPath(data, pvp, attribute.getKey().toString());
+        if (coefficientPath == null) {
+            recordMissingAttribute(data, attribute, pvp ? "players.default" : "entities.default");
+            return caster.getAttribute(attribute).getValue() * multiplier;
         }
         return (caster.getAttribute(attribute).getValue() * data.getDouble(coefficientPath, 1.0)) * multiplier;
     }
@@ -318,6 +311,18 @@ public class Spellbook {
             }
         }
         return (caster.getAttribute(attribute).getValue() * data.getDouble(coefficientPath, 1.0));
+    }
+
+    /**
+     * The usual coefficient of a skill stands directly below the target group or in its "damage" section.
+     *
+     * @return the path, or null if there is none
+     */
+    static String defaultCoefficientPath(ConfigurationSection data, boolean pvp, String attributeKey) {
+        String direct = coefficientPath(pvp, null, attributeKey);
+        if (data.contains(direct)) return direct;
+        String damage = coefficientPath(pvp, "damage", attributeKey);
+        return data.contains(damage) ? damage : null;
     }
 
     static String coefficientPath(boolean pvp, String id, String attributeKey) {

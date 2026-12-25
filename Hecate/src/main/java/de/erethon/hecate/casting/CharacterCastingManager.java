@@ -1,6 +1,7 @@
 package de.erethon.hecate.casting;
 
 import de.erethon.hecate.combat.DodgeState;
+import de.erethon.hecate.combat.InputBuffer;
 import de.erethon.hecate.combat.UltimateConfig;
 import de.erethon.hecate.combat.UltimateWindup;
 import de.erethon.hecate.Hecate;
@@ -18,7 +19,9 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.warrior.swordstorm.Blocking;
+import de.erethon.spellbook.traits.assassin.sharpshooter.SharpshooterBasicAttack;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
@@ -48,6 +51,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 // This class manages the casting mode of a character. It exists per character and is responsible for setting up the player's UI, updating it, and handling the player's attributes.
 public class CharacterCastingManager implements Listener {
@@ -78,8 +82,10 @@ public class CharacterCastingManager implements Listener {
     private final SpellbookSpell[] cachedActiveSpells = new SpellbookSpell[8];
     private final HashMap<Attribute, Double> cachedAttributes = new HashMap<>();
     private final DodgeState dodgeState;
+    private final InputBuffer inputBuffer = new InputBuffer();
     private UltimateWindup ultimateWindup;
     private long ultimateReadyAtMillis;
+    private boolean ultimateLocked;
 
     private final NamespacedKey castingMarker = new NamespacedKey(plugin, "casting_marker");
     private long castingItemNameSetTick = -1;
@@ -148,15 +154,56 @@ public class CharacterCastingManager implements Listener {
             return;
         }
         Traitline traitline = character.getTraitline();
-        if (traitline != null && slot == traitline.getUltimateSlot() && spell.equals(traitline.getUltimate())) {
+        if (recast(spell)) {
+            return;
+        }
+        boolean ultimate = traitline != null && slot == traitline.getUltimateSlot() && spell.equals(traitline.getUltimate());
+        if (remember(() -> Math.max(remainingCooldownMillis(spell), ultimate ? getUltimateCooldownMillis() : 0),
+                () -> castSlot(slot))) {
+            return;
+        }
+        if (ultimate) {
             castUltimate(spell, slot);
             return;
         }
         if (player.canCast(spell)) {
+            inputBuffer.clear();
             spell.queue(player);
             updateCastingItemName(spell);
             Bukkit.getPluginManager().callEvent(new PlayerCastSkillEvent(player, spell, slot, false));
         }
+    }
+
+    /** Casts the discipline's right-click skill, which reports its own cooldown and energy. */
+    public void castRightClick() {
+        Traitline traitline = character.getTraitline();
+        SpellData spell = traitline == null ? null : traitline.getSpecialAction(SpecialActionKey.RIGHT_CLICK);
+        if (spell == null || recast(spell) || remember(() -> remainingCooldownMillis(spell), this::castRightClick)) {
+            return;
+        }
+        spell.queue(player);
+    }
+
+    /** Some running skills do something else when they are pressed again. */
+    private boolean recast(SpellData spell) {
+        for (SpellbookSpell active : new ArrayList<>(player.getActiveSpells())) {
+            if (active.getData() == spell && active instanceof Recastable recastable && recastable.recast()) {
+                inputBuffer.clear();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Keeps a press that came just before the skill is ready. */
+    private boolean remember(LongSupplier remaining, Runnable cast) {
+        return inputBuffer.offer(System.currentTimeMillis(), plugin.getFlowConfig().inputBufferMillis(), remaining, cast);
+    }
+
+    /** 0 exactly when {@link Player#canCast} allows the skill. */
+    private long remainingCooldownMillis(SpellData spell) {
+        long elapsed = System.currentTimeMillis() - player.getCooldown(spell);
+        return Math.max(0, spell.getCooldown() * 1000L - elapsed + 1);
     }
 
     private void castUltimate(SpellData spell, int slot) {
@@ -173,7 +220,7 @@ public class CharacterCastingManager implements Listener {
         UltimateConfig config = plugin.getUltimateConfig();
         Runnable fire = () -> {
             // The energy can be spent or drained during the windup
-            if (!player.canCast(spell) || !hasEnergyFor(spell)) {
+            if (ultimateLocked || !player.canCast(spell) || !hasEnergyFor(spell)) {
                 return;
             }
             spell.queue(player);
@@ -185,7 +232,7 @@ public class CharacterCastingManager implements Listener {
             fire.run();
             return;
         }
-        ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode, fire, () -> ultimateWindup = null);
+        ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode && !ultimateLocked, fire, () -> ultimateWindup = null);
     }
 
     private boolean hasEnergyFor(SpellData spell) {
@@ -209,6 +256,17 @@ public class CharacterCastingManager implements Listener {
         return slotSpells[slot];
     }
 
+    /** Takes the ultimate off the combat bar, or gives it back. For places that forbid it for a while. */
+    public void setUltimateLocked(boolean locked) {
+        if (ultimateLocked == locked) return;
+        ultimateLocked = locked;
+        refreshUnlockedSkills(character.getLevel());
+    }
+
+    private boolean isAvailable(SpellData spell, Traitline traitline, int characterLevel) {
+        return characterLevel >= traitline.getSpellUnlockLevel(spell) && !(ultimateLocked && spell.equals(traitline.getUltimate()));
+    }
+
     /** Update the active bar after a character level changes, without rebuilding the hotbar. */
     public void refreshUnlockedSkills(int characterLevel) {
         if (!isInCastMode || !Bukkit.isPrimaryThread()) return;
@@ -219,7 +277,7 @@ public class CharacterCastingManager implements Listener {
         List<SpellData> defaults = traitline.getHotbarLayout();
         for (int i = 0; i < slotSpells.length; i++) {
             SpellData equipped = slotSpells[i];
-            if (equipped != null && characterLevel < traitline.getSpellUnlockLevel(equipped)) {
+            if (equipped != null && !isAvailable(equipped, traitline, characterLevel)) {
                 slotSpells[i] = null;
                 cachedActiveSpells[i] = null;
                 player.getInventory().setItem(i, emptyStack());
@@ -227,7 +285,7 @@ public class CharacterCastingManager implements Listener {
             }
             if (equipped != null || i >= defaults.size()) continue;
             SpellData available = defaults.get(i);
-            if (available == null || characterLevel < traitline.getSpellUnlockLevel(available)) continue;
+            if (available == null || !isAvailable(available, traitline, characterLevel)) continue;
             ItemStack item = getItemStackFromSpellData(i, available);
             item.editPersistentDataContainer(pdc -> pdc.set(castingMarker, PersistentDataType.BYTE, (byte) 1));
             player.getInventory().setItem(i, item);
@@ -333,6 +391,7 @@ public class CharacterCastingManager implements Listener {
             @Override
             public void run() {
                 dodgeState.tick(plugin.getDodgeConfig());
+                inputBuffer.tick(System.currentTimeMillis());
                 updateHud();
                 periodicUiTicks++;
                 if (periodicUiTicks >= 20) {
@@ -348,6 +407,7 @@ public class CharacterCastingManager implements Listener {
             closeHudTask = null;
         }
         dodgeState.clearInput();
+        inputBuffer.clear();
         updateTask.runTaskTimer(plugin, 0, 1);
         int movementSpeedLevel = level;
         if (scaledLevelMode) {
@@ -565,11 +625,16 @@ public class CharacterCastingManager implements Listener {
             for (int i = 0; i < Math.min(8, layout.size()); i++) {
                 if (layout.get(i) != null) planned |= 1 << i;
             }
+            int ultimateSlot = traitline.getUltimateSlot();
+            if (ultimateLocked && ultimateSlot >= 0) {
+                planned &= ~(1 << ultimateSlot);
+                ultimateSlot = -1;
+            }
             if (CombatHud.painted(player)) {
                 reportCooldowns(traitline);
             }
             Component line = CombatHud.render(player, traitline, dodgeState, plugin.getDodgeConfig(),
-                    hudFrame, slots, slots | planned, traitline.getUltimateSlot(), SpellbookFeedback.notice(player), hudLive);
+                    hudFrame, slots, slots | planned, ultimateSlot, SpellbookFeedback.notice(player), hudLive);
             // The painted bars animate on the client, so the line only goes out when it changes.
             if (!CombatHud.painted(player) || hudLive.shouldSend(line, player.getWorld().getGameTime())) {
                 player.sendActionBar(line);
@@ -640,7 +705,7 @@ public class CharacterCastingManager implements Listener {
         for (int i = 0; i < 9; i++) {
             player.getInventory().setItem(i, null);
         }
-        // Vanguard keeps ordinary shield timing even while its three skill slots are visible.
+        // Vanguard has no skill on right-click, so that it raises this shield.
         if ("WarriorVanguard".equals(character.getTraitline().getId())) {
             player.getInventory().setItemInOffHand(combatOffhand != null
                     && combatOffhand.getType() == Material.SHIELD
@@ -655,8 +720,11 @@ public class CharacterCastingManager implements Listener {
         if (castingItem != null && "WarriorSwordstorm".equals(character.getTraitline().getId())) {
             castingItem.setData(DataComponentTypes.BLOCKS_ATTACKS, Blocking.nativeSwordBlock());
         }
+        if (castingItem != null && "WarlockSharpshooter".equals(character.getTraitline().getId())) {
+            SharpshooterBasicAttack.makeAimable(castingItem);
+        }
         player.getInventory().setItem(8, castingItem);
-        if (character.getTraitline() != null && character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK) != null) {
+        if (castingItem != null) {
             updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
         }
         List<SpellData> traitlineSpells = character.getTraitline().getHotbarLayout();
@@ -671,7 +739,7 @@ public class CharacterCastingManager implements Listener {
                 continue;
             }
             SpellData spellData = traitlineSpells.get(i);
-            if (spellData != null && characterLevel < character.getTraitline().getSpellUnlockLevel(spellData)) {
+            if (spellData != null && !isAvailable(spellData, character.getTraitline(), characterLevel)) {
                 player.getInventory().setItem(i, emptyStack());
                 slotSpells[i] = null;
                 cachedActiveSpells[i] = null;

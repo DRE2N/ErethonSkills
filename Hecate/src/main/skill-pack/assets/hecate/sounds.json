@@ -1,0 +1,1774 @@
+{
+ "skill.bladeweaver.call": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/call_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/call_2"
+   }
+  ]
+ },
+ "skill.bladeweaver.chain_hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/chain_hit_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/chain_hit_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/chain_hit_3"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/chain_hit_4"
+   }
+  ]
+ },
+ "skill.bladeweaver.chains": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/chains_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/chains_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/chains_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.dash": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/dash_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/dash_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/dash_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.demon": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/demon_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/demon_2"
+   }
+  ]
+ },
+ "skill.bladeweaver.demon_end": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/demon_end_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/demon_end_2"
+   }
+  ]
+ },
+ "skill.bladeweaver.finisher": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/finisher_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/finisher_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/finisher_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.gate_blade": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/gate_blade_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/gate_blade_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/gate_blade_3"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/gate_blade_4"
+   }
+  ]
+ },
+ "skill.bladeweaver.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/hit_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/hit_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/hit_3"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/hit_4"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/hit_5"
+   }
+  ]
+ },
+ "skill.bladeweaver.impact": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/impact_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/impact_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/impact_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.launch": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/launch_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/launch_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/launch_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.ready": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/ready_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/ready_2"
+   }
+  ]
+ },
+ "skill.bladeweaver.slash": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/slash_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/slash_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/slash_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.step": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/step_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/step_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/step_3"
+   }
+  ]
+ },
+ "skill.bladeweaver.whirl": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/whirl_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/whirl_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/whirl_3"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/whirl_4"
+   }
+  ]
+ },
+ "skill.bladeweaver.yank": {
+  "sounds": [
+   {
+    "name": "hecate:skill/bladeweaver/yank_1"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/yank_2"
+   },
+   {
+    "name": "hecate:skill/bladeweaver/yank_3"
+   }
+  ]
+ },
+ "skill.combo.link": {
+  "sounds": [
+   {
+    "name": "hecate:skill/combo/link_1"
+   },
+   {
+    "name": "hecate:skill/combo/link_2"
+   }
+  ]
+ },
+ "skill.cutthroat.craze": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/craze_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/craze_2"
+   }
+  ]
+ },
+ "skill.cutthroat.dash": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/dash_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/dash_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/dash_3"
+   }
+  ]
+ },
+ "skill.cutthroat.deep": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/deep_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/deep_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/deep_3"
+   }
+  ]
+ },
+ "skill.cutthroat.execute": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/execute_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/execute_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/execute_3"
+   }
+  ]
+ },
+ "skill.cutthroat.heart": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/heart_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/heart_2"
+   }
+  ]
+ },
+ "skill.cutthroat.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/hit_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/hit_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/hit_3"
+   },
+   {
+    "name": "hecate:skill/cutthroat/hit_4"
+   },
+   {
+    "name": "hecate:skill/cutthroat/hit_5"
+   }
+  ]
+ },
+ "skill.cutthroat.leap": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/leap_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/leap_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/leap_3"
+   }
+  ]
+ },
+ "skill.cutthroat.ready": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/ready_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/ready_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/ready_3"
+   }
+  ]
+ },
+ "skill.cutthroat.stab": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/stab_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/stab_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/stab_3"
+   },
+   {
+    "name": "hecate:skill/cutthroat/stab_4"
+   }
+  ]
+ },
+ "skill.cutthroat.whirl": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/whirl_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/whirl_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/whirl_3"
+   },
+   {
+    "name": "hecate:skill/cutthroat/whirl_4"
+   }
+  ]
+ },
+ "skill.cutthroat.windup": {
+  "sounds": [
+   {
+    "name": "hecate:skill/cutthroat/windup_1"
+   },
+   {
+    "name": "hecate:skill/cutthroat/windup_2"
+   },
+   {
+    "name": "hecate:skill/cutthroat/windup_3"
+   }
+  ]
+ },
+ "skill.guardian.aegis": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/aegis_1"
+   },
+   {
+    "name": "hecate:skill/guardian/aegis_2"
+   }
+  ]
+ },
+ "skill.guardian.bash": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/bash_1"
+   },
+   {
+    "name": "hecate:skill/guardian/bash_2"
+   },
+   {
+    "name": "hecate:skill/guardian/bash_3"
+   }
+  ]
+ },
+ "skill.guardian.bastion": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/bastion_1"
+   },
+   {
+    "name": "hecate:skill/guardian/bastion_2"
+   }
+  ]
+ },
+ "skill.guardian.block": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/block_1"
+   },
+   {
+    "name": "hecate:skill/guardian/block_2"
+   },
+   {
+    "name": "hecate:skill/guardian/block_3"
+   },
+   {
+    "name": "hecate:skill/guardian/block_4"
+   },
+   {
+    "name": "hecate:skill/guardian/block_5"
+   }
+  ]
+ },
+ "skill.guardian.collapse": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/collapse_1"
+   },
+   {
+    "name": "hecate:skill/guardian/collapse_2"
+   }
+  ]
+ },
+ "skill.guardian.heal": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/heal_1"
+   },
+   {
+    "name": "hecate:skill/guardian/heal_2"
+   },
+   {
+    "name": "hecate:skill/guardian/heal_3"
+   }
+  ]
+ },
+ "skill.guardian.leap": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/leap_1"
+   },
+   {
+    "name": "hecate:skill/guardian/leap_2"
+   },
+   {
+    "name": "hecate:skill/guardian/leap_3"
+   }
+  ]
+ },
+ "skill.guardian.light": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/light_1"
+   },
+   {
+    "name": "hecate:skill/guardian/light_2"
+   }
+  ]
+ },
+ "skill.guardian.perfect": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/perfect_1"
+   },
+   {
+    "name": "hecate:skill/guardian/perfect_2"
+   },
+   {
+    "name": "hecate:skill/guardian/perfect_3"
+   }
+  ]
+ },
+ "skill.guardian.purify": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/purify_1"
+   },
+   {
+    "name": "hecate:skill/guardian/purify_2"
+   }
+  ]
+ },
+ "skill.guardian.raise": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/raise_1"
+   },
+   {
+    "name": "hecate:skill/guardian/raise_2"
+   },
+   {
+    "name": "hecate:skill/guardian/raise_3"
+   }
+  ]
+ },
+ "skill.guardian.rescue": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/rescue_1"
+   },
+   {
+    "name": "hecate:skill/guardian/rescue_2"
+   }
+  ]
+ },
+ "skill.guardian.shout": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/shout_1"
+   },
+   {
+    "name": "hecate:skill/guardian/shout_2"
+   }
+  ]
+ },
+ "skill.guardian.turn": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/turn_1"
+   },
+   {
+    "name": "hecate:skill/guardian/turn_2"
+   }
+  ]
+ },
+ "skill.guardian.wave": {
+  "sounds": [
+   {
+    "name": "hecate:skill/guardian/wave_1"
+   },
+   {
+    "name": "hecate:skill/guardian/wave_2"
+   },
+   {
+    "name": "hecate:skill/guardian/wave_3"
+   }
+  ]
+ },
+ "skill.hierophant.avatar": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/avatar_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/avatar_2"
+   }
+  ]
+ },
+ "skill.hierophant.barrier": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/barrier_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/barrier_2"
+   }
+  ]
+ },
+ "skill.hierophant.barrier_burst": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/barrier_burst_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/barrier_burst_2"
+   }
+  ]
+ },
+ "skill.hierophant.burst": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/burst_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/burst_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/burst_3"
+   }
+  ]
+ },
+ "skill.hierophant.burst_kindled": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/burst_kindled_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/burst_kindled_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/burst_kindled_3"
+   }
+  ]
+ },
+ "skill.hierophant.chain": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/chain_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/chain_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/chain_3"
+   }
+  ]
+ },
+ "skill.hierophant.chain_hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/chain_hit_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/chain_hit_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/chain_hit_3"
+   },
+   {
+    "name": "hecate:skill/hierophant/chain_hit_4"
+   }
+  ]
+ },
+ "skill.hierophant.cleave": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/cleave_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/cleave_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/cleave_3"
+   },
+   {
+    "name": "hecate:skill/hierophant/cleave_4"
+   }
+  ]
+ },
+ "skill.hierophant.dive": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/dive_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/dive_2"
+   }
+  ]
+ },
+ "skill.hierophant.fade": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/fade_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/fade_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/fade_3"
+   }
+  ]
+ },
+ "skill.hierophant.gather": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/gather_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/gather_2"
+   }
+  ]
+ },
+ "skill.hierophant.heal": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/heal_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/heal_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/heal_3"
+   }
+  ]
+ },
+ "skill.hierophant.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/hit_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/hit_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/hit_3"
+   },
+   {
+    "name": "hecate:skill/hierophant/hit_4"
+   },
+   {
+    "name": "hecate:skill/hierophant/hit_5"
+   }
+  ]
+ },
+ "skill.hierophant.impact": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/impact_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/impact_2"
+   }
+  ]
+ },
+ "skill.hierophant.kindle": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/kindle_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/kindle_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/kindle_3"
+   }
+  ]
+ },
+ "skill.hierophant.raise": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/raise_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/raise_2"
+   }
+  ]
+ },
+ "skill.hierophant.release": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/release_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/release_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/release_3"
+   }
+  ]
+ },
+ "skill.hierophant.shielded": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/shielded_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/shielded_2"
+   },
+   {
+    "name": "hecate:skill/hierophant/shielded_3"
+   }
+  ]
+ },
+ "skill.hierophant.verdict": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/verdict_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/verdict_2"
+   }
+  ]
+ },
+ "skill.hierophant.wall": {
+  "sounds": [
+   {
+    "name": "hecate:skill/hierophant/wall_1"
+   },
+   {
+    "name": "hecate:skill/hierophant/wall_2"
+   }
+  ]
+ },
+ "skill.inquisitor.burst": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/burst_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/burst_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/burst_3"
+   }
+  ]
+ },
+ "skill.inquisitor.call": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/call_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/call_2"
+   }
+  ]
+ },
+ "skill.inquisitor.catch": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/catch_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/catch_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/catch_3"
+   }
+  ]
+ },
+ "skill.inquisitor.chains": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/chains_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/chains_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/chains_3"
+   }
+  ]
+ },
+ "skill.inquisitor.fire": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/fire_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/fire_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/fire_3"
+   }
+  ]
+ },
+ "skill.inquisitor.god": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/god_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/god_2"
+   }
+  ]
+ },
+ "skill.inquisitor.heal": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/heal_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/heal_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/heal_3"
+   }
+  ]
+ },
+ "skill.inquisitor.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/hit_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/hit_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/hit_3"
+   },
+   {
+    "name": "hecate:skill/inquisitor/hit_4"
+   },
+   {
+    "name": "hecate:skill/inquisitor/hit_5"
+   }
+  ]
+ },
+ "skill.inquisitor.judged": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/judged_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/judged_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/judged_3"
+   }
+  ]
+ },
+ "skill.inquisitor.purge": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/purge_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/purge_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/purge_3"
+   }
+  ]
+ },
+ "skill.inquisitor.recall": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/recall_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/recall_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/recall_3"
+   }
+  ]
+ },
+ "skill.inquisitor.silenced": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/silenced_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/silenced_2"
+   }
+  ]
+ },
+ "skill.inquisitor.smite": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/smite_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/smite_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/smite_3"
+   }
+  ]
+ },
+ "skill.inquisitor.stick": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/stick_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/stick_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/stick_3"
+   },
+   {
+    "name": "hecate:skill/inquisitor/stick_4"
+   }
+  ]
+ },
+ "skill.inquisitor.throw": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/throw_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/throw_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/throw_3"
+   }
+  ]
+ },
+ "skill.inquisitor.thrust": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/thrust_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/thrust_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/thrust_3"
+   },
+   {
+    "name": "hecate:skill/inquisitor/thrust_4"
+   }
+  ]
+ },
+ "skill.inquisitor.tip": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/tip_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/tip_2"
+   },
+   {
+    "name": "hecate:skill/inquisitor/tip_3"
+   },
+   {
+    "name": "hecate:skill/inquisitor/tip_4"
+   }
+  ]
+ },
+ "skill.inquisitor.toll": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/toll_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/toll_2"
+   }
+  ]
+ },
+ "skill.inquisitor.trial": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/trial_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/trial_2"
+   }
+  ]
+ },
+ "skill.inquisitor.verdict": {
+  "sounds": [
+   {
+    "name": "hecate:skill/inquisitor/verdict_1"
+   },
+   {
+    "name": "hecate:skill/inquisitor/verdict_2"
+   }
+  ]
+ },
+ "skill.shadow.backstab": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/backstab_1"
+   },
+   {
+    "name": "hecate:skill/shadow/backstab_2"
+   },
+   {
+    "name": "hecate:skill/shadow/backstab_3"
+   }
+  ]
+ },
+ "skill.shadow.burst": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/burst_1"
+   },
+   {
+    "name": "hecate:skill/shadow/burst_2"
+   }
+  ]
+ },
+ "skill.shadow.cloak": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/cloak_1"
+   },
+   {
+    "name": "hecate:skill/shadow/cloak_2"
+   }
+  ]
+ },
+ "skill.shadow.echo": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/echo_1"
+   },
+   {
+    "name": "hecate:skill/shadow/echo_2"
+   }
+  ]
+ },
+ "skill.shadow.fade": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/fade_1"
+   },
+   {
+    "name": "hecate:skill/shadow/fade_2"
+   },
+   {
+    "name": "hecate:skill/shadow/fade_3"
+   }
+  ]
+ },
+ "skill.shadow.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/hit_1"
+   },
+   {
+    "name": "hecate:skill/shadow/hit_2"
+   },
+   {
+    "name": "hecate:skill/shadow/hit_3"
+   },
+   {
+    "name": "hecate:skill/shadow/hit_4"
+   },
+   {
+    "name": "hecate:skill/shadow/hit_5"
+   }
+  ]
+ },
+ "skill.shadow.jump": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/jump_1"
+   },
+   {
+    "name": "hecate:skill/shadow/jump_2"
+   },
+   {
+    "name": "hecate:skill/shadow/jump_3"
+   }
+  ]
+ },
+ "skill.shadow.ready": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/ready_1"
+   },
+   {
+    "name": "hecate:skill/shadow/ready_2"
+   },
+   {
+    "name": "hecate:skill/shadow/ready_3"
+   }
+  ]
+ },
+ "skill.shadow.seal": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/seal_1"
+   },
+   {
+    "name": "hecate:skill/shadow/seal_2"
+   }
+  ]
+ },
+ "skill.shadow.swap": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/swap_1"
+   },
+   {
+    "name": "hecate:skill/shadow/swap_2"
+   },
+   {
+    "name": "hecate:skill/shadow/swap_3"
+   }
+  ]
+ },
+ "skill.shadow.throw": {
+  "sounds": [
+   {
+    "name": "hecate:skill/shadow/throw_1"
+   },
+   {
+    "name": "hecate:skill/shadow/throw_2"
+   },
+   {
+    "name": "hecate:skill/shadow/throw_3"
+   },
+   {
+    "name": "hecate:skill/shadow/throw_4"
+   }
+  ]
+ },
+ "skill.sharpshooter.beam_loop": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/beam_loop"
+   }
+  ]
+ },
+ "skill.sharpshooter.blast": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/blast_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/blast_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/blast_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.burst": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/burst_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/burst_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/burst_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.charge": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/charge"
+   }
+  ]
+ },
+ "skill.sharpshooter.collapse": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/collapse_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/collapse_2"
+   }
+  ]
+ },
+ "skill.sharpshooter.fling": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/fling_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/fling_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/fling_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.full": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/full_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/full_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/full_3"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/full_4"
+   }
+  ]
+ },
+ "skill.sharpshooter.headshot": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/headshot_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/headshot_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/headshot_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/hit_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hit_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hit_3"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hit_4"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hit_5"
+   }
+  ]
+ },
+ "skill.sharpshooter.hole": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/hole_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hole_2"
+   }
+  ]
+ },
+ "skill.sharpshooter.hook": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/hook_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hook_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/hook_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.latch": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/latch_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/latch_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/latch_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.light": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/light_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/light_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/light_3"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/light_4"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/light_5"
+   }
+  ]
+ },
+ "skill.sharpshooter.pierce": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/pierce_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/pierce_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/pierce_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.ready": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/ready_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/ready_2"
+   }
+  ]
+ },
+ "skill.sharpshooter.slam": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/slam_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/slam_2"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/slam_3"
+   }
+  ]
+ },
+ "skill.sharpshooter.snare": {
+  "sounds": [
+   {
+    "name": "hecate:skill/sharpshooter/snare_1"
+   },
+   {
+    "name": "hecate:skill/sharpshooter/snare_2"
+   }
+  ]
+ },
+ "skill.swordstorm.cast": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/cast_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/cast_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/cast_3"
+   }
+  ]
+ },
+ "skill.swordstorm.draw": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/draw_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/draw_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/draw_3"
+   }
+  ]
+ },
+ "skill.swordstorm.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/hit_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/hit_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/hit_3"
+   },
+   {
+    "name": "hecate:skill/swordstorm/hit_4"
+   },
+   {
+    "name": "hecate:skill/swordstorm/hit_5"
+   }
+  ]
+ },
+ "skill.swordstorm.hook": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/hook_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/hook_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/hook_3"
+   }
+  ]
+ },
+ "skill.swordstorm.parry": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/parry_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/parry_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/parry_3"
+   },
+   {
+    "name": "hecate:skill/swordstorm/parry_4"
+   },
+   {
+    "name": "hecate:skill/swordstorm/parry_5"
+   }
+  ]
+ },
+ "skill.swordstorm.ready": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/ready_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/ready_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/ready_3"
+   }
+  ]
+ },
+ "skill.swordstorm.rise": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/rise_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/rise_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/rise_3"
+   }
+  ]
+ },
+ "skill.swordstorm.rush": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/rush_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/rush_2"
+   }
+  ]
+ },
+ "skill.swordstorm.slash": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/slash_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/slash_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/slash_3"
+   },
+   {
+    "name": "hecate:skill/swordstorm/slash_4"
+   }
+  ]
+ },
+ "skill.swordstorm.storm": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/storm_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/storm_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/storm_3"
+   }
+  ]
+ },
+ "skill.swordstorm.third": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/third_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/third_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/third_3"
+   },
+   {
+    "name": "hecate:skill/swordstorm/third_4"
+   }
+  ]
+ },
+ "skill.swordstorm.wave": {
+  "sounds": [
+   {
+    "name": "hecate:skill/swordstorm/wave_1"
+   },
+   {
+    "name": "hecate:skill/swordstorm/wave_2"
+   },
+   {
+    "name": "hecate:skill/swordstorm/wave_3"
+   },
+   {
+    "name": "hecate:skill/swordstorm/wave_4"
+   }
+  ]
+ },
+ "skill.vanguard.block": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/block_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/block_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/block_3"
+   },
+   {
+    "name": "hecate:skill/vanguard/block_4"
+   },
+   {
+    "name": "hecate:skill/vanguard/block_5"
+   }
+  ]
+ },
+ "skill.vanguard.crush": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/crush_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/crush_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/crush_3"
+   }
+  ]
+ },
+ "skill.vanguard.draw": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/draw_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/draw_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/draw_3"
+   }
+  ]
+ },
+ "skill.vanguard.execute": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/execute_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/execute_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/execute_3"
+   }
+  ]
+ },
+ "skill.vanguard.full": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/full_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/full_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/full_3"
+   },
+   {
+    "name": "hecate:skill/vanguard/full_4"
+   },
+   {
+    "name": "hecate:skill/vanguard/full_5"
+   }
+  ]
+ },
+ "skill.vanguard.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/hit_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/hit_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/hit_3"
+   },
+   {
+    "name": "hecate:skill/vanguard/hit_4"
+   },
+   {
+    "name": "hecate:skill/vanguard/hit_5"
+   }
+  ]
+ },
+ "skill.vanguard.lift": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/lift_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/lift_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/lift_3"
+   }
+  ]
+ },
+ "skill.vanguard.quake": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/quake_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/quake_2"
+   }
+  ]
+ },
+ "skill.vanguard.roar": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/roar_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/roar_2"
+   }
+  ]
+ },
+ "skill.vanguard.rock": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/rock_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/rock_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/rock_3"
+   },
+   {
+    "name": "hecate:skill/vanguard/rock_4"
+   }
+  ]
+ },
+ "skill.vanguard.shatter": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/shatter_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/shatter_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/shatter_3"
+   }
+  ]
+ },
+ "skill.vanguard.slam": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/slam_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/slam_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/slam_3"
+   }
+  ]
+ },
+ "skill.vanguard.stance": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/stance_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/stance_2"
+   }
+  ]
+ },
+ "skill.vanguard.swing": {
+  "sounds": [
+   {
+    "name": "hecate:skill/vanguard/swing_1"
+   },
+   {
+    "name": "hecate:skill/vanguard/swing_2"
+   },
+   {
+    "name": "hecate:skill/vanguard/swing_3"
+   },
+   {
+    "name": "hecate:skill/vanguard/swing_4"
+   }
+  ]
+ }
+}

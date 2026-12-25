@@ -1,39 +1,79 @@
 class: paladin.hierophant.CelestialBarrier
-cooldown: 30
-range: 8
-radius: 5
+name:
+  en: Celestial Barrier
+  de: Himmlische Barriere
+cooldown: 26
+range: 14
+radius: 4.5
 duration: 6
-explosionRadius: 4
-minWrathForBonusReflect: 50
+explosionRadius: 5.5
 reflectDamageMultiplier: 0.7
 bonusReflectDamageMultiplier: 1.0
 baseHealing: 14
 healingPowerCoefficient: 0.3
 baseAbsorb: 24
 resistanceCoefficient: 0.2
-empoweredAbsorb: 10
+empoweredAbsorb: 14
 playerCombatMultiplier: 0.65
-name:
-  de: Himmlische Barriere
-  en: Celestial Barrier
 description:
   en:
-    - <!i><#757575>Hierophant | Rescue
-    - ' '
-    - <#94958B>Heal yourself and one aimed ally, then place a visible barrier.
-    - <#94958B>The barrier absorbs damage up to a finite shared budget.
-    - <#94958B>When it breaks or expires, it releases bounded radiant damage.
-    - <#94958B>Spend 50 Wrath on cast for stronger healing and protection.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0> seconds'
+  - '<!i><#757575>Hierophant'
+  - ' '
+  - '<!i><#C8C8BF>Heal yourself and an aimed ally and raise a dome that takes damage.'
+  - '<!i><#C8C8BF>Press again to burst it: it gives back 70% of what it took.'
+  - '<!i><#C8C8BF>Kindled: the dome walks with the ally, takes <arg:11> more and gives'
+  - '<!i><#C8C8BF>back all of it.'
+  - ' '
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Heal: <arg:15> (14–44 <#2ECC71>✚<#C8C8BF>)'
+  - '<!i><#C8C8BF>Takes <arg:21> damage (24–44 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); at most 40% of your health'
+  - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s; burst: <arg:4> blocks'
   de:
-    - <!i><#757575>Hierophant | Rettung
-    - ' '
-    - <#94958B>Heile dich und einen anvisierten Verbündeten und errichte eine Barriere.
-    - <#94958B>Die Barriere absorbiert Schaden bis zu einem festen Gesamtbudget.
-    - <#94958B>Beim Zerbrechen oder Ablaufen setzt sie begrenzten Lichtschaden frei.
-    - <#94958B>Verbrauche beim Wirken 50 Zorn für stärkere Heilung und Schutz.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0> Sekunden'
+  - '<!i><#757575>Hierophant'
+  - ' '
+  - '<!i><#C8C8BF>Heile dich und einen anvisierten Verbündeten und errichte eine'
+  - '<!i><#C8C8BF>Kuppel, die Schaden abfängt. Drücke erneut, um sie zu sprengen:'
+  - '<!i><#C8C8BF>Sie gibt 70% des Abgefangenen zurück.'
+  - '<!i><#C8C8BF>Entfacht: Die Kuppel begleitet den Verbündeten, fängt <arg:11> mehr'
+  - '<!i><#C8C8BF>ab und gibt alles zurück.'
+  - ' '
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Heilung: <arg:15> (14–44 <#2ECC71>✚<#C8C8BF>)'
+  - '<!i><#C8C8BF>Fängt <arg:21> Schaden ab (24–44 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); max. 40% deiner LP'
+  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s; Explosion: <arg:4> Blöcke'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
+  '1': range
+  '2': radius
+  '3': duration
+  '4': explosionRadius
+  '5': reflectDamageMultiplier
+  '6': bonusReflectDamageMultiplier
+  '7': baseHealing
+  '8': healingPowerCoefficient
+  '9': baseAbsorb
+  '10': resistanceCoefficient
+  '11': empoweredAbsorb
+  '12': playerCombatMultiplier
+  '13': tooltip.physical
+  '14': tooltip.magical
+  '15': tooltip.heal
+  '16': tooltip.castHeal
+  '17': tooltip.hitHeal
+  '18': tooltip.shieldHeal
+  '19': tooltip.holyFireImmediate
+  '20': tooltip.holyFireFinish
+  '21': tooltip.absorb
+  '22': tooltip.guard
+  '23': tooltip.prevented
+  '24': tooltip.flankBonus
+  '25': tooltip.shadowBuffer
+  '26': tooltip.shieldBash
+  '27': tooltip.echoPhysicalGuard
+  '28': tooltip.echoMagicalGuard
+  '29': tooltip.launchPhysicalGuard
+  '30': tooltip.launchMagicalGuard
+  '31': tooltip.celestialMagicBonus

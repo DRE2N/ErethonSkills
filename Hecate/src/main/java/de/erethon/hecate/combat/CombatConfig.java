@@ -7,15 +7,16 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-/** plugins/Hecate/combat.yml: content tuning for dodge and ultimates, edited in Hermes. */
-public record CombatConfig(@NotNull DodgeConfig dodge, @NotNull UltimateConfig ultimate) {
+/** plugins/Hecate/combat.yml: content tuning for dodge, ultimates and combat flow, edited in Hermes. */
+public record CombatConfig(@NotNull DodgeConfig dodge, @NotNull UltimateConfig ultimate, @NotNull FlowConfig flow) {
 
     public static @NotNull CombatConfig defaults() {
-        return new CombatConfig(DodgeConfig.defaults(), UltimateConfig.defaults());
+        return new CombatConfig(DodgeConfig.defaults(), UltimateConfig.defaults(), FlowConfig.defaults());
     }
 
     public static @NotNull CombatConfig load(@NotNull ConfigurationSection config) {
-        return new CombatConfig(DodgeConfig.load(section(config, "dodge")), UltimateConfig.load(section(config, "ultimate")));
+        return new CombatConfig(DodgeConfig.load(section(config, "dodge")), UltimateConfig.load(section(config, "ultimate")),
+                FlowConfig.load(section(config, "flow")));
     }
 
     public static @NotNull List<String> validate(@NotNull ConfigurationSection config) {
@@ -30,6 +31,11 @@ public record CombatConfig(@NotNull DodgeConfig dodge, @NotNull UltimateConfig u
         }
         if (config.isConfigurationSection("ultimate")) {
             UltimateConfig.validate(section(config, "ultimate")).forEach(problem -> errors.add("ultimate: " + problem));
+        }
+        if (config.isConfigurationSection("flow")) {
+            FlowConfig.validate(section(config, "flow")).forEach(problem -> errors.add("flow: " + problem));
+        } else if (config.contains("flow")) {
+            errors.add("'flow' must be a section.");
         }
         return errors;
     }

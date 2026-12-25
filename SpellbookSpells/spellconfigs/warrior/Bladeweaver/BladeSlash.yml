@@ -1,45 +1,46 @@
 class: warrior.bladeweaver.BladeSlash
-cooldown: 3
+name:
+  en: Blade Slash
+  de: Klingenwurf
+cooldown: 4
 energyBuildUpFromUse: 8
 projectileSpeed: 1.5
 maxDistance: 20
-hitboxWidth: 1
-razorMarkStacksPerHit: 1
+hitboxWidth: 1.6
+stepRecharge: 1.0
+demonFanDegrees: 16
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 3
+      minecraft:advantage_physical: 2.2
   entities:
     damage:
-      minecraft:advantage_physical: 6
-name:
-  de: Klingenwurf
-  en: Blade Slash
+      minecraft:advantage_physical: 4.0
 description:
   en:
-  - <!i><#757575>Bladeweaver
+  - '<!i><#757575>Bladeweaver'
   - ' '
-  - <#94958B>Throw a spectral sword that pierces through enemies,
-  - <#94958B>applying Razor Mark to each target hit.
+  - '<!i><#C8C8BF>Send a burning cut through every enemy in its way.'
+  - '<!i><#C8C8BF>Each one hit charges Blade Step <arg:5> s sooner.'
   - ' '
-  - '<#FF6600>⚔ Demon Form: <#94958B>The blade returns like a boomerang,'
-  - <#94958B>hitting enemies twice.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energy Gain: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:3> blocks'
+  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:7> / players <arg:8>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×4 mobs / ×2.2 players'
+  - '<!i><#C8C8BF>Range: <arg:3> blocks'
+  - '<!i><#C8C8BF>Demon form: three cuts in a fan'
   de:
-  - <!i><#757575>Klingenweaver
+  - '<!i><#757575>Klingenweber'
   - ' '
-  - <#94958B>Wirf ein Geisterschwert, das Feinde durchbohrt
-  - <#94958B>und jedem getroffenen Ziel eine Rasierklingen-Markierung gibt.
+  - '<!i><#C8C8BF>Schicke einen brennenden Schnitt durch alle Feinde im Weg.'
+  - '<!i><#C8C8BF>Jeder Treffer lädt Klingenschritt <arg:5> s früher auf.'
   - ' '
-  - '<#FF6600>⚔ Dämonenform: <#94958B>Die Klinge kehrt wie ein Bumerang zurück'
-  - <#94958B>und trifft Feinde zweimal.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energiegewinn: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:3> Blöcke'
+  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:7> / Spieler <arg:8>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×4 Kreaturen / ×2.2 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:3> Blöcke'
+  - '<!i><#C8C8BF>Dämonenform: drei Schnitte als Fächer'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -49,5 +50,26 @@ availablePlaceholders:
   '2': projectileSpeed
   '3': maxDistance
   '4': hitboxWidth
-  '5': razorMarkStacksPerHit
-  '6': coefficients.entities.damage.minecraft:advantage_physical
+  '5': stepRecharge
+  '6': demonFanDegrees
+  '7': coefficients.entities.damage.minecraft:advantage_physical
+  '8': coefficients.players.damage.minecraft:advantage_physical
+  '9': tooltip.physical
+  '10': tooltip.magical
+  '11': tooltip.heal
+  '12': tooltip.castHeal
+  '13': tooltip.hitHeal
+  '14': tooltip.shieldHeal
+  '15': tooltip.holyFireImmediate
+  '16': tooltip.holyFireFinish
+  '17': tooltip.absorb
+  '18': tooltip.guard
+  '19': tooltip.prevented
+  '20': tooltip.flankBonus
+  '21': tooltip.shadowBuffer
+  '22': tooltip.shieldBash
+  '23': tooltip.echoPhysicalGuard
+  '24': tooltip.echoMagicalGuard
+  '25': tooltip.launchPhysicalGuard
+  '26': tooltip.launchMagicalGuard
+  '27': tooltip.celestialMagicBonus

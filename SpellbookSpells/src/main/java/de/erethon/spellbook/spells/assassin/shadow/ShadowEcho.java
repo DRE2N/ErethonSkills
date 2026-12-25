@@ -1,183 +1,155 @@
 package de.erethon.spellbook.spells.assassin.shadow;
 
+import de.erethon.papyrus.PDamageType;
+import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.api.SpellTrait;
-import de.erethon.spellbook.api.TraitData;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import de.erethon.spellbook.traits.assassin.shadow.ShadowEchoReturnTrait;
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
-import java.util.List;
+/**
+ * Sends out an echo of the caster to the aimed place. It strikes along with every weapon hit and copies Dagger Throw,
+ * Backstab and the seal. Pressing again swaps places with it. Enemies can destroy it.
+ */
+public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable {
 
-/** Eight-second visible return anchor. Enemy hits can destroy it. */
-public class ShadowEcho extends ShadowBaseSpell implements Listener {
+    private static final int SWAP_PAUSE = 12;
+    private static final double ECHO_REACH = 3.4;
 
-    private static final NamespacedKey GUARD_KEY = new NamespacedKey("spellbook", "shadow_echo_guard");
-    private final TraitData echoTraitData = Bukkit.getServer().getSpellbookAPI().getLibrary()
-            .getTraitByID("ShadowEchoReturnTrait");
-    private final int maxReturnRange = data.getInt("maxReturnRange", 16);
-    private final int guardTicks = data.getInt("guardTicks", 20);
-    private ShadowEchoReturnTrait echo;
-    private ArmorStand anchor;
-    private Telegraph anchorMark;
-    private int anchorHits;
+    private final double sendRange = data.getDouble("sendRange", 12);
+    private final double swapRange = data.getDouble("maxReturnRange", 24);
+    private LivingEcho echo;
+    private Telegraph ring;
+    private int nextSwap;
+    private int nextStrike;
 
     public ShadowEcho(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = duration * 20;
-        tickInterval = 1;
-    }
-
-    @Override
-    protected boolean onPrecast() {
-        findEchoTrait();
-        if (echo != null && echo.isWaitingForReturn()) {
-            returnToAnchor();
-            return false;
-        }
-        if (echo != null) {
-            caster.removeTrait(echoTraitData);
-            echo = null;
-        }
-        if (!super.onPrecast()) return false;
-        caster.addTrait(echoTraitData);
-        findEchoTrait();
-        return echo != null;
-    }
-
-    private void findEchoTrait() {
-        for (SpellTrait trait : caster.getActiveTraits()) {
-            if (trait instanceof ShadowEchoReturnTrait found) {
-                echo = found;
-                return;
-            }
-        }
-        echo = null;
-    }
-
-    private void returnToAnchor() {
-        Location destination = echo.getReturnLocation();
-        if (destination == null || destination.getWorld() != caster.getWorld()
-                || destination.distanceSquared(caster.getLocation()) > maxReturnRange * maxReturnRange) {
-            SpellbookFeedback.send(caster, "<red>Echo anchor is out of range.");
-            return;
-        }
-        if (!destination.getBlock().isPassable()
-                || !destination.clone().add(0, 1, 0).getBlock().isPassable()) {
-            SpellbookFeedback.send(caster, "<red>Echo anchor is blocked.");
-            return;
-        }
-        Location departure = caster.getLocation().clone();
-        if (!caster.teleport(destination, PlayerTeleportEvent.TeleportCause.PLUGIN)) return;
-        caster.getWorld().playSound(destination, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f);
-        telegraphCircle(departure, 1.1).aura().strike(14).show();
-        SkillSignatureVfx.accent(destination.clone().add(0, 1, 0), getClass(),
-                "main", 3.2f, 20);
-        grantReturnGuard();
-        echo.finishReturn();
-        caster.removeTrait(echoTraitData);
-    }
-
-    private void grantReturnGuard() {
-        for (Attribute attribute : new Attribute[]{Attribute.RESISTANCE_PHYSICAL, Attribute.RESISTANCE_MAGICAL}) {
-            var instance = caster.getAttribute(attribute);
-            if (instance == null) continue;
-            if (instance.getModifier(GUARD_KEY) != null) instance.removeModifier(GUARD_KEY);
-            double bonus = Math.min(10, 2 + Math.max(0, instance.getValue()) * 0.08);
-            instance.addTransientModifier(new AttributeModifier(GUARD_KEY, bonus,
-                    AttributeModifier.Operation.ADD_NUMBER));
-        }
-        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
-            for (Attribute attribute : new Attribute[]{Attribute.RESISTANCE_PHYSICAL, Attribute.RESISTANCE_MAGICAL}) {
-                var instance = caster.getAttribute(attribute);
-                if (instance != null && instance.getModifier(GUARD_KEY) != null) instance.removeModifier(GUARD_KEY);
-            }
-        }, guardTicks);
     }
 
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        Location center = caster.getLocation().clone();
-        anchor = center.getWorld().spawn(center, ArmorStand.class, stand -> {
-            stand.setSmall(true);
-            stand.setVisible(false);
-            stand.setGlowing(true);
-            stand.setGravity(false);
-            stand.setSilent(true);
-        });
-        echo.setAnchor(center, anchor);
-        anchorMark = telegraphCircle(center, 1.35).aura().lasting(keepAliveTicks).timer().show();
-        SkillSignatureVfx.accent(center.clone().add(0, 1, 0), getClass(),
-                "main", 2.2f, 22);
-        caster.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.6f);
+        echo = LivingEcho.summon(caster, aimedPlace());
+        adopt();
+        SkillSound.play(caster, "shadow/echo", 1f, 1f);
+        SkillModel.flash(caster.getLocation().add(0, 1, 0), echo.location().toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
+        nextSwap = SWAP_PAUSE;
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        return true;
+    }
+
+    private Location aimedPlace() {
+        Location eye = caster.getEyeLocation();
+        Vector direction = eye.getDirection();
+        RayTraceResult hit = eye.getWorld().rayTraceBlocks(eye, direction, sendRange, FluidCollisionMode.NEVER, true);
+        double distance = hit == null ? sendRange : hit.getHitPosition().distance(eye.toVector()) - 0.7;
+        // From far to near until the body fits.
+        for (; distance > 0.8; distance -= 0.6) {
+            Location at = floor(eye.clone().add(direction.clone().multiply(distance)).add(0, -0.5, 0));
+            at.setPitch(0);
+            if (fits(at)) return at;
+        }
+        return caster.getLocation();
+    }
+
+    private void adopt() {
+        if (ring != null) ring.close();
+        ring = telegraphCircle(echo.location(), 0.9).aura().follow(echo.body()).lasting(keepAliveTicks - currentTicks).timer().show();
+    }
+
+    @Override
+    public boolean recast() {
+        if (echo == null || LivingEcho.of(caster) != echo) return false;
+        if (currentTicks < nextSwap) return true;
+        Location there = echo.location();
+        Location here = caster.getLocation();
+        if (there.distance(here) > swapRange || !fits(there)) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_TARGET_BLOCK);
+            return true;
+        }
+        nextSwap = currentTicks + SWAP_PAUSE;
+        // The caster keeps looking where they look, so that they do not lose their aim.
+        there.setYaw(here.getYaw());
+        there.setPitch(here.getPitch());
+        Vector speed = caster.getVelocity();
+        caster.teleport(there, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        caster.setVelocity(speed);
+        caster.setFallDistance(0);
+        echo.moveTo(here);
+        LivingEcho.smoke(there, 1.5f);
+        SkillModel.flash(here.clone().add(0, 1, 0), there.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.8f, 9);
+        SkillModel.flash(here.clone().add(0, 1, 0), there.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
+        SkillSound.play(here, "shadow/swap", 0.9f, 0.95f);
+        SkillSound.play(there, "shadow/swap", 1f, 1.05f);
         return true;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-        if (echo == null || !echo.isWaitingForReturn()) {
-            currentTicks = keepAliveTicks;
+        LivingEcho current = LivingEcho.of(caster);
+        if (current != echo) {
+            endSpell();
             return;
         }
-        if (currentTicks % 10 == 0) {
-            anchor.getWorld().spawnParticle(Particle.DUST, anchor.getLocation().add(0, 0.7, 0),
-                    4, 0.25, 0.3, 0.25, 0,
-                    new Particle.DustOptions(Color.fromRGB(153, 162, 169), 0.9f));
+        if (currentTicks % 5 == 0) {
+            LivingEntity enemy = echo.nearestEnemy(8);
+            if (enemy != null) echo.face(enemy.getBoundingBox().getCenter());
+        }
+        if (currentTicks % 8 == 0) {
+            SkillModel.scatter(echo.location().add(0, 0.8, 0), new Vector(0, 1, 0), THEME, "shard", 2, 1.2, 0.7, 0.35f, 11);
         }
     }
 
-    @EventHandler
-    public void onAnchorHit(EntityDamageByEntityEvent event) {
-        if (event.getEntity() != anchor || echo == null || !echo.isWaitingForReturn()) return;
-        LivingEntity attacker = event.getDamager() instanceof LivingEntity living ? living
-                : event.getDamager() instanceof Projectile projectile
-                && projectile.getShooter() instanceof LivingEntity shooter ? shooter : null;
-        event.setCancelled(true);
-        if (attacker == null || !Spellbook.canAttack(attacker, caster)) return;
-        anchorHits++;
-        anchor.getWorld().playSound(anchor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.8f, 0.8f);
-        SkillSignatureVfx.accent(anchor.getLocation().add(0, 0.7, 0), getClass(),
-                "wake", 1.8f, 12);
-        if (anchorHits >= 2) {
-            echo.finishReturn();
-            caster.removeTrait(echoTraitData);
-            currentTicks = keepAliveTicks;
+    /** The echo strikes when the weapon of the caster hits, at whoever stands next to it. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWeaponHit(EntityDamageByEntityEvent event) {
+        CombatSource source = event.getCombatSource();
+        if (event.getDamager() != caster || source == null || source.type() != CombatSource.Type.BASIC_ATTACK
+                || event.getFinalDamage() <= 0 || currentTicks < nextStrike || echo == null || !echo.isAlive()) return;
+        nextStrike = currentTicks + 6;
+        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), this::strike, 2);
+    }
+
+    private void strike() {
+        if (echo == null || !echo.isAlive() || !caster.isValid()) return;
+        LivingEntity enemy = echo.nearestEnemy(ECHO_REACH);
+        echo.swing(enemy);
+        if (enemy == null) return;
+        Location middle = echo.eye().add(0, -0.4, 0);
+        Vector way = enemy.getBoundingBox().getCenter().subtract(middle.toVector());
+        SkillModel.cut(middle.clone().add(way.clone().multiply(0.4)), way, THEME, "crescent", 2.2f,
+                nextStrike % 12 < 6 ? 0.6f : -0.6f, 5);
+        if (hit(enemy, 1, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) {
+            SkillSound.play(enemy, "shadow/hit", 0.7f, 1.2f);
         }
     }
 
     @Override
     protected void cleanup() {
-        if (anchorMark != null) anchorMark.close();
         HandlerList.unregisterAll(this);
-        if (anchor != null) {
-            if (echo != null && echo.isWaitingForReturn()) echo.finishReturn();
-            if (echo != null) caster.removeTrait(echoTraitData);
-        }
+        if (ring != null) ring.close();
+        // The cloak may have left a new one.
+        if (echo != null && LivingEcho.of(caster) == echo) echo.vanish();
         super.cleanup();
     }
 }

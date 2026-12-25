@@ -1,53 +1,46 @@
 class: warrior.bladeweaver.BladeWhirl
-cooldown: 5
+name:
+  en: Blade Whirl
+  de: Klingenwirbel
+cooldown: 1
 energyBuildUpFromUse: 10
 whirlRadius: 4
 whirlHeight: 2.5
-bonusDamagePerStack: 0.15
+hitInterval: 5
+finisherMultiplier: 1.6
+demonRadiusMultiplier: 1.35
 baseHealing: 16
 healingPowerCoefficient: 0.3
-healPerMark: 2
-demonFormDuration: 60
-demonFormTickInterval: 10
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 3
+      minecraft:advantage_physical: 3.6
   entities:
     damage:
-      minecraft:advantage_physical: 6
-name:
-  de: Klingenwirbel
-  en: Blade Whirl
+      minecraft:advantage_physical: 7.0
 description:
   en:
-  - <!i><#757575>Bladeweaver
+  - '<!i><#757575>Bladeweaver'
   - ' '
-  - <#94958B>Spin attack with orbiting spectral swords that damages
-  - <#94958B>all nearby enemies. Consumes Razor Marks for bonus damage and healing.
+  - '<!i><#C8C8BF>Spin your greatsword three times while you move. The last'
+  - '<!i><#C8C8BF>turn hits hardest and throws enemies up.'
   - ' '
-  - '<#FFD700>✦ Razor Mark Bonus: <#94958B>+<arg:5> damage per stack consumed'
-  - ' '
-  - '<#FF6600>⚔ Demon Form: <#94958B>Creates a persistent whirlwind with'
-  - <#94958B>extra swords that continues damaging enemies for <arg:6> ticks.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energy Gain: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Radius: <arg:2> blocks'
+  - '<!i><#C8C8BF>Whole Whirl: mobs <arg:9> / players <arg:10>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×7 mobs / ×3.6 players'
+  - '<!i><#C8C8BF>Radius: <arg:2> blocks'
+  - '<!i><#C8C8BF>Heal: <arg:13> if you hit someone'
+  - '<!i><#C8C8BF>Demon form: larger'
   de:
-  - <!i><#757575>Klingenweaver | Flächenangriff
+  - '<!i><#757575>Klingenweber'
   - ' '
-  - <#94958B>Drehangriff mit kreisenden Geisterschwertern, der
-  - <#94958B>alle nahen Feinde trifft. Verbraucht Rasierklingen-Markierungen für Schaden und Heilung.
+  - '<!i><#C8C8BF>Wirble dein Großschwert dreimal, während du dich bewegst.'
+  - '<!i><#C8C8BF>Die letzte Drehung trifft am härtesten und wirft Feinde hoch.'
   - ' '
-  - '<#FFD700>✦ Rasierklingen-Bonus: <#94958B>+<arg:5> Schaden pro verbrauchtem Stapel'
-  - ' '
-  - '<#FF6600>⚔ Dämonenform: <#94958B>Erzeugt einen anhaltenden Wirbelwind mit'
-  - <#94958B>zusätzlichen Schwertern, der Feinde für <arg:6> Ticks weiter verletzt.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energiegewinn: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Radius: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Ganzer Wirbel: Kreaturen <arg:9> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×7 Kreaturen / ×3.6 Spieler'
+  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Heilung: <arg:13>, wenn du jemanden triffst'
+  - '<!i><#C8C8BF>Dämonenform: größer'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -56,7 +49,29 @@ availablePlaceholders:
   '1': energyBuildUpFromUse
   '2': whirlRadius
   '3': whirlHeight
-  '4': bonusDamagePerStack
-  '5': demonFormDuration
-  '6': demonFormTickInterval
-  '7': coefficients.entities.damage.minecraft:advantage_physical
+  '4': hitInterval
+  '5': finisherMultiplier
+  '6': demonRadiusMultiplier
+  '7': baseHealing
+  '8': healingPowerCoefficient
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.players.damage.minecraft:advantage_physical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

@@ -1,8 +1,11 @@
 class: warrior.swordstorm.Harpoon
+name:
+  en: Fishing Hook
+  de: Angelhaken
 cooldown: 8
 energyCost: 10
-range: 8
-projectileSpeed: 1.5
+range: 10
+projectileSpeed: 1.8
 coefficients:
   players:
     damage:
@@ -10,25 +13,55 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_physical: 0.8
-name:
-  de: Angelhaken
-  en: Fishing Hook
 description:
   en:
-    - <!i><#757575>Swordstorm | Spacing
-    - ' '
-    - <#94958B>Tap an enemy with a short fishing hook.
-    - <#94958B>A landed hook interrupts sprint for a sword approach.
-    - <#94958B>Bosses take a small hit to the active control bar.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
+  - '<!i><#757575>Swordstorm'
+  - ' '
+  - '<!i><#C8C8BF>Throw a hook that stops an enemy on the spot, so that you can'
+  - '<!i><#C8C8BF>close in.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:4> / players <arg:5>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.8 mobs / ×0.8 players'
+  - '<!i><#C8C8BF>Range: <arg:2> blocks; stops mobs for 1 s'
   de:
-    - <!i><#757575>Schwertsturm | Abstand
-    - ' '
-    - <#94958B>Triff einen Gegner mit einem kurzen Angelhaken.
-    - <#94958B>Ein Treffer unterbricht den Sprint für den Schwertangriff.
-    - <#94958B>Bei Bossen belastet er die aktive Kontrollleiste leicht.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
+  - '<!i><#757575>Schwertsturm'
+  - ' '
+  - '<!i><#C8C8BF>Wirf einen Haken, der einen Feind auf der Stelle anhält, damit'
+  - '<!i><#C8C8BF>du aufschließen kannst.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:4> / Spieler <arg:5>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.8 Kreaturen / ×0.8 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; hält Kreaturen 1 s auf'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
+  '1': energyCost
+  '2': range
+  '3': projectileSpeed
+  '4': coefficients.entities.damage.minecraft:advantage_physical
+  '5': coefficients.players.damage.minecraft:advantage_physical
+  '6': tooltip.physical
+  '7': tooltip.magical
+  '8': tooltip.heal
+  '9': tooltip.castHeal
+  '10': tooltip.hitHeal
+  '11': tooltip.shieldHeal
+  '12': tooltip.holyFireImmediate
+  '13': tooltip.holyFireFinish
+  '14': tooltip.absorb
+  '15': tooltip.guard
+  '16': tooltip.prevented
+  '17': tooltip.flankBonus
+  '18': tooltip.shadowBuffer
+  '19': tooltip.shieldBash
+  '20': tooltip.echoPhysicalGuard
+  '21': tooltip.echoMagicalGuard
+  '22': tooltip.launchPhysicalGuard
+  '23': tooltip.launchMagicalGuard
+  '24': tooltip.celestialMagicBonus

@@ -1,69 +1,96 @@
 class: assassin.sharpshooter.SingularityCannon
-cooldown: 60
-duration: 2
-beamRange: 32.0
+name:
+  en: Singularity Cannon
+  de: Singularitätskanone
+cooldown: 0
+energyCost: 50
+chargeTicks: 20
+beamTicks: 50
+holeTicks: 90
+beamRange: 40.0
 beamWidth: 1.5
-subsequentDamageMultiplier: 0.5
-singularWeaknessDuration: 5
-maxFocusRefund: 20
+turnDegreesPerTick: 3.0
+movementSlow: 0.7
+holeRadius: 6.0
+holePull: 0.26
+beamShare: 0.6
+shotShare: 0.2
+collapseShare: 0.4
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 3.5
+      minecraft:advantage_magical: 4.0
   entities:
     damage:
-      minecraft:advantage_magical: 5.0
-name:
-  de: Singularitätskanone
-  en: Singularity Cannon
+      minecraft:advantage_magical: 6.0
 description:
   en:
-  - <!i><#757575>Sharpshooter | Ultimate
+  - '<!i><#757575>Sharpshooter | Ultimate'
   - ' '
-  - <#94958B>After a 1.5-second visible channel, unleash a
-  - <#94958B>32-block beam stopped by cover. Deals immense
-  - <#94958B>damage to first target, 50% to subsequent targets.
+  - '<!i><#C8C8BF>Fire a beam that you steer. Where it ends, a black hole'
+  - '<!i><#C8C8BF>opens, drags enemies in and collapses.'
+  - '<!i><#C8C8BF>Shots into the hole, yours or those of allies, hit'
+  - '<!i><#C8C8BF>everyone it holds.'
   - ' '
-  - <#94958B>Enemies hit are marked with Singular Weakness for 5s,
-  - <#94958B>taking 20% increased damage from Charged Shot.
-  - ' '
-  - '<#FFD700>💀 Kill Bonus:'
-  - <#94958B>Killing an enemy with the beam instantly refunds
-  - <#94958B>up to 20 Focus.
-  - ' '
-  - '<!i><yellow>⏱️ <#94958B>Channel Time: <arg:1>s'
-  - '<!i><yellow>💥 <#94958B>Subsequent Damage: <arg:2>%'
-  - '<!i><yellow>🔮 <#94958B>Weakness Duration: <arg:3>s'
+  - '<!i><#C8C8BF>⚡ Focus: <arg:1>'
+  - '<!i><#C8C8BF>Full damage: mobs <arg:14> / players <arg:17>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×6.0 mobs / ×4.0 players'
+  - '<!i><#C8C8BF>Beam: 60% over <arg:15> s, <arg:5> blocks'
+  - '<!i><#C8C8BF>Black hole: <arg:9> blocks for <arg:16> s'
+  - '<!i><#C8C8BF>Shot: up to 20%; collapse: 40%'
   de:
-  - <!i><#757575>Sharpshooter | Ultimate
+  - '<!i><#757575>Scharfschütze | Ultimative Fähigkeit'
   - ' '
-  - <#94958B>Nach 1,5 Sekunden Kanalisierung entfessle einen
-  - <#94958B>sichtbaren, 32 Block langen Strahl, den Deckung stoppt.
-  - <#94958B>Er verursacht enormen Schaden am
-  - <#94958B>ersten Ziel, 50% an nachfolgenden Zielen.
+  - '<!i><#C8C8BF>Schieße einen Strahl, den du lenkst. An seinem Ende'
+  - '<!i><#C8C8BF>öffnet sich ein schwarzes Loch, zieht Feinde an und'
+  - '<!i><#C8C8BF>stürzt in sich zusammen.'
+  - '<!i><#C8C8BF>Schüsse in das Loch, auch von Verbündeten, treffen'
+  - '<!i><#C8C8BF>alle, die es festhält.'
   - ' '
-  - <#94958B>Getroffene Feinde werden mit Singulärer Schwäche für 5s
-  - <#94958B>markiert und erleiden 20% mehr Schaden von Charged Shot.
-  - ' '
-  - '<#FFD700>💀 Tötungs-Bonus:'
-  - <#94958B>Das Töten eines Feindes mit dem Strahl erstattet
-  - <#94958B>sofort bis zu 20 Fokus.
-  - ' '
-  - '<!i><yellow>⏱️ <#94958B>Kanalisierungszeit: <arg:1>s'
-  - '<!i><yellow>💥 <#94958B>Nachfolgender Schaden: <arg:2>%'
-  - '<!i><yellow>🔮 <#94958B>Schwäche Dauer: <arg:3>s'
+  - '<!i><#C8C8BF>⚡ Fokus: <arg:1>'
+  - '<!i><#C8C8BF>Voller Schaden: Kreaturen <arg:14> / Spieler <arg:17>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×6.0 Kreaturen / ×4.0 Spieler'
+  - '<!i><#C8C8BF>Strahl: 60% über <arg:15> s, <arg:5> Blöcke'
+  - '<!i><#C8C8BF>Schwarzes Loch: <arg:9> Blöcke für <arg:16> s'
+  - '<!i><#C8C8BF>Schuss: bis zu 20%; Einsturz: 40%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
-  '1': duration
-  '2': beamRange
-  '3': beamWidth
-  '4': subsequentDamageMultiplier
-  '5': singularWeaknessDuration
-  '6': maxFocusRefund
-  '7': coefficients.entities.damage.minecraft:advantage_magical
-  '8': channelDuration
-  '9': subsequentDamageMultiplier
-  '10': singularWeaknessDuration
+  '1': energyCost
+  '2': chargeTicks
+  '3': beamTicks
+  '4': holeTicks
+  '5': beamRange
+  '6': beamWidth
+  '7': turnDegreesPerTick
+  '8': movementSlow
+  '9': holeRadius
+  '10': holePull
+  '11': beamShare
+  '12': shotShare
+  '13': collapseShare
+  '14': coefficients.entities.damage.minecraft:advantage_magical
+  '15': beamSeconds
+  '16': holeSeconds
+  '17': coefficients.players.damage.minecraft:advantage_magical
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

@@ -1,56 +1,86 @@
 class: assassin.cutthroat.BladeDash
-distance: 4.5
+name:
+  en: Blade Dash
+  de: Klingensprung
+cooldown: 0
 energyCost: 15
-speedMultiplier: 1.05
-sideDashStrength: 0.8
-damageWidth: 1.2
-energyPerTarget: 5.0
-cooldown: 4
+distance: 6
+speedMultiplier: 1.4
+damageWidth: 1.4
+energyPerTarget: 5
 maximumEnergyReturn: 20
 woundDurationMin: 5
 woundDurationMax: 10
-name:
-  de: Klingensprung
-  en: Blade Dash
-description:
-  de:
-    - <!i><#757575>Halsabschneider | Rechtsklick
-    - ' '
-    - <#94958B>Zeigt kurz den Angriffsweg und schneidet dann durch Gegner.
-    - <#94958B>Ein Treffer verursacht eine Wunde und gibt bis zu 20 Energie zurück.
-    - <#94958B>Ein Fehlschlag lässt dich am Endpunkt verwundbar zurück. 4s Abklingzeit.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energie: <arg:1>'
-    - '<!i><yellow>   <#94958B>Schaden: <arg:8>'
-    - '<!i><yellow>   <#94958B>Wunde: <arg:10>s'
-  en:
-    - <!i><#757575>Cutthroat | Right Click
-    - ' '
-    - <#94958B>Briefly shows the attack lane, then cuts through enemies.
-    - <#94958B>A landed cut applies a Wound and returns up to 20 energy.
-    - <#94958B>A miss leaves you exposed at the landing point. 4s cooldown.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energy: <arg:1>'
-    - '<!i><yellow>   <#94958B>Damage: <arg:8>'
-    - '<!i><yellow>   <#94958B>Wound: <arg:10>s'
 coefficients:
   players:
-    minecraft:advantage_physical: 0.3
+    damage:
+      minecraft:advantage_physical: 0.4
     woundDuration:
       minecraft:advantage_magical: 0.08
   entities:
-    minecraft:advantage_physical: 0.3
+    damage:
+      minecraft:advantage_physical: 0.6
     woundDuration:
       minecraft:advantage_magical: 0.08
+description:
+  en:
+  - '<!i><#757575>Cutthroat'
+  - ' '
+  - '<!i><#C8C8BF>Cut through everyone in your way. Each one gets a Wound.'
+  - '<!i><#C8C8BF>After a kill, your next dash is free for 4 s.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:12>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.6 mobs / ×0.4 players'
+  - '<!i><#C8C8BF>Dash: <arg:2> blocks, the way you walk'
+  - '<!i><#C8C8BF>Wound: <arg:11> s (5–10 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Energy back: <arg:5> per hit, up to <arg:6>'
+  de:
+  - '<!i><#757575>Halsabschneider'
+  - ' '
+  - '<!i><#C8C8BF>Schneide durch alle Feinde im Weg. Jeder erhält eine Wunde.'
+  - '<!i><#C8C8BF>Nach einem Kill ist dein nächster Sprung 4 s lang gratis.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:12>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.6 Kreaturen / ×0.4 Spieler'
+  - '<!i><#C8C8BF>Sprung: <arg:2> Blöcke in deine Laufrichtung'
+  - '<!i><#C8C8BF>Wunde: <arg:11> s (5–10 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Energie zurück: <arg:5> pro Treffer, bis <arg:6>'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
-  '0': distance
+  '0': cooldown
   '1': energyCost
-  '2': speedMultiplier
-  '3': sideDashStrength
+  '2': distance
+  '3': speedMultiplier
   '4': damageWidth
   '5': energyPerTarget
-  '6': woundDurationMin
-  '7': woundDurationMax
-  '8': coefficients.entities.minecraft:advantage_physical
-  '9': coefficients.entities.woundDuration.minecraft:advantage_magical
-  '10': woundDuration
+  '6': maximumEnergyReturn
+  '7': woundDurationMin
+  '8': woundDurationMax
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.entities.woundDuration.minecraft:advantage_magical
+  '11': woundDuration
+  '12': coefficients.players.damage.minecraft:advantage_physical
+  '13': coefficients.players.woundDuration.minecraft:advantage_magical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

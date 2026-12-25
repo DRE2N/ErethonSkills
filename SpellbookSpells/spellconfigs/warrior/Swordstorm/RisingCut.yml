@@ -1,54 +1,56 @@
 class: warrior.swordstorm.RisingCut
-cooldown: 24
+name:
+  en: Rising Cut
+  de: Aufsteigender Schnitt
+cooldown: 14
 energyCost: 40
-range: 5
-ticksForFollowUp: 20
-upwardLaunchVelocityMin: 1.0
-upwardLaunchVelocityMax: 1.4
+range: 4.5
+ticksForFollowUp: 24
+upwardLaunchVelocityMin: 0.5
+upwardLaunchVelocityMax: 0.8
 followUpDamageMultiplierMin: 1.5
 followUpDamageMultiplierMax: 2.0
 coefficients:
   players:
+    damage:
+      minecraft:advantage_physical: 1.1
     upwardLaunchVelocity:
-      minecraft:advantage_magical: 1.0
+      minecraft:advantage_magical: 0.01
     followUpDamageMultiplier:
-      minecraft:advantage_physical: 10.0
+      minecraft:advantage_physical: 0.02
   entities:
+    damage:
+      minecraft:advantage_physical: 1.6
     upwardLaunchVelocity:
-      minecraft:advantage_magical: 1.5
+      minecraft:advantage_magical: 0.01
     followUpDamageMultiplier:
-      minecraft:advantage_physical: 10.0
-name:
-  de: Aufsteigender Schnitt
-  en: Rising Cut
+      minecraft:advantage_physical: 0.02
 description:
   en:
-  - <!i><#757575>Swordstorm
+  - '<!i><#757575>Swordstorm'
   - ' '
-  - <#94958B>Perform a powerful upward slash. Jump within one second
-  - <#94958B>after the hit to launch the target and interrupt their actions.
-  - <#94958B>Attacks while the target is airborne deal additional damage.
+  - '<!i><#C8C8BF>An upward cut that stops a cast and throws the enemy up.'
+  - '<!i><#C8C8BF>Hit them before they land for ×<arg:11> damage.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Rage: <arg:1> Rage'
-  - '<!i><yellow>↔  <#94958B>Range: <arg:2>'
-  - '<!i><yellow>    <#94958B>Upward Launch Velocity: <arg:9> <dark_gray>(<arg:3>-<arg:4>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  - '<!i><yellow>    <#94958B>Follow-Up Damage Multiplier: <arg:10> <dark_gray>(<arg:5>-<arg:6>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
+  - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:12>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.6 mobs / ×1.1 players'
+  - '<!i><#C8C8BF>Reach: <arg:2> blocks'
+  - '<!i><#C8C8BF>Sword hits in the air: ×1.5–2 <#95A5A6>⚔<#C8C8BF>'
   de:
-  - <!i><#757575>Schwersturm
+  - '<!i><#757575>Schwertsturm'
   - ' '
-  - <#94958B>Führe einen kraftvollen aufsteigenden Schnitt aus. Springe innerhalb
-  - <#94958B>einer Sekunde nach dem Treffer, um das Ziel hochzuschleudern und Aktionen zu unterbrechen.
-  - <#94958B>Angriffe, während das Ziel in der Luft ist, fügen zusätzlichen Schaden
-    zu.
+  - '<!i><#C8C8BF>Ein Schnitt nach oben, der einen Zauber unterbricht und den Feind'
+  - '<!i><#C8C8BF>hochwirft.'
+  - '<!i><#C8C8BF>Triff ihn, bevor er landet, für ×<arg:11> Schaden.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Zorn: <arg:1> Zorn'
-  - '<!i><yellow>↔  <#94958B>Reichweite: <arg:2>'
-  - '<!i><yellow>    <#94958B>Aufwärtsgeschwindigkeit: <arg:10> <dark_gray>(<arg:4>-<arg:5>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  - '<!i><yellow>    <#94958B>Folgeangriff-Schaden-Multiplikator: <arg:11> <dark_gray>(<arg:6>-<arg:7>
-    <#f02607>+♦<dark_gray>)</dark_gray>'
+  - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:12>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.6 Kreaturen / ×1.1 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Schwerttreffer in der Luft: ×1.5–2 <#95A5A6>⚔<#C8C8BF>'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -61,10 +63,29 @@ availablePlaceholders:
   '5': upwardLaunchVelocityMax
   '6': followUpDamageMultiplierMin
   '7': followUpDamageMultiplierMax
-  '8': coefficients.entities.upwardLaunchVelocity.minecraft:advantage_magical
-  '9': coefficients.entities.followUpDamageMultiplier.minecraft:advantage_physical
-  '10': upwardLaunchVelocity
+  '8': coefficients.entities.damage.minecraft:advantage_physical
+  '9': coefficients.entities.upwardLaunchVelocity.minecraft:advantage_magical
+  '10': coefficients.entities.followUpDamageMultiplier.minecraft:advantage_physical
   '11': followUpDamageMultiplier
-# This list contains all placeholders that can be used in this spell.
-# You can use those placeholders in the description with
-# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+  '12': coefficients.players.damage.minecraft:advantage_physical
+  '13': coefficients.players.upwardLaunchVelocity.minecraft:advantage_magical
+  '14': coefficients.players.followUpDamageMultiplier.minecraft:advantage_physical
+  '15': tooltip.physical
+  '16': tooltip.magical
+  '17': tooltip.heal
+  '18': tooltip.castHeal
+  '19': tooltip.hitHeal
+  '20': tooltip.shieldHeal
+  '21': tooltip.holyFireImmediate
+  '22': tooltip.holyFireFinish
+  '23': tooltip.absorb
+  '24': tooltip.guard
+  '25': tooltip.prevented
+  '26': tooltip.flankBonus
+  '27': tooltip.shadowBuffer
+  '28': tooltip.shieldBash
+  '29': tooltip.echoPhysicalGuard
+  '30': tooltip.echoMagicalGuard
+  '31': tooltip.launchPhysicalGuard
+  '32': tooltip.launchMagicalGuard
+  '33': tooltip.celestialMagicBonus

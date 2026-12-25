@@ -1,6 +1,10 @@
 class: assassin.cutthroat.BloodCraze
-energyCost: 0
-cooldown: 22
+name:
+  en: Blood Craze
+  de: Blutrausch
+cooldown: 0
+energyCost: 35
+duration: 8
 cleavingRange: 3.0
 cleavingDamageMultiplier: 0.45
 castHealBase: 8.0
@@ -9,33 +13,6 @@ playerHealingMultiplier: 0.55
 bloodAuraRadius: 3.0
 speedDurationMin: 5
 speedDurationMax: 8
-duration: 8
-name:
-  de: Blutrausch
-  en: Blood Craze
-description:
-  de:
-    - <!i><#757575>Halsabschneider
-    - ' '
-    - <#94958B>Heilt dich sofort und gewährt für kurze Zeit Tempo.
-    - <#94958B>Bestätigte Waffentreffer heilen zusätzlich und schneiden nahe Gegner.
-    - <#94958B>Die zusätzliche Heilung ist pro Aktivierung begrenzt.
-    - <#94958B>Der sichtbare Blutkreis verursacht selbst keinen Schaden.
-    - ' '
-    - '<!i><yellow>⏱ <#94958B>Abklingzeit: <arg:1>s'
-    - '<!i><yellow>   <#94958B>Grundheilung: <arg:3> + Heilkraft'
-    - '<!i><yellow>   <#94958B>Dauer: <arg:11>s'
-  en:
-    - <!i><#757575>Cutthroat
-    - ' '
-    - <#94958B>Heal immediately and gain speed for a short time.
-    - <#94958B>Confirmed weapon hits restore more health and cleave nearby enemies.
-    - <#94958B>Extra healing has a per-cast limit.
-    - <#94958B>The visible blood ring deals no damage on its own.
-    - ' '
-    - '<!i><yellow>⏱ <#94958B>Cooldown: <arg:1>s'
-    - '<!i><yellow>   <#94958B>Base heal: <arg:3> + healing power'
-    - '<!i><yellow>   <#94958B>Duration: <arg:11>s'
 coefficients:
   players:
     speedDuration:
@@ -43,16 +20,65 @@ coefficients:
   entities:
     speedDuration:
       minecraft:advantage_magical: 0.5
+description:
+  en:
+  - '<!i><#757575>Cutthroat'
+  - ' '
+  - '<!i><#C8C8BF>Heal and run faster. Your sword hits heal you and cut'
+  - '<!i><#C8C8BF>enemies beside your target.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>At once: <arg:17> health (8–32 <#2ECC71>✚<#C8C8BF>; max 20% HP)'
+  - '<!i><#C8C8BF>Per hit: <arg:18> health (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
+  - '<!i><#C8C8BF>Beside the target: <arg:3> blocks, 45% of the hit'
+  - '<!i><#C8C8BF>Lasts <arg:12> s (5–8 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Healing against players: 55%'
+  de:
+  - '<!i><#757575>Halsabschneider'
+  - ' '
+  - '<!i><#C8C8BF>Heile dich und laufe schneller. Deine Schwerttreffer heilen'
+  - '<!i><#C8C8BF>dich und schneiden Feinde neben deinem Ziel.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Sofort: <arg:17> Leben (8–32 <#2ECC71>✚<#C8C8BF>; max. 20% LP)'
+  - '<!i><#C8C8BF>Pro Treffer: <arg:18> Leben (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
+  - '<!i><#C8C8BF>Neben dem Ziel: <arg:3> Blöcke, 45% des Treffers'
+  - '<!i><#C8C8BF>Hält <arg:12> s (5–8 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Heilung gegen Spieler: 55%'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
-  '0': energyCost
-  '1': cooldown
-  '2': cleavingRange
-  '3': castHealBase
-  '4': hitHealBase
-  '5': bloodAuraRadius
-  '6': speedDurationMin
-  '7': speedDurationMax
-  '8': playerHealingMultiplier
-  '9': coefficients.entities.speedDuration.minecraft:advantage_magical
-  '10': castHealBase
-  '11': speedDuration
+  '0': cooldown
+  '1': energyCost
+  '2': duration
+  '3': cleavingRange
+  '4': cleavingDamageMultiplier
+  '5': castHealBase
+  '6': hitHealBase
+  '7': playerHealingMultiplier
+  '8': bloodAuraRadius
+  '9': speedDurationMin
+  '10': speedDurationMax
+  '11': coefficients.entities.speedDuration.minecraft:advantage_magical
+  '12': speedDuration
+  '13': coefficients.players.speedDuration.minecraft:advantage_magical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

@@ -1,60 +1,72 @@
 package de.erethon.spellbook.spells.paladin.guardian;
-import de.erethon.spellbook.utils.TargetedParticles;
 
+import de.erethon.spellbook.combat.SkillField;
+import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
-import de.erethon.spellbook.aoe.AoE;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Display;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
-import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
+/**
+ * A sanctuary under a dome. It heals allies, throws out whoever enters, stops projectiles and saves one ally from death.
+ * Everything it stops charges the blast it ends with. Pressing the key again ends it early.
+ */
+public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Recastable {
 
-    // The Guardian creates a massive sanctuary of divine protection, forming concentric rings of power.
-    // The inner sanctum grants resurrection and massive healing, while outer rings push enemies away and destroy projectiles.
-    // Pillars of light erupt from the ground, creating a truly divine spectacle befitting an ultimate ability.
+    private static final int SWORDS = 6;
 
-    private final double innerRadius = data.getDouble("innerRadius", 8);
-    private final double outerRadius = data.getDouble("outerRadius", 16);
-    private final double resurrectionRange = data.getDouble("resurrectionRange", 20);
-    private final double healMin = data.getDouble("healMin", 30);
-    private final double healMax = data.getDouble("healMax", 60);
-    private final int sanctuaryDuration = data.getInt("sanctuaryDuration", 300);
-    private final int pillarHeight = data.getInt("pillarHeight", 8);
-
+    private final double innerRadius = data.getDouble("innerRadius", 5);
+    private final double outerRadius = data.getDouble("outerRadius", 8);
+    private final double resurrectionRange = data.getDouble("resurrectionRange", 8);
+    private final double healMin = data.getDouble("healMin", 25);
+    private final double healMax = data.getDouble("healMax", 50);
+    private final int sanctuaryDuration = data.getInt("sanctuaryDuration", 160);
+    private final double chargePerStop = data.getDouble("chargePerStop", 0.12);
+    private final double maximumCharge = data.getDouble("maximumCharge", 1.2);
+    private final Set<LivingEntity> repelled = new HashSet<>();
+    private final List<ItemDisplay> wards = new ArrayList<>();
     private Location center;
-    private AoE innerSanctum;
-    private AoE outerBarrier;
-    private AoE projectileDestroyer;
-    private boolean rescueUsed;
-    private int projectileBudget = 6;
+    private ItemDisplay dome;
+    private ItemDisplay pillar;
     private Telegraph innerArea;
     private Telegraph outerArea;
+    private boolean rescueUsed;
+    private boolean ended;
+    private double charge;
+    private float flash;
+    private SkillField light;
 
     public AegisOfDivinity(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = duration * 20;
+        keepAliveTicks = sanctuaryDuration;
     }
 
     @Override
@@ -67,115 +79,149 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
         if (!super.onCast()) return false;
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         center = caster.getLocation();
-
-        caster.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.RECORDS, 2.0f, 0.3f);
-        caster.getWorld().playSound(center, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.RECORDS, 1.5f, 0.5f);
-        caster.getWorld().playSound(center, Sound.ENTITY_WITHER_SPAWN, SoundCategory.RECORDS, 0.8f, 2.0f);
-
-        innerSanctum = createCircularAoE(center, innerRadius, 2, sanctuaryDuration)
-                .setTelegraphEnabled(false)
-                .onTick(aoe -> { });
-
-        outerBarrier = createCircularAoE(center, outerRadius, 1, sanctuaryDuration)
-                .setTelegraphEnabled(false)
-                .onEnter((aoe, entity) -> {
-                    if (entity instanceof LivingEntity target && Spellbook.canAttack(caster, target)) {
-                        if (!BossControl.apply(caster, target, 20)) {
-                            Vector pushDirection = target.getLocation().toVector().subtract(center.toVector()).normalize();
-                            pushDirection.setY(0.15);
-                            target.setVelocity(pushDirection.multiply(target instanceof Player ? 0.45 : 0.8));
-                        }
-
-                        target.getWorld().spawnParticle(Particle.FLASH,
-                            target.getLocation(),
-                            1, 0, 0, 0, 0, Color.CYAN);
-                        target.getWorld().playSound(target.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.RECORDS, 0.5f, 2.0f);
-                    }
-                });
-
-        projectileDestroyer = createCircularAoE(center, outerRadius + 2, 3, sanctuaryDuration)
-                .setTelegraphEnabled(false)
-                .onTick(aoe -> destroyHostileProjectiles());
-
         innerArea = telegraphCircle(center, innerRadius).volume(TelegraphVolume.SANCTUM).aura().lasting(sanctuaryDuration).show();
-        outerArea = telegraphCircle(center, outerRadius).volume(TelegraphVolume.DOME).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
-        healAlliesInSanctum();
-        center.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, center.clone().add(0, 1, 0),
-                10, 2, 1, 2, 0.08);
-        center.getWorld().spawnParticle(Particle.FLASH, center, 1, 0, 0, 0, 0, Color.CYAN);
-
+        outerArea = telegraphCircle(center, outerRadius).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
+        light = carriesLight(outerRadius, () -> center);
+        dome = trackVfx(SkillModel.spawn(center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        pillar = trackVfx(SkillModel.spawn(center.clone().add(0, 9, 0), THEME, "pillar", new Vector3f(18, 0.3f, 0.3f), up()));
+        for (int i = 0; i < SWORDS; i++) {
+            wards.add(trackVfx(SkillModel.spawn(ward(i), THEME, "shield", new Vector3f(0.1f), outwards(i))));
+        }
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) outerRadius * 2.3f, 14);
+        SkillSound.play(center, "guardian/aegis", 2f, 1f);
+        heal(1);
         return true;
     }
 
-    private void healAlliesInSanctum() {
-        for (LivingEntity target : center.getNearbyLivingEntities(innerRadius)) {
-            if (Spellbook.canAttack(caster, target)) continue;
+    private static Quaternionf up() {
+        return SkillVfx.projectileRotation(new Vector(0, 1, 0));
+    }
 
-            double heal = Spellbook.getRangedValue(data, caster, target, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal");
-            heal = Math.min(target.getMaxHealth() * 0.35, heal);
-            if (HealingContext.isPlayerCombat(caster, target)) heal *= 0.65;
+    private Vector out(int ward) {
+        double angle = Math.PI * 2 * ward / SWORDS + currentTicks * 0.025;
+        return new Vector(Math.cos(angle), 0, Math.sin(angle));
+    }
 
-            double currentHealth = target.getHealth();
-            double maxHealth = target.getAttribute(Attribute.MAX_HEALTH).getValue();
-            target.setHealth(Math.min(maxHealth, currentHealth + heal));
+    private Location ward(int ward) {
+        return center.clone().add(out(ward).multiply(outerRadius - 0.6)).add(0, 1.4 + 0.15 * Math.sin(currentTicks * 0.1 + ward), 0);
+    }
 
-            TargetedParticles.spawnForOthers(Particle.HEART, target,
-                target.getLocation().add(0, 2.5, 0),
-                4, 0.5, 0.5, 0.5);
+    private Quaternionf outwards(int ward) {
+        return SkillVfx.projectileRotation(out(ward));
+    }
+
+    @Override
+    public boolean recast() {
+        if (ended || center == null) return false;
+        if (currentTicks >= 20) end();
+        return true;
+    }
+
+    @Override
+    protected void onTick() {
+        super.onTick();
+        if (ended || center == null) return;
+        show();
+        stopProjectiles();
+        repel();
+        if (currentTicks > 0 && currentTicks % 40 == 0) heal(0.25);
+        if (currentTicks >= keepAliveTicks - 1) end();
+    }
+
+    private void show() {
+        float grown = Math.min(1, (currentTicks + 1) / 8f);
+        flash = Math.max(0, flash - 0.1f);
+        float size = (float) outerRadius * 2 * grown + 0.4f * flash;
+        SkillModel.pose(dome, new Vector3f(), new Vector3f(size, size * 0.8f, size), new Quaternionf().rotateY(currentTicks * 0.015f), 1);
+        // The pillar shows how much the blast is charged.
+        float wide = (float) ((0.5 + 2.2 * charge / maximumCharge) * grown);
+        SkillModel.pose(pillar, new Vector3f(), new Vector3f(18, wide, wide), up().rotateX(currentTicks * 0.05f), 1);
+        for (int i = 0; i < SWORDS; i++) {
+            SkillVfx.move(wards.get(i), ward(i));
+            SkillModel.pose(wards.get(i), new Vector3f(), new Vector3f(2f * grown), outwards(i), 1);
         }
     }
 
-    private void destroyHostileProjectiles() {
-        if (projectileBudget <= 0) return;
-        for (Projectile projectile : center.getNearbyEntitiesByType(Projectile.class, outerRadius + 2)) {
-            if (projectile.getShooter() instanceof LivingEntity shooter && Spellbook.canAttack(caster, shooter)) {
-                projectile.getWorld().spawnParticle(Particle.FLASH, projectile.getLocation(), 1, 0, 0, 0, 0, Color.CYAN);
-                projectile.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, projectile.getLocation(),
-                        4, 0.5, 0.5, 0.5, 0.1);
-                projectile.getWorld().playSound(projectile.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.RECORDS, 0.3f, 2.0f);
-                projectile.remove();
-                if (--projectileBudget <= 0) break;
-            }
+    private void stopProjectiles() {
+        for (Projectile shot : center.getNearbyEntitiesByType(Projectile.class, outerRadius + 1.5)) {
+            if (!(shot.getShooter() instanceof LivingEntity shooter) || !Spellbook.canAttack(caster, shooter) || shot.isOnGround()) continue;
+            stopped(shot.getLocation());
+            shot.remove();
         }
     }
 
-    @EventHandler
-    private void onDeath(PlayerDeathEvent event) {
-        Player deadPlayer = event.getEntity();
-        if (rescueUsed) return;
-        if (deadPlayer.getWorld() != center.getWorld()) return;
-        if (deadPlayer.getLocation().distance(center) > resurrectionRange) return;
-        if (Spellbook.canAttack(caster, deadPlayer)) return;
+    private void stopped(Location at) {
+        flash = 1;
+        charge = Math.min(maximumCharge, charge + chargePerStop);
+        Vector out = at.toVector().subtract(center.toVector());
+        SkillModel.ring(at, out.lengthSquared() < 0.01 ? new Vector(0, 1, 0) : out, THEME, 0.3f, 2.6f, 8);
+        SkillModel.flash(at, center.clone().add(0, 1, 0).toVector(), THEME, "beam_twist", 0.4f, 8);
+        SkillSound.play(at, "guardian/block", 1f, 0.8f + 0.5f * (float) (charge / maximumCharge));
+    }
 
+    /** Whoever is caught inside or enters is thrown out once. Coming in again is a choice. */
+    private void repel() {
+        for (LivingEntity enemy : enemies(center, outerRadius, 4)) {
+            if (!repelled.add(enemy)) continue;
+            stopped(middle(enemy));
+            if (BossControl.apply(caster, enemy, 20)) continue;
+            Vector out = enemy.getLocation().toVector().subtract(center.toVector()).setY(0);
+            if (out.lengthSquared() < 0.01) out = new Vector(1, 0, 0);
+            enemy.setVelocity(out.normalize().multiply(enemy instanceof Player ? 0.6 : 1.0).setY(0.25));
+        }
+    }
+
+    private void heal(double share) {
+        for (LivingEntity ally : center.getNearbyLivingEntities(innerRadius, 4, innerRadius, this::isAlly)) {
+            double heal = Math.min(ally.getMaxHealth() * 0.35,
+                    Spellbook.getRangedValue(data, caster, ally, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal")) * share;
+            ally.heal(HealingContext.isPlayerCombat(caster, ally) ? heal * 0.65 : heal);
+            showHeal(ally);
+        }
+    }
+
+    private void end() {
+        if (ended) return;
+        ended = true;
+        light.close();
+        endSpell();
+        Location middle = center.clone().add(0, 1, 0);
+        float size = (float) outerRadius * 2;
+        SkillModel.pop(middle, THEME, "shell", 1f, size * 1.1f, 10);
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.4f, 13);
+        SkillModel.ring(center.clone().add(0, 2, 0), new Vector(0, 1, 0), THEME, 1f, size, 10);
+        SkillModel.flash(center, center.toVector().add(new Vector(0, 18, 0)), THEME, "beam", 2f + 3f * (float) charge, 14);
+        SkillModel.scatter(middle, null, THEME, "star", 30, outerRadius, 1, 0.9f, 16);
+        telegraphCircle(center, outerRadius).volume(TelegraphVolume.WAVE).strike(16).show();
+        SkillSound.play(center, "guardian/collapse", 2f, 0.75f);
+        for (LivingEntity enemy : enemies(center, outerRadius, 5)) {
+            double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, enemy, true, Attribute.ADVANTAGE_MAGICAL, "blast") * (1 + charge);
+            CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));
+            BossControl.apply(caster, enemy, 40);
+        }
+        heal(0.4 + 0.4 * charge);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        Player saved = event.getEntity();
+        if (rescueUsed || ended || saved.getWorld() != center.getWorld() || !isAlly(saved)
+                || saved.getLocation().distance(center) > resurrectionRange) return;
         event.setCancelled(true);
         rescueUsed = true;
-
-        if (deadPlayer.getLocation().distance(center) > innerRadius) {
-            deadPlayer.teleport(center);
-        }
-
-        deadPlayer.setHealth(Math.max(1, deadPlayer.getAttribute(Attribute.MAX_HEALTH).getValue() * 0.2));
-
-        deadPlayer.getWorld().playSound(deadPlayer.getLocation(), Sound.ITEM_TOTEM_USE, SoundCategory.RECORDS, 1.5f, 0.8f);
-        deadPlayer.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, deadPlayer.getLocation(),
-                20, 1, 2, 1, 0.2);
-        deadPlayer.getWorld().spawnParticle(Particle.FLASH, deadPlayer.getLocation(), 2, 0.5, 1, 0.5, 0, Color.CYAN);
-
+        if (saved.getLocation().distance(center) > innerRadius) saved.teleport(center);
+        saved.setHealth(Math.max(1, saved.getMaxHealth() * 0.2));
+        SkillModel.flash(saved.getLocation(), saved.getLocation().toVector().add(new Vector(0, 12, 0)), THEME, "beam", 2.4f, 16);
+        SkillModel.pop(middle(saved), THEME, "shell", 0.5f, 4f, 10);
+        SkillModel.scatter(middle(saved), new Vector(0, 1, 0), THEME, "star", 16, 3, 1, 0.7f, 16);
+        SkillSound.play(saved, "guardian/rescue", 1.4f, 1f);
     }
 
     @Override
     protected void cleanup() {
+        if (light != null) light.close();
         if (innerArea != null) innerArea.close();
         if (outerArea != null) outerArea.close();
-        if (innerSanctum != null) {
-            innerSanctum.end();
-        }
-        if (outerBarrier != null) {
-            outerBarrier.end();
-        }
-        if (projectileDestroyer != null) {
-            projectileDestroyer.end();
-        }
         HandlerList.unregisterAll(this);
         super.cleanup();
     }
@@ -184,9 +230,5 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
     protected void addSpellPlaceholders() {
         spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal"), ATTR_HEALING_POWER_COLOR));
         placeholderNames.add("heal");
-        spellAddedPlaceholders.add(Component.text(innerRadius, VALUE_COLOR));
-        placeholderNames.add("innerRadius");
-        spellAddedPlaceholders.add(Component.text(outerRadius, VALUE_COLOR));
-        placeholderNames.add("outerRadius");
     }
 }

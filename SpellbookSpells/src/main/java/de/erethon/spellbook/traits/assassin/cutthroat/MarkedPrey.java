@@ -1,10 +1,13 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import org.bukkit.util.Vector;
+import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -36,6 +39,8 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
         until = now() + duration;
         left = data.getInt("hits", 3);
         sign = sign(target, 1.3, duration);
+        int end = until;
+        carry(target, CutthroatBaseSpell.THEME, "reticle_full", 1f, duration, () -> prey == target && until == end && left > 0);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -45,7 +50,10 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
         double bonus = power("damage", 5, Attribute.ADVANTAGE_PHYSICAL);
         event.setDamage(event.getDamage() + (prey instanceof Player ? bonus * 0.6 : bonus));
         effect(prey, "Bleeding", data.getInt("woundTicks", 100), 1);
-        prey.getWorld().playSound(prey.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.9f, 0.8f);
+        Vector way = chest(prey).toVector().subtract(event.getDamager().getLocation().toVector()).setY(0.3);
+        SkillModel.cut(chest(prey), way, CutthroatBaseSpell.THEME, "rake", 2f, 0.6f, 7);
+        SkillModel.scatter(chest(prey), way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.7, 0.4f, 8);
+        SkillSound.play(prey, "cutthroat/deep", 0.8f, 1.1f);
         if (--left == 0 && sign != null) sign.close();
     }
 }

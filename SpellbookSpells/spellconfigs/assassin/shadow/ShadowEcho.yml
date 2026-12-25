@@ -1,30 +1,71 @@
 class: assassin.shadow.ShadowEcho
-duration: 8
-energyCost: 40
-cooldownSeconds: 20
-maxReturnRange: 16
-guardTicks: 20
 name:
-  de: Schattenecho
   en: Shadow Echo
+  de: Schattenecho
+cooldown: 0
+energyCost: 40
+duration: 8
+sendRange: 12
+maxReturnRange: 24
+coefficients:
+  players:
+    damage:
+      minecraft:advantage_physical: 0.35
+  entities:
+    damage:
+      minecraft:advantage_physical: 0.7
 description:
   en:
   - '<!i><#757575>Shadow'
   - ' '
-  - '<#94958B>Place a visible anchor for 8 seconds. Press again to return.'
-  - '<#94958B>Return requires 16-block range and an open landing point.'
-  - '<#94958B>Enemy hits can destroy the anchor; guarding it denies escape.'
-  - '<#94958B>Returning grants a brief resistance-scaled guard.'
+  - '<!i><#C8C8BF>Send your echo to where you aim. It strikes when you do and'
+  - '<!i><#C8C8BF>copies Dagger Throw and Backstab.'
+  - '<!i><#C8C8BF>Press again to swap places, as often as you like.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Focus: 40'
-  - '<!i><yellow>⏱ <#94958B>New anchor cooldown: 20s'
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Echo hits: mobs <arg:5> / players <arg:6>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.7 mobs / ×0.35 players'
+  - '<!i><#C8C8BF>Lasts <arg:2> s; swap within <arg:4> blocks'
+  - '<!i><#C8C8BF>Enemies destroy it with two hits'
   de:
   - '<!i><#757575>Schatten'
   - ' '
-  - '<#94958B>Setze einen sichtbaren Anker für 8 Sekunden. Erneut drücken: Rückkehr.'
-  - '<#94958B>Rückkehr benötigt höchstens 16 Blöcke und freien Boden.'
-  - '<#94958B>Gegner können den Anker zerstören oder bewachen.'
-  - '<#94958B>Die Rückkehr gibt kurzen, von Resistenz verstärkten Schutz.'
+  - '<!i><#C8C8BF>Sende dein Echo an den anvisierten Ort. Es schlägt zu, wenn'
+  - '<!i><#C8C8BF>du es tust, und kopiert Dolchwurf und Hinterhalt.'
+  - '<!i><#C8C8BF>Drücke erneut, um zu tauschen, so oft du willst.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Fokus: 40'
-  - '<!i><yellow>⏱ <#94958B>Neuer Anker nach 20s'
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Echotreffer: Kreaturen <arg:5> / Spieler <arg:6>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.7 Kreaturen / ×0.35 Spieler'
+  - '<!i><#C8C8BF>Hält <arg:2> s; Tausch bis <arg:4> Blöcke'
+  - '<!i><#C8C8BF>Feinde zerstören es mit zwei Treffern'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyCost
+  '2': duration
+  '3': sendRange
+  '4': maxReturnRange
+  '5': coefficients.entities.damage.minecraft:advantage_physical
+  '6': coefficients.players.damage.minecraft:advantage_physical
+  '7': tooltip.physical
+  '8': tooltip.magical
+  '9': tooltip.heal
+  '10': tooltip.castHeal
+  '11': tooltip.hitHeal
+  '12': tooltip.shieldHeal
+  '13': tooltip.holyFireImmediate
+  '14': tooltip.holyFireFinish
+  '15': tooltip.absorb
+  '16': tooltip.guard
+  '17': tooltip.prevented
+  '18': tooltip.flankBonus
+  '19': tooltip.shadowBuffer
+  '20': tooltip.shieldBash
+  '21': tooltip.echoPhysicalGuard
+  '22': tooltip.echoMagicalGuard
+  '23': tooltip.launchPhysicalGuard
+  '24': tooltip.launchMagicalGuard
+  '25': tooltip.celestialMagicBonus

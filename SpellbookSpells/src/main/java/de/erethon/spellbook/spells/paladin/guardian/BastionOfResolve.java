@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -9,12 +10,19 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.paladin.guardian.WanderingBastion;
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Projectile;
+import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -24,8 +32,11 @@ import org.bukkit.event.entity.EntityDamageEvent;
 
 import java.util.List;
 
-/** A visible, finite defense that can be collapsed into one shield slam. */
-public class BastionOfResolve extends GuardianBaseSpell implements Listener {
+/**
+ * A dome that takes the hits of everyone inside and stops enemy projectiles. Pressing the key again or sneaking bursts
+ * it: the more it took, the harder.
+ */
+public class BastionOfResolve extends GuardianBaseSpell implements Listener, Recastable {
 
     private final WanderingBastion wandering = DisciplineTrait.find(caster, WanderingBastion.class);
     private final double radius = wandering == null ? data.getDouble("range", 4) : wandering.radius();
@@ -36,10 +47,15 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
     private double absorbed;
     private boolean collapsed;
     private Telegraph sanctuary;
+    private final double projectileCharge = data.getDouble("projectileCharge", 6);
+    private ItemDisplay dome;
+    private double capacity;
+    private float flash;
+    private SkillField light;
 
     public BastionOfResolve(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = data.getInt("duration", 6) * 20;
+        keepAliveTicks = duration * 20;
     }
 
     @Override
@@ -55,13 +71,16 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
                 + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
         remainingAbsorb = Math.min(caster.getMaxHealth() * 0.4,
                 baseAbsorb + Math.min(100, resistance) * resistanceCoefficient);
-        sanctuary = telegraphCircle(center, radius).volume(TelegraphVolume.DOME).lasting(keepAliveTicks).timer();
+        sanctuary = telegraphCircle(center, radius).lasting(keepAliveTicks).timer();
         if (wandering != null) {
             remainingAbsorb *= wandering.absorb();
             sanctuary.follow(caster);
         }
         sanctuary.show();
-        center.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.1f);
+        capacity = remainingAbsorb;
+        light = carriesLight(radius, () -> center);
+        dome = trackVfx(SkillModel.spawn(center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        SkillSound.play(center, "guardian/bastion", 1.2f, 1f);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         return true;
     }
@@ -77,10 +96,46 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
         remainingAbsorb -= blocked;
         absorbed += blocked;
         event.setDamage(Math.max(0, event.getDamage() - blocked));
-        ally.getWorld().spawnParticle(Particle.ENCHANTED_HIT, ally.getEyeLocation(),
-                8, 0.35, 0.5, 0.35);
-        ally.getWorld().playSound(ally.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.9f, 1.0f);
+        struck(ally.getEyeLocation());
         if (remainingAbsorb <= 0) collapse();
+    }
+
+    private void struck(Location at) {
+        flash = 1;
+        Vector out = at.toVector().subtract(center.toVector());
+        if (out.lengthSquared() < 0.01) out = new Vector(0, 1, 0);
+        Location edge = center.clone().add(out.clone().normalize().multiply(radius));
+        SkillModel.ring(edge, out, THEME, 0.3f, 2.2f, 7);
+        SkillSound.play(at, "guardian/block", 0.8f, 0.9f);
+    }
+
+    private void stopProjectiles() {
+        for (Projectile shot : center.getNearbyEntitiesByType(Projectile.class, radius + 1.5)) {
+            if (!(shot.getShooter() instanceof LivingEntity shooter) || !Spellbook.canAttack(caster, shooter)
+                    || shot.isOnGround()) continue;
+            struck(shot.getLocation());
+            shot.remove();
+            absorbed += projectileCharge;
+        }
+    }
+
+    @Override
+    public boolean recast() {
+        if (collapsed || center == null) return false;
+        if (currentTicks >= 10) collapse();
+        return true;
+    }
+
+    private void showDome() {
+        if (dome == null || !dome.isValid()) return;
+        flash = Math.max(0, flash - 0.12f);
+        float grown = Math.min(1, (currentTicks + 1) / 6f);
+        // It bulges when it takes a hit and gets lower the less it can still take.
+        float strength = (float) Math.max(0.35, remainingAbsorb / capacity);
+        float size = (float) radius * 2 * grown + 0.35f * flash;
+        SkillVfx.move(dome, center);
+        SkillModel.pose(dome, new Vector3f(), new Vector3f(size, size * (0.55f + 0.45f * strength), size),
+                new Quaternionf().rotateY(currentTicks * 0.02f), 1);
     }
 
     private void walk() {
@@ -92,10 +147,8 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
         super.onTick();
         if (collapsed) return;
         walk();
-        if (currentTicks % 10 == 0) {
-            center.getWorld().spawnParticle(Particle.END_ROD, center.clone().add(0, 0.2, 0),
-                    4, radius * 0.6, 0.1, radius * 0.6, 0.01);
-        }
+        showDome();
+        stopProjectiles();
         if (currentTicks >= 20 && caster instanceof Player player && player.isSneaking()
                 && player.getWorld() == center.getWorld()
                 && player.getLocation().distanceSquared(center) <= radius * radius) collapse();
@@ -104,12 +157,16 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
     private void collapse() {
         if (collapsed || center == null) return;
         collapsed = true;
+        light.close();
         HandlerList.unregisterAll(this);
         if (sanctuary != null) sanctuary.close();
         telegraphCircle(center, radius).volume(TelegraphVolume.WAVE).strike(14).show();
-        center.getWorld().playSound(center, Sound.ITEM_SHIELD_BREAK, 1.0f, 0.75f);
-        center.getWorld().spawnParticle(Particle.SWEEP_ATTACK, center.clone().add(0, 0.8, 0),
-                3, radius * 0.4, 0.2, radius * 0.4);
+        if (dome != null) dome.remove();
+        SkillModel.pop(center.clone().add(0, 0.8, 0), THEME, "shell", (float) radius * 1.6f, (float) radius * 2.3f, 7);
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius, (float) radius * 2.6f, 10);
+        SkillModel.scatter(center.clone().add(0, 1, 0), null, THEME, "shard", 22, radius, 1, 0.9f, 12);
+        SkillSound.play(center, "guardian/collapse", 1.4f, 1f);
+        endSpell();
         for (LivingEntity target : center.getWorld().getNearbyLivingEntities(center, radius, 2.5, radius)) {
             if (!Spellbook.canAttack(caster, target)
                     || target.getLocation().distanceSquared(center) > radius * radius
@@ -120,7 +177,10 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
             double before = target.getHealth() + target.getAbsorptionAmount();
             CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.MAGIC));
             if (target.getHealth() + target.getAbsorptionAmount() < before) {
-                BossControl.apply(caster, target, 40);
+                if (!BossControl.apply(caster, target, 40)) {
+                    Vector out = target.getLocation().toVector().subtract(center.toVector()).setY(0);
+                    if (out.lengthSquared() > 0.01) target.setVelocity(out.normalize().multiply(0.6).setY(0.3));
+                }
             }
         }
     }
@@ -133,6 +193,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
+        if (light != null) light.close();
         HandlerList.unregisterAll(this);
         if (sanctuary != null) sanctuary.close();
         super.cleanup();

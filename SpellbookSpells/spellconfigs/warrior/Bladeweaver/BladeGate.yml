@@ -1,0 +1,73 @@
+class: warrior.bladeweaver.BladeGate
+name:
+  en: Blade Gate
+  de: Klingenpforte
+cooldown: 14
+energyBuildUpFromUse: 8
+activeTicks: 140
+blades: 6
+bladeInterval: 5
+bladePressure: 8
+coefficients:
+  players:
+    damage:
+      minecraft:advantage_physical: 0.45
+  entities:
+    damage:
+      minecraft:advantage_physical: 1.0
+description:
+  en:
+  - '<!i><#757575>Bladeweaver'
+  - ' '
+  - '<!i><#C8C8BF>Open two gates behind you for 7 seconds. Each of your'
+  - '<!i><#C8C8BF>hits calls a blade out of them that strikes the same enemy.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage per blade: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1 mobs / ×0.45 players'
+  - '<!i><#C8C8BF>Blades: <arg:3>'
+  - '<!i><#C8C8BF>Demon form: twice as many, two with each hit'
+  de:
+  - '<!i><#757575>Klingenweber'
+  - ' '
+  - '<!i><#C8C8BF>Öffne 7 Sekunden lang zwei Pforten hinter dir. Jeder deiner'
+  - '<!i><#C8C8BF>Treffer ruft eine Klinge daraus, die denselben Feind trifft.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden je Klinge: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1 Kreaturen / ×0.45 Spieler'
+  - '<!i><#C8C8BF>Klingen: <arg:3>'
+  - '<!i><#C8C8BF>Dämonenform: doppelt so viele, zwei je Treffer'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyBuildUpFromUse
+  '2': activeTicks
+  '3': blades
+  '4': bladeInterval
+  '5': bladePressure
+  '6': coefficients.entities.damage.minecraft:advantage_physical
+  '7': coefficients.players.damage.minecraft:advantage_physical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

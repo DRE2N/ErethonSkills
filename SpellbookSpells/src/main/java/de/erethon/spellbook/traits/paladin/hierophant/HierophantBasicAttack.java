@@ -6,21 +6,25 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.spells.paladin.hierophant.HierophantBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.Location;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
 
-/** Confirmed glaive hits earn Wrath for a chosen spell, rather than passive hoarding damage. */
+/** Confirmed glaive hits earn Wrath that Kindle can spend. Hits with the blade at the end earn twice as much. */
 public class HierophantBasicAttack extends SpellTrait implements Listener {
 
     private final int wrathPerHit = data.getInt("wrathPerHit", 8);
-    private int hits;
+    private final double edgeShare = data.getDouble("edgeShare", 0.66);
 
     public HierophantBasicAttack(TraitData data, LivingEntity caster) {
         super(data, caster);
@@ -47,13 +51,23 @@ public class HierophantBasicAttack extends SpellTrait implements Listener {
                 || event.getDamageType() != PDamageType.PHYSICAL
                 || source == null || source.type() != CombatSource.Type.BASIC_ATTACK
                 || event.getFinalDamage() <= 0) return;
-        caster.addEnergy(wrathPerHit);
+        boolean outer = isAtEdge(target);
+        caster.addEnergy(outer ? wrathPerHit * 2 : wrathPerHit);
         BossControl.apply(caster, target, 10);
-        if (++hits < 3) return;
-        hits = 0;
-        target.getWorld().playSound(target.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT,
-                0.65f, 1.4f);
-        target.getWorld().spawnParticle(Particle.END_ROD, target.getEyeLocation(),
-                8, 0.25, 0.35, 0.25, 0.02);
+        if (!outer) return;
+        Location at = target.getBoundingBox().getCenter().toLocation(target.getWorld());
+        Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
+        SkillModel.scatter(at, way, HierophantBaseSpell.THEME, "flame", 4, 1.4, 0.6, 0.8f, 8);
+        SkillModel.ring(at, way, HierophantBaseSpell.THEME, 0.3f, 1.6f, 6);
+    }
+
+    /** The blade sits at the end of the glaive. Whoever keeps that distance hits with it instead of the shaft. */
+    private boolean isAtEdge(LivingEntity target) {
+        Vector eye = caster.getEyeLocation().toVector();
+        BoundingBox box = target.getBoundingBox();
+        Vector nearest = new Vector(Math.clamp(eye.getX(), box.getMinX(), box.getMaxX()),
+                Math.clamp(eye.getY(), box.getMinY(), box.getMaxY()), Math.clamp(eye.getZ(), box.getMinZ(), box.getMaxZ()));
+        var reach = caster.getAttribute(Attribute.ENTITY_INTERACTION_RANGE);
+        return nearest.distance(eye) >= (reach == null ? 3 : reach.getValue()) * edgeShare;
     }
 }

@@ -1,8 +1,18 @@
 class: paladin.hierophant.ChainOfPurification
-cooldown: 20
+name:
+  en: Chain of Purification
+  de: Kette der Reinigung
+cooldown: 16
 range: 16
-minimumEnergyForBonus: 50
-bonusEnemyCount: 2
+speed: 2
+pullSpeed: 1.15
+playerPullMultiplier: 0.6
+bonusEnemyCount: 3
+bonusRadius: 4
+baseHealing: 14
+healingPowerCoefficient: 0.3
+playerCombatMultiplier: 0.65
+relayRange: 10
 coefficients:
   players:
     damage:
@@ -10,32 +20,70 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_magical: 1.8
-name:
-  de: Kette der Reinigung
-  en: Chain of Purification
 description:
   en:
-  - <!i><#757575>Hierophant
+  - '<!i><#757575>Hierophant'
   - ' '
-  - <#94958B>Send an aimed chain. The first confirmed hit deals
-  - <#94958B>damage and 50 boss control, or briefly pulls a normal target.
-  - <#94958B>At 50 Wrath, spend it to strike up to 2 nearby enemies too.
-  - <#94958B>Walls and missed aim stop the chain.
+  - '<!i><#C8C8BF>Throw a chain that pulls the first enemy to you.'
+  - '<!i><#C8C8BF>Kindled: aim at an ally to pull and heal them, or at an enemy'
+  - '<!i><#C8C8BF>to take <arg:5> more along and burn them all.'
+  - '<!i><#C8C8BF>Together: on the planted spear of an Inquisitor it takes hold'
+  - '<!i><#C8C8BF>and flies up to <arg:10> blocks further, at the closest enemy.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>↔  <#94958B>Range: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:11> / players <arg:13>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×1.1 players'
+  - '<!i><#C8C8BF>Heal: <arg:12> (14–44 <#2ECC71>✚<#C8C8BF>); at most 25% health'
+  - '<!i><#C8C8BF>Range: <arg:1> blocks; allies who sneak stay where they are'
   de:
-  - <!i><#757575>Hierophant
+  - '<!i><#757575>Hierophant'
   - ' '
-  - <#94958B>Schicke eine gezielte Kette. Der erste Treffer
-  - <#94958B>verursacht Schaden und 50 Boss-Kontrolle.
-  - <#94958B>Mit 50 Zorn trifft sie bis zu 2 weitere nahe Feinde.
-  - <#94958B>Wände und verfehltes Zielen stoppen die Kette.
+  - '<!i><#C8C8BF>Wirf eine Kette, die den ersten Feind zu dir zieht.'
+  - '<!i><#C8C8BF>Entfacht: Ziele auf einen Verbündeten, um ihn zu dir zu'
+  - '<!i><#C8C8BF>ziehen und zu heilen, oder auf einen Feind, um <arg:5> weitere'
+  - '<!i><#C8C8BF>mitzureißen und alle zu verbrennen.'
+  - '<!i><#C8C8BF>Gemeinsam: Am Speer eines Inquisitors greift sie und fliegt'
+  - '<!i><#C8C8BF>bis zu <arg:10> Blöcke weiter, auf den nächsten Feind.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>↔  <#94958B>Reichweite: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:11> / Spieler <arg:13>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×1.1 Spieler'
+  - '<!i><#C8C8BF>Heilung: <arg:12> (14–44 <#2ECC71>✚<#C8C8BF>); höchstens 25% Leben'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; wer schleicht, bleibt stehen'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': range
-  '2': minimumEnergyForBonus
-  '3': bonusEnemyCount
+  '2': speed
+  '3': pullSpeed
+  '4': playerPullMultiplier
+  '5': bonusEnemyCount
+  '6': bonusRadius
+  '7': baseHealing
+  '8': healingPowerCoefficient
+  '9': playerCombatMultiplier
+  '10': relayRange
+  '11': coefficients.entities.damage.minecraft:advantage_magical
+  '12': allyHeal
+  '13': coefficients.players.damage.minecraft:advantage_magical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

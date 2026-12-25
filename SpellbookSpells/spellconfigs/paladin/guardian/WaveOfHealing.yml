@@ -1,36 +1,78 @@
 class: paladin.guardian.WaveOfHealing
+name:
+  en: Wave of Healing
+  de: Welle der Heilung
 cooldown: 20
 energyCost: 10
-range: 8
-coneAngle: 60
+range: 14
+speed: 1.1
+width: 3
+returnShare: 0.5
 baseHealing: 18
 healingPowerCoefficient: 0.35
 healingPerDevotion: 0.15
 maximumDevotionSpend: 40
 playerCombatMultiplier: 0.65
-maximumHealthFraction: 0.30
-name:
-  de: Welle der Heilung
-  en: Wave of Healing
+maximumHealthFraction: 0.3
 description:
-  de:
-    - <!i><#757575>Wächter
-    - ' '
-    - <#94958B>Heilt dich und einen anvisierten Verbündeten in 8 Blöcken.
-    - <#94958B>Verbraucht bis zu 40 zusätzliche Hingabe für mehr Heilung.
-    - <#94958B>Im Kampf gegen Spieler ist die Heilung reduziert.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0> Sekunden'
-    - '<!i><yellow>⚡ <#94958B>Kosten: <arg:1> + bis zu 40 Hingabe'
   en:
-    - <!i><#757575>Guardian
-    - ' '
-    - <#94958B>Heals you and one aimed ally within 8 blocks.
-    - <#94958B>Spends up to 40 extra Devotion for a stronger rescue.
-    - <#94958B>Healing is reduced during player combat.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0> seconds'
-    - '<!i><yellow>⚡ <#94958B>Cost: <arg:1> + up to 40 Devotion'
+  - '<!i><#757575>Guardian'
+  - ' '
+  - '<!i><#C8C8BF>Heal yourself and send out a wave that heals every ally in its'
+  - '<!i><#C8C8BF>way.'
+  - '<!i><#C8C8BF>It comes back to you and heals again, for <arg:13>%.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Heal: <arg:12> (18–53 <#2ECC71>✚<#C8C8BF>); at most 30% health'
+  - '<!i><#C8C8BF>Up to <arg:9> spare Devotion: +<arg:8> heal for each'
+  - '<!i><#C8C8BF>Range: <arg:2> blocks; fighting players: 65%'
+  de:
+  - '<!i><#757575>Wächter'
+  - ' '
+  - '<!i><#C8C8BF>Heile dich und sende eine Welle aus, die alle Verbündeten auf'
+  - '<!i><#C8C8BF>ihrem Weg heilt.'
+  - '<!i><#C8C8BF>Sie kehrt zu dir zurück und heilt noch einmal, mit <arg:13>%.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Heilung: <arg:12> (18–53 <#2ECC71>✚<#C8C8BF>); höchstens 30% Leben'
+  - '<!i><#C8C8BF>Bis zu <arg:9> übrige Hingabe: je +<arg:8> Heilung'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; gegen Spieler: 65%'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': energyCost
+  '2': range
+  '3': speed
+  '4': width
+  '5': returnShare
+  '6': baseHealing
+  '7': healingPowerCoefficient
+  '8': healingPerDevotion
+  '9': maximumDevotionSpend
+  '10': playerCombatMultiplier
+  '11': maximumHealthFraction
+  '12': baseHeal
+  '13': returnPercent
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

@@ -20,7 +20,7 @@ class SkillVfxTest {
 
     @Test
     void diagonalBladesPointAlongTheirTravel() {
-        String blade = "sig_assassin_cutthroat_precisestab_f4";
+        String blade = "sig_assassin_sharpshooter_piercinground_lance_f4";
         assertTrue(SkillSignatureVfx.isBlade(blade));
         Vector travel = new Vector(1, 0.4, -2);
         Vector3f painted = new Vector3f(1, 1, 0).normalize();

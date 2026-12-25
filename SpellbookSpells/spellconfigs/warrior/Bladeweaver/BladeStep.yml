@@ -1,10 +1,15 @@
 class: warrior.bladeweaver.BladeStep
-cooldown: 12
+name:
+  en: Blade Step
+  de: Klingenschritt
+cooldown: 8
 energyBuildUpFromUse: 5
+charges: 2
 teleportDistance: 6
-invincibilityTicks: 3
+invincibilityTicks: 6
+demonRechargeMultiplier: 0.5
 afterimageDamageRadius: 3
-afterimageDelay: 15
+afterimageDelay: 12
 coefficients:
   players:
     afterimageDamage:
@@ -12,44 +17,63 @@ coefficients:
   entities:
     afterimageDamage:
       minecraft:advantage_physical: 3.5
-name:
-  de: Klingenschritt
-  en: Blade Step
 description:
   en:
-  - <!i><#757575>Bladeweaver
+  - '<!i><#757575>Bladeweaver'
   - ' '
-  - <#94958B>Short-range teleport forward with brief invincibility
-  - <#94958B>during the dash.
+  - '<!i><#C8C8BF>Step through a portal the way you walk. Nothing can hurt'
+  - '<!i><#C8C8BF>you for a moment. Holds <arg:2> charges.'
   - ' '
-  - '<#FF6600>⚔ Demon Form: <#94958B>Leave behind an afterimage with'
-  - <#94958B>orbiting spectral swords that explodes after a short delay.
+  - '<!i><#C8C8BF>Within 3 s, your next attack becomes a Blade Whirl'
+  - '<!i><#C8C8BF>around you: three hits that heal you and throw enemies up.'
+  - '<!i><#C8C8BF>Blade Chains then call the demon’s blade.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energy Gain: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Distance: <arg:2> blocks'
-  - '<!i><yellow>🛡️ <#94958B>Invincibility: <arg:3> ticks'
+  - '<!i><#C8C8BF>Charge: <arg:0> s'
+  - '<!i><#C8C8BF>Demon form: charges faster, your portal bursts'
+  - '<!i><#C8C8BF>Burst: mobs <arg:8> / players <arg:9>'
   de:
-  - <!i><#757575>Klingenweaver
+  - '<!i><#757575>Klingenweber'
   - ' '
-  - <#94958B>Kurzer Teleport nach vorne mit kurzer Unverwundbarkeit
-  - <#94958B>während des Sprungs.
+  - '<!i><#C8C8BF>Tritt durch ein Portal in deine Laufrichtung. Einen Moment'
+  - '<!i><#C8C8BF>lang kann dich nichts verletzen. <arg:2> Aufladungen.'
   - ' '
-  - '<#FF6600>⚔ Dämonenform: <#94958B>Hinterlasse ein Nachbild mit'
-  - <#94958B>kreisenden Geisterschwertern, das nach kurzer Verzögerung explodiert.
+  - '<!i><#C8C8BF>Innerhalb von 3 s wird dein nächster Angriff zum'
+  - '<!i><#C8C8BF>Klingenwirbel: drei Treffer, die dich heilen und Feinde'
+  - '<!i><#C8C8BF>hochwerfen. Klingenketten rufen die Dämonenklinge.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energiegewinn: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Distanz: <arg:2> Blöcke'
-  - '<!i><yellow>🛡️ <#94958B>Unverwundbarkeit: <arg:3> Ticks'
+  - '<!i><#C8C8BF>Aufladung: <arg:0> s'
+  - '<!i><#C8C8BF>Dämonenform: lädt schneller, dein Portal explodiert'
+  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:8> / Spieler <arg:9>'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': energyBuildUpFromUse
-  '2': teleportDistance
-  '3': invincibilityTicks
-  '4': afterimageDamageRadius
-  '5': afterimageDelay
-  '6': coefficients.entities.afterimageDamage.minecraft:advantage_physical
+  '2': charges
+  '3': teleportDistance
+  '4': invincibilityTicks
+  '5': demonRechargeMultiplier
+  '6': afterimageDamageRadius
+  '7': afterimageDelay
+  '8': coefficients.entities.afterimageDamage.minecraft:advantage_physical
+  '9': coefficients.players.afterimageDamage.minecraft:advantage_physical
+  '10': tooltip.physical
+  '11': tooltip.magical
+  '12': tooltip.heal
+  '13': tooltip.castHeal
+  '14': tooltip.hitHeal
+  '15': tooltip.shieldHeal
+  '16': tooltip.holyFireImmediate
+  '17': tooltip.holyFireFinish
+  '18': tooltip.absorb
+  '19': tooltip.guard
+  '20': tooltip.prevented
+  '21': tooltip.flankBonus
+  '22': tooltip.shadowBuffer
+  '23': tooltip.shieldBash
+  '24': tooltip.echoPhysicalGuard
+  '25': tooltip.echoMagicalGuard
+  '26': tooltip.launchPhysicalGuard
+  '27': tooltip.launchMagicalGuard
+  '28': tooltip.celestialMagicBonus

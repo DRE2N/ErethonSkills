@@ -26,3 +26,12 @@ ultimate:
   telegraphRadius: 32
   # Stun or fear during the windup cancels the ultimate without starting its cooldown.
   interruptOnHardCC: true
+flow:
+  # A skill pressed this long before its cooldown ends is cast as soon as it is ready. 0 turns it off.
+  inputBufferMillis: 250
+  # A dodge or dash skill readies the weapon at once, so the next hit is a full one.
+  swingCancel: true
+  # Minimum ticks between two readied hits. Keeps energy-refunding dashes from chaining full hits.
+  swingCancelGapTicks: 40
+  # Ticks the readied hit stays available.
+  swingCancelWindowTicks: 20

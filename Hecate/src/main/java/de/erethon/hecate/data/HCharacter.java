@@ -72,6 +72,7 @@ public class HCharacter {
     private String gamemode;
 
     private CharacterCastingManager castingManager;
+    private boolean ultimateLocked;
     private de.erethon.hecate.combat.DodgeState endurance;
 
     public de.erethon.hecate.combat.DodgeState getEnduranceState() {
@@ -622,6 +623,7 @@ public class HCharacter {
         }
         if (castingManager == null) {
             castingManager = new CharacterCastingManager(this);
+            castingManager.setUltimateLocked(ultimateLocked);
         }
         Player player = getPlayer();
         if (player == null || !player.isOnline()) return;
@@ -699,6 +701,12 @@ public class HCharacter {
     public boolean isInCastMode() { return isInCastMode; }
     public void setSaveInventory(boolean saveInventory) { this.saveInventory = saveInventory; }
     public boolean shouldSaveInventory() { return saveInventory; }
+    /** Takes the ultimate off the combat bar, or gives it back. Also works before the character first fights. */
+    public void setUltimateLocked(boolean locked) {
+        ultimateLocked = locked;
+        if (castingManager != null) castingManager.setUltimateLocked(locked);
+    }
+
     public CharacterCastingManager getCastingManager() { return castingManager; }
     public UUID getCharacterID() { return characterID; }
     public HPlayer getHPlayer() { return hPlayer; }

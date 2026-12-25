@@ -352,9 +352,7 @@ public class HPlayerListener implements Listener {
     private void castRightclickAction(Player player) {
         HCharacter hCharacter = cache.getCurrentCharacter(player);
         if (hCharacter == null || !hCharacter.isInCastMode()) return;
-        if (hCharacter.getTraitline() != null && hCharacter.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK) != null) {
-            hCharacter.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK).queue(player);
-        }
+        hCharacter.getCastingManager().castRightClick();
     }
 
     private void castLeftclickAction(Player player) {

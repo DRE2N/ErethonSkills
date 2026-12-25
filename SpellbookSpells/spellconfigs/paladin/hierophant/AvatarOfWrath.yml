@@ -1,108 +1,88 @@
 class: paladin.hierophant.AvatarOfWrath
+name:
+  en: Avatar of Wrath
+  de: Avatar des Zorns
 cooldown: 99
 duration: 8
-magicDamageBonus: 0.35
-attackRangeBonus: 1.0
-cleaveDamageMultiplier: 0.7
-cleaveRadius: 3.0
-weaknessDurationMin: 6
-weaknessDurationMax: 12
-burningDurationMin: 6
-burningDurationMax: 12
-burningStacksMin: 1
-burningStacksMax: 3
-sizeIncrease: 0.1
-name:
-  de: Avatar des Zorns
-  en: Avatar of Wrath
-description:
-  de:
-  - <!i><#757575>Hierophant | Ultimate
-  - ' '
-  - <#94958B>Der Hierophant wird zum Avatar des Zorns und erhält
-  - <#94958B>erhöhten Schaden und Reichweite, sowie cleaving
-  - <#94958B>Angriffe. Bei jedem Angriff stößt der Hierophant
-  - <#94958B>einen Puls aus heiligem Feuer aus, der Gegner in der
-  - <#94958B>Nähe schädigt, schwächt und verbrennt.
-  - <#94958B>Die Größe des Hierophanten wird erhöht und er kann
-  - <#94958B>in dieser Form weiterhin Kette und Barriere wirken.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0> Sekunden'
-  - '<!i><yellow>⏳ <#94958B>Dauer: <arg:1> Sekunden'
-  - '<!i><yellow>  <#94958B>Magie-Schaden Bonus: <arg:2>'
-  - '<!i><yellow>↔  <#94958B>Reichweiten-Bonus: <arg:3>'
-  - '<!i><yellow>   <#94958B>Cleave-Schaden Multiplikator: <arg:4>'
-  - '<!i><yellow>   <#94958B>Cleave-Radius: <arg:5>'
-  - '<!i><yellow>   <#94958B>Schwäche-Dauer: <arg:18>s <dark_gray>(<arg:6>-<arg:7>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  - '<!i><yellow>   <#94958B>Verbrennungs-Dauer: <arg:19>s <dark_gray>(<arg:8>-<arg:9>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  - '<!i><yellow>   <#94958B>Verbrennungs-Stacks: <arg:20> <dark_gray>(<arg:10>-<arg:11>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  en:
-  - <!i><#757575>Hierophant | Ultimate
-  - ' '
-  - <#94958B>The Hierophant becomes an avatar of wrath, gaining
-  - <#94958B>increased damage and attack range, cleaving attacks.
-  - <#94958B>On every attack, the Hierophant emits a pulse of holy fire,
-  - <#94958B>damaging, weakening and burning enemies nearby.
-  - <#94958B>The Hierophant grows and can still use
-  - <#94958B>Chain and Barrier during this form.
-  - ' '
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0> seconds'
-  - '<!i><yellow>⏳ <#94958B>Duration: <arg:1> seconds'
-  - '<!i><yellow>  <#94958B>Magic Damage Bonus: <arg:2>'
-  - '<!i><yellow>↔  <#94958B>Attack Range Bonus: <arg:3>'
-  - '<!i><yellow>   <#94958B>Cleave Damage Multiplier: <arg:4>'
-  - '<!i><yellow>   <#94958B>Cleave Radius: <arg:5>'
-  - '<!i><yellow>   <#94958B>Weakness Duration: <arg:18>s <dark_gray>(<arg:6>-<arg:7>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  - '<!i><yellow>   <#94958B>Burning Duration: <arg:19>s <dark_gray>(<arg:8>-<arg:9>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
-  - '<!i><yellow>   <#94958B>Burning Stacks: <arg:20> <dark_gray>(<arg:10>-<arg:11>
-    <#0fdcfa>+♦<dark_gray>)</dark_gray>'
+flightHeight: 6
+flightTicks: 50
+glideSpeed: 0.42
+diveRange: 24
+diveSpeed: 1.9
+impactRadius: 6
+magicDamageBonus: 0.25
+attackRangeBonus: 1
+cleaveDamage: 0.15
+cleaveRange: 4
 coefficients:
   players:
-    minecraft:advantage_magical: 1.8
-    weaknessDuration:
-      minecraft:advantage_magical: 0.5
-    burningDuration:
-      minecraft:advantage_magical: 0.5
-    burningStacks:
-      minecraft:advantage_magical: 0.5
+    damage:
+      minecraft:advantage_magical: 2.4
   entities:
-    minecraft:advantage_magical: 1.8
-    cleaveDamageMultiplier:
-      minecraft:advantage_magical: 0.5
-    weaknessDuration:
-      minecraft:advantage_magical: 0.5
-    burningDuration:
-      minecraft:advantage_magical: 0.5
-    burningStacks:
-      minecraft:advantage_magical: 0.5
+    damage:
+      minecraft:advantage_magical: 4.0
+description:
+  en:
+  - '<!i><#757575>Hierophant | Ultimate'
+  - ' '
+  - '<!i><#C8C8BF>Burning wings carry you into the air. You glide where you look.'
+  - '<!i><#C8C8BF>Press again to dive at the place you aim at.'
+  - '<!i><#C8C8BF>Then, for <arg:1> s, every skill is kindled for free and weapon'
+  - '<!i><#C8C8BF>hits cut through everyone in front of you.'
+  - ' '
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Impact: mobs <arg:12> / players <arg:13>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×4.0 mobs / ×2.4 players'
+  - '<!i><#C8C8BF>Impact radius: <arg:7> blocks; flight: up to 2.5 s'
+  - '<!i><#C8C8BF>Afterwards: +25% magic damage, +<arg:9> reach'
+  de:
+  - '<!i><#757575>Hierophant | Ultimative Fähigkeit'
+  - ' '
+  - '<!i><#C8C8BF>Brennende Flügel tragen dich in die Luft. Du gleitest, wohin du'
+  - '<!i><#C8C8BF>blickst.'
+  - '<!i><#C8C8BF>Drücke erneut, um herabzustürzen, wohin du zielst.'
+  - '<!i><#C8C8BF>Danach ist <arg:1> s lang jede Fähigkeit kostenlos entfacht und deine'
+  - '<!i><#C8C8BF>Waffentreffer schneiden durch alle vor dir.'
+  - ' '
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Einschlag: Kreaturen <arg:12> / Spieler <arg:13>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×4.0 Kreaturen / ×2.4 Spieler'
+  - '<!i><#C8C8BF>Radius: <arg:7> Blöcke; Flug: bis zu 2,5 s'
+  - '<!i><#C8C8BF>Danach: +25% magischer Schaden, +<arg:9> Reichweite'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': duration
-  '2': magicDamageBonus
-  '3': attackRangeBonus
-  '4': cleaveDamageMultiplier
-  '5': cleaveRadius
-  '6': weaknessDurationMin
-  '7': weaknessDurationMax
-  '8': burningDurationMin
-  '9': burningDurationMax
-  '10': burningStacksMin
-  '11': burningStacksMax
-  '12': sizeIncrease
-  '13': coefficients.entities.minecraft:advantage_magical
-  '14': coefficients.entities.cleaveDamageMultiplier.minecraft:advantage_magical
-  '15': coefficients.entities.weaknessDuration.minecraft:advantage_magical
-  '16': coefficients.entities.burningDuration.minecraft:advantage_magical
-  '17': coefficients.entities.burningStacks.minecraft:advantage_magical
-  '18': weaknessDuration
-  '19': burningDuration
-  '20': burningStacks
+  '2': flightHeight
+  '3': flightTicks
+  '4': glideSpeed
+  '5': diveRange
+  '6': diveSpeed
+  '7': impactRadius
+  '8': magicDamageBonus
+  '9': attackRangeBonus
+  '10': cleaveDamage
+  '11': cleaveRange
+  '12': coefficients.entities.damage.minecraft:advantage_magical
+  '13': coefficients.players.damage.minecraft:advantage_magical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

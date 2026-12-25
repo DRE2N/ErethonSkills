@@ -3,12 +3,16 @@ package de.erethon.spellbook.traits.warrior.bladeweaver;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
+import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import org.bukkit.NamespacedKey;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.warrior.bladeweaver.BladeStep;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
@@ -17,13 +21,12 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
 /**
- * Bladeweaver Basic Attack Trait
- *
- * Each basic attack grants energy (ult charge) and temporary bonus health.
- * The bonus health decays over time, encouraging aggressive play.
+ * Each basic attack grants energy (ult charge) and temporary bonus health, which decays over time.
+ * For a while after Blade Step the next attack becomes Blade Whirl.
  */
 public class BladeweaverBasicAttack extends SpellTrait implements Listener {
 
@@ -36,6 +39,10 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
 
     private static final NamespacedKey BONUS_HEALTH_KEY = NamespacedKey.fromString("spellbook:bladeweaver_bonus_health");
 
+    private final int followUpTicks = data.getInt("followUpTicks", 60);
+    private int followUpUntil;
+    private Telegraph followUp;
+
     private double currentBonusHealth = 0;
     private double appliedBonusHealth = 0;
     private AttributeModifier currentModifier = null;
@@ -43,6 +50,54 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
 
     public BladeweaverBasicAttack(TraitData data, LivingEntity caster) {
         super(data, caster);
+    }
+
+    public static BladeweaverBasicAttack of(LivingEntity caster) {
+        for (SpellTrait trait : caster.getActiveTraits()) {
+            if (trait instanceof BladeweaverBasicAttack attack) return attack;
+        }
+        return null;
+    }
+
+    /** Blade Step opens a short time in which other blades do more. */
+    public void openFollowUp() {
+        closeFollowUp();
+        followUpUntil = Bukkit.getCurrentTick() + followUpTicks;
+        followUp = Telegraph.circle(caster.getLocation(), 1.1).by(caster).style(TelegraphStyle.of(BladeStep.class)).aura()
+                .follow(caster).lasting(followUpTicks).timer().show();
+        SkillSound.playTo(caster, "bladeweaver/ready", 0.7f, 1f);
+    }
+
+    /** @return whether Blade Step was used shortly before. It only counts once. */
+    public boolean useFollowUp() {
+        boolean open = Bukkit.getCurrentTick() < followUpUntil;
+        closeFollowUp();
+        return open;
+    }
+
+    private void closeFollowUp() {
+        followUpUntil = 0;
+        if (followUp != null) followUp.close();
+        followUp = null;
+    }
+
+    @EventHandler
+    public void onSwing(PlayerInteractEvent event) {
+        if (event.getPlayer() == caster && event.getAction().isLeftClick()) whirl();
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMelee(PrePlayerAttackEntityEvent event) {
+        if (event.getPlayer() == caster && whirl()) event.setCancelled(true);
+    }
+
+    private boolean whirl() {
+        if (Bukkit.getCurrentTick() >= followUpUntil
+                || !caster.getPersistentDataContainer().has(Spellbook.PERSISTENT_CASTING_KEY)) return false;
+        SpellData whirl = Bukkit.getServer().getSpellbookAPI().getLibrary().getSpellByID("BladeWhirl");
+        if (whirl == null || !useFollowUp()) return false;
+        whirl.queue(caster);
+        return true;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -74,9 +129,6 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
             currentBonusHealth = newBonusHealth;
             updateHealthModifier();
 
-            // Visual feedback
-            playBonusHealthEffect();
-
             // Start or reset decay timer
             startDecayTimer();
         }
@@ -103,15 +155,6 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
             caster.setHealth(Math.min(currentHealth + Math.max(0, currentBonusHealth - appliedBonusHealth), maxHealth));
         }
         appliedBonusHealth = currentBonusHealth;
-    }
-
-    private void playBonusHealthEffect() {
-        // Orange/gold particles for Bladeweaver theme
-        caster.getWorld().spawnParticle(Particle.DUST,
-            caster.getLocation().add(0, 1, 0),
-            5, 0.3, 0.5, 0.3, 0,
-            new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 165, 0), 1.0f));
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_CHAIN_HIT, 0.3f, 1.5f);
     }
 
     private void startDecayTimer() {
@@ -168,6 +211,7 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
     @Override
     protected void onRemove() {
         HandlerList.unregisterAll(this);
+        closeFollowUp();
         removeBonusHealth();
         if (decayTask != null) {
             decayTask.cancel();

@@ -1,12 +1,14 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import org.bukkit.util.Vector;
+import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
@@ -25,8 +27,9 @@ public class SharedHunt extends DisciplineTrait {
         caster.removeEnergy(Math.min(caster.getEnergy(), data.getInt("cost", 10)));
         for (Player ally : allies) {
             ally.addEnergy(data.getInt("energy", 15));
-            ally.getWorld().spawnParticle(Particle.CRIMSON_SPORE, ally.getLocation().add(0, 1, 0), 12, 0.3, 0.5, 0.3, 0.02);
-            ally.playSound(ally.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 0.7f);
+            SkillModel.flash(chest(target), chest(ally).toVector(), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 11);
+            SkillModel.scatter(chest(ally), new Vector(0, 1, 0), CutthroatBaseSpell.THEME, "star", 5, 1.4, 0.7, 0.35f, 12);
+            SkillSound.playTo(ally, "cutthroat/heart", 0.9f, 1.2f);
         }
         show(Telegraph.circle(target.getLocation(), 2.5).volume(TelegraphVolume.WAVE).strike(10).aura());
     }

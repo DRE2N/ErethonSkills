@@ -6,7 +6,9 @@ import net.kyori.adventure.text.format.ShadowColor;
 public final class PrecomputedHealthDisplay {
 
     private static final int STEPS = 20;
-    private static final Component[] BARS = buildBars();
+    private static final Component[] BARS = buildBars("mob_health.");
+    private static final Component[] BREAK = buildBars("mob_break.");
+    private static final Component[] BROKEN = buildBars("mob_broken.");
 
     private PrecomputedHealthDisplay() { }
 
@@ -15,10 +17,19 @@ public final class PrecomputedHealthDisplay {
         return BARS[step];
     }
 
-    private static Component[] buildBars() {
+    /**
+     * The bar of a boss that control skills break.
+     *
+     * @param share how much is left to break, or how long it stays broken
+     */
+    static Component breakbar(double share, boolean broken) {
+        return (broken ? BROKEN : BREAK)[Math.clamp((int) Math.ceil(share * STEPS), 0, STEPS)];
+    }
+
+    private static Component[] buildBars(String key) {
         Component[] bars = new Component[STEPS + 1];
         for (int step = 0; step <= STEPS; step++) {
-            bars[step] = Component.translatable("hecate.combat.mob_health." + step, "")
+            bars[step] = Component.translatable("hecate.combat." + key + step, "")
                     .shadowColor(ShadowColor.none());
         }
         return bars;

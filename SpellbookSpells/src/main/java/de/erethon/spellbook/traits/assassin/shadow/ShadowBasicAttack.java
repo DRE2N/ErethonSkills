@@ -7,10 +7,12 @@ import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.spells.assassin.shadow.ShadowMark;
+import de.erethon.spellbook.spells.assassin.shadow.ShadowBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.Facing;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
@@ -70,10 +72,7 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
     }
 
     private boolean rearAngle(LivingEntity target) {
-        Vector facing = target.getLocation().getDirection().setY(0);
-        Vector toCaster = caster.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);
-        return facing.lengthSquared() > 0.01 && toCaster.lengthSquared() > 0.01
-                && facing.normalize().dot(toCaster.normalize()) < -Math.cos(Math.toRadians(rearConeDegrees));
+        return Facing.isExposed(caster, target, rearConeDegrees);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -92,8 +91,9 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
         boolean marked = target.getTags().contains(ShadowMark.tag(caster));
         BossControl.apply(caster, target, marked ? 20 : flank ? 15 : 10);
         if (flank) {
-            caster.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.7f, 1.55f);
-            target.getWorld().spawnParticle(Particle.CRIT, target.getEyeLocation(), 8, 0.25, 0.3, 0.25, 0.08);
+            SkillSound.play(target, "shadow/hit", 0.5f, 1.3f);
+            SkillModel.scatter(target.getEyeLocation(), caster.getEyeLocation().getDirection(), ShadowBaseSpell.THEME,
+                    "shard", 6, 1.5, 0.6, 0.4f, 8);
         }
     }
 
@@ -115,6 +115,6 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
         boost.setY(doubleJumpVelocity);
         caster.setVelocity(caster.getVelocity().add(boost));
         usedAirJump = true;
-        caster.getWorld().spawnParticle(Particle.CLOUD, caster.getLocation(), 5, 0.3, 0.1, 0.3, 0.02);
+        SkillModel.ring(caster.getLocation(), new Vector(0, 1, 0), ShadowBaseSpell.THEME, 0.4f, 2.2f, 8);
     }
 }

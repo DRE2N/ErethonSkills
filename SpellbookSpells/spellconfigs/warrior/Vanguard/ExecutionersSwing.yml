@@ -1,11 +1,17 @@
 class: warrior.vanguard.ExecutionersSwing
-cooldown: 120
+name:
+  en: Executioner's Swing
+  de: Henkerschwung
+cooldown: 16
 energyBuildUpFromUse: 0
 range: 4
-channelTicks: 16
+channelTicks: 14
 missingHealthMultiplier: 2.0
 momentumDamagePerStack: 0.15
 momentumPerStack: 10
+mostDamage: 3.0
+mostPlayerDamage: 1.8
+momentumOnKill: 50
 coefficients:
   players:
     damage:
@@ -13,30 +19,37 @@ coefficients:
   entities:
     damage:
       minecraft:advantage_physical: 3.0
-name:
-  de: Henkerschwung
-  en: Executioner's Swing
 description:
   en:
-  - <!i><#757575>Vanguard | Optional finisher
+  - '<!i><#757575>Vanguard'
   - ' '
-  - <#94958B>Commit to a visible 16-tick axe windup.
-  - <#94958B>A landed blow scales with missing health and Momentum,
-  - <#94958B>with a lower cap against players. It deals 35 boss control.
-  - <#94958B>Moving out of range or breaking sight makes it miss.
+  - '<!i><#C8C8BF>Lift a great axe over an enemy and bring it down after 0.7 s.'
+  - '<!i><#C8C8BF>Missing health and all your Momentum make it heavier.'
+  - '<!i><#C8C8BF>A kill gives <arg:9> Momentum back.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:2>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:11>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×3.0 mobs / ×2.0 players'
+  - '<!i><#C8C8BF>Missing health: up to +200%; each 10 Momentum: +15%'
+  - '<!i><#C8C8BF>At most triple damage, ×1.8 against players'
+  - '<!i><#C8C8BF>Reach: <arg:2> blocks'
   de:
-  - <!i><#757575>Vorhut | Optionaler Finisher
+  - '<!i><#757575>Vorhut'
   - ' '
-  - <#94958B>Bereite einen sichtbaren Axthieb für 16 Ticks vor.
-  - <#94958B>Ein Treffer skaliert mit fehlendem Leben und Momentum,
-  - <#94958B>gegen Spieler jedoch begrenzt. Er verursacht 35 Boss-Kontrolle.
-  - <#94958B>Außer Reichweite oder ohne Sicht verfehlt der Hieb.
+  - '<!i><#C8C8BF>Hebe eine große Axt über einen Feind und lass sie nach 0,7 s'
+  - '<!i><#C8C8BF>fallen. Fehlendes Leben und dein ganzes Momentum machen sie'
+  - '<!i><#C8C8BF>schwerer.'
+  - '<!i><#C8C8BF>Tötet sie, bekommst du <arg:9> Momentum zurück.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:2>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×3.0 Kreaturen / ×2.0 Spieler'
+  - '<!i><#C8C8BF>Fehlendes Leben: bis zu +200%; je 10 Momentum: +15%'
+  - '<!i><#C8C8BF>Höchstens dreifacher Schaden, ×1.8 gegen Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': energyBuildUpFromUse
@@ -44,3 +57,28 @@ availablePlaceholders:
   '3': channelTicks
   '4': missingHealthMultiplier
   '5': momentumDamagePerStack
+  '6': momentumPerStack
+  '7': mostDamage
+  '8': mostPlayerDamage
+  '9': momentumOnKill
+  '10': coefficients.entities.damage.minecraft:advantage_physical
+  '11': coefficients.players.damage.minecraft:advantage_physical
+  '12': tooltip.physical
+  '13': tooltip.magical
+  '14': tooltip.heal
+  '15': tooltip.castHeal
+  '16': tooltip.hitHeal
+  '17': tooltip.shieldHeal
+  '18': tooltip.holyFireImmediate
+  '19': tooltip.holyFireFinish
+  '20': tooltip.absorb
+  '21': tooltip.guard
+  '22': tooltip.prevented
+  '23': tooltip.flankBonus
+  '24': tooltip.shadowBuffer
+  '25': tooltip.shieldBash
+  '26': tooltip.echoPhysicalGuard
+  '27': tooltip.echoMagicalGuard
+  '28': tooltip.launchPhysicalGuard
+  '29': tooltip.launchMagicalGuard
+  '30': tooltip.celestialMagicBonus

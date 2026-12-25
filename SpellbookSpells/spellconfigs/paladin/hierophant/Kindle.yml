@@ -1,0 +1,54 @@
+class: paladin.hierophant.Kindle
+name:
+  en: Kindle
+  de: Entfachen
+cooldown: 1
+energyCost: 40
+kindleTicks: 120
+refund: 0.5
+description:
+  en:
+  - '<!i><#757575>Hierophant'
+  - ' '
+  - '<!i><#C8C8BF>Set your Wrath on fire. Your next skill takes the fire and'
+  - '<!i><#C8C8BF>becomes something else: read its tooltip.'
+  - ' '
+  - '<!i><#C8C8BF>🔥 Wrath: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Burns for 6 s; half the Wrath returns if you do not use it'
+  de:
+  - '<!i><#757575>Hierophant'
+  - ' '
+  - '<!i><#C8C8BF>Entfache deinen Zorn. Deine nächste Fähigkeit nimmt das Feuer'
+  - '<!i><#C8C8BF>auf und wird zu etwas anderem: Lies ihre Beschreibung.'
+  - ' '
+  - '<!i><#C8C8BF>🔥 Zorn: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Brennt 6 s; ungenutzt kehrt der halbe Zorn zurück'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyCost
+  '2': kindleTicks
+  '3': refund
+  '4': tooltip.physical
+  '5': tooltip.magical
+  '6': tooltip.heal
+  '7': tooltip.castHeal
+  '8': tooltip.hitHeal
+  '9': tooltip.shieldHeal
+  '10': tooltip.holyFireImmediate
+  '11': tooltip.holyFireFinish
+  '12': tooltip.absorb
+  '13': tooltip.guard
+  '14': tooltip.prevented
+  '15': tooltip.flankBonus
+  '16': tooltip.shadowBuffer
+  '17': tooltip.shieldBash
+  '18': tooltip.echoPhysicalGuard
+  '19': tooltip.echoMagicalGuard
+  '20': tooltip.launchPhysicalGuard
+  '21': tooltip.launchMagicalGuard
+  '22': tooltip.celestialMagicBonus

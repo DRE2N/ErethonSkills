@@ -1,204 +1,176 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
-import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
-import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
-import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.api.SpellEffect;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-
+import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.combat.CombatSourceContext;
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.SafeLanding;
+import de.erethon.spellbook.utils.SpellbookCommonMessages;
+import de.erethon.spellbook.utils.SpellbookFeedback;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.List;
+/** Leaps at an enemy for a finishing cut. A kill allows another leap for a moment, several times in a row. */
+public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
 
-public class CoupDeGrace extends CutthroatBaseSpell {
+    private static final double STRIKE_REACH = 2.6;
 
-    // Ultimate ability: Jumps to a target, slashing their throat, dealing massive damage.
-    // Damage increased by 10% for each stack of bleeding on the target. Scales with advantage_magical.
-    // An earned Wound amplifies a committed lunge. Ordinary low-health mobs take an extra hit.
-
-    private final double bonusPerBleedingMin = data.getDouble("bleedingBonusMin", 0.1);
-    private final double bonusPerBleedingMax = data.getDouble("bleedingBonusMax", 0.5);
+    private final int reach = data.getInt("range", 12);
+    private final int longestLeap = Math.max(4, data.getInt("leapTicks", 12));
+    private final double bonusPerWoundMin = data.getDouble("bleedingBonusMin", 1);
+    private final double bonusPerWoundMax = data.getDouble("bleedingBonusMax", 8);
     private final double executionThreshold = data.getDouble("executionThreshold", 0.25);
-    private final double executionAuraRadius = data.getDouble("executionAuraRadius", 4.0);
-
-    private final EffectData bleedingEffectData = Spellbook.getEffectData("Bleeding");
-
-    private boolean hasJumped = false;
-    private boolean hasExecuted = false;
-    private BukkitRunnable jumpTask = null;
+    private final double executionMultiplier = data.getDouble("executionMultiplier", 1.5);
+    private final int again = data.getInt("againTicks", 80);
+    private int leapsLeft = data.getInt("leaps", 3);
+    private int leapEnd;
+    private int waitUntil;
+    private boolean leaping;
+    private Telegraph mark;
 
     public CoupDeGrace(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = 100;
+        keepAliveTicks = longestLeap + 2;
     }
 
     @Override
     protected boolean onPrecast() {
-        return super.onPrecast() && lookForTarget(8);
+        target = aimed(reach, 14);
+        if (target == null) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_TARGET);
+            return false;
+        }
+        return super.onPrecast();
     }
 
     @Override
     public boolean onCast() {
-        if (target == null) {
-            return false;
-        }
-        if (!super.onCast()) {
-            return false;
-        }
-        playAssassinationPrelude();
+        if (!super.onCast()) return false;
+        leap();
         return true;
     }
 
-    private void playAssassinationPrelude() {
-        Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "lead", 4.7f, 25);
-        target.getWorld().playSound(targetLoc, Sound.ENTITY_WITHER_AMBIENT, 0.3f, 2.0f);
-    }
-    private void performAssassinationJump() {
-        hasJumped = true;
-        Vector toTarget = target.getLocation().subtract(caster.getLocation()).toVector();
-        caster.setVelocity(toTarget.normalize().multiply(1.15).setY(0.35));
-
-        telegraphCircle(target.getLocation(), 1.4).volume(TelegraphVolume.MAW).gather().charge(10).follow(target).show();
-        playEnhancedLeapEffects();
-
-        jumpTask = new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!hasExecuted) executeAssassination();
-            }
-        };
-        jumpTask.runTaskLater(Spellbook.getInstance().getImplementer(), 10L);
+    @Override
+    public boolean recast() {
+        if (leaping) return true;
+        if (currentTicks >= waitUntil) return false;
+        LivingEntity next = aimed(reach, 18);
+        if (next == null) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.NO_TARGET);
+            return true;
+        }
+        target = next;
+        leap();
+        return true;
     }
 
-    private void playEnhancedLeapEffects() {
-        Location casterLoc = caster.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(casterLoc, getClass(), "wake", 2.9f, 16);
-        caster.getWorld().playSound(casterLoc, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.0f, 1.2f);
-        caster.getWorld().playSound(casterLoc, Sound.ENTITY_WITHER_SHOOT, 0.6f, 1.8f);
+    private void leap() {
+        leaping = true;
+        leapsLeft--;
+        leapEnd = currentTicks + longestLeap;
+        keepAliveTicks = leapEnd + 2;
+        if (mark != null) mark.close();
+        mark = telegraphCircle(target.getLocation(), target.getWidth() / 2 + 1).volume(TelegraphVolume.MAW).gather()
+                .charge(longestLeap).follow(target).show();
+        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.4f, 3f, 8);
+        SkillSound.play(caster, "cutthroat/leap", 1.1f, 1f);
+        SafeLanding.grant(caster);
+        steer(0);
     }
+
+    /** Flies in a low arc and follows the enemy, so that only distance, walls and dodges save them. */
+    private void steer(int age) {
+        Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector());
+        double left = Math.max(0.1, way.length() - target.getWidth() / 2 - 1);
+        double pace = Math.min(1.7, left / Math.max(1, Math.min(4, longestLeap - age)));
+        double lift = age < 3 && way.length() > 4 ? 0.28 : 0;
+        caster.setVelocity(way.normalize().multiply(pace).add(new Vector(0, lift, 0)));
+    }
+
     @Override
     protected void onTick() {
-        if (target == null || target.isDead()) {
-            currentTicks = keepAliveTicks;
-            onTickFinish();
+        super.onTick();
+        if (!leaping) return;
+        if (!caster.isValid() || !target.isValid() || target.isDead() || target.getWorld() != caster.getWorld()) {
+            finish();
             return;
         }
-
-        if (!hasJumped && !hasExecuted) {
-            performAssassinationJump();
+        Location chest = middle(caster);
+        SkillModel.flash(chest.clone().subtract(caster.getVelocity()), chest.toVector(), THEME, "beam_glow", 1.3f, 7);
+        double distance = caster.getLocation().distance(target.getLocation()) - target.getWidth() / 2;
+        if (distance <= STRIKE_REACH) {
+            finish();
+            if (caster.hasLineOfSight(target)) execute();
+        } else if (currentTicks >= leapEnd) {
+            finish();
+        } else {
+            steer(longestLeap - (leapEnd - currentTicks));
         }
     }
 
-    private void executeAssassination() {
-        hasExecuted = true;
-        if (target == null || !target.isValid() || target.isDead() || !caster.isValid()
-                || caster.getWorld() != target.getWorld()
-                || caster.getLocation().distanceSquared(target.getLocation()) > 2.5 * 2.5
-                || !caster.hasLineOfSight(target)) {
-            caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PLAYER_ATTACK_NODAMAGE, 0.8f, 0.8f);
-            currentTicks = keepAliveTicks;
-            onTickFinish();
-            return;
-        }
+    private void finish() {
+        leaping = false;
+        if (mark != null) mark.close();
+        caster.setVelocity(caster.getVelocity().multiply(0.2));
+        endSpell();
+    }
 
-        double bonusFromBleeding = 0;
-        double scaledBonus = Spellbook.getRangedValue(data, caster, target,
-                Attribute.ADVANTAGE_MAGICAL, bonusPerBleedingMin, bonusPerBleedingMax, "bleedingBonus");
-        int bleedingStacks = 0;
-
-        for (SpellEffect effect : target.getEffects()) {
-            if (effect.data == bleedingEffectData) {
-                bleedingStacks += effect.getStacks();
-                bonusFromBleeding += scaledBonus * effect.getStacks();
-            }
-        }
-
-        double baseDamage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_PHYSICAL);
-        double woundMultiplier = target instanceof org.bukkit.entity.Player ? 0.2 : 0.4;
-        double totalDamage = baseDamage * (1.0 + Math.min(3, bleedingStacks) * woundMultiplier) + bonusFromBleeding;
-
-        double healthPercent = target.getHealth() / target.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
-        if (!(target instanceof org.bukkit.entity.Player) && healthPercent < executionThreshold) {
-            totalDamage *= 1.5;
-        }
+    private void execute() {
+        int wounds = wounds(target);
+        double bonus = wounds * Spellbook.getRangedValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL,
+                bonusPerWoundMin, bonusPerWoundMax, "bleedingBonus");
+        double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_PHYSICAL)
+                * (1 + Math.min(3, wounds) * (target instanceof Player ? 0.2 : 0.4)) + bonus;
+        if (!(target instanceof Player) && target.getHealth() < target.getMaxHealth() * executionThreshold) damage *= executionMultiplier;
         double before = target.getHealth() + target.getAbsorptionAmount();
-        double finalDamage = totalDamage;
-        CombatSourceContext.runSpell(this, () -> target.damage(finalDamage, caster, PDamageType.PHYSICAL));
-        if (target.getHealth() + target.getAbsorptionAmount() < before) {
-            playExecutionStrike(bleedingStacks);
-            performRegularHit();
-            if (target.isDead()) {
-                caster.addEnergy(25);
-                playExecutionEffects();
-                createExecutionAura();
-            }
-        }
-
-        currentTicks = keepAliveTicks;
-        onTickFinish();
-    }
-
-    private void playExecutionStrike(int bleedingStacks) {
-        Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "main",
-                bleedingStacks > 0 ? 4.2f : 3.0f, 22);
-        target.getWorld().playSound(targetLoc, Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
-    }
-
-    private void playExecutionEffects() {
-        Location targetLoc = target.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(targetLoc, getClass(), "main", 6.0f, 30);
-        target.getWorld().playSound(targetLoc, Sound.ENTITY_WITHER_DEATH, 0.6f, 1.2f);
-        createExecutionStructure(targetLoc);
-    }
-    private void createExecutionAura() {
-        AoE executionAura = createCircularAoE(target.getLocation(), executionAuraRadius, 1.5, 60)
-                .setTelegraphEnabled(false)
-                .onEnter((aoe, entity) -> {
-                    if (!entity.equals(caster) && Spellbook.canAttack(caster, entity)) {
-                        entity.getWorld().spawnParticle(Particle.DUST, entity.getLocation().add(0, 1, 0), 10, 0.3, 0.4, 0.3, 0,
-                                new Particle.DustOptions(org.bukkit.Color.fromRGB(0x8A0410), 1.4f));
-                        entity.getWorld().playSound(entity.getLocation(), Sound.BLOCK_SOUL_SAND_STEP, 0.4f, 0.7f);
-                    }
-                });
-    }
-    private void performRegularHit() {
-        Location targetLoc = target.getLocation().add(0, 1, 0);
-
-        target.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, targetLoc, 8, 0.3, 0.3, 0.3);
-        target.getWorld().playSound(targetLoc, Sound.ENTITY_PLAYER_HURT, 0.8f, 1.0f);
-
+        double whole = damage;
+        caster.swingMainHand();
+        Location at = middle(target);
+        Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
+        if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
+        SkillModel.cut(at, way, THEME, "crescent", 5f, 0.8f, 8);
+        SkillModel.cut(at, way, THEME, "crescent", 5f, -0.8f, 8);
+        CombatSourceContext.runSpell(this, () -> target.damage(whole, caster, PDamageType.PHYSICAL));
+        if (!target.isDead() && target.getHealth() + target.getAbsorptionAmount() >= before) return;
+        showHit(target, way, 2);
+        SkillSound.play(at, "cutthroat/execute", 1.3f, 1f);
         triggerTraits(target, 0);
+        if (!target.isDead()) {
+            BossControl.apply(caster, target, 30);
+            return;
+        }
+        SkillModel.pop(at, THEME, "shell", 0.6f, 5f, 9);
+        SkillModel.ring(at, new Vector(0, 1, 0), THEME, 0.5f, 7f, 11);
+        SkillModel.scatter(at, new Vector(0, 1, 0), THEME, "shard", 22, 3.4, 1.2, 0.8f, 13);
+        if (leapsLeft <= 0) return;
+        waitUntil = currentTicks + again;
+        keepAliveTicks = waitUntil;
+        SkillSound.playTo(caster, "cutthroat/ready", 0.9f, 1f);
+        mark = telegraphCircle(caster.getLocation(), 1.1).aura().follow(caster).lasting(again).timer().show();
     }
 
-    private void createExecutionStructure(Location center) {
-        telegraphCircle(center, executionAuraRadius).volume(TelegraphVolume.SPIKES).aura().strike(20).show();
-    }
     @Override
     protected void cleanup() {
-        if (jumpTask != null) jumpTask.cancel();
+        if (mark != null) mark.close();
         super.cleanup();
     }
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, bonusPerBleedingMin, bonusPerBleedingMax, "bleedingBonus"), VALUE_COLOR));
+        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL,
+                bonusPerWoundMin, bonusPerWoundMax, "bleedingBonus"), VALUE_COLOR));
         placeholderNames.add("bleedingBonus");
+        spellAddedPlaceholders.add(Component.text(again / 20.0, VALUE_COLOR));
+        placeholderNames.add("againSeconds");
     }
 }

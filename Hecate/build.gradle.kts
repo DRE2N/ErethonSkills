@@ -169,6 +169,38 @@ val deployTelegraphPackFragment by tasks.registering(Copy::class) {
     into("C:/Dev/Erethon/plugins/Hecate/pack-fragments")
 }
 
+// A pack for whoever edits recordings. Flashback drops the packet that switches the telegraph effect on, but the client
+// always runs minecraft:end_of_frame. It brings its own shaders, because the client throws out every pack when an effect
+// misses one. The server pack replaces them with its own version.
+val telegraphReplayPack by tasks.registering(Zip::class) {
+    group = "Erethon"
+    description = "Builds the client resource pack that shows telegraphs in Flashback replays."
+    archiveFileName.set("erethon-replay-telegraphs.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(layout.projectDirectory.dir("src/main/replay-pack"))
+    from(layout.projectDirectory.dir("src/main/telegraph-pack")) {
+        include("assets/hecate/shaders/**")
+    }
+    from(layout.projectDirectory.file("src/main/telegraph-pack/assets/hecate/post_effect/telegraphs.json")) {
+        into("assets/minecraft/post_effect")
+        rename { "end_of_frame.json" }
+    }
+}
+
+// Models and sounds of the skills, built by the scripts in tools/skill-pack.
+val skillPackFragment by tasks.registering(Zip::class) {
+    archiveFileName.set("hecate-skill-fragment.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(layout.projectDirectory.dir("src/main/skill-pack"))
+}
+
+val deploySkillPackFragment by tasks.registering(Copy::class) {
+    group = "Erethon"
+    dependsOn(skillPackFragment)
+    from(skillPackFragment.flatMap { it.archiveFile })
+    into("C:/Dev/Erethon/plugins/Hecate/pack-fragments")
+}
+
 // The shared run directory already receives Hecate from deployToSharedServer.
 // Adding the run task's automatic plugin jar would register Hecate twice.
 runPaper {
@@ -197,7 +229,7 @@ tasks.register<Copy>("deployToSharedServer") {
     group = "Erethon"
     description = "Used for deploying the plugin to the shared server. runServer will do this automatically." +
             "This task is only for manual deployment when running runServer from another plugin."
-    dependsOn(tasks.shadowJar, deployDisciplineRheaPackFragment, deployCombatHudPackFragment, deployTelegraphPackFragment)
+    dependsOn(tasks.shadowJar, deployDisciplineRheaPackFragment, deployCombatHudPackFragment, deployTelegraphPackFragment, deploySkillPackFragment)
     from(layout.buildDirectory.file("libs/Hecate-$version-all.jar"))
     into("C:\\Dev\\Erethon\\plugins")
 }

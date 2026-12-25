@@ -5,17 +5,17 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Vector;
 
 import java.util.Comparator;
 
-/** Right-click glaive contact builds Wrath; an optional spend cleaves two nearby enemies. */
+/** A plain blow with the glaive. Only creatures use it, Hierophants have Kindle instead. */
 public class RighteousBlow extends HierophantBaseSpell {
 
     private static final NamespacedKey READY_KEY = new NamespacedKey("spellbook", "hierophant_righteous_ready_at");
@@ -53,11 +53,12 @@ public class RighteousBlow extends HierophantBaseSpell {
         if (target.getHealth() + target.getAbsorptionAmount() >= before) return true;
         if (!empowered) caster.addEnergy(wrathOnHit);
         BossControl.apply(caster, target, empowered ? 25 : 20);
-        target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG,
-                0.85f, empowered ? 0.8f : 1.2f);
-        target.getWorld().spawnParticle(Particle.END_ROD, target.getEyeLocation(),
-                SkillVfx.availableTo(caster) ? 2 : empowered ? 12 : 5,
-                0.25, 0.3, 0.25, 0.03);
+        Vector way = middle(target).subtract(middle(caster)).toVector();
+        caster.swingMainHand();
+        SkillModel.cut(middle(target), way, THEME, "sweep", empowered ? 3.6f : 2.6f, 20, 7);
+        showHit(target, way, empowered ? 1.4f : 1);
+        if (empowered) burn(target);
+        SkillSound.play(target, "hierophant/hit", 1f, empowered ? 0.85f : 1.1f);
         if (empowered) target.getWorld().getNearbyLivingEntities(target.getLocation(), 3).stream()
                 .filter(enemy -> enemy != target && Spellbook.canAttack(caster, enemy)
                         && caster.hasLineOfSight(enemy))

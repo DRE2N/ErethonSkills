@@ -1,10 +1,10 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
@@ -30,10 +30,7 @@ public class SharedRush extends DisciplineTrait {
     }
 
     public void shared(LivingEntity receiver) {
-        Location from = caster.getLocation().add(0, 1.2, 0);
-        Vector way = receiver.getLocation().add(0, 1.2, 0).toVector().subtract(from.toVector());
-        for (int step = 1; step <= 6; step++) {
-            from.getWorld().spawnParticle(Particle.HEART, from.clone().add(way.clone().multiply(step / 6.0)), 1, 0, 0, 0, 0);
-        }
+        SkillModel.flash(chest(caster), chest(receiver).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
+        SkillModel.scatter(chest(receiver), new Vector(0, 1, 0), SwordstormBaseSpell.THEME, "star", 4, 1.2, 0.6, 0.35f, 12);
     }
 }

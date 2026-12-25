@@ -1,13 +1,15 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import org.bukkit.util.Vector;
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -31,7 +33,9 @@ public class BladeCounter extends DisciplineTrait implements Listener {
         int window = data.getInt("window", 40);
         readyUntil = now() + window;
         sign = sign(caster, 1.1, window);
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.6f, 1.8f);
+        SkillModel.ring(chest(caster), new Vector(0, 1, 0), SwordstormBaseSpell.THEME, 2.4f, 0.6f, 7);
+        SkillModel.pop(chest(caster), SwordstormBaseSpell.THEME, "star", 0.3f, 1.6f, 7);
+        SkillSound.play(caster, "swordstorm/ready", 0.9f, 1.2f);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -42,7 +46,10 @@ public class BladeCounter extends DisciplineTrait implements Listener {
         if (sign != null) sign.close();
         caster.addEnergy(data.getInt("energy", 10));
         if (!BossControl.apply(caster, target, 35)) effect(target, "Slow", data.getInt("slowTicks", 30), 2);
-        target.getWorld().playSound(target.getLocation(), Sound.ITEM_SHIELD_BREAK, 0.8f, 1.4f);
-        target.getWorld().spawnParticle(Particle.CRIT, target.getEyeLocation(), 12, 0.3, 0.3, 0.3, 0.1);
+        Vector way = chest(target).toVector().subtract(chest(caster).toVector());
+        SkillModel.cut(chest(target), way, SwordstormBaseSpell.THEME, "crescent", 3f, 0.7f, 7);
+        SkillModel.cut(chest(target), way, SwordstormBaseSpell.THEME, "crescent", 3f, -0.7f, 7);
+        SkillModel.scatter(chest(target), way, SwordstormBaseSpell.THEME, "shard", 9, 2, 0.7, 0.45f, 9);
+        SkillSound.play(target, "swordstorm/third", 1f, 0.9f);
     }
 }

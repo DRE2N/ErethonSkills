@@ -1,48 +1,93 @@
 class: assassin.cutthroat.CoupDeGrace
+name:
+  en: Coup de Grace
+  de: Todesstoß
+cooldown: 0
 energyCost: 80
+range: 12
+leapTicks: 12
+leaps: 3
+againTicks: 80
 bleedingBonusMin: 1
 bleedingBonusMax: 8
 executionThreshold: 0.25
-executionAuraRadius: 3.5
-name:
-  de: Todesstoß
-  en: Coup de Grace
-description:
-  de:
-    - <!i><#757575>Halsabschneider
-    - ' '
-    - <#94958B>Markiert ein Ziel und springt dann auf einer sichtbaren Bahn.
-    - <#94958B>Nur ein Treffer aus nächster Nähe verursacht Schaden.
-    - <#94958B>Wunden verstärken den Treffer. Schwache gewöhnliche Mobs
-    - <#94958B>erleiden einen weiteren Bonus. Spieler werden nie sofort getötet.
-    - <#94958B>Ein bestätigter Kill gibt Energie zurück.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energie: <arg:0>'
-  en:
-    - <!i><#757575>Cutthroat
-    - ' '
-    - <#94958B>Mark a target, then leap along a visible lane.
-    - <#94958B>Only a close landing deals damage.
-    - <#94958B>Wounds amplify the strike. Weak ordinary mobs take
-    - <#94958B>another bonus. Players are never killed automatically.
-    - <#94958B>A confirmed kill returns energy.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energy: <arg:0>'
+executionMultiplier: 1.5
 coefficients:
   players:
-    minecraft:advantage_physical: 2.4
+    damage:
+      minecraft:advantage_physical: 2.4
     bleedingBonus:
       minecraft:advantage_magical: 0.03
   entities:
-    minecraft:advantage_physical: 2.4
+    damage:
+      minecraft:advantage_physical: 2.8
     bleedingBonus:
       minecraft:advantage_magical: 0.12
+description:
+  en:
+  - '<!i><#757575>Cutthroat | Ultimate'
+  - ' '
+  - '<!i><#C8C8BF>Leap at an enemy for a finishing cut.'
+  - '<!i><#C8C8BF>If it kills, press again within <arg:13> s to leap at the'
+  - '<!i><#C8C8BF>next one. Up to <arg:4> leaps.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:14>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.8 mobs / ×2.4 players'
+  - '<!i><#C8C8BF>Range: <arg:2> blocks'
+  - '<!i><#C8C8BF>Each Wound: +40% mobs / +20% players, up to 3'
+  - '<!i><#C8C8BF>and <arg:12> more damage (1–8 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Mobs below 25% health: ×<arg:9>'
+  de:
+  - '<!i><#757575>Halsabschneider | Ultimative Fähigkeit'
+  - ' '
+  - '<!i><#C8C8BF>Springe einen Feind für den letzten Schnitt an.'
+  - '<!i><#C8C8BF>Tötet er, drücke innerhalb von <arg:13> s erneut, um den'
+  - '<!i><#C8C8BF>nächsten anzuspringen. Bis zu <arg:4> Sprünge.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:14>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.8 Kreaturen / ×2.4 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Je Wunde: +40% Kreaturen / +20% Spieler, bis zu 3'
+  - '<!i><#C8C8BF>und <arg:12> mehr Schaden (1–8 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Kreaturen unter 25% Leben: ×<arg:9>'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
-  '0': energyCost
-  '1': bleedingBonusMin
-  '2': bleedingBonusMax
-  '3': executionThreshold
-  '4': executionAuraRadius
-  '5': coefficients.entities.minecraft:advantage_physical
-  '6': coefficients.entities.bleedingBonus.minecraft:advantage_magical
-  '7': bleedingBonus
+  '0': cooldown
+  '1': energyCost
+  '2': range
+  '3': leapTicks
+  '4': leaps
+  '5': againTicks
+  '6': bleedingBonusMin
+  '7': bleedingBonusMax
+  '8': executionThreshold
+  '9': executionMultiplier
+  '10': coefficients.entities.damage.minecraft:advantage_physical
+  '11': coefficients.entities.bleedingBonus.minecraft:advantage_magical
+  '12': bleedingBonus
+  '13': againSeconds
+  '14': coefficients.players.damage.minecraft:advantage_physical
+  '15': coefficients.players.bleedingBonus.minecraft:advantage_magical
+  '16': tooltip.physical
+  '17': tooltip.magical
+  '18': tooltip.heal
+  '19': tooltip.castHeal
+  '20': tooltip.hitHeal
+  '21': tooltip.shieldHeal
+  '22': tooltip.holyFireImmediate
+  '23': tooltip.holyFireFinish
+  '24': tooltip.absorb
+  '25': tooltip.guard
+  '26': tooltip.prevented
+  '27': tooltip.flankBonus
+  '28': tooltip.shadowBuffer
+  '29': tooltip.shieldBash
+  '30': tooltip.echoPhysicalGuard
+  '31': tooltip.echoMagicalGuard
+  '32': tooltip.launchPhysicalGuard
+  '33': tooltip.launchMagicalGuard
+  '34': tooltip.celestialMagicBonus

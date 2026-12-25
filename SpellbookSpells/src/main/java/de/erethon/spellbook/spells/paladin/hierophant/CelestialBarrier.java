@@ -1,60 +1,61 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
-import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
-import de.erethon.spellbook.aoe.AoE;
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
-import de.erethon.spellbook.spells.paladin.PaladinBaseSpell;
-
+import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
-import org.bukkit.block.Block;
-import org.bukkit.entity.BlockDisplay;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
-public class CelestialBarrier extends HierophantBaseSpell implements Listener {
+/**
+ * Heals and raises a dome that takes damage for everyone inside. What it took goes back to the enemies when it bursts.
+ * Kindled it walks with an ally and takes more. Pressing the key again bursts it early.
+ */
+public class CelestialBarrier extends HierophantBaseSpell implements Listener, Recastable {
 
-    // The Hierophant creates a celestial barrier of light that absorbs damage for a short duration.
-    // When the barrier expires or breaks, it explodes, dealing damage to nearby enemies equal to 100% of the damage absorbed.
-    // If cast while you have more than 50% wrath, the barrier reflects 150% damage and creates sacred ground that heals allies.
-
-    private final double radius = data.getDouble("radius", 5.0);
-    private final double explosionRadius = data.getDouble("explosionRadius", 7.0);
-    private final int minWrathForReflect = data.getInt("minWrathForBonusReflect", 50);
-    private final double reflectDamageMultiplier = data.getDouble("reflectDamageMultiplier", 1.0f);
-    private final double bonusReflectDamageMultiplier = data.getDouble("bonusReflectDamageMultiplier", 1.5f);
+    private final double range = data.getDouble("range", 14);
+    private final double radius = data.getDouble("radius", 4.5);
+    private final double explosionRadius = data.getDouble("explosionRadius", 5.5);
+    private final double reflected = data.getDouble("reflectDamageMultiplier", 0.7);
+    private final double kindledReflected = data.getDouble("bonusReflectDamageMultiplier", 1.0);
     private final double baseHealing = data.getDouble("baseHealing", 14);
     private final double healingPowerCoefficient = data.getDouble("healingPowerCoefficient", 0.3);
     private final double baseAbsorb = data.getDouble("baseAbsorb", 24);
     private final double resistanceCoefficient = data.getDouble("resistanceCoefficient", 0.2);
-    private final double empoweredAbsorb = data.getDouble("empoweredAbsorb", 10);
+    private final double empoweredAbsorb = data.getDouble("empoweredAbsorb", 14);
     private final double playerCombatMultiplier = data.getDouble("playerCombatMultiplier", 0.65);
-
-    private Location barrierLocation;
-    private double accumulatedDamage = 0;
-    private double remainingAbsorb;
-    private boolean empowered;
-    private AoE primaryBarrier;
+    private Location center;
+    private LivingEntity bearer;
+    private ItemDisplay dome;
+    private Telegraph ground;
+    private double capacity;
+    private double remaining;
+    private double taken;
+    private float flash;
+    private boolean over;
 
     public CelestialBarrier(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -62,100 +63,113 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener {
     }
 
     @Override
-    protected boolean onPrecast() {
-        Block block = caster.getTargetBlockExact(8);
-        if (block == null) {
-            barrierLocation = caster.getLocation();
-        } else if (!block.getType().isSolid()) {
-            barrierLocation = caster.getLocation();
-        } else {
-            barrierLocation = block.getLocation().add(0.5, 1, 0.5);
-        }
-        return super.onPrecast();
-    }
-
-    @Override
     public boolean onCast() {
-        empowered = caster.getEnergy() >= minWrathForReflect;
         if (!super.onCast()) return false;
-        if (empowered) caster.setEnergy(Math.max(0, caster.getEnergy() - minWrathForReflect));
-        double resistance = Math.max(0, caster.getAttribute(org.bukkit.attribute.Attribute.RESISTANCE_PHYSICAL).getValue())
-                + Math.max(0, caster.getAttribute(org.bukkit.attribute.Attribute.RESISTANCE_MAGICAL).getValue());
-        remainingAbsorb = Math.min(caster.getMaxHealth() * 0.4,
-                baseAbsorb + Math.min(100, resistance) * resistanceCoefficient
-                        + (empowered ? empoweredAbsorb : 0));
-        double healingPower = Math.min(100, Math.max(0,
-                caster.getAttribute(org.bukkit.attribute.Attribute.STAT_HEALINGPOWER).getValue()));
-        double healing = baseHealing + healingPower * healingPowerCoefficient + (empowered ? 8 : 0);
-        healOne(caster, healing);
-        if (caster.getTargetEntity(6, true) instanceof LivingEntity ally && ally != caster
-                && !Spellbook.canAttack(caster, ally) && caster.hasLineOfSight(ally)) healOne(ally, healing);
-
-        primaryBarrier = createCircularAoE(barrierLocation, radius, 3, keepAliveTicks)
-                .setTelegraphVolume(TelegraphVolume.DOME)
-                .onEnter((aoe, entity) -> {
-                    if (!Spellbook.canAttack(caster, entity)) {
-                        entity.getWorld().spawnParticle(Particle.ENCHANTED_HIT, entity.getLocation(), 5, 0.3, 0.5, 0.3);
-                        entity.getWorld().playSound(entity.getLocation(), Sound.BLOCK_BEACON_AMBIENT, 0.5f, 1.5f);
-                    }
-                });
-
-        barrierLocation.getWorld().playSound(barrierLocation, Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 1.2f);
-
+        useKindled();
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        LivingEntity ally = aimedAlly(range, 12);
+        if (kindled) bearer = ally == null ? caster : ally;
+        center = bearer != null ? bearer.getLocation() : ally != null ? ally.getLocation() : place();
+        center.setRotation(0, 0);
+
+        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
+                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
+        capacity = Math.min(caster.getMaxHealth() * (kindled ? 0.55 : 0.4),
+                baseAbsorb + Math.min(100, resistance) * resistanceCoefficient + (kindled ? empoweredAbsorb : 0));
+        remaining = capacity;
+        heal(caster);
+        if (ally != null) heal(ally);
+
+        ground = telegraphCircle(center, radius).aura().lasting(keepAliveTicks).timer().show();
+        dome = trackVfx(SkillModel.spawn(center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        caster.swingMainHand();
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) radius * 2.3f, 10);
+        SkillSound.play(center, "hierophant/barrier", 1.2f, kindled ? 0.9f : 1f);
         return true;
     }
 
-    private void healOne(LivingEntity target, double healing) {
-        double capped = Math.min(target.getMaxHealth() * 0.25, healing);
-        target.heal(HealingContext.isPlayerCombat(caster, target)
-                ? capped * playerCombatMultiplier : capped);
-        TargetedParticles.spawnForOthers(Particle.HEART, target,
-                target.getEyeLocation(), 3, 0.3, 0.3, 0.3);
+    private Location place() {
+        Location eye = caster.getEyeLocation();
+        RayTraceResult block = eye.getWorld().rayTraceBlocks(eye, eye.getDirection(), range, FluidCollisionMode.NEVER, true);
+        return block == null ? caster.getLocation() : level(block.getHitPosition().toLocation(eye.getWorld()).add(0, 0.1, 0));
+    }
+
+    private void heal(LivingEntity target) {
+        double healing = Math.min(target.getMaxHealth() * 0.25, baseHealing + healingPowerCoefficient
+                * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100));
+        target.heal(HealingContext.isPlayerCombat(caster, target) ? healing * playerCombatMultiplier : healing);
+        showHeal(target);
+        SkillSound.play(target, "hierophant/heal", 0.7f, 1f);
+    }
+
+    @Override
+    public boolean recast() {
+        if (over || center == null) return false;
+        if (currentTicks >= 10) burst();
+        return true;
+    }
+
+    @Override
+    protected void onTick() {
+        super.onTick();
+        if (over || center == null) return;
+        if (bearer != null && bearer.isValid() && !bearer.isDead() && bearer.getWorld() == center.getWorld()) {
+            center = bearer.getLocation();
+            center.setRotation(0, 0);
+            ground.move(center);
+            SkillVfx.move(dome, center);
+        }
+        flash = Math.max(0, flash - 0.12f);
+        float grown = Math.min(1, (currentTicks + 1) / 6f);
+        float strength = (float) Math.max(0.35, remaining / capacity);
+        float size = (float) radius * 2 * grown + 0.35f * flash;
+        SkillModel.pose(dome, new Vector3f(), new Vector3f(size, size * (0.55f + 0.4f * strength), size),
+                new Quaternionf().rotateY(currentTicks * 0.02f), 1);
+        if (currentTicks >= keepAliveTicks - 1) burst();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     private void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity damaged) || Spellbook.canAttack(caster, damaged)
-                || damaged.getWorld() != barrierLocation.getWorld()
-                || damaged.getLocation().distanceSquared(barrierLocation) > radius * radius
-                || remainingAbsorb <= 0 || event.getDamage() <= 0) return;
-        double prevented = Math.min(remainingAbsorb, event.getDamage());
-        remainingAbsorb -= prevented;
-        accumulatedDamage += prevented;
+        if (over || center == null || !(event.getEntity() instanceof LivingEntity damaged) || !isAlly(damaged)
+                || damaged.getWorld() != center.getWorld() || damaged.getLocation().distanceSquared(center) > radius * radius
+                || remaining <= 0 || event.getDamage() <= 0) return;
+        double prevented = Math.min(remaining, event.getDamage());
+        remaining -= prevented;
+        taken += prevented;
         event.setDamage(Math.max(0, event.getDamage() - prevented));
-        barrierLocation.getWorld().playSound(damaged.getLocation(), Sound.BLOCK_GLASS_BREAK, 0.8f, 1.5f);
-        barrierLocation.getWorld().spawnParticle(Particle.END_ROD, damaged.getLocation(), 8, 0.5, 1.0, 0.5);
-        if (remainingAbsorb <= 0) currentTicks = keepAliveTicks;
+        flash = 1;
+        SkillModel.scatter(middle(damaged), null, THEME, "shard", 6, 1.5, 1, 0.4f, 8);
+        SkillSound.play(damaged, "hierophant/shielded", 0.9f, 1f);
+        // Not here: the burst deals damage itself.
+        if (remaining <= 0) keepAliveTicks = Math.min(keepAliveTicks, currentTicks + 2);
     }
 
-    @Override
-    protected void onTickFinish() {
-        double damageMultiplier = empowered ? bonusReflectDamageMultiplier : reflectDamageMultiplier;
-        double magicalAdvantage = Math.max(0,
-                caster.getAttribute(org.bukkit.attribute.Attribute.ADVANTAGE_MAGICAL).getValue());
-        double damage = Math.min(caster.getMaxHealth() * 0.35,
-                accumulatedDamage * Math.min(1.0, damageMultiplier) + Math.min(20, magicalAdvantage) * 0.2);
-        for (LivingEntity target : barrierLocation.getWorld().getNearbyLivingEntities(
-                barrierLocation, explosionRadius, 2.5, explosionRadius)) {
-            if (!Spellbook.canAttack(caster, target) || !caster.hasLineOfSight(target)) continue;
-            CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.MAGIC));
-            target.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation(), 1);
+    private void burst() {
+        if (over) return;
+        over = true;
+        endSpell();
+        dome.remove();
+        float size = (float) explosionRadius * 2;
+        SkillModel.pop(center.clone().add(0, 0.8, 0), THEME, "shell", (float) radius * 1.6f, size, 7);
+        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius * 1.5f, size * 1.25f, 10);
+        SkillModel.scatter(center.clone().add(0, 1, 0), null, THEME, "shard", 20, explosionRadius, 1, 0.8f, 12);
+        telegraphCircle(center, explosionRadius).volume(TelegraphVolume.WAVE).strike(16).show();
+        SkillSound.play(center, "hierophant/barrier_burst", 1.4f, 1f);
+        double magical = Math.max(0, caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue());
+        double damage = Math.min(caster.getMaxHealth() * 0.45,
+                taken * (kindled ? kindledReflected : reflected) + Math.min(20, magical) * 0.2);
+        Set<LivingEntity> struck = new HashSet<>(enemies(center, explosionRadius, 4));
+        for (LivingEntity enemy : struck) {
+            if (damage > 0) CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));
+            showHit(enemy, new Vector(0, 1, 0), 1);
+            if (kindled) burn(enemy);
         }
-
-        telegraphCircle(barrierLocation, explosionRadius).volume(TelegraphVolume.WAVE).strike(16).show();
-        barrierLocation.getWorld().playSound(barrierLocation, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.8f);
-        barrierLocation.getWorld().spawnParticle(Particle.EXPLOSION, barrierLocation, 5, 2.0, 1.0, 2.0);
-
-        if (empowered) caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT,
-                SoundCategory.RECORDS, 0.8f, 0.8f);
-
-        super.onTickFinish();
+        if (!struck.isEmpty()) triggerTraits(struck);
     }
 
     @Override
     protected void cleanup() {
-        if (primaryBarrier != null) primaryBarrier.end();
+        if (ground != null) ground.close();
         HandlerList.unregisterAll(this);
         super.cleanup();
     }

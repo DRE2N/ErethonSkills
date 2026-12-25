@@ -2,12 +2,15 @@ class: assassin.sharpshooter.ConcussiveBlast
 name:
   en: Concussive Blast
   de: Erschütternde Druckwelle
-windupTicks: 5
-maxKnockbackStrength: 0.7
-minKnockbackStrength: 0.45
-coneAngle: 60.0
-coneRange: 4.0
-cooldown: 12
+cooldown: 9
+coneRange: 5.5
+coneAngle: 75
+knockback: 1.1
+wallDistance: 4
+wallDamageMultiplier: 0.75
+wallSlowTicks: 30
+selfLaunch: 1.15
+groundReach: 3.5
 coefficients:
   players:
     damage:
@@ -17,34 +20,59 @@ coefficients:
       minecraft:advantage_physical: 2.0
 description:
   en:
-  - <!i><#757575>Sharpshooter
+  - '<!i><#757575>Sharpshooter'
   - ' '
-  - <#94958B>Unleash a short-range blast of kinetic energy,
-  - <#94958B>dealing minor damage while knocking back enemies
-  - <#94958B>after a brief warning. No camera disruption.
+  - '<!i><#C8C8BF>Blast enemies away. Enemies thrown against a wall take'
+  - '<!i><#C8C8BF>damage again and are slowed. Fire at the ground or in'
+  - '<!i><#C8C8BF>the air to launch yourself.'
   - ' '
-  - '<!i><yellow>📏 <#94958B>Cone Range: <arg:1> blocks'
-  - '<!i><yellow>⬆️ <#94958B>Knockback Strength: <arg:2>'
-
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.4 players'
+  - '<!i><#C8C8BF>Cone: <arg:1> blocks; wall hit: 75% damage'
   de:
-  - <!i><#757575>Sharpshooter
+  - '<!i><#757575>Scharfschütze'
   - ' '
-  - <#94958B>Entfessle eine kurzreichweitige kinetische Explosion,
-  - <#94958B>die geringen Schaden verursacht, während Feinde
-  - <#94958B>nach kurzer Warnung zurückgestoßen werden.
+  - '<!i><#C8C8BF>Schleudere Feinde weg. Prallen sie gegen eine Wand,'
+  - '<!i><#C8C8BF>erleiden sie erneut Schaden und werden verlangsamt.'
+  - '<!i><#C8C8BF>Schieße auf den Boden oder in der Luft, um dich'
+  - '<!i><#C8C8BF>selbst zu schleudern.'
   - ' '
-  - '<!i><yellow>📏 <#94958B>Kegel Reichweite: <arg:1> Blöcke'
-  - '<!i><yellow>⬆️ <#94958B>Rückstoß Stärke: <arg:2>'
-
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.4 Spieler'
+  - '<!i><#C8C8BF>Kegel: <arg:1> Blöcke; Aufprall: 75% Schaden'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
-  '0': disorientDuration
-  '1': maxKnockbackStrength
-  '2': minKnockbackStrength
-  '3': coneAngle
-  '4': coneRange
-  '5': cooldown
-  '6': coefficients.entities.damage.minecraft:advantage_physical
-  '7': knockbackStrength
+  '0': cooldown
+  '1': coneRange
+  '2': coneAngle
+  '3': knockback
+  '4': wallDistance
+  '5': wallDamageMultiplier
+  '6': wallSlowTicks
+  '7': selfLaunch
+  '8': groundReach
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.players.damage.minecraft:advantage_physical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

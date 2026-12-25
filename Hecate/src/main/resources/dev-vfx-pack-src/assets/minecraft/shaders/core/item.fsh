@@ -49,6 +49,20 @@ vec4 calculateFinalColor(vec4 color) {
 }
 #endif
 
+// The models of skills carry the constant tint 255, 255, 251. Light dims it, but keeps the ratio.
+bool isSkill(vec3 tint) {
+    return tint.r > 0.05 && abs(tint.r - tint.g) < 0.0005 && abs(tint.b / tint.r - 251.0 / 255.0) < 0.0012;
+}
+
+// Skills that are close to the camera hide the fight from whoever uses them. They thin out there, most of all
+// around the crosshair. From the outside, also in third person, they keep their full light.
+float closeFade() {
+    float near = 1.0 - smoothstep(1.2, 5.5, 1.0 / gl_FragCoord.w);
+    vec2 aim = (gl_FragCoord.xy / ScreenSize - 0.5) * vec2(ScreenSize.x / ScreenSize.y, 1.0);
+    float open = smoothstep(0.10, 0.55, length(aim * vec2(0.8, 1.0)));
+    return mix(1.0, 0.10 + 0.42 * open, near);
+}
+
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
     // The generator assigns this marker to generated textures, while its item
@@ -62,6 +76,9 @@ void main() {
     if (color.a < ALPHA_CUTOUT) discard;
 #endif
     color *= vertexColor * ColorModulator;
+    if (isSkill(vertexColor.rgb)) {
+        color.a *= closeFade();
+    }
 #ifdef GLINT
     color.a = max(color.a, GlintAlpha);
 #endif

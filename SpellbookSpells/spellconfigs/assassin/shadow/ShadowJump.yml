@@ -1,31 +1,56 @@
 class: assassin.shadow.ShadowJump
-cooldown: 6
+name:
+  en: Shadow Jump
+  de: Schattensprung
+cooldown: 0
 energyCost: 15
-durationTicks: 15
-dashMultiplier: 1.1
-sideDashStrength: 0.35
+dashMultiplier: 1.25
 bufferTicks: 20
 baseBufferReduction: 0.1
 resistanceCoefficient: 0.0015
-name:
-  de: Schattensprung
-  en: Shadow Jump
 description:
   en:
-  - '<!i><#757575>Shadow | Right Click'
+  - '<!i><#757575>Shadow'
   - ' '
-  - '<#94958B>Dash forward with slight left or right steering.'
-  - '<#94958B>Crossing an enemy earns a brief defensive buffer.'
-  - '<#94958B>The trail stays visible; no invisibility is granted.'
-  - '<#94958B>Physical and magical resistance strengthen the buffer.'
+  - '<!i><#C8C8BF>Dash the way you walk.'
+  - '<!i><#C8C8BF>Go through an enemy to soften blows for 1 s.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Focus: 15'
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Less damage taken: <arg:18> (0.10–0.25 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
   de:
-  - '<!i><#757575>Schatten | Rechtsklick'
+  - '<!i><#757575>Schatten'
   - ' '
-  - '<#94958B>Springe vorwärts und lenke leicht nach links oder rechts.'
-  - '<#94958B>Das Kreuzen eines Gegners gibt kurz Schutz.'
-  - '<#94958B>Die Spur bleibt sichtbar; du wirst nicht unsichtbar.'
-  - '<#94958B>Physische und magische Resistenz verstärken den Schutz.'
+  - '<!i><#C8C8BF>Husche in deine Laufrichtung.'
+  - '<!i><#C8C8BF>Durch einen Feind hindurch dämpfst du Schläge für 1 s.'
   - ' '
-  - '<!i><yellow>⚡ <#94958B>Fokus: 15'
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Weniger Schaden: <arg:18> (0.10–0.25 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyCost
+  '2': dashMultiplier
+  '3': bufferTicks
+  '4': baseBufferReduction
+  '5': resistanceCoefficient
+  '6': tooltip.physical
+  '7': tooltip.magical
+  '8': tooltip.heal
+  '9': tooltip.castHeal
+  '10': tooltip.hitHeal
+  '11': tooltip.shieldHeal
+  '12': tooltip.holyFireImmediate
+  '13': tooltip.holyFireFinish
+  '14': tooltip.absorb
+  '15': tooltip.guard
+  '16': tooltip.prevented
+  '17': tooltip.flankBonus
+  '18': tooltip.shadowBuffer
+  '19': tooltip.shieldBash
+  '20': tooltip.echoPhysicalGuard
+  '21': tooltip.echoMagicalGuard
+  '22': tooltip.launchPhysicalGuard
+  '23': tooltip.launchMagicalGuard
+  '24': tooltip.celestialMagicBonus

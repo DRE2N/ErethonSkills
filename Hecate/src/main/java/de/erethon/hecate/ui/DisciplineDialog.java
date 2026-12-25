@@ -11,6 +11,7 @@ import de.erethon.rhea.RheaTemplate;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -218,13 +219,29 @@ public final class DisciplineDialog {
         Component lore = Component.empty().decoration(TextDecoration.BOLD, false)
                 .append(title).append(Component.newline()).append(Component.text(
                         (german ? "Ab Stufe " : "Available at level ") + unlock, DisciplineText.MUTED));
+        List<Component> lines = new ArrayList<>();
         for (int line = 0; line < spell.getDescriptionLineCount(); line++) {
             Component description = GlobalTranslator.render(Component.translatable(
                     "hecate.spellbook.spell.description." + spell.getId() + "." + line, placeholders), locale)
                     .decoration(TextDecoration.BOLD, false);
-            lore = lore.append(Component.newline()).append(description);
+            lines.add(description);
         }
-        return lore;
+        return lore.append(paragraphs(lines));
+    }
+
+    /**
+     * The lines are broken for item tooltips. The client breaks these here again at its own width, so the running text
+     * between the first and the last block is joined. The last block is a list of values and keeps its lines.
+     */
+    static Component paragraphs(List<Component> lines) {
+        List<Boolean> blank = lines.stream().map(line -> PlainTextComponentSerializer.plainText().serialize(line).isBlank()).toList();
+        int first = blank.indexOf(true), last = blank.lastIndexOf(true);
+        Component result = Component.empty();
+        for (int i = 0; i < lines.size(); i++) {
+            boolean joins = i > first + 1 && i < last && !blank.get(i) && !blank.get(i - 1);
+            result = result.append(joins ? Component.space() : Component.newline()).append(lines.get(i));
+        }
+        return result;
     }
 
     private record LoreKey(String spellId, Locale locale, int unlock, List<Component> placeholders) { }

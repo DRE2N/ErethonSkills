@@ -1,9 +1,11 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
@@ -32,6 +34,10 @@ public class StormRun extends DisciplineTrait {
 
     public void run(Vector direction) {
         caster.setVelocity(direction.clone().multiply(data.getDouble("speed", 1.5)).setY(0.12));
-        caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 0.6f, 1.3f);
+        SkillSound.play(caster, "swordstorm/storm", 1f, 1.1f);
+        repeat(1, 2, 5, () -> {
+            SkillModel.ring(chest(caster), direction, SwordstormBaseSpell.THEME, 0.6f, 2.8f, 8);
+            SkillModel.cut(chest(caster), direction, SwordstormBaseSpell.THEME, "crescent", 2.6f, (float) (Math.random() * 2 - 1), 6);
+        });
     }
 }

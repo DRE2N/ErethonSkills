@@ -1,14 +1,16 @@
 package de.erethon.spellbook.spells.assassin.shadow;
 
+import org.bukkit.util.Vector;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import org.bukkit.Bukkit;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -25,7 +27,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Visible withdrawal with timed effects that expire even if spell cleanup is interrupted. */
+/**
+ * The caster vanishes, heals and runs faster, while an echo stays behind and draws the enemies. Attacking ends it.
+ * The effects expire even if the cleanup of the spell is interrupted.
+ */
 public class ShadowCloak extends ShadowBaseSpell implements Listener {
 
     private static final EquipmentSlot[] VISIBLE_SLOTS = {EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
@@ -41,11 +46,13 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
     private PotionEffect previousInvisible;
     private PotionEffect previousGlowing;
     private boolean active;
+    private final double decoyRadius = data.getDouble("decoyRadius", 16);
+    private final int speedLevel = data.getInt("speedLevel", 1);
+    private LivingEcho decoy;
 
     public ShadowCloak(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = 60;
-        tickInterval = 1;
+        keepAliveTicks = duration * 20;
     }
 
     @Override
@@ -81,10 +88,28 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         pulses = 1;
         caster.heal(pulseHealing);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
-        caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PHANTOM_FLAP, 0.8f, 0.85f);
+        caster.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, keepAliveTicks, speedLevel, true, false, false));
         // One puff where the caster vanished. Anything that stays with them would give them away.
-        caster.getWorld().spawnParticle(Particle.LARGE_SMOKE, caster.getLocation().add(0, 1, 0), 14, 0.3, 0.6, 0.3, 0.02);
+        SkillSound.play(caster.getLocation(), "shadow/cloak", 0.9f, 1f);
+        SkillModel.pop(middle(caster), THEME, "shell", 0.5f, 3f, 9);
+        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 3.4f, 0.4f, 9);
+        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "shard", 12, 2, 1, 0.7f, 14);
+        leaveDecoy();
         return true;
+    }
+
+    private void leaveDecoy() {
+        LivingEcho echo = LivingEcho.of(caster);
+        if (echo == null) {
+            echo = decoy = LivingEcho.summon(caster, caster.getLocation());
+        } else {
+            echo.moveTo(caster.getLocation());
+        }
+        LivingEntity body = echo.body();
+        for (Mob mob : caster.getLocation().getNearbyEntitiesByType(Mob.class, decoyRadius)) {
+            // Those who find the caster anyway may turn back at once.
+            if (mob.getTarget() == caster) mob.setTarget(body);
+        }
     }
 
     @Override
@@ -95,7 +120,6 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         if (currentTicks % 15 != 0 || pulses >= 4) return;
         pulses++;
         caster.heal(pulseHealing * laterPulseMultiplier);
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_SOUL_SAND_STEP, 0.3f, 1.5f);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -107,7 +131,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
 
     @Override
     public double onAttack(LivingEntity target, double damage, PDamageType type) {
-        currentTicks = keepAliveTicks;
+        endSpell();
         endCloak();
         return super.onAttack(target, damage, type);
     }
@@ -137,12 +161,22 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         active = false;
         showEquipment();
         ACTIVE_CLOAKS.remove(caster.getUniqueId(), this);
+        if (decoy != null) decoy.vanish();
+        PotionEffect speed = caster.getPotionEffect(PotionEffectType.SPEED);
+        if (speed != null && speed.getAmplifier() == speedLevel && speed.getDuration() <= keepAliveTicks) {
+            caster.removePotionEffect(PotionEffectType.SPEED);
+        }
         caster.removePotionEffect(PotionEffectType.INVISIBILITY);
         if (previousInvisible != null && previousInvisible.getDuration() > currentTicks) {
             caster.addPotionEffect(previousInvisible.withDuration(previousInvisible.getDuration() - currentTicks));
         }
         if (previousGlowing != null && previousGlowing.getDuration() > currentTicks) {
             caster.addPotionEffect(previousGlowing.withDuration(previousGlowing.getDuration() - currentTicks));
+        }
+        if (caster.isValid()) {
+            SkillModel.pop(middle(caster), THEME, "shell", 2.6f, 0.2f, 7);
+            SkillModel.scatter(middle(caster), null, THEME, "shard", 8, 1.6, 1, 0.5f, 10);
+            SkillSound.play(caster, "shadow/fade", 0.7f, 1.2f);
         }
     }
 

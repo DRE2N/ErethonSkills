@@ -1,29 +1,63 @@
 class: assassin.shadow.ShadowCloak
+name:
+  en: Shadow Cloak
+  de: Schattenumhang
+cooldown: 0
+energyCost: 35
 duration: 3
-cooldown: 24
-energyCost: 0
 baseHealing: 18
 healingPowerCoefficient: 0.35
 playerCombatHealingMultiplier: 0.6
-name:
-  de: Schattenumhang
-  en: Shadow Cloak
+decoyRadius: 16
+speedLevel: 1
 description:
   en:
   - '<!i><#757575>Shadow'
   - ' '
-  - '<#94958B>Withdraw in a visible shadow outline and heal over 3 seconds.'
-  - '<#94958B>Attacking ends the cloak. Incoming damage weakens later healing.'
-  - '<#94958B>Healing scales with Healing Power; nearby enemy players reduce it.'
+  - '<!i><#C8C8BF>Vanish, run faster and heal. Attacking ends it.'
+  - '<!i><#C8C8BF>Your echo stays behind and draws your enemies.'
   - ' '
-  - '<!i><yellow>⏱ <#94958B>Cooldown: 24s'
-  - '<!i><yellow>❤ <#94958B>Base healing: 18'
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Healing: <arg:10> (18–46 <#2ECC71>✚<#C8C8BF>) over <arg:2> s'
+  - '<!i><#C8C8BF>Healing when fighting players: 60%'
   de:
   - '<!i><#757575>Schatten'
   - ' '
-  - '<#94958B>Ziehe dich in einer sichtbaren Schattengestalt zurück und heile 3 Sekunden lang.'
-  - '<#94958B>Angreifen beendet den Umhang. Erlittener Schaden schwächt die weitere Heilung.'
-  - '<#94958B>Heilkraft verstärkt die Heilung; feindliche Spieler in der Nähe verringern sie.'
+  - '<!i><#C8C8BF>Verschwinde, laufe schneller und heile dich. Ein Angriff'
+  - '<!i><#C8C8BF>beendet es.'
+  - '<!i><#C8C8BF>Dein Echo bleibt zurück und lockt deine Feinde an.'
   - ' '
-  - '<!i><yellow>⏱ <#94958B>Abklingzeit: 24s'
-  - '<!i><yellow>❤ <#94958B>Grundheilung: 18'
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Heilung: <arg:10> (18–46 <#2ECC71>✚<#C8C8BF>) über <arg:2> s'
+  - '<!i><#C8C8BF>Heilung im Kampf gegen Spieler: 60%'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
+availablePlaceholders:
+  '0': cooldown
+  '1': energyCost
+  '2': duration
+  '3': baseHealing
+  '4': healingPowerCoefficient
+  '5': playerCombatHealingMultiplier
+  '6': decoyRadius
+  '7': speedLevel
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

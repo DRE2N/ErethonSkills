@@ -1,14 +1,15 @@
 package de.erethon.spellbook.spells.paladin.guardian;
-import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
-import de.erethon.spellbook.aoe.AoE;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
-import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.paladin.guardian.Retribution;
 import de.erethon.spellbook.traits.paladin.guardian.ShieldWave;
@@ -18,15 +19,12 @@ import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -35,13 +33,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
+import org.joml.Vector3f;
 
-import java.util.List;
-
+/** Raises the shield against everything from the front. Letting go strikes back, much harder right after a blocked hit. */
 public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
 
-    // RMB: The Guardian raises his shield, protecting himself from attacks from the front.
-    // For blocked attacks, the Paladin and his allies are healed.
+    private static final int PERFECT_TICKS = 12;
 
     private final double blockDamageMultiplier = data.getDouble("blockDamageMultiplier", 0.3);
     private final double movementSpeedReduction = data.getDouble("movementSpeedReduction", -0.1);
@@ -50,8 +47,6 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private final double counterRange = data.getDouble("counterRange", 3.2);
     private final double counterDamage = data.getDouble("counterDamage", 12);
     private final int maximumHoldTicks = data.getInt("maximumHoldTicks", 40);
-    private final int holyLightDuration = data.getInt("holyLightDuration", 60);
-
     private final AttributeModifier movementSpeedModifier = new AttributeModifier(
             NamespacedKey.fromString("spellbook:shield_faith"),
             movementSpeedReduction,
@@ -60,7 +55,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
 
     private boolean currentlyBlocking = false;
     private int blockingStartedTick;
-    private AoE holyGroundAoE;
+    private ItemDisplay shield;
+    private float flare;
     private int lastBlockedTick = -100;
     private ItemStack blockingItem;
     private boolean blockingItemHadBlocksAttacks;
@@ -69,6 +65,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     public ShieldOfFaith(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = -1;
+        tickInterval = 0;
     }
 
     @Override
@@ -101,8 +98,6 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
             player.getInventory().setItemInMainHand(mainHand);
         }
 
-        createHolyGroundAoE();
-
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         startBlocking();
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
@@ -114,19 +109,19 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     @Override
     protected void onTick() {
         super.onTick();
-
         if (currentlyBlocking) {
+            showShield();
             if (Bukkit.getCurrentTick() - blockingStartedTick >= maximumHoldTicks) {
                 releaseCounter();
                 stopBlocking();
-                keepAliveTicks = currentTicks;
+                endSpell();
                 return;
             }
             if (caster instanceof Player player && Bukkit.getCurrentTick() - blockingStartedTick > 5
                     && (!player.isOnline() || player.isDead() || !player.isHandRaised())) {
                 if (player.isOnline() && !player.isDead()) releaseCounter();
                 stopBlocking();
-                keepAliveTicks = currentTicks;
+                endSpell();
                 return;
             }
         }
@@ -139,14 +134,35 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
             if (retribution != null) retribution.block(damage * (1 - blockDamageMultiplier));
             damage *= blockDamageMultiplier;
 
-            caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_SHIELD_BLOCK, SoundCategory.RECORDS, 1, 1.2f);
-            caster.getWorld().spawnParticle(Particle.CRIT,
-                caster.getLocation().add(0, 1, 0),
-                5, 0.8, 0.4, 0.8, 0.08);
-
+            Location front = front();
+            SkillModel.ring(front, facing(), THEME, 0.4f, 2.6f, 7);
+            SkillModel.scatter(front, facing(), THEME, "shard", 7, 1.6, 0.9, 0.45f, 9);
+            SkillSound.play(caster, "guardian/block", 1f, 1f);
+            flare = 1;
             lastBlockedTick = Bukkit.getCurrentTick();
         }
         return super.onDamage(attacker, damage, type);
+    }
+
+    private Vector facing() {
+        Vector facing = caster.getLocation().getDirection().setY(0);
+        return facing.lengthSquared() < 1.0E-4 ? new Vector(0, 0, 1) : facing.normalize();
+    }
+
+    /** Low enough that the caster can look over the shield. */
+    private Location front() {
+        return caster.getEyeLocation().add(facing().multiply(1.15)).add(0, -0.8, 0);
+    }
+
+    private void showShield() {
+        if (shield == null) {
+            shield = trackVfx(SkillModel.spawn(front(), THEME, "shield", new Vector3f(0.2f), SkillVfx.projectileRotation(facing())));
+            return;
+        }
+        // A blocked hit makes it flare up for as long as a perfect counter is possible.
+        flare = Math.max(0, flare - 1f / PERFECT_TICKS);
+        SkillVfx.move(shield, front());
+        SkillModel.pose(shield, new Vector3f(), new Vector3f(1.5f + 0.5f * flare), SkillVfx.projectileRotation(facing()), 1);
     }
 
     private boolean isFrontFacing(LivingEntity attacker) {
@@ -163,17 +179,11 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
         double amount = Math.min(caster.getMaxHealth() * 0.1, healAmount + healingPower * 0.12);
         healOne(caster, amount);
         for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), healRange, healRange, healRange)) {
-            if (entity instanceof LivingEntity target && entity != caster && !Spellbook.canAttack(caster, target)) {
+            if (entity instanceof LivingEntity target && entity != caster && isAlly(target)) {
                 healOne(target, amount);
             }
         }
 
-        caster.getWorld().playSound(caster.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.RECORDS, 0.5f, 1.5f);
-    }
-
-    private void createHolyGroundAoE() {
-        holyGroundAoE = createCircularAoE(caster.getLocation(), 3, 1, holyLightDuration)
-                .followEntity(caster);
     }
 
     @EventHandler
@@ -187,13 +197,12 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void healOne(LivingEntity target, double amount) {
         double adjusted = HealingContext.isPlayerCombat(caster, target) ? amount * 0.65 : amount;
         target.heal(adjusted);
-        TargetedParticles.spawnForOthers(Particle.HEART, target,
-                target.getLocation().add(0, 2, 0), 2, 0.3, 0.3, 0.3);
+        showHeal(target);
     }
 
     private void releaseCounter() {
         if (!currentlyBlocking) return;
-        boolean perfect = Bukkit.getCurrentTick() - lastBlockedTick <= 12;
+        boolean perfect = Bukkit.getCurrentTick() - lastBlockedTick <= PERFECT_TICKS;
         ShieldWave wave = DisciplineTrait.find(caster, ShieldWave.class);
         Retribution retribution = DisciplineTrait.find(caster, Retribution.class);
         double returned = retribution == null ? 0 : retribution.release();
@@ -213,14 +222,21 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
                 double damage = (counterDamage + physicalAdvantage * 0.2) * (perfect ? 1.6 : 1.0)
                         + (target instanceof Player ? returned * 0.6 : returned);
                 CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
-                BossControl.apply(caster, target, perfect ? 55 : 30);
+                boolean boss = BossControl.apply(caster, target, perfect ? 55 : 30);
+                if (perfect && !boss) target.setVelocity(facing.clone().multiply(0.7).setY(0.25));
+                Location at = middle(target);
+                SkillModel.ring(at, facing, THEME, 0.3f, perfect ? 2.6f : 1.5f, 8);
+                SkillModel.scatter(at, facing, THEME, "shard", perfect ? 10 : 5, 1.8, 0.6, 0.5f, 9);
                 hits++;
                 if (hits >= most) break;
             }
         }
         if (perfect && retribution == null) healNearbyAllies();
-        caster.getWorld().playSound(caster.getLocation(), perfect ? Sound.ITEM_SHIELD_BREAK :
-                Sound.ITEM_SHIELD_BLOCK, SoundCategory.RECORDS, perfect ? 1.0f : 0.65f, 1.25f);
+        caster.swingMainHand();
+        Vector way = facing();
+        SkillModel.thrust(front().add(way.clone().multiply(0.8)), way, THEME, "shield", perfect ? 2.6f : 1.6f, 7);
+        if (perfect) SkillModel.ring(front(), way, THEME, 0.6f, 5f, 10);
+        SkillSound.play(caster, perfect ? "guardian/perfect" : "guardian/bash", 1f, 1f);
     }
 
     private boolean isInCounter(Vector toward, Vector facing, ShieldWave wave) {
@@ -236,7 +252,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void onItemHeld(PlayerItemHeldEvent event) {
         if (event.getPlayer() == caster) {
             stopBlocking();
-            keepAliveTicks = currentTicks;
+            endSpell();
         }
     }
 
@@ -244,7 +260,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void onSwapHands(PlayerSwapHandItemsEvent event) {
         if (event.getPlayer() == caster) {
             stopBlocking();
-            keepAliveTicks = currentTicks;
+            endSpell();
         }
     }
 
@@ -252,7 +268,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void onQuit(PlayerQuitEvent event) {
         if (event.getPlayer() == caster) {
             stopBlocking();
-            keepAliveTicks = currentTicks;
+            endSpell();
         }
     }
 
@@ -268,11 +284,12 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(movementSpeedModifier);
 
-        caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, SoundCategory.RECORDS, 1, 0.8f);
+        SkillSound.play(caster, "guardian/raise", 0.8f, 1f);
     }
 
     private void stopBlocking() {
         currentlyBlocking = false;
+        if (shield != null) shield.remove();
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
 
     }
@@ -292,9 +309,6 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
             stopBlocking();
         } else {
             caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(movementSpeedModifier);
-        }
-        if (holyGroundAoE != null) {
-            holyGroundAoE.end();
         }
         if (blockingItem != null && !blockingItemHadBlocksAttacks) {
             blockingItem.unsetData(DataComponentTypes.BLOCKS_ATTACKS);

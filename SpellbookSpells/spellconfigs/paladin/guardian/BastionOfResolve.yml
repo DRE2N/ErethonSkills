@@ -1,10 +1,16 @@
 class: paladin.guardian.BastionOfResolve
+name:
+  en: Bastion of Resolve
+  de: Bastion der Entschlossenheit
 cooldown: 25
 energyCost: 45
 range: 4
 duration: 6
 baseAbsorb: 18
 resistanceCoefficient: 0.5
+projectileCharge: 6
+whirlHealing: 2.5
+whirlHealingPowerCoefficient: 0.05
 coefficients:
   players:
     collapseDamage:
@@ -12,35 +18,69 @@ coefficients:
   entities:
     collapseDamage:
       minecraft:advantage_magical: 1.8
-name:
-  de: Bastion der Entschlossenheit
-  en: Bastion of Resolve
 description:
   en:
-  - <!i><#757575>Guardian
+  - '<!i><#757575>Guardian'
   - ' '
-  - <#94958B>Place a 6-second shield zone. It shares one finite
-  - <#94958B>damage absorb pool scaled by your resistance.
-  - <#94958B>Sneak inside it after 1 second to collapse it into
-  - <#94958B>a radiant slam, or let it protect allies until it expires.
-  - <#94958B>Collapse deals 40 boss control on confirmed hit.
+  - '<!i><#C8C8BF>Raise a dome that takes hits for everyone inside and stops enemy'
+  - '<!i><#C8C8BF>projectiles.'
+  - '<!i><#C8C8BF>Press again or sneak to burst it. The more it took, the harder.'
+  - '<!i><#C8C8BF>Together: allies who whirl in here heal everyone near them.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Devotion: <arg:1>'
-  - '<!i><yellow>↔  <#94958B>Radius: <arg:2>'
+  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Burst: mobs <arg:9> / players <arg:10>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×0.9 players'
+  - '<!i><#C8C8BF>Plus 35% of what the dome took'
+  - '<!i><#C8C8BF>Takes <arg:19> damage (18–68 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); at most 40% of your health'
+  - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s'
   de:
-  - <!i><#757575>Wächter
+  - '<!i><#757575>Wächter'
   - ' '
-  - <#94958B>Platziere eine Schutzzone mit begrenztem Schadensbudget.
-  - <#94958B>Schleiche nach 1 Sekunde in der Zone, um sie als
-  - <#94958B>strahlenden Schildschlag zusammenbrechen zu lassen.
-  - <#94958B>Ein Treffer verursacht 40 Boss-Kontrolle.
+  - '<!i><#C8C8BF>Errichte eine Kuppel, die Treffer für alle darin abfängt und'
+  - '<!i><#C8C8BF>feindliche Geschosse stoppt.'
+  - '<!i><#C8C8BF>Drücke erneut oder schleiche, um sie zu sprengen. Je mehr sie'
+  - '<!i><#C8C8BF>abfing, desto härter.'
+  - '<!i><#C8C8BF>Gemeinsam: Wirbel von Verbündeten heilen hier alle um sie.'
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Hingabe: <arg:1>'
-  - '<!i><yellow>↔  <#94958B>Radius: <arg:2>'
+  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:9> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×0.9 Spieler'
+  - '<!i><#C8C8BF>Dazu 35% dessen, was die Kuppel abfing'
+  - '<!i><#C8C8BF>Fängt <arg:19> Schaden ab (18–68 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); max. 40% deiner LP'
+  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': energyCost
   '2': range
   '3': duration
+  '4': baseAbsorb
+  '5': resistanceCoefficient
+  '6': projectileCharge
+  '7': whirlHealing
+  '8': whirlHealingPowerCoefficient
+  '9': coefficients.entities.collapseDamage.minecraft:advantage_magical
+  '10': coefficients.players.collapseDamage.minecraft:advantage_magical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

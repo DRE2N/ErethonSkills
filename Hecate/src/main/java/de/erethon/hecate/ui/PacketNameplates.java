@@ -16,7 +16,7 @@ import java.util.*;
 /** Detached metadata templates allocate vanilla IDs, but never enter a world or its entity tracker. */
 final class PacketNameplates {
     private final EntityStatusDisplay owner;
-    private final TextDisplay[] lines = new TextDisplay[3];
+    private final TextDisplay[] lines = new TextDisplay[EntityStatusDisplay.ROWS];
     private final Map<Player, Integer> masks = new HashMap<>();
     private Vec3 lastPosition;
 
@@ -94,6 +94,11 @@ final class PacketNameplates {
     void layoutChanged() {
         for (int row = 0; row < lines.length; row++)
             if (lines[row] != null) owner.layout(lines[row], row);
+        masks.keySet().forEach(this::refresh);
+    }
+
+    void viewRange(float range) {
+        for (TextDisplay line : lines) if (line != null) line.setViewRange(range);
         masks.keySet().forEach(this::refresh);
     }
 

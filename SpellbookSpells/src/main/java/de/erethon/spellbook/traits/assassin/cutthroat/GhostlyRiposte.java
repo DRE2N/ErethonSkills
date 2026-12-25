@@ -1,13 +1,14 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Projectile;
@@ -35,6 +36,9 @@ public class GhostlyRiposte extends DisciplineTrait {
         marked = source;
         until = now() + window;
         sign = sign(source, 1.1, window);
+        int end = until;
+        carry(source, CutthroatBaseSpell.THEME, "reticle", 0.9f, window, () -> marked == source && until == end);
+        SkillSound.playTo(caster, "cutthroat/ready", 0.9f, 1.2f);
     }
 
     public int range() {
@@ -60,10 +64,12 @@ public class GhostlyRiposte extends DisciplineTrait {
             if (!isFree(behind)) return;
         }
         behind.setDirection(target.getEyeLocation().toVector().subtract(behind.clone().add(0, caster.getEyeHeight(), 0).toVector()));
-        caster.getWorld().spawnParticle(Particle.LARGE_SMOKE, caster.getLocation().add(0, 1, 0), 14, 0.3, 0.6, 0.3, 0.02);
+        SkillModel.pop(chest(caster), CutthroatBaseSpell.THEME, "shell", 1.8f, 0.1f, 6);
+        SkillModel.flash(chest(caster), behind.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 9);
         caster.teleport(behind);
         caster.setFallDistance(0);
-        behind.getWorld().playSound(behind, Sound.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.4f);
+        SkillModel.scatter(behind.clone().add(0, 1.1, 0), null, CutthroatBaseSpell.THEME, "shard", 7, 1.4, 1, 0.4f, 8);
+        SkillSound.play(behind, "cutthroat/leap", 0.8f, 1.35f);
     }
 
     private static boolean isFree(Location place) {

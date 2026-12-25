@@ -16,15 +16,19 @@ public class SpellbookTranslator extends MiniMessageTranslator {
     private static final Pattern VALUE = Pattern.compile("(<arg:\\d+>)(?!</arg)");
     private static final Pattern SYMBOL = Pattern.compile("<(#[0-9a-fA-F]{6})>(\\+?[✨⚔✚♦])(?!</)");
 
+    /** Numbers that are written out, unless they belong to a scaling: those stand in brackets or behind a times sign. */
+    private static final Pattern NUMBER = Pattern.compile("(?<![\\p{L}\\d#×(–.,:])([+-]?\\d+(?:[.,]\\d+)?%?)(?![\\p{L}\\d–]|[^<>]*>)");
+
     private final Map<String, Map<Locale, String>> translations = new HashMap<>();
 
     public void registerTranslation(String key, String translation, Locale locale) {
         translations.computeIfAbsent(key, k -> new HashMap<>()).put(locale, containColors(translation));
     }
 
-    /** Values and scaling symbols color only themselves. Without a closing tag the rest of the line takes their color. */
+    /** Numbers look like values, and values and scaling symbols color only themselves. Without a closing tag the rest of the line takes their color. */
     static String containColors(String text) {
-        return SYMBOL.matcher(VALUE.matcher(text).replaceAll("$1</arg>")).replaceAll("<$1>$2</$1>");
+        String numbers = NUMBER.matcher(text).replaceAll("<#027DCA>$1</#027DCA>");
+        return SYMBOL.matcher(VALUE.matcher(numbers).replaceAll("$1</arg>")).replaceAll("<$1>$2</$1>");
     }
 
     @Override

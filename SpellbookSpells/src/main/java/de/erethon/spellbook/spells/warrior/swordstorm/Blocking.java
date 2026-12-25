@@ -4,6 +4,8 @@ import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.warrior.swordstorm.PlantedBlade;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -11,6 +13,7 @@ import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -26,9 +29,10 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
+
 import java.util.List;
 
 public class Blocking extends SwordstormBaseSpell implements Listener {
@@ -122,6 +126,10 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
                 damage *= planted.factor(perfect);
                 if (perfect) planted.deflect(attacker);
             }
+            Location edge = caster.getEyeLocation().add(blockDirection.clone().multiply(0.9)).add(0, -0.4, 0);
+            SkillModel.ring(edge, blockDirection, THEME, 0.2f, 1.6f, 6);
+            SkillModel.scatter(edge, blockDirection, THEME, "shard", 5, 1.2, 0.9, 0.3f, 7);
+            SkillSound.play(caster, "swordstorm/parry", 0.9f, 1f);
         }
         return super.onDamage(attacker, damage, type);
     }
@@ -134,7 +142,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
                 || !player.getInventory().getItemInMainHand().hasData(DataComponentTypes.BLOCKS_ATTACKS)
                 // A short tap can be released before the queued cast starts, then no release event follows.
                 || currentlyBlocking && Bukkit.getCurrentTick() - blockingSince > RAISE_GRACE_TICKS && !player.isHandRaised()) {
-            keepAliveTicks = currentTicks;
+            endSpell();
             return;
         }
         if (currentlyBlocking) {

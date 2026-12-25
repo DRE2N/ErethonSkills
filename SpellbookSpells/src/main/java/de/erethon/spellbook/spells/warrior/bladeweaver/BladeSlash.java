@@ -1,160 +1,133 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
-import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
-import de.erethon.spellbook.combat.CombatSourceContext;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
- * Blade Slash - Throws a spectral sword that pierces through enemies.
- * Each enemy hit applies a Razor Mark stack.
- * In demon form: The blade returns like a boomerang, hitting enemies twice.
+ * A burning cut that flies through every enemy. Each one hit brings back a charge of Blade Step sooner.
+ * In demon form three of them fan out. An enemy is only hit by one of them.
  */
 public class BladeSlash extends BladeweaverBaseSpell {
 
-    private final double projectileSpeed = data.getDouble("projectileSpeed", 1.5);
+    private final double projectileSpeed = Math.max(0.2, data.getDouble("projectileSpeed", 1.5));
     private final double maxDistance = data.getDouble("maxDistance", 20.0);
-    private final double hitboxWidth = data.getDouble("hitboxWidth", 1.0);
-    private final int razorMarkStacksPerHit = data.getInt("razorMarkStacksPerHit", 1);
+    private final double hitboxWidth = data.getDouble("hitboxWidth", 1.6);
+    private final double stepRecharge = data.getDouble("stepRecharge", 1);
+    private final double demonFanDegrees = data.getDouble("demonFanDegrees", 16);
+    private final List<Cut> cuts = new ArrayList<>();
+    private final Set<UUID> struck = new HashSet<>();
 
-    private ItemDisplay swordDisplay;
-    private Vector direction;
-    private Location currentLocation;
-    private double distanceTraveled = 0;
-    private final Set<LivingEntity> hitEntities = new HashSet<>();
-    private boolean returning = false;
-    private float spinAngle = 0;
+    private double gone;
 
     public BladeSlash(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = 100; // Max 5 seconds
+        keepAliveTicks = (int) Math.ceil(maxDistance / projectileSpeed) + 2;
     }
 
     @Override
     public boolean onCast() {
-        direction = caster.getLocation().getDirection().normalize();
-        currentLocation = caster.getEyeLocation().clone();
-
-        swordDisplay = trackVfx(SkillVfx.projectile(currentLocation, direction,
-                "sig_warrior_bladeweaver_bladeslash_f4", 2.8f));
-
-        caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.2f);
-
-        return super.onCast();
+        if (!super.onCast()) return false;
+        Location from = caster.getEyeLocation().add(0, -0.35, 0);
+        Vector direction = from.getDirection();
+        cuts.add(new Cut(from, direction));
+        if (isInDemonForm()) {
+            cuts.add(new Cut(from, direction.clone().rotateAroundY(Math.toRadians(demonFanDegrees))));
+            cuts.add(new Cut(from, direction.clone().rotateAroundY(-Math.toRadians(demonFanDegrees))));
+        }
+        caster.swingMainHand();
+        SkillModel.ring(from.clone().add(direction), direction, THEME, 0.4f, 2.2f, 7);
+        SkillSound.play(caster, "bladeweaver/slash", 1f, isInDemonForm() ? 0.85f : 1f);
+        return true;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
+        gone += projectileSpeed;
+        cuts.removeIf(Cut::fly);
+        if (gone >= maxDistance) {
+            cuts.forEach(Cut::fade);
+            cuts.clear();
+        }
+        if (cuts.isEmpty()) endSpell();
+    }
 
-        if (swordDisplay == null || !swordDisplay.isValid()) {
-            cleanup();
-            return;
+    private class Cut {
+
+        private final Vector direction;
+        private final Location position;
+        private final Quaternionf rotation;
+        private final ItemDisplay display;
+
+        Cut(Location from, Vector direction) {
+            this.direction = direction;
+            position = from.clone().add(direction.clone().multiply(0.8));
+            rotation = SkillVfx.projectileRotation(direction).rotateX(0.3f);
+            display = trackVfx(SkillModel.spawn(position, THEME, "crescent", new Vector3f(1.4f), rotation));
         }
 
-        Vector moveDirection = returning ?
-            caster.getEyeLocation().toVector().subtract(currentLocation.toVector()).normalize() :
-            direction.clone();
-
-        currentLocation.add(moveDirection.clone().multiply(projectileSpeed));
-        if (!currentLocation.getBlock().isPassable()) {
-            cleanup();
-            return;
+        /** @return whether the cut ended at a wall */
+        boolean fly() {
+            RayTraceResult wall = position.getWorld().rayTraceBlocks(position, direction, projectileSpeed, FluidCollisionMode.NEVER, true);
+            strike();
+            if (wall != null) {
+                Location at = wall.getHitPosition().toLocation(position.getWorld());
+                SkillModel.ring(at, direction, THEME, 0.4f, 2.6f, 7);
+                SkillModel.scatter(at, direction.clone().multiply(-1), THEME, "shard", 7, 1.8, 0.8, 0.5f, 8);
+                SkillSound.play(at, "bladeweaver/hit", 0.8f, 1.2f);
+                display.remove();
+                return true;
+            }
+            position.add(direction.clone().multiply(projectileSpeed));
+            SkillVfx.move(display, position);
+            // It opens on its way.
+            float size = (float) (hitboxWidth * 2.1 * Math.min(1, 0.5 + gone / 8));
+            SkillModel.pose(display, new Vector3f(), new Vector3f(size, size * 1.3f, size), rotation, 1);
+            if (currentTicks % 2 == 0) {
+                SkillModel.scatter(position, direction.clone().multiply(-1), THEME, "shard", 2, 1.2, 0.5, 0.4f, 7);
+            }
+            return false;
         }
-        SkillVfx.move(swordDisplay, currentLocation.clone().subtract(0, 0.35, 0));
-        SkillVfx.orient(swordDisplay, SkillVfx.lying(moveDirection, 0).rotateZ(-spinAngle * 2.6f));
-        distanceTraveled += projectileSpeed;
 
-        spinAngle += 0.5f;
-
-        spawnTrailParticles();
-        checkHits();
-
-        if (!returning && distanceTraveled >= maxDistance) {
-            if (isInDemonForm()) {
-                returning = true;
-                distanceTraveled = 0;
-                hitEntities.clear(); // Can hit enemies again on return
-                caster.getWorld().playSound(currentLocation, Sound.ITEM_TRIDENT_RETURN, 1.0f, 1.5f);
-                bladeFlash(currentLocation, "", 1.5f, 12);
-
-                Particle.DustOptions dust = new Particle.DustOptions(BLADEWEAVER_DEMON, 1.5f);
-                currentLocation.getWorld().spawnParticle(Particle.DUST, currentLocation,
-                        4, 0.4, 0.4, 0.4, 0, dust);
-            } else {
-                cleanup();
+        private void strike() {
+            Vector start = position.toVector();
+            BoundingBox around = BoundingBox.of(start, start.clone().add(direction.clone().multiply(projectileSpeed))).expand(hitboxWidth + 1);
+            for (var entity : position.getWorld().getNearbyEntities(around)) {
+                if (!(entity instanceof LivingEntity target) || !Spellbook.canAttack(caster, target)
+                        || target.getBoundingBox().expand(hitboxWidth / 2, 0.3, hitboxWidth / 2)
+                        .rayTrace(start, direction, projectileSpeed) == null && !target.getBoundingBox().contains(start)
+                        || !struck.add(target.getUniqueId()) || !hit(target, 1, null)) continue;
+                BossControl.apply(caster, target, 15);
+                showHit(target, direction, 1.1f);
+                SpellData step = Bukkit.getServer().getSpellbookAPI().getLibrary().getSpellByID("BladeStep");
+                if (step != null) BladeStep.recharge(caster, step, (long) (stepRecharge * 1000));
             }
         }
-        if (returning && currentLocation.distance(caster.getEyeLocation()) < 1.5) {
-            cleanup();
+
+        void fade() {
+            SkillModel.pose(display, direction.clone().multiply(1.2).toVector3f(), new Vector3f(3.6f, 0.01f, 3.6f), rotation, 3);
+            var plugin = Spellbook.getInstance().getImplementer();
+            plugin.getServer().getScheduler().runTaskLater(plugin, display::remove, 3);
         }
-    }
-
-    private void spawnTrailParticles() {
-        if (currentTicks % 3 != 0) return;
-        Particle.DustOptions dust = new Particle.DustOptions(getThemeColor(), 1.0f);
-        currentLocation.getWorld().spawnParticle(Particle.DUST, currentLocation, 3, 0.1, 0.1, 0.1, 0, dust);
-
-        double trailAngle = spinAngle * 2;
-        for (int i = 0; i < 2; i++) {
-            double offsetAngle = trailAngle + (i * Math.PI);
-            double xOff = Math.cos(offsetAngle) * 0.3;
-            double yOff = Math.sin(offsetAngle) * 0.3;
-            Location trailLoc = currentLocation.clone().add(xOff, yOff, 0);
-            currentLocation.getWorld().spawnParticle(Particle.DUST, trailLoc, 1, 0, 0, 0, 0, dust);
-        }
-
-        if (isInDemonForm()) {
-            currentLocation.getWorld().spawnParticle(Particle.FLAME, currentLocation, 2, 0.1, 0.1, 0.1, 0.02);
-        }
-    }
-
-    private void checkHits() {
-        for (LivingEntity entity : currentLocation.getWorld().getNearbyLivingEntities(currentLocation, hitboxWidth)) {
-            if (entity.equals(caster) || hitEntities.contains(entity) || !Spellbook.canAttack(caster, entity)) {
-                continue;
-            }
-
-            hitEntities.add(entity);
-            double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, entity, true, Attribute.ADVANTAGE_PHYSICAL);
-            double before = entity.getHealth() + entity.getAbsorptionAmount();
-            CombatSourceContext.runSpell(this, () -> entity.damage(damage, caster, PDamageType.PHYSICAL));
-            if (entity.getHealth() + entity.getAbsorptionAmount() >= before) continue;
-            addRazorMarkStacks(entity, razorMarkStacksPerHit);
-            grantBonusHealthForHit();
-            BossControl.apply(caster, entity, 15);
-
-            playHitEffect(entity);
-        }
-    }
-
-    private void playHitEffect(LivingEntity target) {
-        bladeImpact(target);
-        target.getWorld().spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0),
-                3, 0.3, 0.3, 0.3, 0.1);
-        target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.8f, 1.0f);
-        Particle.DustOptions goldDust = new Particle.DustOptions(BLADEWEAVER_ACCENT, 1.2f);
-        target.getWorld().spawnParticle(Particle.DUST, target.getLocation().add(0, 1.5, 0),
-                2, 0.3, 0.3, 0.3, 0, goldDust);
-    }
-
-    @Override
-    protected void cleanup() {
-        if (swordDisplay != null && swordDisplay.isValid()) swordDisplay.remove();
-        super.cleanup();
     }
 }
-

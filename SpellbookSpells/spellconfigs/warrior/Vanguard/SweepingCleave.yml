@@ -1,49 +1,51 @@
 class: warrior.vanguard.SweepingCleave
-cooldown: 12
+name:
+  en: Sweeping Cleave
+  de: Fegender Spalt
+cooldown: 10
 energyBuildUpFromUse: 14
-coneRange: 6.0
-coneAngle: 120.0
-coneHeight: 3.0
-minKnockback: 0.8
-maxKnockback: 1.5
+coneRange: 5
+coneAngle: 130
+coneHeight: 3
+minKnockback: 0.6
+maxKnockback: 1.1
+aftershockMultiplier: 1.4
 coefficients:
   players:
     damage:
       minecraft:advantage_physical: 1.5
+    knockbackStrength:
+      minecraft:advantage_physical: 0.02
   entities:
     damage:
       minecraft:advantage_physical: 2.2
-name:
-  de: Fegender Spalt
-  en: Sweeping Cleave
+    knockbackStrength:
+      minecraft:advantage_physical: 0.02
 description:
   en:
-  - <!i><#757575>Vanguard | Area Attack
+  - '<!i><#757575>Vanguard'
   - ' '
-  - <#94958B>Perform a wide, horizontal swing, striking all
-  - <#94958B>enemies in a cone in front of you.
+  - '<!i><#C8C8BF>A wide swing that throws everyone in front of you aside.'
+  - '<!i><#C8C8BF>After Groundbreaker it hits shaken enemies 40% harder and'
+  - '<!i><#C8C8BF>sends the slabs of rock in front of you flying.'
   - ' '
-  - <#FF6600>⚔ Enemies hit are slightly knocked back sideways.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energy Gain: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Range: <arg:2> blocks'
-  - '<!i><yellow>📐 <#94958B>Cone Angle: <arg:3>°'
-  - '<!i><yellow>💨 <#94958B>Knockback: <arg:5>-<arg:6>'
+  - '<!i><#C8C8BF>⚡ Momentum gained: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.2 mobs / ×1.5 players'
+  - '<!i><#C8C8BF>Reach: <arg:2> blocks, <arg:3>° wide'
   de:
-  - <!i><#757575>Vorhut | Flächenangriff
+  - '<!i><#757575>Vorhut'
   - ' '
-  - <#94958B>Führe einen weiten, horizontalen Schwung aus und
-  - <#94958B>triff alle Feinde in einem Kegel vor dir.
+  - '<!i><#C8C8BF>Ein weiter Schwung, der alle vor dir zur Seite wirft.'
+  - '<!i><#C8C8BF>Nach Erdbrecher trifft er erschütterte Feinde 40% härter und'
+  - '<!i><#C8C8BF>schleudert die Felsplatten vor dir davon.'
   - ' '
-  - <#FF6600>⚔ Getroffene Feinde werden leicht zur Seite
-  - <#FF6600>⚔ zurückgestoßen.
-  - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>⚡ <#94958B>Energiegewinn: <arg:1>'
-  - '<!i><yellow>📏 <#94958B>Reichweite: <arg:2> Blöcke'
-  - '<!i><yellow>📐 <#94958B>Kegelwinkel: <arg:3>°'
-  - '<!i><yellow>💨 <#94958B>Rückstoß: <dark_gray>(<arg:5>-<arg:6> <#f02607>+♦<dark_gray>)</dark_gray>'
+  - '<!i><#C8C8BF>⚡ Momentum erhalten: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.2 Kreaturen / ×1.5 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke, <arg:3>° breit'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -55,7 +57,28 @@ availablePlaceholders:
   '4': coneHeight
   '5': minKnockback
   '6': maxKnockback
-  '7': coefficients.entities.damage.minecraft:advantage_physical
-
-
-
+  '7': aftershockMultiplier
+  '8': coefficients.entities.damage.minecraft:advantage_physical
+  '9': coefficients.entities.knockbackStrength.minecraft:advantage_physical
+  '10': knockbackStrength
+  '11': coefficients.players.damage.minecraft:advantage_physical
+  '12': coefficients.players.knockbackStrength.minecraft:advantage_physical
+  '13': tooltip.physical
+  '14': tooltip.magical
+  '15': tooltip.heal
+  '16': tooltip.castHeal
+  '17': tooltip.hitHeal
+  '18': tooltip.shieldHeal
+  '19': tooltip.holyFireImmediate
+  '20': tooltip.holyFireFinish
+  '21': tooltip.absorb
+  '22': tooltip.guard
+  '23': tooltip.prevented
+  '24': tooltip.flankBonus
+  '25': tooltip.shadowBuffer
+  '26': tooltip.shieldBash
+  '27': tooltip.echoPhysicalGuard
+  '28': tooltip.echoMagicalGuard
+  '29': tooltip.launchPhysicalGuard
+  '30': tooltip.launchMagicalGuard
+  '31': tooltip.celestialMagicBonus

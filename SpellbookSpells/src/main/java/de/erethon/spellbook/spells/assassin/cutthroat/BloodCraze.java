@@ -6,18 +6,16 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.HealingContext;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.assassin.cutthroat.PackFrenzy;
 import de.erethon.spellbook.utils.TargetedParticles;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Location;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.BlockDisplay;
@@ -27,6 +25,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.util.Vector;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
@@ -35,11 +34,9 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
+/** A blood frenzy: the caster runs faster, weapon hits heal them and cut enemies beside the target as well. */
 public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
-    // The Cutthroat enters a blood frenzy, increasing their movement speed and dealing cleaving damage to nearby enemies.
-    // The Cutthroat heals for a portion of the damage dealt. The healing scales with resistance_magical.
-    // Aura: While Blood Craze is active, the Cutthroat emits a blood aura that damages nearby enemies every second.
 
     private final double cleavingRange = data.getDouble("cleavingRange", 3.0);
     private final double cleavingDamageMultiplier = data.getDouble("cleavingDamageMultiplier", 0.8);
@@ -52,13 +49,13 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
     private final EffectData speedBoostData = Spellbook.getEffectData("Speed");
 
-    private int auraUpdateTicks = 40;
     private boolean dealingCleaveDamage;
     private double remainingHitHealing;
     private Telegraph bloodAura;
 
     public BloodCraze(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
+        tickInterval = 0;
         keepAliveTicks = (int) Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration");
     }
 
@@ -96,9 +93,10 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     }
 
     private void playBloodCrazeActivation() {
-        Location casterLoc = caster.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(casterLoc, getClass(), "wake", 3.0f, 20);
-        caster.getWorld().playSound(casterLoc, Sound.ENTITY_WITHER_HURT, 0.6f, 1.5f);
+        SkillModel.pop(middle(caster), THEME, "shell", 3.4f, 0.4f, 8);
+        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, (float) bloodAuraRadius * 2, 10);
+        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "shard", 12, 2.2, 1.1, 0.6f, 12);
+        SkillSound.play(caster, "cutthroat/craze", 1f, 1f);
     }
 
     private void createBloodAura() {
@@ -121,24 +119,18 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     }
 
     private void playBloodCrazeEnd() {
-        Location casterLoc = caster.getLocation().add(0, 1, 0);
-
-        caster.getWorld().spawnParticle(Particle.SMOKE, casterLoc, 15, 0.5, 0.5, 0.5, 0.05);
-        caster.getWorld().playSound(casterLoc, Sound.BLOCK_FIRE_EXTINGUISH, 0.3f, 1.2f);
+        SkillModel.pop(middle(caster), THEME, "shell", 1.6f, 0.05f, 8);
+        SkillSound.playTo(caster, "cutthroat/ready", 0.6f, 0.6f);
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-        auraUpdateTicks--;
-
-        if (auraUpdateTicks <= 0) {
-            auraUpdateTicks = 40;
-            createPulsingBloodEffect();
+        // A heartbeat that gets faster towards the end.
+        int beat = keepAliveTicks - currentTicks > 40 ? 20 : 10;
+        if (currentTicks % beat == 0) {
+            SkillModel.scatter(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "shard", 4, 1.7, 0.7, 0.4f, 12);
         }
-    }
-
-    private void createPulsingBloodEffect() {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -157,7 +149,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         }
         if (healingAmount > 0) {
             caster.heal(healingAmount);
-            playHealingEffect();
+            SkillModel.flash(middle(target), middle(caster).toVector(), THEME, "beam_twist", 0.35f, 7);
         }
         double cleavingDamage = event.getDamage() * cleavingDamageMultiplier;
         dealingCleaveDamage = true;
@@ -174,20 +166,17 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     }
 
     private void playHealingEffect() {
-        SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0), getClass(),
-                "lead", 1.3f, 12);
+        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "shard", 6, 1.3, 0.8, 0.4f, 10);
     }
 
     private void playCleavingEffect(LivingEntity entity) {
-        Location entityLoc = entity.getLocation().add(0, 1, 0);
-        SkillSignatureVfx.accent(entityLoc, getClass(), "wake", 1.9f, 14);
-        entity.getWorld().playSound(entityLoc, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.4f, 1.3f);
+        Vector way = entity.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
+        if (way.lengthSquared() < 0.01) way = new Vector(1, 0, 0);
+        SkillModel.cut(middle(entity), way, THEME, "crescent", 2f, 0.4f, 6);
     }
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(castHealBase, VALUE_COLOR));
-        placeholderNames.add("castHealBase");
         spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration") / 20, VALUE_COLOR));
         placeholderNames.add("speedDuration");
     }

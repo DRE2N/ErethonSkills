@@ -40,6 +40,13 @@ class SpellbookTranslatorTest {
         assertEquals(line, SpellbookTranslator.containColors(line));
     }
 
+    @Test
+    void writtenNumbersLookLikeValues() {
+        assertEquals("<#C8C8BF>Within <#027DCA>3</#027DCA> s: <#027DCA>+25%</#027DCA> (12–32) ×1.6, after <#027DCA>0.35</#027DCA> s",
+                SpellbookTranslator.containColors("<#C8C8BF>Within 3 s: +25% (12–32) ×1.6, after 0.35 s"));
+        assertEquals("<arg:12></arg> s", SpellbookTranslator.containColors("<arg:12> s"));
+    }
+
     private static void collect(Component component, TextColor inherited, Map<String, TextColor> colors) {
         TextColor color = component.color() == null ? inherited : component.color();
         if (component instanceof TextComponent text && !text.content().isEmpty()) colors.put(text.content(), color);

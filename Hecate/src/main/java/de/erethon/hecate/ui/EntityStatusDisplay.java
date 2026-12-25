@@ -24,6 +24,11 @@ public class EntityStatusDisplay {
 
     // Display render distance is 64 blocks times this factor times the client entity-distance scale.
     private static final float NAMEPLATE_VIEW_RANGE = 0.25f;
+    /** Bosses are fought from further away. */
+    private static final float BOSS_VIEW_RANGE = 0.75f;
+    /** Name, health, effects and the bar of a boss that control skills break. */
+    static final int ROWS = 4;
+    private static final int BREAKBAR_ROW = 3;
     private static final Color NAMEPLATE_BACKGROUND = Color.fromARGB(155, 18, 17, 23);
     private static final float HEALTH_BAR_CLEARANCE = 0.18f;
     private static final TextReplacementConfig MOB_LEVEL = TextReplacementConfig.builder()
@@ -43,6 +48,8 @@ public class EntityStatusDisplay {
     private Component lastHealthBar;
     private Component status = Component.empty();
     private Component name;
+    private Component breakbar = Component.empty();
+    private boolean boss;
     private java.util.function.Supplier<Set<UUID>> modelViewers;
     private double modelHeight;
 
@@ -87,7 +94,7 @@ public class EntityStatusDisplay {
         display.setBillboard(Display.Billboard.VERTICAL);
         display.setDefaultBackground(false);
         display.setBackgroundColor(row == 0 ? NAMEPLATE_BACKGROUND : Color.fromARGB(0, 1, 1, 1));
-        display.setViewRange(NAMEPLATE_VIEW_RANGE);
+        display.setViewRange(boss ? BOSS_VIEW_RANGE : NAMEPLATE_VIEW_RANGE);
         display.setDisplayHeight(0.1f);
         display.setDisplayWidth(0.1f);
         if (detached()) display.setTeleportDuration(1);
@@ -96,7 +103,7 @@ public class EntityStatusDisplay {
     }
 
     Component text(int row) {
-        return switch (row) { case 0 -> name; case 1 -> lastHealthBar; default -> status; };
+        return switch (row) { case 0 -> name; case 1 -> lastHealthBar; case BREAKBAR_ROW -> breakbar; default -> status; };
     }
 
     void layout(TextDisplay display, int row) {
@@ -107,8 +114,8 @@ public class EntityStatusDisplay {
             double ridingY = entity.getPassengerRidingPosition(rider).y - rider.getVehicleAttachmentPoint(entity).y;
             offset = (float)(entity.getBoundingBox().maxY - ridingY) + HEALTH_BAR_CLEARANCE;
         }
-        position(display, offset + (row == 0 ? 0.31f : row == 2 ? 0.17f : 0),
-                row == 0 ? 0.5f : row == 1 ? 0.65f : 0.4f);
+        position(display, offset + (row == 0 ? 0.31f : row == 2 ? 0.17f : row == BREAKBAR_ROW ? -0.11f : 0),
+                row == 0 ? 0.5f : row == 1 || row == BREAKBAR_ROW ? 0.65f : 0.4f);
     }
 
     void updateLayout() {
@@ -122,6 +129,29 @@ public class EntityStatusDisplay {
     private void position(TextDisplay display, float y, float scale) {
         display.setTransformation(new Transformation(new Vector3f(0, y, 0),
                 new AxisAngle4f(), new Vector3f(scale), new AxisAngle4f()));
+    }
+
+    /**
+     * Shows below the health how far a boss is from being broken.
+     *
+     * @param share how much is left to break, or how long it stays broken, from 0 to 1
+     */
+    public void showBreakbar(double share, boolean broken) {
+        if (!boss) {
+            boss = true;
+            plates.viewRange(BOSS_VIEW_RANGE);
+        }
+        setBreakbar(PrecomputedHealthDisplay.breakbar(share, broken));
+    }
+
+    public void hideBreakbar() {
+        setBreakbar(Component.empty());
+    }
+
+    private void setBreakbar(Component next) {
+        if (removed || breakbar == next) return;
+        breakbar = next;
+        plates.changed(BREAKBAR_ROW);
     }
 
     public void updateDisplayName() {

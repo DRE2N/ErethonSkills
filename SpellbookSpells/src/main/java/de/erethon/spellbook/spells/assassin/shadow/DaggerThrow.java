@@ -4,181 +4,161 @@ import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
-import de.erethon.spellbook.combat.CombatSourceContext;
-import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
-import org.bukkit.Color;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.Arrow;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
-import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * @author Fyreum
- */
-public class DaggerThrow extends ShadowBaseSpell implements Listener {
+/** A thrown dagger that marks the enemy it hits. The echo throws one as well, to where the caster aims. */
+public class DaggerThrow extends ShadowBaseSpell {
 
-    // A blockable projectile applies an owner-specific, visible mark on a confirmed hit.
+    private static final double HIT_SIZE = 0.35;
 
-    private final float speed = (float) data.getDouble("speed", 2.0);
-    private final int divergence = data.getInt("divergence", 1);
-
-    private Arrow arrow = null;
-    private String markToken;
-    private ItemDisplay daggerDisplay = null;
-    private ItemDisplay markSigil;
+    private final double speed = Math.max(0.3, data.getDouble("speed", 2.4));
+    private final double echoDamageMultiplier = data.getDouble("echoDamageMultiplier", 0.6);
+    private final int markTicks = duration * 20;
+    private final List<Dagger> daggers = new ArrayList<>();
+    private String token;
+    private ItemDisplay stuck;
+    private int markedUntil;
 
     public DaggerThrow(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        tickInterval = 1;
-        keepAliveTicks = duration * 20;
+        keepAliveTicks = (int) Math.ceil(range / speed) + 3;
     }
 
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        Bukkit.getServer().getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
-        Vector direction = caster.getEyeLocation().getDirection();
-        // Slightly in front of the caster to avoid hitting self
-        Location spawnLocation = caster.getEyeLocation().add(direction.clone().multiply(0.5));
-        arrow = caster.getWorld().spawnArrow(spawnLocation, direction, speed, divergence);
-        arrow.setShooter(caster);
-        arrow.setInvisible(true);
-        arrow.setDamage(0);
-        daggerDisplay = trackVfx(SkillVfx.projectile(spawnLocation, direction,
-                "sig_assassin_shadow_daggerthrow_lead_f4", 1.5f));
-
-        // Enhanced sound effect for throwing
-        caster.getWorld().playSound(spawnLocation, Sound.ENTITY_ARROW_SHOOT, SoundCategory.RECORDS, 0.8f, 0.7f);
-        caster.getWorld().playSound(spawnLocation, Sound.BLOCK_ANVIL_BREAK, SoundCategory.RECORDS, 0.3f, 2.0f);
-
+        Location eye = caster.getEyeLocation();
+        LivingEntity help = aimed(range, 3);
+        Vector direction = help != null && !(caster instanceof org.bukkit.entity.Player)
+                ? help.getBoundingBox().getCenter().subtract(eye.toVector()).normalize() : eye.getDirection();
+        daggers.add(new Dagger(eye.clone().add(direction.clone().multiply(0.6)).add(0, -0.15, 0), direction, 1));
+        caster.swingMainHand();
+        SkillSound.play(caster, "shadow/throw", 0.9f, 1f);
+        LivingEcho echo = LivingEcho.of(caster);
+        if (echo != null) {
+            Vector point = aimPoint(eye, direction);
+            echo.face(point);
+            echo.swing(null);
+            Location from = echo.eye().add(0, -0.15, 0);
+            Vector way = point.subtract(from.toVector());
+            if (way.lengthSquared() > 0.5) {
+                daggers.add(new Dagger(from, way.normalize(), echoDamageMultiplier));
+                SkillSound.play(from, "shadow/throw", 0.7f, 0.85f);
+            }
+        }
         return true;
     }
 
-    @EventHandler
-    private void onHit(ProjectileHitEvent event) {
-        if (arrow != null && event.getEntity() == arrow) {
-           if (event.getHitEntity() instanceof LivingEntity entity) {
-                if (entity == caster || !Spellbook.canAttack(caster, entity)) {
-                    arrow.remove();
-                    daggerDisplay.remove();
-                    return;
-                }
-                double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, entity,
-                        true, Attribute.ADVANTAGE_PHYSICAL);
-                double before = entity.getHealth() + entity.getAbsorptionAmount();
-                CombatSourceContext.runSpell(this, () -> entity.damage(damage, caster, PDamageType.PHYSICAL));
-                if (entity.getHealth() + entity.getAbsorptionAmount() >= before) {
-                    arrow.remove();
-                    daggerDisplay.remove();
-                    return;
-                }
-                target = entity;
-                markToken = ShadowMark.apply(caster, entity);
-                BossControl.apply(caster, entity, 10);
-                triggerTraits(target);
-
-                entity.getWorld().playSound(entity.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.RECORDS, 1.0f, 1.5f);
-                entity.getWorld().playSound(entity.getLocation(), Sound.BLOCK_SOUL_SAND_BREAK, SoundCategory.RECORDS, 0.8f, 0.8f);
-
-                entity.getWorld().spawnParticle(Particle.DUST, entity.getLocation().add(0, 1, 0), 15, 0.8, 0.8, 0.8, 0.1, new Particle.DustOptions(Color.BLACK, 1.2f));
-                entity.getWorld().spawnParticle(Particle.SMOKE, entity.getLocation().add(0, 1, 0), 8, 0.5, 0.5, 0.5, 0.05);
-                SkillSignatureVfx.accent(entity.getLocation().add(0, 1.2, 0), getClass(),
-                        "main", 2.4f, 19);
-
-                arrow.remove();
-                daggerDisplay.remove();
-
-                createMarkDisplays(entity);
-            } else {
-                Location hitLoc = arrow.getLocation();
-                hitLoc.getWorld().spawnParticle(Particle.DUST, hitLoc, 8, 0.3, 0.3, 0.3, 0.1, new Particle.DustOptions(Color.BLACK, 1.0f));
-                hitLoc.getWorld().playSound(hitLoc, Sound.BLOCK_STONE_HIT, SoundCategory.RECORDS, 0.6f, 1.2f);
-                arrow.remove();
-                daggerDisplay.remove();
-            }
-        }
+    private Vector aimPoint(Location eye, Vector direction) {
+        RayTraceResult hit = eye.getWorld().rayTrace(eye, direction, range, FluidCollisionMode.NEVER, true, HIT_SIZE,
+                entity -> entity instanceof LivingEntity living && Spellbook.canAttack(caster, living));
+        return hit == null ? eye.toVector().add(direction.clone().multiply(range)) : hit.getHitPosition();
     }
 
     @Override
     protected void onTick() {
-        if (arrow != null && !arrow.isDead()) {
-            Location arrowLoc = arrow.getLocation();
-            if (daggerDisplay != null && daggerDisplay.isValid()) {
-                SkillVfx.move(daggerDisplay, arrowLoc);
-                SkillVfx.orientProjectile(daggerDisplay, arrow.getVelocity());
-            }
-            if (currentTicks % 3 == 0) SkillSignatureVfx.accent(arrowLoc, getClass(),
-                    "wake", 0.9f, 9, arrow.getVelocity());
-            arrowLoc.getWorld().spawnParticle(Particle.DUST, arrowLoc, 2, 0.1, 0.1, 0.1, 0, new Particle.DustOptions(Color.fromRGB(64, 64, 64), 0.8f));
-            arrowLoc.getWorld().spawnParticle(Particle.WHITE_ASH, arrowLoc, 1, 0.05, 0.05, 0.05, 0.01);
-        }
-
-        if (target == null) {
-            return;
-        }
-
-        // Backstab consumes the mark. Remove its client-side ground effect at
-        // the same time instead of leaving the fake blocks behind.
-        if (!ShadowMark.isCurrent(target, markToken)) {
-            removeMarkingAoE();
+        super.onTick();
+        daggers.removeIf(Dagger::fly);
+        if (target == null) return;
+        if (!ShadowMark.isCurrent(target, token) || !target.isValid() || target.isDead() || currentTicks >= markedUntil) {
+            ShadowMark.clearIfCurrent(caster, target, token);
             target = null;
+            if (stuck != null) stuck.remove();
+            endSpell();
             return;
         }
-
-        if (markSigil != null && markSigil.isValid())
-            markSigil.teleport(markLocation(target));
-
-        target.getWorld().spawnParticle(Particle.SMOKE, target.getLocation().add(0, 2, 0), 2, 0.3, 0.1, 0.3, 0.01);
+        SkillVfx.move(stuck, markPlace(target));
+        if (currentTicks % 10 == 0) {
+            float beat = currentTicks / 10 % 2 == 0 ? 0.8f : 1f;
+            SkillModel.pose(stuck, new Vector3f(), new Vector3f(beat), markRotation(currentTicks * 0.16f), 10);
+        }
     }
 
-    @Override
-    protected void onTickFinish() {
-        super.onTickFinish();
+    /** Clear of the head, the name and the health bar. */
+    private static Location markPlace(LivingEntity marked) {
+        return marked.getLocation().add(0, marked.getHeight() + 1.35, 0);
+    }
+
+    /** The dagger hangs above the marked enemy with its tip down. */
+    private static Quaternionf markRotation(float turn) {
+        return new Quaternionf().rotateY(turn).rotateZ((float) -Math.PI / 2);
+    }
+
+    private void strike(LivingEntity entity, Vector direction, Location at, double factor) {
+        if (!hit(entity, factor, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) return;
+        BossControl.apply(caster, entity, 10);
+        SkillModel.ring(at, direction, THEME, 0.2f, 1.4f, 7);
+        SkillModel.scatter(at, direction, THEME, "shard", 6, 1.6, 0.6, 0.45f, 8);
+        SkillSound.play(at, "shadow/hit", 0.9f, 1f);
+        if (target == entity) return;
+        if (target != null) ShadowMark.clearIfCurrent(caster, target, token);
+        target = entity;
+        token = ShadowMark.apply(caster, entity);
+        markedUntil = currentTicks + markTicks;
+        keepAliveTicks = Math.max(keepAliveTicks, markedUntil + 1);
+        if (stuck == null) {
+            stuck = trackVfx(SkillModel.spawn(markPlace(entity), THEME, "dagger", new Vector3f(0.1f), markRotation(0)));
+        }
+        triggerTraits(entity);
+    }
+
+    private class Dagger {
+
+        private final Location position;
+        private final Vector direction;
+        private final double factor;
+        private final ItemDisplay display;
+        private double gone;
+
+        Dagger(Location from, Vector direction, double factor) {
+            this.position = from;
+            this.direction = direction;
+            this.factor = factor;
+            display = trackVfx(SkillModel.spawn(from, THEME, "dagger", new Vector3f(0.95f), SkillVfx.projectileRotation(direction)));
+        }
+
+        boolean fly() {
+            RayTraceResult hit = position.getWorld().rayTrace(position, direction, speed, FluidCollisionMode.NEVER, true, HIT_SIZE,
+                    entity -> entity instanceof LivingEntity living && Spellbook.canAttack(caster, living));
+            Vector next = hit == null ? position.toVector().add(direction.clone().multiply(speed)) : hit.getHitPosition();
+            SkillModel.flash(position, next, THEME, "beam", 0.16f, 6);
+            position.set(next.getX(), next.getY(), next.getZ());
+            gone += speed;
+            if (hit == null && gone < range) {
+                SkillVfx.move(display, position);
+                SkillModel.pose(display, new Vector3f(), new Vector3f(0.95f),
+                        SkillVfx.projectileRotation(direction).rotateX((float) gone * 0.7f), 1);
+                return false;
+            }
+            display.remove();
+            if (hit != null && hit.getHitEntity() instanceof LivingEntity entity) {
+                strike(entity, direction, position, factor);
+            } else if (hit != null) {
+                SkillModel.scatter(position, direction.clone().multiply(-1), THEME, "shard", 5, 1.1, 0.8, 0.35f, 7);
+                SkillSound.play(position, "shadow/hit", 0.5f, 1.4f);
+            }
+            return true;
+        }
     }
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
-        if (arrow != null && !arrow.isDead()) {
-            arrow.remove();
-        }
-        if (target != null) {
-            ShadowMark.clearIfCurrent(caster, target, markToken);
-            target = null;
-        }
-        removeMarkingAoE();
+        if (target != null) ShadowMark.clearIfCurrent(caster, target, token);
+        target = null;
         super.cleanup();
     }
-
-    private void removeMarkingAoE() {
-        if (markSigil != null && markSigil.isValid()) markSigil.remove();
-        markSigil = null;
-    }
-
-    private void createMarkDisplays(LivingEntity marked) {
-        markSigil = trackVfx(SkillVfx.billboard(markLocation(marked),
-                "sig_assassin_shadow_daggerthrow_wake_f4", 1.5f));
-    }
-
-    /** Clear of the head, the name and the health bar. */
-    private static Location markLocation(LivingEntity marked) {
-        return marked.getLocation().add(0, marked.getHeight() + 1.35, 0);
-    }
-
 }

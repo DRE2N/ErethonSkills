@@ -1,44 +1,71 @@
 class: assassin.cutthroat.Mangle
-energyCost: 40
-range: 3
-targetRaySize: 0.5
-bleedStacksRequired: 1
-bonusDamagePerStack: 0.25
 name:
-  de: Zerfetzen
   en: Mangle
-description:
-  de:
-    - <!i><#757575>Halsabschneider
-    - ' '
-    - <#94958B>Hol weit aus und triff ein Ziel vor dir.
-    - <#94958B>Eine Wunde verstärkt den Treffer und wird verbraucht.
-    - <#94958B>Ein laufender Spielerzauber wird beim Wundtreffer unterbrochen.
-    - <#94958B>Distanz oder Deckung während des Ausholens lassen den Schlag verfehlen.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energie: <arg:0>'
-    - '<!i><yellow>   <#94958B>Reichweite: <arg:1> Blöcke'
-    - '<!i><yellow>   <#94958B>Grundschaden: <arg:4>'
-  en:
-    - <!i><#757575>Cutthroat
-    - ' '
-    - <#94958B>Wind up, then strike one target in front of you.
-    - <#94958B>Wound empowers the hit and is consumed.
-    - <#94958B>A landed Wound hit interrupts an active player cast.
-    - <#94958B>Distance or cover during the windup makes the strike miss.
-    - ' '
-    - '<!i><yellow>⚡ <#94958B>Energy: <arg:0>'
-    - '<!i><yellow>   <#94958B>Range: <arg:1> blocks'
-    - '<!i><yellow>   <#94958B>Base damage: <arg:4>'
+  de: Zerfetzen
+cooldown: 0
+energyCost: 40
+range: 4
+strikeDelay: 8
+maximumWounds: 4
+bonusDamagePerStack: 0.35
 coefficients:
   players:
-    minecraft:advantage_physical: 1.8
+    damage:
+      minecraft:advantage_physical: 1.6
   entities:
-    minecraft:advantage_physical: 1.8
+    damage:
+      minecraft:advantage_physical: 1.8
+description:
+  en:
+  - '<!i><#757575>Cutthroat'
+  - ' '
+  - '<!i><#C8C8BF>Wind up and tear an enemy apart.'
+  - '<!i><#C8C8BF>Uses up all Wounds: +35% damage for each, up to <arg:4>.'
+  - '<!i><#C8C8BF>Interrupts a Wounded enemy.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.8 mobs / ×1.6 players'
+  - '<!i><#C8C8BF>Reach: <arg:2> blocks'
+  de:
+  - '<!i><#757575>Halsabschneider'
+  - ' '
+  - '<!i><#C8C8BF>Hole aus und zerfetze einen Feind.'
+  - '<!i><#C8C8BF>Verbraucht alle Wunden: je +35% Schaden, bis zu <arg:4>.'
+  - '<!i><#C8C8BF>Unterbricht einen verwundeten Feind.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.8 Kreaturen / ×1.6 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
-  '0': energyCost
-  '1': range
-  '2': targetRaySize
-  '3': bleedStacksRequired
-  '4': coefficients.entities.minecraft:advantage_physical
+  '0': cooldown
+  '1': energyCost
+  '2': range
+  '3': strikeDelay
+  '4': maximumWounds
   '5': bonusDamagePerStack
+  '6': coefficients.entities.damage.minecraft:advantage_physical
+  '7': coefficients.players.damage.minecraft:advantage_physical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

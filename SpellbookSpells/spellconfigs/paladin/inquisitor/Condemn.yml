@@ -1,37 +1,73 @@
 class: paladin.inquisitor.Condemn
-cooldown: 15
-range: 5
-coneAngle: 80
-baseHealing: 12
-healingPowerCoefficient: 0.3
-healPerJudgement: 2
-playerCombatMultiplier: 0.65
+name:
+  en: Condemn
+  de: Verurteilung
+cooldown: 12
+range: 18
+speed: 2.2
+width: 1.1
+stayTicks: 100
+drag: 0.7
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 1.2
+      minecraft:advantage_magical: 0.9
   entities:
     damage:
-      minecraft:advantage_magical: 1.8
-name:
-  de: Verurteilung
-  en: Condemn
+      minecraft:advantage_magical: 1.4
 description:
   en:
-    - <!i><#757575>Inquisitor | Right Click
-    - ' '
-    - <#94958B>Show a spear cone, then strike enemies in it after a brief windup.
-    - <#94958B>Consume Judgement for burning and one stronger rescue heal.
-    - <#94958B>Heal yourself and one aimed ally even at zero Judgement.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
+  - '<!i><#757575>Inquisitor'
+  - ' '
+  - '<!i><#C8C8BF>Throw a spear of light through everyone in its way.'
+  - '<!i><#C8C8BF>Press again to call it back. It hits everyone on that way too'
+  - '<!i><#C8C8BF>and drags them with it. Each hit gives 1 Judgement.'
+  - '<!i><#C8C8BF>Together: the chain of a Hierophant takes hold on the spear.'
+  - ' '
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.4 mobs / ×0.9 players'
+  - '<!i><#C8C8BF>Range: <arg:1> blocks; comes back by itself after 5 s'
   de:
-    - <!i><#757575>Inquisitor | Rechtsklick
-    - ' '
-    - <#94958B>Zeige einen Speerkegel und triff nach kurzem Ausholen.
-    - <#94958B>Verbrauche Urteil für Brennen und eine stärkere Heilung.
-    - <#94958B>Heile dich und einen anvisierten Verbündeten auch ohne Urteil.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
+  - '<!i><#757575>Inquisitor'
+  - ' '
+  - '<!i><#C8C8BF>Wirf einen Speer aus Licht durch alle auf seinem Weg.'
+  - '<!i><#C8C8BF>Drücke erneut, um ihn zurückzurufen. Er trifft auch auf dem'
+  - '<!i><#C8C8BF>Rückweg und reißt alle mit. Jeder Treffer gibt 1 Urteil.'
+  - '<!i><#C8C8BF>Gemeinsam: Die Kette eines Hierophanten greift am Speer.'
+  - ' '
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.4 Kreaturen / ×0.9 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; kehrt nach 5 s selbst zurück'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
+  '1': range
+  '2': speed
+  '3': width
+  '4': stayTicks
+  '5': drag
+  '6': coefficients.entities.damage.minecraft:advantage_magical
+  '7': coefficients.players.damage.minecraft:advantage_magical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

@@ -1,9 +1,11 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
+import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
-import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
@@ -25,6 +27,8 @@ public class HookedPull extends DisciplineTrait {
         double lift = Math.clamp(way.getY() * 0.12 + 0.28, 0.2, 0.9);
         caster.setVelocity(way.normalize().multiply(Math.min(1.7, 0.45 + distance * 0.16)).setY(lift));
         caster.setFallDistance(0);
-        caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 0.6f, 1.6f);
+        SkillSound.play(caster, "swordstorm/rise", 0.8f, 1.2f);
+        SkillModel.flash(chest(caster), chest(target).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.35f, 9);
+        repeat(1, 3, 3, () -> SkillModel.ring(chest(caster), way, SwordstormBaseSpell.THEME, 0.5f, 2.2f, 7));
     }
 }

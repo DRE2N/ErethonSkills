@@ -24,8 +24,8 @@ public class SuppressionOfTheHeretics extends SpellTrait {
     @Override
     protected SpellbookSpell onSpellCast(SpellbookSpell cast) {
         if (cast instanceof JudgementOfGod spell) {
-            spell.radius = Math.min(6, spell.radius * rangeMultiplier);
-            spell.markBonusPerStack = Math.min(0.3, spell.markBonusPerStack + bonusDamageMultiplier);
+            spell.radius = Math.min(9, spell.radius * rangeMultiplier);
+            spell.markBonusPerStack = Math.min(0.6, spell.markBonusPerStack + bonusDamageMultiplier);
         }
         return super.onSpellCast(cast);
     }

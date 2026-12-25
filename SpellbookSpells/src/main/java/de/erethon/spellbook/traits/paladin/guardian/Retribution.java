@@ -1,12 +1,13 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 
 import org.bukkit.Color;
-import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 
 /** The shield keeps part of what it blocked and returns it with the counter. A perfect block no longer heals. */
@@ -24,7 +25,9 @@ public class Retribution extends DisciplineTrait {
 
     public void block(double prevented) {
         stored = Math.min(data.getDouble("maximum", 30), stored + prevented * data.getDouble("share", 0.5));
-        caster.getWorld().spawnParticle(Particle.FLAME, caster.getLocation().add(0, 1.1, 0), (int) (stored / 4) + 1, 0.4, 0.4, 0.4, 0.01);
+        float full = (float) (stored / data.getDouble("maximum", 30));
+        SkillModel.pop(chest(caster), "hierophant", "flare", 0.4f, 0.8f + 1.6f * full, 8);
+        SkillModel.scatter(chest(caster), null, "hierophant", "shard", 2 + (int) (6 * full), 1.4, 1, 0.4f, 10);
     }
 
     /** @return the kept damage, which is gone afterwards */
@@ -32,6 +35,9 @@ public class Retribution extends DisciplineTrait {
         double released = stored;
         stored = 0;
         if (released > 1) {
+            SkillModel.ring(chest(caster), caster.getLocation().getDirection(), "hierophant", 0.6f, 5f, 9);
+            SkillModel.scatter(chest(caster), caster.getLocation().getDirection(), "hierophant", "shard", 12, 3, 0.7, 0.6f, 11);
+            SkillSound.play(caster, "hierophant/hit", 1f, 0.8f);
             show(Telegraph.circle(caster.getLocation(), 3.2).volume(TelegraphVolume.SLASH).color(Color.fromRGB(0xFF7A2A)).strike(10));
         }
         return released;

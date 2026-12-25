@@ -1,32 +1,90 @@
 class: warrior.bladeweaver.Weave
+name:
+  en: Demon Form
+  de: Dämonenform
 cooldown: 60
 energyBuildUpFromUse: 0
-transformDuration: 160
+energyRequired: 100
+transformDuration: 200
 damageBonus: 0.25
 speedBonus: 0.12
 resistanceBonus: 0.15
-energyRequired: 100
-name:
-  de: Dämonenform
-  en: Demon Form
+sizeBonus: 0.2
+slamRange: 14
+slamRadius: 5
+slamDelay: 12
+slamLaunch: 0.75
+coefficients:
+  players:
+    slamDamage:
+      minecraft:advantage_physical: 4.2
+  entities:
+    slamDamage:
+      minecraft:advantage_physical: 8.0
 description:
   en:
-    - <!i><#757575>Bladeweaver | Ultimate
-    - ' '
-    - <#94958B>Spend full energy to become a sword demon for 8 seconds.
-    - <#94958B>Your blade routes gain their Demon Form versions.
-    - <#94958B>Land two deliberate attacks or recover with Blade Whirl.
-    - <#94958B>Your cooldowns keep running; missed routes waste form time.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
+  - '<!i><#757575>Bladeweaver | Ultimate'
+  - ' '
+  - '<!i><#C8C8BF>Become the sword demon for 10 s. All your skills are at'
+  - '<!i><#C8C8BF>their strongest, and you hit harder and run faster.'
+  - '<!i><#C8C8BF>Press again to leap to where you aim and end it with'
+  - '<!i><#C8C8BF>a slam. It also comes when the time is up.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Demon energy: <arg:2>'
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>+25% damage, +12% speed, +15% resistances'
+  - '<!i><#C8C8BF>Slam: mobs <arg:12> / players <arg:13>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×8 mobs / ×4.2 players'
+  - '<!i><#C8C8BF>Slam: <arg:9> blocks around, up to <arg:8> away'
   de:
-    - <!i><#757575>Klingenweber | Ultimativ
-    - ' '
-    - <#94958B>Verbrauche volle Energie für 8 Sekunden Dämonenform.
-    - <#94958B>Deine Klingenangriffe erhalten ihre Dämonenform-Versionen.
-    - <#94958B>Triff zweimal bewusst oder heile dich mit Klingenwirbel.
-    - <#94958B>Abklingzeiten laufen weiter; Fehlangriffe kosten Formzeit.
-    - ' '
-    - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
+  - '<!i><#757575>Klingenweber | Ultimative Fähigkeit'
+  - ' '
+  - '<!i><#C8C8BF>Werde 10 s lang zum Schwertdämon. Deine Fähigkeiten sind am'
+  - '<!i><#C8C8BF>stärksten, du triffst härter und läufst schneller.'
+  - '<!i><#C8C8BF>Drücke erneut, um an den anvisierten Ort zu springen'
+  - '<!i><#C8C8BF>und mit einem Hieb zu enden. Er kommt auch, wenn die Zeit'
+  - '<!i><#C8C8BF>abläuft.'
+  - ' '
+  - '<!i><#C8C8BF>⚡ Dämonenenergie: <arg:2>'
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>+25% Schaden, +12% Tempo, +15% Widerstände'
+  - '<!i><#C8C8BF>Hieb: Kreaturen <arg:12> / Spieler <arg:13>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×8 Kreaturen / ×4.2 Spieler'
+  - '<!i><#C8C8BF>Hieb: <arg:9> Blöcke Umkreis, bis <arg:8> entfernt'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
+  '1': energyBuildUpFromUse
+  '2': energyRequired
+  '3': transformDuration
+  '4': damageBonus
+  '5': speedBonus
+  '6': resistanceBonus
+  '7': sizeBonus
+  '8': slamRange
+  '9': slamRadius
+  '10': slamDelay
+  '11': slamLaunch
+  '12': coefficients.entities.slamDamage.minecraft:advantage_physical
+  '13': coefficients.players.slamDamage.minecraft:advantage_physical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus
