@@ -11,11 +11,14 @@ import javax.crypto.spec.SecretKeySpec;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,6 +31,10 @@ public class WebAccountService {
 
     private static final Duration SETUP_TTL = Duration.ofMinutes(10);
     private static final Duration SESSION_TTL = Duration.ofDays(30);
+    public static final int LOGIN_CODE_MINUTES = 10;
+    /** Without those that look alike. */
+    private static final String LOGIN_CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private static final int LOGIN_CODE_LENGTH = 8;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final DatabaseManager databaseManager;
@@ -99,6 +106,40 @@ public class WebAccountService {
             }
             return new SetupStartResult(true, "Run /web confirm in game, then return here to set a password.", token);
         });
+    }
+
+    /**
+     * Creates the code that logs a player in on the website. It works once, and only the latest one of a player.
+     *
+     * @return the code, once the website knows it
+     */
+    public CompletableFuture<String> createLoginCode(UUID playerId) {
+        String code = newLoginCode();
+        return databaseManager.executeAsync(handle -> handle.createUpdate("""
+                        INSERT INTO web_logins (player_id, code_hash, expires_at)
+                        VALUES (:playerId, :hash, NOW() + :minutes * INTERVAL '1 minute')
+                        ON CONFLICT (player_id) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at
+                        """)
+                .bind("playerId", playerId)
+                .bind("hash", hashLoginCode(code))
+                .bind("minutes", LOGIN_CODE_MINUTES)
+                .execute()).thenApply(done -> code);
+    }
+
+    static String newLoginCode() {
+        StringBuilder code = new StringBuilder();
+        for (int i = 0; i < LOGIN_CODE_LENGTH; i++) {
+            code.append(LOGIN_CODE_LETTERS.charAt(RANDOM.nextInt(LOGIN_CODE_LETTERS.length())));
+        }
+        return code.toString();
+    }
+
+    static String hashLoginCode(String code) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(code.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     public ConfirmResult confirmSetup(Player player, String playerIp) {

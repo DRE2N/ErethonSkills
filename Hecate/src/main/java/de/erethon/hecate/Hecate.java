@@ -82,6 +82,7 @@ public final class Hecate extends EPlugin {
     private DatabaseManager databaseManager;
     private WebAccountService webAccountService;
     private WebInventoryService webInventoryService;
+    private String webLoginUrl = "";
     private EntityStatusDisplayManager statusDisplayManager;
     private DisciplineDialog disciplineDialog;
     private TranslationManager translationManager;
@@ -127,6 +128,7 @@ public final class Hecate extends EPlugin {
             webAccountService = new WebAccountService(databaseManager, config.getString("webSessionSecret"),
                     config.getBoolean("webSetupIpCheck", true));
             webInventoryService = new WebInventoryService(databaseManager);
+            webLoginUrl = config.getString("webLoginUrl", "");
         }
         catch (Exception e) {
             Hecate.log("Failed to connect to database. Hecate will not work.");
@@ -568,6 +570,11 @@ public final class Hecate extends EPlugin {
 
     public WebAccountService getWebAccountService() {
         return webAccountService;
+    }
+
+    /** @return where the website logs players in, like https://erethon.de/_auth, or an empty text if there is none */
+    public String getWebLoginUrl() {
+        return webLoginUrl;
     }
 
     public WebInventoryService getWebInventoryService() {

@@ -123,6 +123,12 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 "rating_after DOUBLE PRECISION," +
                 "PRIMARY KEY (match_id, player_id))";
 
+        // The login page of the website redeems these. It has its own rights on this table, see QuestsXL/erethon-auth.
+        String createWebLoginsTable = "CREATE TABLE IF NOT EXISTS web_logins (" +
+                "player_id UUID PRIMARY KEY," +
+                "code_hash TEXT NOT NULL," +
+                "expires_at TIMESTAMPTZ NOT NULL)";
+
         String addForeignKeyToPlayers = "DO $$ BEGIN " +
                 "IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_last_character' AND conrelid = 'players'::regclass) THEN " +
                 "ALTER TABLE Players ADD CONSTRAINT fk_last_character FOREIGN KEY (last_character) REFERENCES Characters(character_id) ON DELETE SET NULL; " +
@@ -163,6 +169,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                     handle.execute(createArenaRatingsTable);
                     handle.execute(createArenaMatchesTable);
                     handle.execute(createArenaMatchPlayersTable);
+                    handle.execute(createWebLoginsTable);
 
                     alterTableStatements.forEach(statement -> {
                         handle.execute(statement);
