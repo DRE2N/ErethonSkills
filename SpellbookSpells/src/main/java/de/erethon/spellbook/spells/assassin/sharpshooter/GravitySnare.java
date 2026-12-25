@@ -158,7 +158,7 @@ public class GravitySnare extends SharpshooterBaseSpell {
     }
 
     private void createGravityLattice(Location center) {
-        telegraphCircle(center, snareRadius).volume(TelegraphVolume.VORTEX).gather().charge(8).lasting(snareDuration).timer().show();
+        telegraphCircle(center, snareRadius).volume(TelegraphVolume.ORB).gather().charge(8).lasting(snareDuration).timer().show();
     }
     @Override
     protected void addSpellPlaceholders() {

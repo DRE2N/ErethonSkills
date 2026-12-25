@@ -80,7 +80,7 @@ public class HolyFire extends InquisitorBaseSpell {
                     }
                 });
 
-        finale = telegraphCircle(caster.getLocation(), range).volume(TelegraphVolume.PILLAR).charge(channelDuration).follow(caster).show();
+        finale = telegraphCircle(caster.getLocation(), range).volume(TelegraphVolume.FLAMES).charge(channelDuration).follow(caster).show();
 
         // The cast is useful to a solo Inquisitor even if the channel is interrupted.
         double healingPower = Math.min(100, Math.max(0,

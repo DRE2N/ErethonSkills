@@ -3,6 +3,7 @@ package de.erethon.spellbook.spells.warrior.swordstorm;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
@@ -62,7 +63,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
                 12 + 0.4 * healingPower);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_IRON_GOLEM_REPAIR, 0.8f, 1.3f);
-        rushArea = telegraphCircle(caster.getLocation(), 1.15).aura().follow(caster)
+        rushArea = telegraphCircle(caster.getLocation(), 1.15).volume(TelegraphVolume.TEMPEST).aura().follow(caster)
                 .lasting(activeTicks).timer().show();
         SkillSignatureVfx.accent(caster.getLocation().add(0, 1.1, 0), getClass(),
                 "main", 1.2f, 10);

@@ -36,7 +36,7 @@ public class PlantedBlade extends DisciplineTrait {
             if (away.lengthSquared() > 0.01) attacker.setVelocity(away.normalize().multiply(0.8).setY(0.25));
         });
         caster.addEnergy(data.getInt("energy", 10));
-        show(Telegraph.circle(spot, 2).volume(TelegraphVolume.WAVE).strike(8).aura());
+        show(Telegraph.circle(spot, 2).volume(TelegraphVolume.LIGHTNING).strike(8).aura());
         spot.getWorld().playSound(spot, Sound.BLOCK_ANVIL_LAND, 0.5f, 1.8f);
     }
 }

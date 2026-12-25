@@ -38,7 +38,7 @@ public class WrathfulBurst extends HierophantBaseSpell {
         if (!super.onCast()) return false;
         if (empowered) caster.setEnergy(Math.max(0, caster.getEnergy() - empoweredCost));
         Location center = caster.getLocation().clone();
-        telegraphCircle(center, radius).volume(TelegraphVolume.WAVE).charge(8).show();
+        telegraphCircle(center, radius).volume(TelegraphVolume.FLAMES).charge(8).show();
         center.getWorld().playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.75f, 0.8f);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
             if (!caster.isValid() || caster.isDead() || caster.getWorld() != center.getWorld()) return;

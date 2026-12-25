@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.warrior.swordstorm;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
@@ -63,6 +64,7 @@ public class ChargingSlash extends SwordstormBaseSpell {
                     .color(strong ? SPRINT_COLOR : null).charge(charge).show();
         } else {
             telegraphLane(origin, committed, reach, laneHalfWidth * 2)
+                    .volume(strong ? TelegraphVolume.LIGHTNING : TelegraphVolume.NONE)
                     .color(strong ? SPRINT_COLOR : null).charge(charge).show();
         }
         caster.getWorld().playSound(origin, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.65f, 0.75f);

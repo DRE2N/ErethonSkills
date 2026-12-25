@@ -11,7 +11,15 @@ public enum TelegraphStyle {
     SHADOW(0x8A3CD8, 0xE070FF),
     FROST(0x66C8FF, 0xF0FBFF),
     FIRE(0xFF6A1E, 0xFFD860),
-    STEEL(0xC8D2DC, 0xFFFFFF);
+    STEEL(0xC8D2DC, 0xFFFFFF),
+    BLOOD(0x8A0410, 0xE01C1C),
+    SCOPE(0x35D6E6, 0xE4FFFF),
+    BULWARK(0x4A94FF, 0xDDEEFF),
+    PYRE(0xE82468, 0xFFC060),
+    BRAND(0xF4DCC0, 0xD8261C),
+    STORM(0x86E8CC, 0xF4FFFC),
+    WEAVE(0xE06A08, 0xFFDC96),
+    QUAKE(0x96694A, 0xFF7A28);
 
     private final int primary;
     private final int secondary;
@@ -32,12 +40,18 @@ public enum TelegraphStyle {
     /** The style that fits the discipline a spell class belongs to. */
     public static TelegraphStyle of(Class<?> spell) {
         String name = spell.getName();
-        if (name.contains(".sharpshooter.")) return ARCANE;
+        if (name.contains(".cutthroat.")) return BLOOD;
+        if (name.contains(".sharpshooter.")) return SCOPE;
         if (name.contains(".saboteur.")) return STEEL;
         if (name.contains(".assassin.")) return SHADOW;
-        if (name.contains(".hierophant.")) return FIRE;
+        if (name.contains(".guardian.")) return BULWARK;
+        if (name.contains(".hierophant.")) return PYRE;
+        if (name.contains(".inquisitor.")) return BRAND;
         if (name.contains(".paladin.") || name.contains(".priest.")) return HOLY;
         if (name.contains(".ranger.")) return NATURE;
+        if (name.contains(".swordstorm.")) return STORM;
+        if (name.contains(".bladeweaver.")) return WEAVE;
+        if (name.contains(".vanguard.")) return QUAKE;
         if (name.contains(".warrior.")) return STEEL;
         return PLAIN;
     }

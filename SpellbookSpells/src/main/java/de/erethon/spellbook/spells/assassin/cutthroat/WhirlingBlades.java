@@ -164,7 +164,7 @@ public class WhirlingBlades extends CutthroatBaseSpell {
 
                         Location aoeCenter = aoe.getCenter().add(0, 0.5, 0);
                         aoeCenter.getWorld().spawnParticle(Particle.DUST, aoeCenter, 5, radius * 0.8, 0.2, radius * 0.8, 0,
-                            new Particle.DustOptions(org.bukkit.Color.SILVER, 1.0f));
+                            new Particle.DustOptions(org.bukkit.Color.fromRGB(0x8A0410), 1.0f));
                     }
                 });
     }
@@ -176,8 +176,7 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     }
 
     private void createSpinningSwordAnimation() {
-        SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0), getClass(),
-                "wake", (float) (radius * 1.6), whirlDuration);
+        SkillSignatureVfx.whirl(caster, getClass(), radius, whirlDuration);
     }
     @Override
     protected void addSpellPlaceholders() {

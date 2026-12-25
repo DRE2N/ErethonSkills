@@ -100,7 +100,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         if (length < 1) return;
         beamLane = telegraphLane(caster.getLocation(), beam, length, beamWidth * 2)
                 // The ray is level, a steep shot would leave it.
-                .volume(climb < 1.5 ? TelegraphVolume.BEAM : TelegraphVolume.NONE)
+                .volume(climb < 1.5 ? TelegraphVolume.SINGULARITY : TelegraphVolume.NONE)
                 .height(5 + climb * 2).charge(customChannelDuration).show();
     }
 

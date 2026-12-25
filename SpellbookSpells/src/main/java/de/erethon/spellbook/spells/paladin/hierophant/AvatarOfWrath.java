@@ -77,6 +77,7 @@ public class AvatarOfWrath extends HierophantBaseSpell {
 
         burningGroundAoE = createCircularAoE(caster.getLocation(), 3, 1, keepAliveTicks)
                 .followEntity(caster)
+                .setTelegraphVolume(TelegraphVolume.SERAPH)
                 .onEnter((aoe, entity) -> {
                     if (Spellbook.canAttack(caster, entity)) {
                         int burningDuration = (int) Spellbook.getRangedValue(data, caster, entity, Attribute.ADVANTAGE_MAGICAL, burningDurationMin, burningDurationMax, "burningDuration");

@@ -6,11 +6,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.erethon.spellbook.Spellbook;
 import org.bukkit.Location;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -19,8 +21,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Data-driven, per-skill display effects in the air. Anything on the ground is a
@@ -33,6 +38,13 @@ public final class SkillSignatureVfx {
     // A signature is the skill's primary visual, not a small accent over legacy VFX.
     private static final float SCENE_SCALE = 2.0f;
     private static final int ART_FRAMES = 8;
+    private static final int WHIRL_BLADES = 3;
+    private static final int SWING_TICKS = 6;
+    private static final int SWING_IMAGES = 3;
+    /** Brings an effect at a creature in front of its body. Billboards face the viewer, so this works for everyone. */
+    private static final float IN_FRONT = 0.75f;
+    /** Effects whose art shows a blade from corner to corner, without their frame. */
+    private static final Set<String> BLADES = new HashSet<>();
     private static final Map<String, Signature> SIGNATURES = load();
 
     private SkillSignatureVfx() {
@@ -40,6 +52,11 @@ public final class SkillSignatureVfx {
 
     public static int count() {
         return SIGNATURES.size();
+    }
+
+    static boolean isBlade(String effectId) {
+        int frame = effectId.lastIndexOf("_f");
+        return BLADES.contains(frame < 0 ? effectId : effectId.substring(0, frame));
     }
 
     /** Reuses the skill's painted art for a delayed impact or a gameplay cue. */
@@ -61,31 +78,146 @@ public final class SkillSignatureVfx {
             case "wake" -> "_wake";
             default -> throw new IllegalArgumentException("Unknown signature layer " + layer);
         };
-        ItemDisplay display = direction == null
-                ? SkillVfx.billboard(location, signature.effectId() + suffix + "_f0", 0.01f)
-                : SkillVfx.projectile(location, direction, signature.effectId() + suffix + "_f0", 0.01f);
+        String asset = signature.effectId() + suffix;
+        List<ItemDisplay> displays = new ArrayList<>(2);
+        List<Quaternionf> rotations = new ArrayList<>(2);
+        Vector3f offset = new Vector3f();
+        if (direction == null) {
+            // The same picture over and over looks like a particle, so every one is turned a little.
+            rotations.add(new Quaternionf().rotateZ((float) Math.toRadians(ThreadLocalRandom.current().nextDouble(-20, 20))));
+            displays.add(SkillVfx.billboard(location, asset + "_f0", 0.01f));
+            offset.z = IN_FRONT;
+        } else {
+            for (Quaternionf rotation : List.of(SkillVfx.upright(direction, 0), SkillVfx.lying(direction, 0))) {
+                rotations.add(rotation.mul(SkillVfx.artRotation(asset)));
+                displays.add(SkillVfx.plane(location, asset + "_f0", 0.01f, Display.Billboard.FIXED, rotations.getLast()));
+            }
+        }
         int lifetime = Math.max(2, ticks);
         new BukkitRunnable() {
             private int age;
 
             @Override
             public void run() {
-                if (!display.isValid() || age >= lifetime) {
-                    display.remove();
+                if (age >= lifetime || !displays.getFirst().isValid()) {
+                    displays.forEach(ItemDisplay::remove);
                     cancel();
                     return;
                 }
                 int frame = Math.min(ART_FRAMES - 1, age * ART_FRAMES / lifetime);
-                display.setItemStack(SkillVfx.item(signature.effectId() + suffix + "_f" + frame));
-                float progress = age / (float) lifetime;
-                float size = scale * (0.65f + 0.55f * progress);
-                Quaternionf rotation = direction == null
-                        ? new Quaternionf() : SkillVfx.projectileRotation(direction);
-                display.setTransformation(new Transformation(new Vector3f(), rotation,
-                        new Vector3f(size), new Quaternionf()));
+                float size = Math.max(0.01f, scale * burst(age / (float) lifetime));
+                for (int i = 0; i < displays.size(); i++) {
+                    displays.get(i).setItemStack(SkillVfx.item(asset + "_f" + frame));
+                    displays.get(i).setTransformation(new Transformation(offset, rotations.get(i),
+                            new Vector3f(size), new Quaternionf()));
+                }
                 age++;
             }
         }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+    }
+
+    /** Snaps open past its size, settles, and collapses at the very end. */
+    static float burst(float progress) {
+        if (progress < 0.18f) return 0.45f + 0.75f * (progress / 0.18f);
+        if (progress < 0.35f) return 1.2f - 0.2f * ((progress - 0.18f) / 0.17f);
+        if (progress < 0.85f) return 1f + 0.1f * ((progress - 0.35f) / 0.5f);
+        return 1.1f * (1f - (progress - 0.85f) / 0.15f);
+    }
+
+    /**
+     * Blades that fly around a creature and stay with it.
+     *
+     * @param radius how far they reach, in blocks
+     */
+    public static void whirl(LivingEntity center, Class<?> spellClass, double radius, int ticks) {
+        Signature signature = signature(spellClass);
+        if (signature == null) return;
+        List<ItemDisplay> blades = new ArrayList<>(WHIRL_BLADES);
+        for (int i = 0; i < WHIRL_BLADES; i++) {
+            blades.add(SkillVfx.plane(center.getLocation().add(0, 1, 0), signature.effectId() + "_f3", 0.01f,
+                    Display.Billboard.FIXED, new Quaternionf()));
+        }
+        new BukkitRunnable() {
+            private int age;
+
+            @Override
+            public void run() {
+                if (age >= ticks || !center.isValid() || center.isDead()) {
+                    blades.forEach(ItemDisplay::remove);
+                    cancel();
+                    return;
+                }
+                float opened = Math.min(1f, (age + 1) / 4f) * Math.min(1f, (ticks - age) / 3f);
+                for (int i = 0; i < blades.size(); i++) {
+                    float turn = age * -52f + i * 360f / WHIRL_BLADES;
+                    // Every blade has a height and a slope of its own, which gives the whirl depth.
+                    Quaternionf rotation = new Quaternionf().rotateY((float) Math.toRadians(turn))
+                            .rotateX((float) Math.toRadians(-90 + (i - 1) * 13));
+                    ItemDisplay blade = blades.get(i);
+                    SkillVfx.move(blade, center.getLocation().add(0, 0.55 + i * 0.42, 0));
+                    blade.setTransformation(new Transformation(new Vector3f(), rotation,
+                            new Vector3f(Math.max(0.01f, (float) radius * 2.1f * (1f - 0.12f * i) * opened)), new Quaternionf()));
+                }
+                age++;
+            }
+        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+    }
+
+    /** One sweep of the painted weapon through the air in front of the caster, followed by two afterimages. */
+    private static void swing(LivingEntity caster, Signature signature, Vector forward, Vector right) {
+        String asset = signature.effectId() + signature.swing();
+        boolean blade = isBlade(asset);
+        double hand = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
+        Vector side = signature.upright()
+                ? right.clone().multiply(0.55 * hand).add(new Vector(0, 0.85, 0)).normalize()
+                : right.clone().multiply(hand).add(new Vector(0, 0.28, 0)).normalize();
+        List<ItemDisplay> images = new ArrayList<>(SWING_IMAGES);
+        for (int i = 0; i < SWING_IMAGES; i++) {
+            images.add(SkillVfx.plane(caster.getLocation().add(0, 1.1, 0), asset + "_f" + (3 + i), 0.01f,
+                    Display.Billboard.FIXED, new Quaternionf()));
+        }
+        new BukkitRunnable() {
+            private int age;
+
+            @Override
+            public void run() {
+                if (age >= SWING_TICKS + SWING_IMAGES + 2 || !caster.isValid()) {
+                    images.forEach(ItemDisplay::remove);
+                    cancel();
+                    return;
+                }
+                Location middle = caster.getLocation().add(0, 1.1, 0);
+                for (int i = 0; i < images.size(); i++) {
+                    float progress = Math.clamp((age - i) / (float) SWING_TICKS, 0f, 1f);
+                    double angle = Math.toRadians(-110 + 220 * sweep(progress));
+                    Vector out = forward.clone().multiply(Math.cos(angle)).add(side.clone().multiply(Math.sin(angle)));
+                    Vector along = forward.clone().multiply(-Math.sin(angle)).add(side.clone().multiply(Math.cos(angle)));
+                    float size = signature.scale() * (blade ? 1f : 1.25f) * (1f - 0.1f * i);
+                    boolean gone = age < i || age > SWING_TICKS + 1 + i;
+                    ItemDisplay image = images.get(i);
+                    SkillVfx.move(image, blade ? middle.clone().add(out.clone().multiply(0.5 + size * 0.42)) : middle);
+                    image.setTransformation(new Transformation(new Vector3f(), facing(out, along).mul(SkillVfx.artRotation(asset)),
+                            new Vector3f(gone ? 0.01f : size), new Quaternionf()));
+                }
+                age++;
+            }
+        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+    }
+
+    /** Slow at the start, fastest in the middle of the blow. */
+    static float sweep(float progress) {
+        return progress * progress * (3f - 2f * progress);
+    }
+
+    /** The rotation that turns +X to the first and +Y to the second of two directions at right angles. */
+    static Quaternionf facing(Vector x, Vector y) {
+        Vector3f right = x.toVector3f().normalize(), up = y.toVector3f().normalize();
+        return new Quaternionf().setFromNormalized(new Matrix3f(right, up, new Vector3f(right).cross(up)));
+    }
+
+    private static Signature signature(Class<?> spellClass) {
+        String name = spellClass.getName();
+        return name.startsWith(PREFIX) ? SIGNATURES.get(name.substring(PREFIX.length())) : null;
     }
 
     public static void cast(LivingEntity caster, LivingEntity target, Class<?> spellClass) {
@@ -100,10 +232,18 @@ public final class SkillSignatureVfx {
         forward.normalize();
         Vector right = new Vector(-forward.getZ(), 0, forward.getX());
         Location origin = anchor(caster, target, forward, profile.anchor());
+        origin.setRotation(0, 0);
+        if (signature.swing() != null) {
+            swing(caster, signature, forward, right);
+            // The weapon itself is the scene, emblems keep their place in front of the caster.
+            if (signature.swing().isEmpty()) return;
+        }
         Location initial = position(origin, right, forward, profile.frames().getFirst());
         ItemDisplay display = sceneLayer(initial, signature.effectId() + "_f0", 0.05f, profile, forward);
         ItemDisplay lead = sceneLayer(initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward);
         ItemDisplay wake = sceneLayer(initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward);
+        ItemDisplay twin = profile.directional() ? SkillVfx.plane(initial, signature.effectId() + "_f0", 0.01f,
+                Display.Billboard.FIXED, SkillVfx.lying(forward, 0)) : null;
         List<ItemDisplay> fragments = new ArrayList<>(signature.assemble() ? 4 : 0);
         if (signature.assemble()) {
             for (int quadrant = 0; quadrant < 4; quadrant++) {
@@ -115,6 +255,7 @@ public final class SkillSignatureVfx {
             display.remove();
             lead.remove();
             wake.remove();
+            if (twin != null) twin.remove();
             fragments.forEach(ItemDisplay::remove);
             return;
         }
@@ -130,6 +271,7 @@ public final class SkillSignatureVfx {
                     display.remove();
                     lead.remove();
                     wake.remove();
+                    if (twin != null) twin.remove();
                     fragments.forEach(ItemDisplay::remove);
                     cancel();
                     return;
@@ -144,9 +286,15 @@ public final class SkillSignatureVfx {
                 wake.setItemStack(SkillVfx.item(signature.effectId() + "_wake_f" + artFrame));
                 float size = age < 8 && signature.assemble()
                         ? 0.01f : Math.max(0.01f, signature.scale() * frame.size());
-                Quaternionf rotation = sceneRotation(profile, castForward, frame.roll());
-                display.setTransformation(new Transformation(new Vector3f(), rotation,
+                Quaternionf rotation = sceneRotation(profile, castForward, frame.roll(), signature.effectId());
+                display.setTransformation(new Transformation(sceneOffset(profile), rotation,
                         new Vector3f(size), new Quaternionf()));
+                if (twin != null) {
+                    SkillVfx.move(twin, next);
+                    twin.setItemStack(SkillVfx.item(signature.effectId() + "_f" + artFrame));
+                    twin.setTransformation(new Transformation(new Vector3f(), SkillVfx.lying(castForward, frame.roll() * 0.4f)
+                            .mul(SkillVfx.artRotation(signature.effectId())), new Vector3f(size), new Quaternionf()));
+                }
                 int windupEnd = profile.frames().get(1).tick();
                 int lastTick = profile.frames().getLast().tick();
                 float windup = Math.min(1f, age / (float) windupEnd);
@@ -156,7 +304,7 @@ public final class SkillSignatureVfx {
                 float leadSize = age >= windupEnd ? 0.01f
                         : signature.scale() * (0.28f + 0.46f * windup) * (1f - windup);
                 transformLayer(lead, leadPosition, Math.max(0.01f, leadSize),
-                        profile, castForward, frame.roll() - 32f + windup * 65f);
+                        profile, castForward, frame.roll() - 32f + windup * 65f, signature.effectId() + "_lead");
 
                 float aftermath = Math.max(0f, (age - windupEnd) / (float) (lastTick - windupEnd));
                 Location wakePosition = next.clone().add(castForward.clone().multiply(-0.36));
@@ -165,7 +313,7 @@ public final class SkillSignatureVfx {
                         : signature.scale() * frame.size()
                         * (0.32f + 0.48f * (float) Math.sin(Math.PI * aftermath));
                 transformLayer(wake, wakePosition, Math.max(0.01f, wakeSize),
-                        profile, castForward, frame.roll() + 28f - aftermath * 48f);
+                        profile, castForward, frame.roll() + 28f - aftermath * 48f, signature.effectId() + "_wake");
                 for (int quadrant = 0; quadrant < fragments.size(); quadrant++) {
                     ItemDisplay fragment = fragments.get(quadrant);
                     if (age >= 8) {
@@ -181,7 +329,7 @@ public final class SkillSignatureVfx {
                     fragmentPosition.add(0, other, 0);
                     SkillVfx.move(fragment, fragmentPosition);
                     float fragmentSize = Math.max(0.01f, signature.scale() * frame.size());
-                    fragment.setTransformation(new Transformation(new Vector3f(), rotation,
+                    fragment.setTransformation(new Transformation(sceneOffset(profile), rotation,
                             new Vector3f(fragmentSize), new Quaternionf()));
                 }
                 age++;
@@ -192,20 +340,26 @@ public final class SkillSignatureVfx {
     private static ItemDisplay sceneLayer(Location location, String asset, float scale,
                                           Profile profile, Vector forward) {
         if (profile.directional()) return SkillVfx.projectile(location, forward, asset, scale);
+        if (profile.flat()) return SkillVfx.plane(location, asset, scale, Display.Billboard.FIXED,
+                sceneRotation(profile, forward, 0, asset));
         return SkillVfx.billboard(location, asset, scale);
     }
 
-    private static Quaternionf sceneRotation(Profile profile, Vector forward, float roll) {
-        if (profile.directional()) return SkillVfx.projectileRotation(forward)
-                .rotateX((float) Math.toRadians(roll));
+    private static Quaternionf sceneRotation(Profile profile, Vector forward, float roll, String asset) {
+        if (profile.directional()) return SkillVfx.upright(forward, roll).mul(SkillVfx.artRotation(asset));
+        // Around the caster a billboard would stand right in their view, so it lies around them instead.
+        if (profile.flat()) return new Quaternionf().rotateX((float) Math.toRadians(-90)).rotateZ((float) Math.toRadians(roll));
         return new Quaternionf().rotateZ((float) Math.toRadians(roll));
     }
 
+    private static Vector3f sceneOffset(Profile profile) {
+        return new Vector3f(0, 0, profile.anchor().startsWith("target") ? IN_FRONT : 0);
+    }
+
     private static void transformLayer(ItemDisplay display, Location location, float size,
-                                       Profile profile, Vector forward, float roll) {
+                                       Profile profile, Vector forward, float roll, String asset) {
         SkillVfx.move(display, location);
-        Quaternionf rotation = sceneRotation(profile, forward, roll);
-        display.setTransformation(new Transformation(new Vector3f(), rotation,
+        display.setTransformation(new Transformation(sceneOffset(profile), sceneRotation(profile, forward, roll, asset),
                 new Vector3f(size), new Quaternionf()));
     }
 
@@ -232,9 +386,13 @@ public final class SkillSignatureVfx {
             Frame end = frames.get(i);
             if (age > end.tick()) continue;
             Frame start = frames.get(i - 1);
-            float fraction = (age - start.tick()) / (float) (end.tick() - start.tick());
+            float linear = (age - start.tick()) / (float) (end.tick() - start.tick());
+            boolean first = i == 1, last = i == frames.size() - 1;
+            // It gathers slowly, strikes at once and stays at full size until it is gone.
+            float fraction = first ? linear * linear : last ? linear : 1f - (1f - linear) * (1f - linear) * (1f - linear);
+            float fading = last ? linear * linear * linear * linear : fraction;
             return new Frame(age,
-                    mix(start.size(), end.size(), fraction),
+                    mix(start.size(), end.size(), fading),
                     mix(start.side(), end.side(), fraction),
                     mix(start.up(), end.up(), fraction),
                     mix(start.forward(), end.forward(), fraction),
@@ -245,6 +403,10 @@ public final class SkillSignatureVfx {
 
     private static float mix(float from, float to, float fraction) {
         return from + (to - from) * fraction;
+    }
+
+    private static String suffix(String layer) {
+        return "main".equals(layer) ? "" : "_" + layer;
     }
 
     private static Map<String, Signature> load() {
@@ -267,6 +429,7 @@ public final class SkillSignatureVfx {
                 boolean directional = definition.has("directional") && definition.get("directional").getAsBoolean();
                 profiles.put(entry.getKey(), new Profile(definition.get("anchor").getAsString(),
                         directional,
+                        definition.has("flat") && definition.get("flat").getAsBoolean(),
                         definition.has("assemble") && definition.get("assemble").getAsBoolean(),
                         List.copyOf(frames)));
             }
@@ -274,8 +437,11 @@ public final class SkillSignatureVfx {
             for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("skills").entrySet()) {
                 JsonObject definition = entry.getValue().getAsJsonObject();
                 String effectId = "sig_" + entry.getKey().toLowerCase().replace('.', '_');
+                if (definition.has("blades")) {
+                    for (JsonElement layer : definition.getAsJsonArray("blades")) BLADES.add(effectId + suffix(layer.getAsString()));
+                }
                 if (!definition.has("motion")) {
-                    signatures.put(entry.getKey(), new Signature(effectId, 0f, null, false));
+                    signatures.put(entry.getKey(), new Signature(effectId, 0f, null, false, null, false));
                     continue;
                 }
                 Profile profile = profiles.get(definition.get("motion").getAsString());
@@ -283,7 +449,9 @@ public final class SkillSignatureVfx {
                 boolean assemble = definition.has("assemble")
                         ? definition.get("assemble").getAsBoolean() : profile.assemble();
                 signatures.put(entry.getKey(), new Signature(effectId,
-                        definition.get("scale").getAsFloat() * SCENE_SCALE, profile, assemble));
+                        definition.get("scale").getAsFloat() * SCENE_SCALE, profile, assemble,
+                        definition.has("swing") ? suffix(definition.get("swing").getAsString()) : null,
+                        definition.has("upright") && definition.get("upright").getAsBoolean()));
             }
             return Map.copyOf(signatures);
         } catch (Exception exception) {
@@ -294,10 +462,11 @@ public final class SkillSignatureVfx {
     private record Frame(int tick, float size, float side, float up, float forward, float roll) {
     }
 
-    private record Profile(String anchor, boolean directional,
+    private record Profile(String anchor, boolean directional, boolean flat,
                            boolean assemble, List<Frame> frames) {
     }
 
-    private record Signature(String effectId, float scale, Profile profile, boolean assemble) {
+    /** @param swing the layer that swings around the caster, null for none */
+    private record Signature(String effectId, float scale, Profile profile, boolean assemble, String swing, boolean upright) {
     }
 }

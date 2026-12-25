@@ -13,6 +13,7 @@ uniform sampler2D MainDepthSampler;
 #include <hecate:telegraph.glsl>
 #include <hecate:telegraph_patterns.glsl>
 #include <hecate:telegraph_volumes.glsl>
+#include <hecate:telegraph_ultimates.glsl>
 
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
@@ -48,25 +49,75 @@ bool isCreature(ivec2 pixel) {
             + int(isMarkedAt(pixel + ivec2(0, 1))) + int(isMarkedAt(pixel - ivec2(0, 1))) >= 2;
 }
 
+// What the light wall is made of. h runs from 0 on the ground to 1 at its top.
+float curtainLight(Telegraph t, float along, float y, float h, float seconds) {
+    float fade = exp(-h * 3.4) * (1.0 - h);
+    if (t.style == STYLE_BLOOD) {
+        // Strands that run down.
+        float strand = noise(vec2(along * 5.0, y * 0.9 + seconds * 0.8 + t.seed));
+        float tall = noise(vec2(along * 2.1, t.seed + 3.0));
+        return smoothstep(0.52, 0.78, strand) * smoothstep(tall, tall * 0.3, h) * 0.75 + fade * 0.22;
+    }
+    if (t.style == STYLE_SCOPE) {
+        return stroke(fract(h * 3.0 - seconds * 0.7) - 0.5, 0.10, 0.02) * (1.0 - h) * 0.45 + fade * 0.18;
+    }
+    if (t.style == STYLE_BULWARK) {
+        vec3 hex = hexagon(vec2(along, y) / 0.62 + 40.0);
+        float wave = pow(0.5 + 0.5 * sin(hex.y * 0.9 - seconds * 2.6), 4.0);
+        return (1.0 - h) * (smoothstep(0.10, 0.02, hex.x) * (0.22 + 0.45 * wave) + 0.06 + 0.10 * wave);
+    }
+    if (t.style == STYLE_PYRE || t.style == STYLE_FIRE) {
+        float tongue = noise(vec2(along * 2.3, seconds * 1.7 + t.seed)) * 0.65 + noise(vec2(along * 5.5, y * 1.6 - seconds * 4.0)) * 0.45;
+        return smoothstep(0.0, 0.5, tongue * 0.80 - h) * (1.0 - h) * 0.55;
+    }
+    if (t.style == STYLE_BRAND) {
+        // Spikes of light.
+        float cell = along * 1.3, spike = 1.0 - abs(fract(cell) - 0.5) * 2.0;
+        float tall = 0.45 + 0.5 * hash(vec2(floor(cell), t.seed));
+        return smoothstep(0.0, 0.12, spike * tall - h * 1.05) * (1.0 - h) * 0.55 + fade * 0.2;
+    }
+    if (t.style == STYLE_STORM) {
+        float flow = y * 1.6 + seconds * 6.5;
+        float streak = noise(vec2(along * 0.8 - flow, y * 6.0 + t.seed));
+        if (t.shape == SHAPE_CIRCLE) {
+            // Around a circle the start and the end have to meet.
+            float turn = (along - flow) / t.size.x;
+            streak = noise(vec2(sin(turn), cos(turn)) * t.size.x * 0.8 + vec2(y * 4.0, y * 5.0) + t.seed);
+        }
+        return smoothstep(0.50, 0.85, streak) * (1.0 - h) * 0.85 + fade * 0.12;
+    }
+    if (t.style == STYLE_WEAVE) {
+        vec2 q = vec2(along + y, along - y) * 1.7 - vec2(seconds * 0.9, -seconds * 0.9);
+        vec2 x = abs(fract(q) - 0.5);
+        return (smoothstep(0.07, 0.0, x.x) + smoothstep(0.07, 0.0, x.y)) * fade * 0.9 + fade * 0.12;
+    }
+    if (t.style == STYLE_QUAKE) {
+        float dust = fbm(vec2(along * 1.5, y * 2.0 - seconds * 0.7) + t.seed);
+        return smoothstep(0.35, 0.75, dust) * (1.0 - h) * (1.0 - h) * 0.75;
+    }
+    float streaks = noise(vec2(along * 3.0, y * 1.1 - seconds * 1.5 + t.seed)) * 0.65
+            + noise(vec2(along * 9.0, y * 2.0 - seconds * 2.6)) * 0.35;
+    float light = fade * (0.25 + 1.1 * streaks * streaks);
+    // Motes that rise from the edge.
+    vec2 cell = vec2(along * 2.2, y * 2.6 - seconds * 1.1);
+    vec2 id = floor(cell);
+    float mote = length(fract(cell) - 0.2 - 0.6 * hash2(id + t.seed));
+    return light + step(0.72, hash(id + 5.0)) * smoothstep(0.12, 0.02, mote) * (1.0 - h) * 0.55;
+}
+
 // Brightness of the light wall where the view ray passes it at distance s.
 float wall(Telegraph t, vec3 direction, float s, float limit, float along, float seconds) {
     if (s <= 0.05 || s >= limit) {
         return 0.0;
     }
     float y = direction.y * s - t.center.y;
-    float top = has(t, FLAG_DANGER) ? 1.7 : 1.3;
+    float top = has(t, FLAG_DANGER) ? 1.7 : t.style == STYLE_QUAKE || t.style == STYLE_SCOPE ? 0.8
+            : t.style == STYLE_BULWARK || t.style == STYLE_PYRE || t.style == STYLE_BRAND ? 1.9 : 1.3;
     if (y > top || y < -t.halfHeight) {
         return 0.0;
     }
     float h = max(y, 0.0) / top;
-    float streaks = noise(vec2(along * 3.0, y * 1.1 - seconds * 1.5 + t.seed)) * 0.65
-            + noise(vec2(along * 9.0, y * 2.0 - seconds * 2.6)) * 0.35;
-    float light = exp(-h * 3.4) * (1.0 - h) * (0.25 + 1.1 * streaks * streaks);
-    // Motes that rise from the edge.
-    vec2 cell = vec2(along * 2.2, y * 2.6 - seconds * 1.1);
-    vec2 id = floor(cell);
-    float mote = length(fract(cell) - 0.2 - 0.6 * hash2(id + t.seed));
-    light += step(0.72, hash(id + 5.0)) * smoothstep(0.12, 0.02, mote) * (1.0 - h) * 0.55;
+    float light = curtainLight(t, along, y, h, seconds);
     return light * 1.3 * smoothstep(-t.halfHeight - 0.01, -t.halfHeight * 0.4, y) * smoothstep(0.05, 1.2, s);
 }
 
@@ -141,7 +192,7 @@ vec3 groundPaint(Telegraph t, vec3 p, float facing, float distance, float beat, 
     float span = directional ? 2.0 * t.size.y : rectangle ? min(t.size.x, t.size.y) : t.size.x;
 
     vec3 fill = inside > 0.0 ? pattern(t, q, d, seconds, footprint) : vec3(0.0);
-    float edge = stroke(d + 0.05, 0.055, footprint) * 1.2 + exp(min(d, 0.0) * 4.5) * inside * 0.42;
+    float edge = outline(t, q, d, seconds, footprint);
     float spill = (1.0 - inside) * exp(-max(d, 0.0) * 2.4) * 0.20;
     // The ring that runs past the edge when a charge lands.
     float ring = d - (since * 0.36 - 0.6);
@@ -204,6 +255,10 @@ vec3 clarity(Telegraph t, ivec2 size) {
     // Light above the horizon hides more than light at the feet.
     open *= mix(0.45, 1.0, smoothstep(0.05, -0.30, aim.y));
     float light = mix(1.0, 0.06 + 0.60 * open, inside);
+    if (t.volume == VOLUME_SINGULARITY) {
+        // The shooter stands in the lane and should see what they fire. It is over in a moment.
+        return vec3(max(light, 0.62), max(light, 0.62), 1.0);
+    }
     return vec3(light, light, mix(1.0, 0.15, inside));
 }
 
@@ -238,6 +293,8 @@ void main() {
 
     vec3 normal = vec3(0.0);
     float shade = 0.0;
+    // How much of the scene is hidden behind something solid.
+    float cover = 0.0;
     vec3 light = vec3(0.0);
 
     for (int i = 0; i < MAX_TELEGRAPHS; i++) {
@@ -281,11 +338,16 @@ void main() {
             // Targets stay readable behind the light.
             standing *= vec3(0.45, 0.45, 0.2);
         }
+        if (isSolid(t.volume)) {
+            float solidity = smoothstep(0.75, 0.85, standing.z);
+            light *= 1.0 - 0.94 * solidity;
+            cover = max(cover, solidity);
+        }
         light += t.primary * standing.x + t.secondary * standing.y;
         shade = max(shade, min(standing.z, 1.0));
     }
 
-    color *= 1.0 - 0.72 * shade;
+    color *= (1.0 - 0.72 * shade) * (1.0 - 0.80 * cover);
     // Screen blending keeps the hue where many lights meet.
     light = 1.0 - exp(-light * 1.25);
     color = 1.0 - (1.0 - color) * (1.0 - light);

@@ -38,7 +38,7 @@ public class HolySmite extends InquisitorBaseSpell {
     public boolean onCast() {
         Location point = target.getLocation().clone();
         if (!super.onCast()) return false;
-        telegraphCircle(point, impactRadius).volume(TelegraphVolume.PILLAR).charge(8).show();
+        telegraphCircle(point, impactRadius).volume(TelegraphVolume.SPEARS).charge(8).show();
         SkillSignatureVfx.accent(point.clone().add(0, 2.6, 0), getClass(), "lead", 3.4f, 8);
         point.getWorld().playSound(point, Sound.BLOCK_BELL_USE, 0.95f, 0.75f);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {

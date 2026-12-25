@@ -1,6 +1,7 @@
 package de.erethon.spellbook.spells.vfx;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -44,7 +45,7 @@ public final class SkillVfx {
 
     /** Orients the painted texture's right-facing tip (+X) along travel in world space. */
     public static ItemDisplay projectile(Location location, Vector direction, String effectId, float scale) {
-        return plane(location, effectId, scale, Display.Billboard.FIXED, projectileRotation(direction));
+        return plane(location, effectId, scale, Display.Billboard.FIXED, upright(direction, 0).mul(artRotation(effectId)));
     }
 
     /**
@@ -60,8 +61,13 @@ public final class SkillVfx {
     /** Update a projectile whose travel vector changes, such as a returning blade. */
     public static void orientProjectile(ItemDisplay display, Vector direction) {
         if (display == null || !display.isValid()) return;
+        orient(display, upright(direction, 0).mul(artRotation(display)));
+    }
+
+    /** Turns a display around its middle and leaves its size alone. */
+    public static void orient(ItemDisplay display, Quaternionf rotation) {
         Transformation current = display.getTransformation();
-        display.setTransformation(new Transformation(current.getTranslation(), projectileRotation(direction),
+        display.setTransformation(new Transformation(current.getTranslation(), rotation,
                 current.getScale(), current.getRightRotation()));
     }
 
@@ -72,6 +78,26 @@ public final class SkillVfx {
         return new Quaternionf()
                 .rotateY((float) -Math.atan2(unit.getZ(), unit.getX()))
                 .rotateZ((float) Math.atan2(unit.getY(), horizontal));
+    }
+
+    /** A plane that stands along the direction. Seen from the side, but nothing more than a line for whoever fires it. */
+    public static Quaternionf upright(Vector direction, float roll) {
+        return projectileRotation(direction).rotateX((float) Math.toRadians(roll));
+    }
+
+    /** A plane that lies along the direction with its far end raised, so that the one behind it sees its face. */
+    public static Quaternionf lying(Vector direction, float roll) {
+        return projectileRotation(direction).rotateZ((float) Math.toRadians(20)).rotateX((float) Math.toRadians(-90 + roll));
+    }
+
+    /** Blades are painted from the lower left to the upper right corner. This lays them along +X like all other art. */
+    public static Quaternionf artRotation(String effectId) {
+        return SkillSignatureVfx.isBlade(effectId) ? new Quaternionf().rotateZ((float) Math.toRadians(-45)) : new Quaternionf();
+    }
+
+    private static Quaternionf artRotation(ItemDisplay display) {
+        Key model = display.getItemStack().getData(DataComponentTypes.ITEM_MODEL);
+        return artRotation(model == null ? "" : model.value().substring(model.value().lastIndexOf('/') + 1));
     }
 
     /** A flat effect with a caller-chosen orientation and billboard behavior. */

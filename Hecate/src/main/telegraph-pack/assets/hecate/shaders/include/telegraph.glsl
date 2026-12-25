@@ -26,6 +26,14 @@ const int STYLE_SHADOW = 4;
 const int STYLE_FROST = 5;
 const int STYLE_FIRE = 6;
 const int STYLE_STEEL = 7;
+const int STYLE_BLOOD = 8;
+const int STYLE_SCOPE = 9;
+const int STYLE_BULWARK = 10;
+const int STYLE_PYRE = 11;
+const int STYLE_BRAND = 12;
+const int STYLE_STORM = 13;
+const int STYLE_WEAVE = 14;
+const int STYLE_QUAKE = 15;
 
 const int FLAG_DANGER = 1;
 const int FLAG_STRIKE = 2;
@@ -40,6 +48,7 @@ struct Telegraph {
     int shape;
     int style;
     int flags;
+    int volume;
     vec3 center;
     float age;
     float charge;
@@ -72,9 +81,11 @@ bool readTelegraph(int index, out Telegraph t) {
     if ((header >> 16) != HEADER_MARK || (footer >> 8) != FOOTER_MARK) {
         return false;
     }
-    t.shape = (header >> 12) & 15;
+    // The volume did not fit into the flags alone, its upper bits sit above the shape.
+    t.shape = (header >> 12) & 3;
+    t.volume = ((header >> 5) & 7) | (((header >> 14) & 3) << 3);
     t.style = (header >> 8) & 15;
-    t.flags = header & 255;
+    t.flags = header & 31;
     t.center = vec3(pixelFloat(x, row), pixelFloat(x + 2, row) - ANCHOR_HEIGHT, pixelFloat(x + 4, row));
     if (pixelValue(index * 8 + 4, RIDER_ROW) == RIDER_MARK) {
         // The client moves riders exactly with their creature, while positions from the server arrive late.

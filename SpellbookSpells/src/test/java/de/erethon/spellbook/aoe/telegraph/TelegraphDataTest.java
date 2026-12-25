@@ -41,10 +41,19 @@ class TelegraphDataTest {
     void everyVolumeFitsIntoTheFlags() {
         int others = TelegraphData.DANGER | TelegraphData.STRIKE | TelegraphData.TIMER | TelegraphData.DIRECTIONAL | TelegraphData.GATHER;
         for (TelegraphVolume volume : TelegraphVolume.values()) {
-            int bits = volume.ordinal() << TelegraphData.VOLUME_SHIFT;
+            int bits = TelegraphData.volumeFlags(volume), shape = TelegraphData.CONE | TelegraphData.volumeShape(volume);
             assertEquals(bits, bits & 255);
             assertEquals(0, bits & others);
+            assertTrue(shape < 16);
+            // The way the shader puts them back together.
+            assertEquals(volume.ordinal(), bits >> 5 & 7 | (shape >> 2) << 3);
+            assertEquals(TelegraphData.CONE, shape & 3);
         }
+    }
+
+    @Test
+    void everyStyleFitsIntoItsBits() {
+        assertTrue(TelegraphStyle.values().length <= 16);
     }
 
     @Test

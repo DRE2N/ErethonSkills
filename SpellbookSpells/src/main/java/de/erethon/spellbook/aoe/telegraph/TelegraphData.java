@@ -28,6 +28,15 @@ final class TelegraphData {
     private TelegraphData() {
     }
 
+    /** The lower bits of a volume belong to the flags. The shape only needs two of its four bits, the others take the rest. */
+    static int volumeFlags(TelegraphVolume volume) {
+        return (volume.ordinal() & 7) << VOLUME_SHIFT;
+    }
+
+    static int volumeShape(TelegraphVolume volume) {
+        return volume.ordinal() >> 3 << 2;
+    }
+
     /** Pairs of slot and value. Start and end are game times, negative for none. Angles are in radians, sizes in blocks. */
     static int[] encode(int block, int shape, int style, int flags, long start, int charge, int total,
                         double sizeA, double sizeB, double height, double inner, double yaw, double halfAngle,

@@ -97,7 +97,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener {
                 .setTelegraphEnabled(false)
                 .onTick(aoe -> destroyHostileProjectiles());
 
-        innerArea = telegraphCircle(center, innerRadius).aura().lasting(sanctuaryDuration).show();
+        innerArea = telegraphCircle(center, innerRadius).volume(TelegraphVolume.SANCTUM).aura().lasting(sanctuaryDuration).show();
         outerArea = telegraphCircle(center, outerRadius).volume(TelegraphVolume.DOME).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
         healAlliesInSanctum();
         center.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, center.clone().add(0, 1, 0),

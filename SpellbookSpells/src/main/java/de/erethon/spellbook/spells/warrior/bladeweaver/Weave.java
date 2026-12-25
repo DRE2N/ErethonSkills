@@ -4,6 +4,7 @@ import de.erethon.spellbook.utils.SpellbookFeedback;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import org.bukkit.Location;
@@ -90,7 +91,7 @@ public class Weave extends BladeweaverBaseSpell {
         caster.getAttribute(Attribute.RESISTANCE_MAGICAL).addTransientModifier(resistanceModifier);
 
         playTransformationEffect();
-        sigil = telegraphCircle(caster.getLocation(), 1.65).aura().follow(caster)
+        sigil = telegraphCircle(caster.getLocation(), 1.65).volume(TelegraphVolume.LOOM).aura().follow(caster)
                 .lasting(transformDuration).timer().show();
     }
 

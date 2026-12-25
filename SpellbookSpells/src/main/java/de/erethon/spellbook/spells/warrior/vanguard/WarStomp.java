@@ -54,7 +54,7 @@ public class WarStomp extends VanguardBaseSpell {
     }
 
     private void spawnWindupDisplay() {
-        warning = telegraphCircle(caster.getLocation(), shockwaveRadius).volume(TelegraphVolume.WAVE).height(shockwaveHeight * 2)
+        warning = telegraphCircle(caster.getLocation(), shockwaveRadius).volume(TelegraphVolume.ERUPTION).height(shockwaveHeight * 2)
                 .charge(20).follow(caster).show();
     }
     private void playWindupEffect() {

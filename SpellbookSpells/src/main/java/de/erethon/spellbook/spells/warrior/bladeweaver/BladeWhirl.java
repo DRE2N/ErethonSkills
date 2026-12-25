@@ -77,8 +77,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     @Override
     protected void onTick() {
         super.onTick();
-        if (currentTicks % 10 == 0) SkillSignatureVfx.accent(caster.getLocation().add(0, 1, 0),
-                getClass(), "main", 3.0f, 14);
+        if (currentTicks % 20 == 1) SkillSignatureVfx.whirl(caster, getClass(), whirlRadius, Math.min(20, keepAliveTicks - currentTicks));
         if (isInDemonForm() && demonWhirlTimer > 0) {
             demonWhirlTimer--;
             if (demonWhirlTimer % demonFormTickInterval == 0) {

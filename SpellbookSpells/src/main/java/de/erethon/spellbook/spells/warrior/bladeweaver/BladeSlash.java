@@ -49,7 +49,7 @@ public class BladeSlash extends BladeweaverBaseSpell {
         currentLocation = caster.getEyeLocation().clone();
 
         swordDisplay = trackVfx(SkillVfx.projectile(currentLocation, direction,
-                "sig_warrior_bladeweaver_bladeslash_f4", 1.8f));
+                "sig_warrior_bladeweaver_bladeslash_f4", 2.8f));
 
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.2f);
 
@@ -74,8 +74,8 @@ public class BladeSlash extends BladeweaverBaseSpell {
             cleanup();
             return;
         }
-        SkillVfx.move(swordDisplay, currentLocation);
-        SkillVfx.orientProjectile(swordDisplay, moveDirection);
+        SkillVfx.move(swordDisplay, currentLocation.clone().subtract(0, 0.35, 0));
+        SkillVfx.orient(swordDisplay, SkillVfx.lying(moveDirection, 0).rotateZ(-spinAngle * 2.6f));
         distanceTraveled += projectileSpeed;
 
         spinAngle += 0.5f;

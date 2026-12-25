@@ -60,7 +60,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener {
         target.getTags().add("sealofdeath.active");
         armed = false;
         detonated = false;
-        seal = telegraphCircle(target.getLocation(), 2.2).follow(target).lasting(keepAliveTicks).timer().show();
+        seal = telegraphCircle(target.getLocation(), 2.2).volume(TelegraphVolume.SKULL).follow(target).lasting(keepAliveTicks).timer().show();
         target.getWorld().playSound(target.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 0.6f);
         target.getWorld().spawnParticle(Particle.SMOKE, target.getEyeLocation(),
                 12, 0.4, 0.5, 0.4, 0.03);

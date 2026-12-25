@@ -3,6 +3,7 @@ package de.erethon.spellbook.spells.warrior.vanguard;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
@@ -59,7 +60,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
         momentumConsumed = caster.getEnergy() / momentumPerStack;
         caster.setEnergy(0);
 
-        warning = telegraphCircle(target.getLocation(), 1.4).charge(channelDuration).gather().follow(target).show();
+        warning = telegraphCircle(target.getLocation(), 1.4).volume(TelegraphVolume.ROCKS).charge(channelDuration).gather().follow(target).show();
         spawnChannelDisplay();
         playChannelStartEffect();
         return super.onCast();

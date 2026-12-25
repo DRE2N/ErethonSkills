@@ -317,8 +317,8 @@ public final class Telegraph implements AutoCloseable {
     }
 
     int[] encode(int block, boolean danger) {
-        return TelegraphData.encode(block, shape, style.ordinal(),
-                flags | volume.ordinal() << TelegraphData.VOLUME_SHIFT | (danger ? TelegraphData.DANGER : 0),
+        return TelegraphData.encode(block, shape | TelegraphData.volumeShape(volume), style.ordinal(),
+                flags | TelegraphData.volumeFlags(volume) | (danger ? TelegraphData.DANGER : 0),
                 settled ? -1 : start, charge, isEndless() ? -1 : charge + active, sizeA, sizeB, height, inner, yaw, halfAngle,
                 primary(danger), secondary(danger), end, seed);
     }

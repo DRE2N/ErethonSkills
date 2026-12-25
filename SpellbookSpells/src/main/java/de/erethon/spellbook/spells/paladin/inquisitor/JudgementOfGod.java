@@ -44,7 +44,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        area = telegraphCircle(center, radius).volume(TelegraphVolume.PILLAR).charge(warmupTicks).show();
+        area = telegraphCircle(center, radius).volume(TelegraphVolume.SWORD).charge(warmupTicks).show();
         center.getWorld().playSound(center, Sound.BLOCK_BELL_USE, 1.1f, 0.65f);
         return true;
     }
@@ -90,7 +90,8 @@ public class JudgementOfGod extends InquisitorBaseSpell {
 
     @Override
     protected void cleanup() {
-        if (area != null) area.close();
+        // After the blow the sword stands for a moment and goes on its own.
+        if (area != null && !resolved) area.close();
         super.cleanup();
     }
 }

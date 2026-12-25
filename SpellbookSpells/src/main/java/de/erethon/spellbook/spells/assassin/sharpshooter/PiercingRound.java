@@ -68,7 +68,10 @@ public class PiercingRound extends SharpshooterBaseSpell {
         List<LivingEntity> hitTargets = new ArrayList<>();
         final boolean[] hadHeadshot = {false};
         ItemDisplay lance = trackVfx(SkillVfx.projectile(startLoc, direction,
-                "sig_assassin_sharpshooter_piercinground_lead_f4", 1.7f));
+                "sig_assassin_sharpshooter_piercinground_lance_f4", 2.4f));
+        // The shooter looks along the lance and would only see the edge of the first plane.
+        ItemDisplay lanceTop = trackVfx(SkillVfx.projectile(startLoc, direction,
+                "sig_assassin_sharpshooter_piercinground_lance_f3", 2.4f));
 
         trackVfxTask(new BukkitRunnable() {
             Location currentLoc = startLoc.clone();
@@ -84,7 +87,12 @@ public class PiercingRound extends SharpshooterBaseSpell {
                 createLanceTrail(currentLoc);
                 if (lance.isValid()) {
                     SkillVfx.move(lance, currentLoc);
-                    SkillVfx.orientProjectile(lance, currentLoc.toVector().subtract(previousLoc.toVector()));
+                    Vector travel = currentLoc.toVector().subtract(previousLoc.toVector());
+                    if (travel.lengthSquared() < 0.0001) travel = direction;
+                    SkillVfx.orientProjectile(lance, travel);
+                    SkillVfx.move(lanceTop, currentLoc.clone().subtract(0, 0.25, 0));
+                    SkillVfx.orient(lanceTop, SkillVfx.lying(travel, 0)
+                            .mul(SkillVfx.artRotation("sig_assassin_sharpshooter_piercinground_lance_f3")));
                 }
 
                 BoundingBox searchBox = BoundingBox.of(previousLoc, currentLoc).expand(lanceWidth);
@@ -109,6 +117,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
             public void cancel() {
                 super.cancel();
                 if (lance.isValid()) lance.remove();
+                if (lanceTop.isValid()) lanceTop.remove();
                 if (hadHeadshot[0]) {
                     int refundAmount = Math.min(25, (int) (energyCost * focusRefundPercentage) + focusPerHeadshot);
                     caster.addEnergy(refundAmount);

@@ -74,7 +74,7 @@ public class CoupDeGrace extends CutthroatBaseSpell {
         Vector toTarget = target.getLocation().subtract(caster.getLocation()).toVector();
         caster.setVelocity(toTarget.normalize().multiply(1.15).setY(0.35));
 
-        telegraphCircle(target.getLocation(), 1.4).gather().charge(10).follow(target).show();
+        telegraphCircle(target.getLocation(), 1.4).volume(TelegraphVolume.MAW).gather().charge(10).follow(target).show();
         playEnhancedLeapEffects();
 
         jumpTask = new BukkitRunnable() {
@@ -172,7 +172,8 @@ public class CoupDeGrace extends CutthroatBaseSpell {
                 .setTelegraphEnabled(false)
                 .onEnter((aoe, entity) -> {
                     if (!entity.equals(caster) && Spellbook.canAttack(caster, entity)) {
-                        entity.getWorld().spawnParticle(Particle.SOUL, entity.getLocation().add(0, 1, 0), 5, 0.3, 0.3, 0.3, 0.05);
+                        entity.getWorld().spawnParticle(Particle.DUST, entity.getLocation().add(0, 1, 0), 10, 0.3, 0.4, 0.3, 0,
+                                new Particle.DustOptions(org.bukkit.Color.fromRGB(0x8A0410), 1.4f));
                         entity.getWorld().playSound(entity.getLocation(), Sound.BLOCK_SOUL_SAND_STEP, 0.4f, 0.7f);
                     }
                 });
@@ -187,7 +188,7 @@ public class CoupDeGrace extends CutthroatBaseSpell {
     }
 
     private void createExecutionStructure(Location center) {
-        telegraphCircle(center, executionAuraRadius).volume(TelegraphVolume.SLASH).aura().strike(20).show();
+        telegraphCircle(center, executionAuraRadius).volume(TelegraphVolume.SPIKES).aura().strike(20).show();
     }
     @Override
     protected void cleanup() {
