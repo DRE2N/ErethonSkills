@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Keeps the known level right when something else than {@link LevelUtil} changes the experience, such as a Tyche command. */
 public class ExperienceListener implements Listener {
 
-    private static final int RELOAD_DELAY = 20; // The event comes before the change is committed
+    private static final int RELOAD_DELAY = 20; // Several changes often come right after each other
 
     private final Hecate plugin = Hecate.getInstance();
     private final Set<UUID> waiting = ConcurrentHashMap.newKeySet();
