@@ -41,6 +41,9 @@ layout(location = 10) flat in vec4 hudData;
 layout(location = 11) in vec2 hudLocal;
 layout(location = 12) flat in float guiText;
 #include <hecate:combat_hud.glsl>
+// Where the vertex shader puts the shader data, from the top left corner.
+const float DATA_WIDTH = 256.0;
+const float DATA_ROWS = 10.0;
 
 // Font textures use nearest filtering. TrueType fonts are rasterised larger than
 // they are drawn, so plain sampling drops whole texel rows and strokes look
@@ -99,6 +102,13 @@ void main() {
     if (shaderData.a > 0.5) {
         fragColor = vec4(shaderData.rgb, 1.0);
         return;
+    }
+    #endif
+
+    #ifdef GUI_OR_SEE_THROUGH
+    // Name tags and other see-through text in the world must not cover the shader data, or the maps flicker.
+    if (guiText < 0.5 && gl_FragCoord.x < DATA_WIDTH && ScreenSize.y - gl_FragCoord.y < DATA_ROWS) {
+        discard;
     }
     #endif
 

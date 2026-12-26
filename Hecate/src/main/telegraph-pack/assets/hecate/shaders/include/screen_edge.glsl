@@ -8,9 +8,11 @@
 
 const float EDGE_LINE = 625.0;
 const float EDGE_MARGIN = 6.0;
-// Atlas' minimap: its radius and the gap around it, on a screen 1080 pixels high.
+// Atlas' minimap (atlas:minimap.fsh) on a screen 1080 pixels high: its radius, the gap above it and the room for the two
+// lines below it, the region and the target. The room stays the same without a target, so that the text does not jump.
 const vec3 EDGE_MINIMAP_RADIUS = vec3(84.0, 104.0, 130.0);
 const float EDGE_MINIMAP_GAP = 22.0;
+const float EDGE_MINIMAP_LINES = 9.0 + 52.0;
 
 // How far to move a vertex, in GUI pixels.
 vec2 edgeShift(vec4 color, mat4 projection) {
@@ -25,7 +27,7 @@ vec2 edgeShift(vec4 color, mat4 projection) {
     int minimap = rgb & 3;
     if (minimap > 0) {
         float unit = min(ScreenSize.y, ScreenSize.x * 9.0 / 16.0) / 1080.0;
-        shift.y = (EDGE_MINIMAP_RADIUS[minimap - 1] * 2.0 + EDGE_MINIMAP_GAP * 2.0) * unit * width / ScreenSize.x;
+        shift.y = (EDGE_MINIMAP_RADIUS[minimap - 1] * 2.0 + EDGE_MINIMAP_GAP + EDGE_MINIMAP_LINES) * unit * width / ScreenSize.x;
     }
     // Whole pixels, so that the letters stay sharp.
     return floor(shift);
