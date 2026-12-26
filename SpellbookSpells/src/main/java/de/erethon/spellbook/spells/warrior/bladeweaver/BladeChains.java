@@ -90,7 +90,8 @@ public class BladeChains extends BladeweaverBaseSpell {
     private List<LivingEntity> targets(Location eye, Vector direction) {
         double half = Math.toRadians(chainAngle / 2);
         return eye.getWorld().getNearbyLivingEntities(eye, chainRange, entity -> entity != caster
-                        && Spellbook.canAttack(caster, entity) && caster.hasLineOfSight(entity)
+                        && Spellbook.canAttack(caster, entity)
+                        && !Spellbook.getInstance().getTeamManager().isInSameGroup(caster, entity) && caster.hasLineOfSight(entity)
                         && entity.getBoundingBox().getCenter().subtract(eye.toVector()).angle(direction) <= half)
                 .stream().sorted(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(eye)))
                 .limit(maxTargets).toList();

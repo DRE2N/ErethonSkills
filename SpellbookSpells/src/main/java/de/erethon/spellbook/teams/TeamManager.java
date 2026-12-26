@@ -7,6 +7,7 @@ import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.HashMap;
@@ -15,6 +16,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 
 public class TeamManager {
 
@@ -22,6 +24,7 @@ public class TeamManager {
 
     private final Set<SpellbookTeam> existingTeams = new HashSet<>();
     private final HashMap<UUID, SpellbookTeam> teams = new HashMap<>();
+    private BiPredicate<Player, Player> groupCheck = (first, second) -> false;
 
     public void createTeam(String id, String name, Color color) {
         existingTeams.add(new SpellbookTeam(id, name, color));
@@ -92,6 +95,15 @@ public class TeamManager {
 
     public boolean isInSameTeam(LivingEntity entity1, LivingEntity entity2) {
         return teams.get(entity1.getUniqueId()) == teams.get(entity2.getUniqueId());
+    }
+
+    /** @param groupCheck whether two players are in the same group. Groups can have members of different teams. */
+    public void setGroupCheck(BiPredicate<Player, Player> groupCheck) {
+        this.groupCheck = groupCheck;
+    }
+
+    public boolean isInSameGroup(LivingEntity entity1, LivingEntity entity2) {
+        return entity1 instanceof Player first && entity2 instanceof Player second && groupCheck.test(first, second);
     }
 
 }

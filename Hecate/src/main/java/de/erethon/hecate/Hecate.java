@@ -1,5 +1,7 @@
 package de.erethon.hecate;
 
+import de.erethon.aergia.Aergia;
+import de.erethon.aergia.group.Group;
 import de.erethon.hecate.ui.ControlLine;
 import de.erethon.hecate.combat.CombatConfig;
 import de.erethon.hecate.combat.CombatPreferences;
@@ -118,6 +120,7 @@ public final class Hecate extends EPlugin {
 
     public void loadCore() {
         spellbook = new Spellbook(this);
+        spellbook.getTeamManager().setGroupCheck(Hecate::isInSameGroup);
         reg = spellbook.getTranslator();
 
         // Initialize translation manager early
@@ -580,6 +583,14 @@ public final class Hecate extends EPlugin {
     }
 
     /* getter */
+
+    private static boolean isInSameGroup(Player first, Player second) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Aergia")) {
+            return false;
+        }
+        Group group = Aergia.inst().getGroupManager().getGroup(first);
+        return group != null && group.contains(second);
+    }
 
     public Spellbook getSpellbook() {
         return spellbook;
