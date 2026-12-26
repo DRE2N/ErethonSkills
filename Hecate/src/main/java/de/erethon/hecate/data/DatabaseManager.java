@@ -753,15 +753,20 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
     // --- Util methods ---
 
+    /**
+     * When the player was last online, or 0 if that is unknown. Asks the database about players who are not loaded,
+     * so call it off the main thread.
+     */
     public long getLastSeen(UUID playerId) {
         HPlayer hPlayer = getHPlayer(playerId);
-        if (hPlayer != null) {
-            if (hPlayer.getLastSeen() == null) {
-                return 0;
-            }
-            return hPlayer.getLastSeen().getTime();
+        if (hPlayer != null && hPlayer.getPlayer() != null) {
+            return System.currentTimeMillis();
         }
-        return 0;
+        Timestamp lastSeen = hPlayer == null ? null : hPlayer.getLastSeen();
+        if (lastSeen == null) {
+            lastSeen = playerDao.getLastOnline(playerId);
+        }
+        return lastSeen == null ? 0 : lastSeen.getTime();
     }
 
     // --- Bank Methods ---

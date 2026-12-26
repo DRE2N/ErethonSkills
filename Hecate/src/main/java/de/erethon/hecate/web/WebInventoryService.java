@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 public class WebInventoryService {
 
@@ -79,6 +80,11 @@ public class WebInventoryService {
     }
 
     public CompletableFuture<Optional<WebTakenItem>> takeBankItem(UUID playerId, int slot, int quantity) {
+        return takeBankItem(playerId, slot, quantity, item -> true);
+    }
+
+    /** @param usable asked before anything is taken. If it says no, the item stays where it is. */
+    public CompletableFuture<Optional<WebTakenItem>> takeBankItem(UUID playerId, int slot, int quantity, Predicate<WebTakenItem> usable) {
         if (slot < 0 || quantity <= 0) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
@@ -91,16 +97,25 @@ public class WebInventoryService {
             ItemStack taken = source.clone();
             taken.setAmount(quantity);
             String itemId = readHephaestusId(taken).orElse(taken.getType().getKey().toString());
+            WebTakenItem result = new WebTakenItem(itemId, quantity, taken, null);
+            if (!usable.test(result)) {
+                return Optional.empty();
+            }
             source.setAmount(source.getAmount() - quantity);
             if (source.getAmount() <= 0) {
                 contents[slot] = null;
             }
             bank.setContents(contents);
-            return Optional.of(new WebTakenItem(itemId, quantity, taken, null));
+            return Optional.of(result);
         });
     }
 
     public CompletableFuture<Optional<WebTakenItem>> takeCharacterItem(UUID playerId, UUID characterId, int slot, int quantity) {
+        return takeCharacterItem(playerId, characterId, slot, quantity, item -> true);
+    }
+
+    /** @param usable asked before anything is taken. If it says no, the item stays where it is. */
+    public CompletableFuture<Optional<WebTakenItem>> takeCharacterItem(UUID playerId, UUID characterId, int slot, int quantity, Predicate<WebTakenItem> usable) {
         if (slot < 0 || quantity <= 0) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
@@ -136,6 +151,10 @@ public class WebInventoryService {
                     if (itemId.isEmpty() || amount < quantity) {
                         return Optional.empty();
                     }
+                    WebTakenItem result = new WebTakenItem(itemId.get(), quantity, null, extractCustomDataBytes(item).orElse(null));
+                    if (!usable.test(result)) {
+                        return Optional.empty();
+                    }
                     if (amount == quantity) {
                         inventory.remove(i);
                     } else {
@@ -144,7 +163,7 @@ public class WebInventoryService {
                     ByteArrayOutputStream output = new ByteArrayOutputStream();
                     NbtIo.writeCompressed(root, output);
                     dao.updateCharacterPlayerData(characterId, output.toByteArray());
-                    return Optional.of(new WebTakenItem(itemId.get(), quantity, null, extractCustomDataBytes(item).orElse(null)));
+                    return Optional.of(result);
                 }
             } catch (Exception e) {
                 Hecate.log("Failed to mutate web character inventory for " + characterId + ": " + e.getMessage());

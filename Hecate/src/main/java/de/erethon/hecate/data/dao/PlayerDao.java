@@ -41,5 +41,6 @@ public interface PlayerDao {
     @SqlUpdate("UPDATE Players SET last_character = :lastCharacter WHERE player_id = :playerId")
     int updateLastCharacter(@Bind("playerId") UUID playerId, @Bind("lastCharacter") UUID lastCharacter);
 
+    @SqlQuery("SELECT last_online FROM Players WHERE player_id = :playerId")
     Timestamp getLastOnline(@Bind("playerId") UUID playerId);
 }
