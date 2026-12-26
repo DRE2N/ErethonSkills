@@ -103,7 +103,7 @@ val installDisciplineRheaCompiler by tasks.registering(Exec::class) {
     inputs.files(file("../../Rhea/compiler/package.json"), file("../../Rhea/compiler/package-lock.json"))
     outputs.dir(file("../../Rhea/compiler/node_modules"))
     workingDir = rheaCompilerDir
-    commandLine("npm.cmd", "ci")
+    commandLine(if (System.getProperty("os.name").startsWith("Windows")) "npm.cmd" else "npm", "ci")
 }
 
 val installDisciplineRheaBrowser by tasks.registering(Exec::class) {
