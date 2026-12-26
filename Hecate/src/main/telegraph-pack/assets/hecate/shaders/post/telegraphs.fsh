@@ -21,6 +21,9 @@ layout(location = 0) out vec4 fragColor;
 // First slot of the data another effect keeps in the same rows. It runs later and hides them itself.
 const int OTHER_DATA = 0xDEAD1A;
 const int ATMOSPHERE_DATA = 0xA7305E;
+// The water of a dungeon in those rows. If it is clear, people stand on blocks that nobody sees.
+const int WATER_DATA = 0xA9A7E4;
+const int WATER_CLEAR = 1 << 20;
 
 mat4 inverseView;
 
@@ -266,6 +269,22 @@ vec3 clarity(Telegraph t, ivec2 size) {
     return vec3(light, light, mix(1.0, 0.15, inside));
 }
 
+// Distance to the clear water that this pixel looks through, or 0.
+float clearWater(vec3 direction, float limit) {
+    if (pixelValue(0, 0) != OTHER_DATA || pixelValue(9, 0) != WATER_DATA || (pixelValue(4, 0) & WATER_CLEAR) == 0) return 0.0;
+    int form = pixelValue(3, 0);
+    float surface = float((form >> 8) - 2048 - CameraBlockPos.y) + CameraOffset.y;
+    if (surface >= 0.0 || direction.y >= -0.0005) return 0.0;
+    float reach = surface / direction.y;
+    if (reach >= limit) return 0.0;
+    vec2 middle = vec2(ivec2(pixelValue(1, 0), pixelValue(2, 0)) - 8388608 - CameraBlockPos.xz * 2) * 0.5 + CameraOffset.xz;
+    float radius = float(form & 255) * 0.5;
+    int box = pixelValue(4, 0) & (WATER_CLEAR - 1);
+    vec2 place = abs(direction.xz * reach - middle);
+    bool inside = radius > 0.0 ? length(place) <= radius : all(lessThanEqual(place, vec2(float(box >> 8), float(box & 255)) * 0.5));
+    return inside ? reach : 0.0;
+}
+
 void main() {
     ivec2 size = textureSize(MainSampler, 0);
     ivec2 pixel = min(ivec2(texCoord * vec2(size)), size - 1);
@@ -291,11 +310,19 @@ void main() {
     bool ground = solid && !creature;
     vec3 offset = solid ? sceneOffset(inverseView, texCoord, depth) : direction * 1000.0;
     float limit = length(offset);
+    vec3 normal = vec3(0.0);
+    float water = clearWater(direction, limit);
+    if (water > 0.0) {
+        creature = false;
+        ground = true;
+        limit = water;
+        offset = direction * water;
+        normal = vec3(0.0, 1.0, 0.0);
+    }
     // The hand is closer than anything in the world and keeps its look.
     float world = smoothstep(0.4, 1.2, limit);
     float seconds = GameTime * 1200.0;
 
-    vec3 normal = vec3(0.0);
     float shade = 0.0;
     // How much of the scene is hidden behind something solid.
     float cover = 0.0;
