@@ -22,6 +22,7 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
 
     protected int energyBuildUpFromUse = data.getInt("energyBuildUpFromUse", 5);
     protected double bonusHealthPerHit = data.getDouble("bonusHealthPerHit", 1.5);
+    private boolean gaveEnergy;
 
     public BladeweaverBaseSpell(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -42,6 +43,7 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
         double before = target.getHealth() + target.getAbsorptionAmount();
         CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
         if (target.getHealth() + target.getAbsorptionAmount() >= before) return false;
+        giveEnergy();
         BladeweaverBasicAttack trait = BladeweaverBasicAttack.of(caster);
         if (trait != null) trait.addBonusHealth(bonusHealthPerHit);
         return true;
@@ -60,12 +62,11 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
         SkillSound.play(at, "bladeweaver/hit", 0.9f, 1.05f - 0.1f * scale);
     }
 
-    @Override
-    protected void onAfterCast() {
-        if (energyBuildUpFromUse > 0 && !isInDemonForm()) {
-            caster.addEnergy(energyBuildUpFromUse);
-        }
-        super.onAfterCast();
+    /** Energy only comes from abilities that hit someone, once per cast, no matter how many targets or hits. */
+    private void giveEnergy() {
+        if (gaveEnergy || energyBuildUpFromUse <= 0 || isInDemonForm()) return;
+        gaveEnergy = true;
+        caster.addEnergy(energyBuildUpFromUse);
     }
 
     @Override

@@ -25,12 +25,11 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
 /**
- * Each basic attack grants energy (ult charge) and temporary bonus health, which decays over time.
+ * Each basic attack grants temporary bonus health, which decays over time. Energy only comes from abilities.
  * For a while after Blade Step the next attack becomes Blade Whirl.
  */
 public class BladeweaverBasicAttack extends SpellTrait implements Listener {
 
-    private final int energyPerAttack = data.getInt("energyPerAttack", 5);
     private final double bonusHealthPercentPerHit = data.getDouble("bonusHealthPercentPerHit", 1.0); // 1% per hit
     private final double maxBonusHealthPercent = data.getDouble("maxBonusHealthPercent", 10.0); // 10% max
     private final int bonusHealthDuration = data.getInt("bonusHealthDurationTicks", 100); // 5 seconds
@@ -106,7 +105,6 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
         if (event.getDamager() != caster || !(event.getEntity() instanceof LivingEntity target)
                 || source == null || source.type() != CombatSource.Type.BASIC_ATTACK
                 || event.getFinalDamage() <= 0 || !Spellbook.canAttack(caster, target)) return;
-        caster.addEnergy(energyPerAttack);
         double baseMaxHealth = getBaseMaxHealth();
         double bonusHealthAmount = baseMaxHealth * (bonusHealthPercentPerHit / 100.0);
         addBonusHealth(bonusHealthAmount);
