@@ -136,7 +136,7 @@ public class HolySmite extends InquisitorBaseSpell {
     }
 
     private double healPerStack() {
-        return healPerJudgement + healingPowerCoefficient * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100);
+        return Spellbook.byHealth(caster, healPerJudgement + healingPowerCoefficient * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100));
     }
 
     private void heal(int stacks) {

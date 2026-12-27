@@ -94,6 +94,12 @@ public class KineticLauncher extends SharpshooterBaseSpell implements MovementSk
     }
 
     @Override
+    public Recast recastState() {
+        if (released || shouldRemove()) return Recast.OVER;
+        return pullTicks < 0 ? Recast.SOON : Recast.READY;
+    }
+
+    @Override
     protected void onTick() {
         super.onTick();
         if (released) return;

@@ -116,7 +116,7 @@ public class HolyFire extends InquisitorBaseSpell {
     }
 
     private void heal(double share) {
-        double healing = (baseHealing + healingPowerCoefficient
+        double healing = Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient
                 * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100)) * share;
         for (LivingEntity ally : center.getNearbyLivingEntities(radius, 2.5, radius, this::isAlly)) {
             double capped = Math.min(ally.getMaxHealth() * 0.1 * share, healing);

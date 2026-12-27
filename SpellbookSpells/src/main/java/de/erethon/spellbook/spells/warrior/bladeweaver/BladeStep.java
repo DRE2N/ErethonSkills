@@ -43,7 +43,7 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
     private final double teleportDistance = data.getDouble("teleportDistance", 6);
     private final int invincibilityTicks = data.getInt("invincibilityTicks", 6);
-    private final StepCharges charges = charges(data);
+    private final StepCharges charges = charges(caster, data);
     private final double demonRechargeMultiplier = Math.clamp(data.getDouble("demonRechargeMultiplier", 0.5), 0.1, 1);
     private final double afterimageDamageRadius = data.getDouble("afterimageDamageRadius", 3.0);
     private final int afterimageDelay = data.getInt("afterimageDelay", 12);
@@ -57,8 +57,8 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
         keepAliveTicks = Math.max(PORTAL_TICKS, Math.max(invincibilityTicks, afterimageDelay)) + 2;
     }
 
-    private static StepCharges charges(SpellData data) {
-        return new StepCharges(data.getInt("charges", 2), data.getCooldown() * 1000L);
+    private static StepCharges charges(LivingEntity caster, SpellData data) {
+        return new StepCharges(data.getInt("charges", 2), caster.getCooldownMillis(data));
     }
 
     private static long fullAt(LivingEntity caster) {
@@ -75,8 +75,8 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
         long now = System.currentTimeMillis();
         caster.getPersistentDataContainer().set(FULL_AT_KEY, PersistentDataType.LONG, fullAt);
         // The casting bar only knows when a skill was last used. It has to be ready as long as there is a charge.
-        long cooldown = step.getCooldown() * 1000L;
-        caster.getUsedSpells().put(step, now - cooldown + charges(step).untilNext(fullAt, now));
+        long cooldown = caster.getCooldownMillis(step);
+        caster.getUsedSpells().put(step, now - cooldown + charges(caster, step).untilNext(fullAt, now));
     }
 
     @Override

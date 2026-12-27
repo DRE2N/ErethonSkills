@@ -37,12 +37,6 @@ public final class DisciplineDialog {
     private final Rhea rhea;
     private final Map<String, RheaTemplate> templates = new HashMap<>();
     private final Set<UUID> pendingSelections = ConcurrentHashMap.newKeySet();
-    private final Map<LoreKey, Component> loreCache = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<LoreKey, Component> eldest) {
-            return size() > 256;
-        }
-    };
 
     public DisciplineDialog(Hecate plugin) {
         this.plugin = plugin;
@@ -58,12 +52,6 @@ public final class DisciplineDialog {
     }
 
     public void open(Player player) { open(player, -1); }
-
-    public void clearLoreCache() {
-        synchronized (loreCache) {
-            loreCache.clear();
-        }
-    }
 
     private void open(Player player, int requestedIndex) {
         HCharacter character = selectedCharacter(player);
@@ -128,7 +116,12 @@ public final class DisciplineDialog {
             put(dialog, "ability-name:" + index,
                     name(spell.getString("name." + language), spell.getId()),
                     level >= unlock ? DisciplineText.LIGHT : DisciplineText.LOCKED, false);
-            dialog.hover("ability:" + index, abilityLore(player, spell, unlock, german));
+            dialog.hover("ability:" + index, abilityLore(player, preview, spell, unlock, german));
+            dialog.action("ability:" + index, clicked -> {
+                HPlayer viewer = plugin.getDatabaseManager().getHPlayer(clicked);
+                if (viewer != null) viewer.setShowsSkillDetails(!viewer.showsSkillDetails());
+                open(clicked, selected);
+            });
         }
         for (int index = abilities.size(); index < 6; index++) {
             put(dialog, "ability-name:" + index, "—", DisciplineText.LOCKED, false);
@@ -196,55 +189,23 @@ public final class DisciplineDialog {
                 }));
     }
 
-    private Component abilityLore(Player player, SpellData spell, int unlock, boolean german) {
-        List<Component> placeholders = List.of();
+    private Component abilityLore(Player player, Traitline discipline, SpellData spell, int unlock, boolean german) {
+        Component title = GlobalTranslator.render(Component.translatable("hecate.spellbook.spell.name." + spell.getId()), player.locale())
+                .color(DisciplineText.GOLD);
+        Component lore = Component.empty().append(title).append(Component.newline())
+                .append(Component.text((german ? "Ab Stufe " : "Available at level ") + unlock, DisciplineText.MUTED));
+        HPlayer viewer = plugin.getDatabaseManager().getHPlayer(player);
+        boolean painted = CombatHud.painted(player);
+        SkillTooltip.Look look = new SkillTooltip.Look(viewer != null && viewer.showsSkillDetails(), false, painted, SkillTooltip.Hint.CLICK);
         try {
-            SpellbookSpell active = spell.getActiveSpell(player);
-            if (active != null) placeholders = active.getPlaceholders(player);
+            for (Component line : SkillTooltip.lines(player, spell.getActiveSpell(player), discipline, look)) {
+                lore = lore.append(Component.newline()).append(line);
+            }
         } catch (RuntimeException ex) {
             plugin.getLogger().fine("No active preview instance for " + spell.getId() + ": " + ex.getMessage());
         }
-        Locale locale = german ? Locale.GERMANY : Locale.US;
-        LoreKey key = new LoreKey(spell.getId(), locale, unlock, List.copyOf(placeholders));
-        synchronized (loreCache) {
-            return loreCache.computeIfAbsent(key, ignored -> translatedAbilityLore(spell, unlock, german, locale, key.placeholders()));
-        }
+        return painted ? SpellTooltip.body(lore) : lore;
     }
-
-    private Component translatedAbilityLore(SpellData spell, int unlock, boolean german,
-                                            Locale locale, List<Component> placeholders) {
-        Component title = GlobalTranslator.render(
-                Component.translatable("hecate.spellbook.spell.name." + spell.getId()), locale)
-                .color(DisciplineText.GOLD).decorate(TextDecoration.BOLD);
-        Component lore = Component.empty().decoration(TextDecoration.BOLD, false)
-                .append(title).append(Component.newline()).append(Component.text(
-                        (german ? "Ab Stufe " : "Available at level ") + unlock, DisciplineText.MUTED));
-        List<Component> lines = new ArrayList<>();
-        for (int line = 0; line < spell.getDescriptionLineCount(); line++) {
-            Component description = GlobalTranslator.render(Component.translatable(
-                    "hecate.spellbook.spell.description." + spell.getId() + "." + line, placeholders), locale)
-                    .decoration(TextDecoration.BOLD, false);
-            lines.add(description);
-        }
-        return lore.append(paragraphs(lines));
-    }
-
-    /**
-     * The lines are broken for item tooltips. The client breaks these here again at its own width, so the running text
-     * between the first and the last block is joined. The last block is a list of values and keeps its lines.
-     */
-    static Component paragraphs(List<Component> lines) {
-        List<Boolean> blank = lines.stream().map(line -> PlainTextComponentSerializer.plainText().serialize(line).isBlank()).toList();
-        int first = blank.indexOf(true), last = blank.lastIndexOf(true);
-        Component result = Component.empty();
-        for (int i = 0; i < lines.size(); i++) {
-            boolean joins = i > first + 1 && i < last && !blank.get(i) && !blank.get(i - 1);
-            result = result.append(joins ? Component.space() : Component.newline()).append(lines.get(i));
-        }
-        return result;
-    }
-
-    private record LoreKey(String spellId, Locale locale, int unlock, List<Component> placeholders) { }
 
     private void put(Rhea.DialogBuilder dialog, String id,
                      String value, TextColor color, boolean bold) {

@@ -5,7 +5,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
-/** A player with every mastery unlocked earned further mastery points through XP. */
+/** A player with every mastery unlocked filled further pouches with experience. */
 public class MasteryOverflowEvent extends Event {
 
     private static final HandlerList handlers = new HandlerList();
@@ -21,7 +21,7 @@ public class MasteryOverflowEvent extends Event {
         return player;
     }
 
-    /** Points earned with this XP gain, usually one. */
+    /** Pouches filled with this gain, usually one. */
     public int getPoints() {
         return points;
     }

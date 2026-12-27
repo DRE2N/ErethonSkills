@@ -79,9 +79,9 @@ public final class MasteryDialog {
         dialog.slot("mounts-label", Component.text(de ? "Reittiere" : "Mounts", NamedTextColor.WHITE));
         dialog.action("mounts", this::stable);
         String track = config.defaultTrack();
-        long remaining = config.xpPerPoint() - profile.xp(track) % config.xpPerPoint();
         dialog.slot("player-state", Component.text(manager.availablePoints(profile, track)
-                + (de ? " Punkte frei · Noch " : " points available · Next in ") + remaining + " XP", NamedTextColor.GOLD));
+                + (de ? " Punkte frei · Fundorte" : " points free · Where to find"), NamedTextColor.GOLD));
+        dialog.action("places", this::places);
         for (int i = 0; i < lines.size(); i++) {
             int index = i;
             var path = lines.get(i);
@@ -133,18 +133,11 @@ public final class MasteryDialog {
         MasteryManager.Profile profile = manager.profile(player.getUniqueId());
         List<Component> body = new ArrayList<>();
         boolean single = config.tracks().size() == 1;
-        body.add(Component.text(single
-                ? (german ? "Erkunde die Welt, erfülle Quests oder sammle Erfahrung auf der Höchststufe."
-                        : "Earn points through exploration, quests and experience at the level cap.")
-                : (german ? "Erfahrung über der Höchststufe gibt Meisterschaftspunkte der Welt, in der du sie verdienst."
-                        : "Experience earned above the level cap gives mastery points for the world you earn it in."),
-                NamedTextColor.GRAY));
+        body.add(Component.text(german ? "Punkte gibt es für Orte, Quests, Dungeons und Herausforderungen."
+                : "Points come from places, quests, dungeons and challenges.", NamedTextColor.GRAY));
         MasteryConfig.Track here = config.trackForWorld(player.getWorld().getName());
         for (MasteryConfig.Track track : config.tracks().values()) {
-            long xp = profile.xp(track.id());
-            long next = config.xpPerPoint() - xp % config.xpPerPoint();
-            String points = manager.availablePoints(profile, track.id()) + (german ? " Meisterschaftspunkte frei" : " mastery points free")
-                    + " · " + (german ? "nächster in " : "next in ") + next + " XP";
+            String points = manager.availablePoints(profile, track.id()) + (german ? " Meisterschaftspunkte frei" : " mastery points free");
             Component line = single ? Component.text(points, NamedTextColor.WHITE)
                     : Component.text(track.name().get(locale), here == track ? NamedTextColor.GOLD : NamedTextColor.WHITE)
                     .append(Component.text(" · " + points, NamedTextColor.GRAY));
@@ -152,6 +145,7 @@ public final class MasteryDialog {
         }
 
         List<RheaPrompt.Choice> buttons = new ArrayList<>();
+        buttons.add(button(Component.text(german ? "Fundorte" : "Where to find points", NamedTextColor.AQUA), null, this::places));
         buttons.add(button(Component.text(german ? "Reittiere" : "Mounts", NamedTextColor.AQUA), null, this::stable));
         for (MasteryConfig.Mastery mastery : config.masteries().values()) {
             if (MountTraining.owner(mastery) != null || mastery.hidden() && !profile.has(mastery.id())) {
@@ -178,6 +172,26 @@ public final class MasteryDialog {
                     ? clicked -> confirm(clicked, mastery) : null));
         }
         prompt().show(player, labels(german), Component.text(german ? "Meisterschaften" : "Masteries", NamedTextColor.WHITE), body, buttons);
+    }
+
+    /** Where points are left, places with open points first. */
+    private void places(Player player) {
+        boolean de = german(player);
+        var profile = manager.profile(player.getUniqueId());
+        List<Component> body = new ArrayList<>();
+        manager.getConfig().places().values().stream()
+                .filter(place -> !place.sources().isEmpty())
+                .sorted(java.util.Comparator.comparing(place -> manager.found(profile, place) == place.sources().size()))
+                .forEach(place -> {
+                    int found = manager.found(profile, place);
+                    int all = place.sources().size();
+                    body.add(Component.text(place.name().get(player.locale()) + ": " + found + (de ? " von " : " of ") + all,
+                            found == all ? NamedTextColor.GREEN : NamedTextColor.WHITE));
+                });
+        if (body.isEmpty()) {
+            body.add(Component.text(de ? "Noch keine Fundorte" : "No places yet", NamedTextColor.GRAY));
+        }
+        prompt().show(player, labels(de), Component.text(de ? "Meisterschaftspunkte" : "Mastery points"), body, List.of(), this::places);
     }
 
     public void call(Player player, String id) {
@@ -248,9 +262,8 @@ public final class MasteryDialog {
             if (step == null || step.hidden() && !profile.has(step.id())) continue;
             if (!step.track().equals(shownTrack)) {
                 shownTrack = step.track();
-                long remaining = config.xpPerPoint() - profile.xp(shownTrack) % config.xpPerPoint();
                 details.add(Component.text(manager.availablePoints(profile, shownTrack)
-                        + (de ? " Punkte frei · Noch " : " points available · Next in ") + remaining + " XP", NamedTextColor.GOLD));
+                        + (de ? " Punkte frei" : " points free"), NamedTextColor.GOLD));
             }
             var state = manager.canUnlock(player, step.id());
             boolean learned = state == MasteryManager.UnlockResult.ALREADY;

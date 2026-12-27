@@ -136,10 +136,9 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     private void guard(LivingEntity entity) {
         ItemDisplay dome = trackVfx(SkillModel.spawn(entity.getLocation(), THEME, "dome", new Vector3f(0.4f), new Quaternionf()));
         guarded.put(entity, dome);
-        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
-                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
+        double resistance = Spellbook.toughness(caster);
         left.put(entity, Math.min(entity.getMaxHealth() * maximumHealthFraction,
-                basePrevented + Math.min(100, resistance) * resistanceCoefficient));
+                Spellbook.byHealth(caster, basePrevented + resistance * resistanceCoefficient)));
         float width = entity.getWidth() > 1 ? (float) entity.getWidth() * 1.9f : 1.9f;
         var plugin = Spellbook.getInstance().getImplementer();
         trackVfxTask(Bukkit.getScheduler().runTaskLater(plugin, () -> SkillModel.pose(dome, new Vector3f(),

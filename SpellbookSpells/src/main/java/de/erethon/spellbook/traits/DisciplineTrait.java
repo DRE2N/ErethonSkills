@@ -214,7 +214,7 @@ public abstract class DisciplineTrait extends SpellTrait {
     /** A configured amount that grows with an attribute. */
     protected double power(String key, double fallback, Attribute attribute) {
         double value = caster.getAttribute(attribute) == null ? 0 : caster.getAttribute(attribute).getValue();
-        return data.getDouble(key, fallback) + Math.clamp(value, 0, 100) * data.getDouble(key + "Scaling", 0.25);
+        return Math.max(0, value) * data.getDouble(key, fallback);
     }
 
     /** @return true if the hit got through */

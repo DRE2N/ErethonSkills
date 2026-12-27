@@ -41,6 +41,8 @@ import java.util.Set;
 @Controls(Control.LAUNCH)
 public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, MovementSkill {
 
+    /** The second press counts from here on, so that a double press does not waste the skill. */
+    private static final int EARLIEST = 10;
     private enum State {FLIGHT, DIVE, FORM, DONE}
 
     private static final NamespacedKey KEY = new NamespacedKey("spellbook", "avatar_of_wrath");
@@ -123,8 +125,14 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
     @Override
     public boolean recast() {
         if (state != State.FLIGHT || halo == null) return state == State.DIVE;
-        if (currentTicks >= 10) dive();
+        if (currentTicks >= EARLIEST) dive();
         return true;
+    }
+
+    @Override
+    public Recast recastState() {
+        if (state != State.FLIGHT || halo == null) return Recast.OVER;
+        return currentTicks >= EARLIEST ? Recast.READY : Recast.SOON;
     }
 
     @Override

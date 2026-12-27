@@ -123,6 +123,12 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         return true;
     }
 
+    @Override
+    public Recast recastState() {
+        if (!transformed || slamAt >= 0) return Recast.OVER;
+        return currentTicks >= EARLIEST_SLAM ? Recast.READY : Recast.SOON;
+    }
+
     /** Every attack is repeated by the demon's own blades. */
     @Override
     public double onAttack(LivingEntity target, double damage, de.erethon.papyrus.PDamageType type) {

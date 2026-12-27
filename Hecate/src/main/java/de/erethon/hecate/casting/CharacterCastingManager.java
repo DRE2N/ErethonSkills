@@ -13,6 +13,7 @@ import de.erethon.hecate.events.CombatModeLeaveEvent;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.events.PlayerCastSkillEvent;
 import de.erethon.hecate.ui.CombatHud;
+import de.erethon.hecate.ui.SkillTooltip;
 import de.erethon.hecate.ui.SpellTooltip;
 import de.erethon.papyrus.telemetry.CastOutcome;
 import de.erethon.papyrus.telemetry.Telemetry;
@@ -53,6 +54,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.LongSupplier;
@@ -73,7 +75,7 @@ public class CharacterCastingManager implements Listener {
     private ItemStack combatOffhand;
     private int previousSlot;
     private boolean scaledLevelMode = false;
-    private static final int LEVEL_FOR_SCALED_PVP = 18;
+    private static final int LEVEL_FOR_SCALED_PVP = 20;
     private int scaledLevel = LEVEL_FOR_SCALED_PVP;
 
     private BukkitRunnable updateTask;
@@ -87,6 +89,8 @@ public class CharacterCastingManager implements Listener {
     private boolean scaledPvP;
     private final SpellData[] slotSpells = new SpellData[8];
     private final SpellbookSpell[] cachedActiveSpells = new SpellbookSpell[8];
+    /** Slots whose icon asks for a second press. */
+    private final boolean[] highlighted = new boolean[8];
     private final HashMap<Attribute, Double> cachedAttributes = new HashMap<>();
     private final DodgeState dodgeState;
     private final InputBuffer inputBuffer = new InputBuffer();
@@ -110,12 +114,6 @@ public class CharacterCastingManager implements Listener {
     private static final TooltipDisplay HIDDEN_TOOLTIP = TooltipDisplay.tooltipDisplay().hideTooltip(true).build();
 
     private static final Map<String, Map<String, Component>> SPELL_NAME_CACHE = new HashMap<>();
-
-    // Key: spellId + "." + lineIndex -> Component
-    private static final Map<String, Component> SPELL_DESCRIPTION_CACHE = new HashMap<>();
-
-    // Key: spellId -> max valid line count
-    private static final Map<String, Integer> VALID_DESCRIPTION_LINE_CACHE = new HashMap<>();
 
     private static final ItemStack[] EMPTY_STACK_CACHE = new ItemStack[9];
 
@@ -206,6 +204,28 @@ public class CharacterCastingManager implements Listener {
         return false;
     }
 
+    /** The furthest state of all running casts of the skill. */
+    private Recastable.Recast recastState(SpellData spell) {
+        Recastable.Recast state = Recastable.Recast.OVER;
+        for (SpellbookSpell active : player.getActiveSpells()) {
+            if (active.getData() == spell && active instanceof Recastable recastable && recastable.recastState().compareTo(state) > 0) {
+                state = recastable.recastState();
+            }
+        }
+        return state;
+    }
+
+    /** Lights up the icon while the skill waits for its second press. */
+    private void showRecast(int slot, ItemStack stack, SpellData spell, boolean ready) {
+        if (highlighted[slot] == ready) return;
+        highlighted[slot] = ready;
+        stack.setData(DataComponentTypes.ITEM_MODEL, iconOf(spell, ready));
+    }
+
+    private static Key iconOf(SpellData spell, boolean highlighted) {
+        return Key.key("erethon", "spellbook_icon_" + spell.getId().toLowerCase(Locale.ROOT) + (highlighted ? "_recast" : ""));
+    }
+
     /** Keeps a press that came just before the skill is ready. */
     private boolean remember(LongSupplier remaining, Runnable cast) {
         return inputBuffer.offer(System.currentTimeMillis(), plugin.getFlowConfig().inputBufferMillis(), remaining, cast);
@@ -214,7 +234,7 @@ public class CharacterCastingManager implements Listener {
     /** 0 exactly when {@link Player#canCast} allows the skill. */
     private long remainingCooldownMillis(SpellData spell) {
         long elapsed = System.currentTimeMillis() - player.getCooldown(spell);
-        return Math.max(0, spell.getCooldown() * 1000L - elapsed + 1);
+        return Math.max(0, player.getCooldownMillis(spell) - elapsed + 1);
     }
 
     private void castUltimate(SpellData spell, int slot) {
@@ -314,6 +334,7 @@ public class CharacterCastingManager implements Listener {
             if (equipped != null || i >= defaults.size()) continue;
             SpellData available = defaults.get(i);
             if (available == null || !isAvailable(available, traitline, characterLevel)) continue;
+            highlighted[i] = false;
             ItemStack item = getItemStackFromSpellData(i, available);
             item.editPersistentDataContainer(pdc -> pdc.set(castingMarker, PersistentDataType.BYTE, (byte) 1));
             player.getInventory().setItem(i, item);
@@ -396,18 +417,10 @@ public class CharacterCastingManager implements Listener {
             TextColor energyColor = traitline != null ? traitline.getEnergyColor() : null;
             Component name = getCachedSpellName(rightClickSpell.getId(), energyColor);
             lore.add(name);
-            List<Component> placeholders = activeSpell.getPlaceholders(player);
-            for (int i = 0; i < rightClickSpell.getDescriptionLineCount(); i++) {
-                Component description = getCachedSpellDescription(rightClickSpell.getId(), i, placeholders);
-                if (isValidTranslation(description, rightClickSpell.getId(), i)) {
-                    lore.add(description);
-                } else {
-                    break; // Stop adding lines once we hit a missing translation
-                }
-            }
+            lore.addAll(describe(activeSpell));
         }
 
-        SpellTooltip.lore(player, castingItem, lore);
+        SpellTooltip.lore(player, castingItem, lore, false);
         player.getInventory().setItem(8, castingItem);
     }
 
@@ -572,7 +585,13 @@ public class CharacterCastingManager implements Listener {
                 continue; // Skip if the item is not a casting item
             }
             SpellData spellData = activeSpell.getData();
-            int cooldown = spellData.getCooldown();
+            int cooldown = cooldownSeconds(spellData);
+            Recastable.Recast recast = recastState(spellData);
+            showRecast(i, stack, spellData, recast == Recastable.Recast.READY);
+            if (recast != Recastable.Recast.OVER) {
+                clearCooldown(stack);
+                continue;
+            }
 
             if (i == character.getTraitline().getUltimateSlot()) {
                 long ownRemainingMillis = player.getUsedSpells().containsKey(spellData)
@@ -597,12 +616,7 @@ public class CharacterCastingManager implements Listener {
                     player.setCooldown(stack, getRemainingCooldownTicks(current, cooldown));
                 }
             } else {
-                if (stack.getAmount() != 1) {
-                    stack.setAmount(1);
-                }
-                if (player.hasCooldown(stack.getType())) {
-                    player.setCooldown(stack, 0);
-                }
+                clearCooldown(stack);
             }
         }
 
@@ -613,7 +627,11 @@ public class CharacterCastingManager implements Listener {
             if (stack == null) {
                 return; // Casting item is not in the inventory
             }
-            int cooldown = rightClickSpell.getCooldown();
+            if (recastState(rightClickSpell) != Recastable.Recast.OVER) {
+                clearCooldown(stack);
+                return;
+            }
+            int cooldown = cooldownSeconds(rightClickSpell);
             if (player.getUsedSpells().containsKey(rightClickSpell)) {
                 int current = getCooldownFromTimeStamp(player.getUsedSpells().get(rightClickSpell));
                 int remaining = cooldown - current;
@@ -625,15 +643,15 @@ public class CharacterCastingManager implements Listener {
                     player.setCooldown(stack, getRemainingCooldownTicks(current, cooldown));
                 }
             } else {
-                if (stack.getAmount() != 1) {
-                    stack.setAmount(1);
-                }
-                if (player.hasCooldown(stack.getType())) {
-                    player.setCooldown(stack, 0);
-                }
+                clearCooldown(stack);
             }
         }
 
+    }
+
+    private void clearCooldown(ItemStack stack) {
+        if (stack.getAmount() != 1) stack.setAmount(1);
+        if (player.hasCooldown(stack.getType())) player.setCooldown(stack, 0);
     }
 
     private void endActiveSpells() {
@@ -705,7 +723,7 @@ public class CharacterCastingManager implements Listener {
         for (int i = 0; i < slotSpells.length; i++) {
             SpellData spell = cachedActiveSpells[i] != null ? cachedActiveSpells[i].getData() : slotSpells[i];
             long remaining = spell == null ? 0 : remainingMillis(spell, millis);
-            long total = spell == null ? 0 : spell.getCooldown() * 1000L;
+            long total = spell == null ? 0 : player.getCooldownMillis(spell);
             if (i == ultimateSlot) {
                 long shared = getUltimateCooldownMillis();
                 if (shared > remaining) {
@@ -713,17 +731,18 @@ public class CharacterCastingManager implements Listener {
                     total = plugin.getUltimateConfig().getCooldownSeconds() * 1000L;
                 }
             }
+            if (spell != null && recastState(spell) != Recastable.Recast.OVER) remaining = 0;
             hudLive.cooldown(i, now, remaining / 50, total / 50);
         }
         SpellData rightClick = traitline.getSpecialAction(SpecialActionKey.RIGHT_CLICK);
-        long remaining = rightClick == null ? 0 : remainingMillis(rightClick, millis);
-        hudLive.cooldown(8, now, remaining / 50, rightClick == null ? 0 : rightClick.getCooldown() * 1000L / 50);
+        long remaining = rightClick == null || recastState(rightClick) != Recastable.Recast.OVER ? 0 : remainingMillis(rightClick, millis);
+        hudLive.cooldown(8, now, remaining / 50, rightClick == null ? 0 : player.getCooldownMillis(rightClick) / 50);
     }
 
     private long remainingMillis(SpellData spell, long now) {
         Long used = player.getUsedSpells().get(spell);
         if (used == null || used <= 0 || spell.getCooldown() <= 0) return 0;
-        return Math.max(0, spell.getCooldown() * 1000L - (now - used));
+        return Math.max(0, player.getCooldownMillis(spell) - (now - used));
     }
 
     private void updateSkillUI() {
@@ -803,6 +822,7 @@ public class CharacterCastingManager implements Listener {
             ItemStack item = getItemStackFromSpellData(i, spellData);
             item.editPersistentDataContainer(pdc -> pdc.set(castingMarker, PersistentDataType.BYTE, (byte) 1)); // To be 100% sure that we only modify our own items
             player.getInventory().setItem(i, item);
+            highlighted[i] = false;
             slotSpells[i] = spellData;
             cachedActiveSpells[i] = spellData.getActiveSpell(player);
         }
@@ -826,19 +846,9 @@ public class CharacterCastingManager implements Listener {
         Traitline traitline = character.getTraitline();
         TextColor energyColor = traitline != null ? traitline.getEnergyColor() : null;
         Component name = getCachedSpellName(spellData.getId(), energyColor);
-        SpellTooltip.name(player, item, name);
-        item.setData(DataComponentTypes.ITEM_MODEL, NamespacedKey.fromString("erethon:spellbook_icon_" + spellData.getId().toLowerCase()));
-        List<Component> placeholders = spellData.getActiveSpell(player).getPlaceholders(player);
-        List<Component> lore = new ArrayList<>();
-        for (int i = 0; i < spellData.getDescriptionLineCount(); i++) {
-            Component description = getCachedSpellDescription(spellData.getId(), i, placeholders);
-            if (isValidTranslation(description, spellData.getId(), i)) {
-                lore.add(description);
-            } else {
-                break; // Stop adding lines once we hit a missing translation
-            }
-        }
-        SpellTooltip.lore(player, item, lore);
+        SpellTooltip.name(player, item, name, isUltimate(spellData));
+        item.setData(DataComponentTypes.ITEM_MODEL, iconOf(spellData, false));
+        SpellTooltip.lore(player, item, describe(spellData.getActiveSpell(player)), isUltimate(spellData));
         return item;
     }
 
@@ -846,17 +856,25 @@ public class CharacterCastingManager implements Listener {
         if (stack == null || spell == null || !stack.getPersistentDataContainer().has(castingMarker)) {
             return;
         }
-        List<Component> lore = new ArrayList<>();
-        List<Component> placeholders = spell.getPlaceholders(player);
-        for (int i = 0; i < spell.getData().getDescriptionLineCount(); i++) {
-            Component description = getCachedSpellDescription(spell.getId(), i, placeholders);
-            if (isValidTranslation(description, spell.getId(), i)) {
-                lore.add(description);
-            } else {
-                break; // Stop adding lines once we hit a missing translation
-            }
+        SpellTooltip.lore(player, stack, describe(spell), isUltimate(spell.getData()));
+    }
+
+    private boolean isUltimate(SpellData spell) {
+        return character.getTraitline() != null && spell.equals(character.getTraitline().getUltimate());
+    }
+
+    private List<Component> describe(SpellbookSpell spell) {
+        return SkillTooltip.lines(player, spell, character.getTraitline(), new SkillTooltip.Look(
+                character.getHPlayer().showsSkillDetails(), scaledPvP, CombatHud.painted(player), SkillTooltip.Hint.KEY));
+    }
+
+    /** Shows or hides the details of all skills. */
+    public void toggleSkillDetails() {
+        character.getHPlayer().setShowsSkillDetails(!character.getHPlayer().showsSkillDetails());
+        updateSkillUI();
+        if (character.getTraitline() != null) {
+            updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
         }
-        SpellTooltip.lore(player, stack, lore);
     }
 
     private int getRemainingCooldownTicks(int current, int cooldown) {
@@ -868,6 +886,11 @@ public class CharacterCastingManager implements Listener {
             return 0;
         }
         return remainingSeconds * 20;
+    }
+
+    /** Rounded up, so a skill never looks ready too early. */
+    private int cooldownSeconds(SpellData spell) {
+        return (int) ((player.getCooldownMillis(spell) + 999) / 1000);
     }
 
     private int getCooldownFromTimeStamp(long timestamp) {
@@ -988,26 +1011,6 @@ public class CharacterCastingManager implements Listener {
         }
     }
 
-    private boolean isValidTranslation(Component component, String spellId, int lineIndex) {
-        if (component == null) {
-            return false;
-        }
-        Integer cachedMaxLine = VALID_DESCRIPTION_LINE_CACHE.get(spellId);
-        if (cachedMaxLine != null) {
-            return lineIndex < cachedMaxLine;
-        }
-        String rendered = PlainTextComponentSerializer.plainText().serialize(component);
-        String expectedMissingKey = "hecate.spellbook.spell.description." + spellId + "." + lineIndex;
-
-        boolean isValid = !rendered.equals(expectedMissingKey);
-
-        if (!isValid) {
-            VALID_DESCRIPTION_LINE_CACHE.put(spellId, lineIndex);
-        }
-
-        return isValid;
-    }
-
     private static Component getCachedSpellName(String spellId, TextColor energyColor) {
         if (energyColor == null) {
             energyColor = NamedTextColor.WHITE;
@@ -1022,20 +1025,6 @@ public class CharacterCastingManager implements Listener {
             Component name = Component.translatable("hecate.spellbook.spell.name." + id);
             return name.decoration(TextDecoration.ITALIC, false).color(finalEnergyColor);
         });
-    }
-
-    private static Component getCachedSpellDescription(String spellId, int lineIndex, List<Component> placeholders) {
-        String cacheKey = spellId + "." + lineIndex;
-
-        Component baseComponent = SPELL_DESCRIPTION_CACHE.computeIfAbsent(cacheKey, key ->
-            Component.translatable("hecate.spellbook.spell.description." + key)
-        );
-
-        if (placeholders != null && !placeholders.isEmpty()) {
-            return Component.translatable("hecate.spellbook.spell.description." + cacheKey, placeholders);
-        }
-
-        return baseComponent;
     }
 
 

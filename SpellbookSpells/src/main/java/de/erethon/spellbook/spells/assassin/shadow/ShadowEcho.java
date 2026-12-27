@@ -104,6 +104,11 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
     }
 
     @Override
+    public Recast recastState() {
+        return echo != null && LivingEcho.of(caster) == echo ? Recast.READY : Recast.OVER;
+    }
+
+    @Override
     protected void onTick() {
         super.onTick();
         LivingEcho current = LivingEcho.of(caster);

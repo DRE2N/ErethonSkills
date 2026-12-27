@@ -17,18 +17,24 @@ public class WeaknessEffect extends SpellEffect {
     }
 
     @Override
+    public double damageDealtFactor() {
+        return Math.pow(outgoingDamageMultiplier, stacks);
+    }
+
+    @Override
+    public double damageTakenFactor() {
+        return Math.pow(incomingDamageMultiplier, stacks);
+    }
+
+    @Override
     public double onAttack(LivingEntity target, double damage, PDamageType type) {
-        for (int i = 0; i < stacks; i++) {
-            damage *= outgoingDamageMultiplier;
-        }
+        damage *= damageDealtFactor();
         return super.onAttack(target, damage, type);
     }
 
     @Override
     public double onDamage(LivingEntity damager, double damage, PDamageType type) {
-        for (int i = 0; i < stacks; i++) {
-            damage *= incomingDamageMultiplier;
-        }
+        damage *= damageTakenFactor();
         return super.onDamage(damager, damage, type);
     }
 }

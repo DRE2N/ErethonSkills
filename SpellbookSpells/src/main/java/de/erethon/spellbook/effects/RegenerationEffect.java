@@ -21,7 +21,8 @@ public class RegenerationEffect extends SpellEffect {
         if (tick >= 20) {
             tick = 0;
             CombatSourceContext.runEffect(this, () ->
-                    target.heal(Spellbook.getScaledValue(data, caster, target, Attribute.STAT_HEALINGPOWER)));
+                    target.heal(Spellbook.byHealth(caster, data.getDouble("baseHealing", 0.5)
+                            + Spellbook.getScaledValue(data, caster, target, Attribute.STAT_HEALINGPOWER))));
         }
     }
 }

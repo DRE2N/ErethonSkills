@@ -21,6 +21,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
@@ -236,6 +237,20 @@ public class Spellbook {
     }
 
     /**
+     * A side effect that grows from min to max, for example a duration. The coefficient is the share of the way per
+     * point of the attribute, so 0.002 reaches the maximum at 500 points.
+     *
+     * @param target the target, or null if there is none
+     */
+    public static double getGrowingValue(YamlConfiguration data, LivingEntity caster, LivingEntity target, Attribute attribute, double min, double max, String id) {
+        return grow(getScaledValue(data, caster, target, attribute, id), min, max);
+    }
+
+    static double grow(double share, double min, double max) {
+        return min + (max - min) * Math.clamp(share, 0, 1);
+    }
+
+    /**
      * Get the scaled value of an attribute.
      * <b>Only use this method if the spell can not have a target.</b>
      * @param data the SpellData file
@@ -329,6 +344,31 @@ public class Spellbook {
         String targetGroup = pvp ? "players" : "entities";
         String metric = id == null || id.isBlank() ? "" : id + ".";
         return "coefficients." + targetGroup + "." + metric + attributeKey;
+    }
+
+    /**
+     * Heals and shields are written for a caster with 100 health and grow with the health the caster's level gives.
+     *
+     * @return the amount for this caster
+     */
+    public static double byHealth(LivingEntity caster, double amount) {
+        AttributeInstance health = caster.getAttribute(Attribute.MAX_HEALTH);
+        return health == null ? Math.max(0, amount) : byHealth(health.getBaseValue(), amount);
+    }
+
+    static double byHealth(double baseHealth, double amount) {
+        return Math.max(0, amount) * Math.max(1, baseHealth) / 100;
+    }
+
+    /** @return 0 to 100 points for both resistances, used by shields. 1000 resistance in total are worth 100 points. */
+    public static double toughness(LivingEntity caster) {
+        AttributeInstance physical = caster.getAttribute(Attribute.RESISTANCE_PHYSICAL);
+        AttributeInstance magical = caster.getAttribute(Attribute.RESISTANCE_MAGICAL);
+        return toughness(physical == null ? 0 : physical.getValue(), magical == null ? 0 : magical.getValue());
+    }
+
+    static double toughness(double physical, double magical) {
+        return Math.min(100, (Math.max(0, physical) + Math.max(0, magical)) / 10);
     }
 
     /**

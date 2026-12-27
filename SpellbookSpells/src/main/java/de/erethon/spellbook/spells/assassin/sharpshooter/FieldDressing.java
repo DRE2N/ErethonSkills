@@ -83,8 +83,8 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
             focusSpent = Math.min(maximumFocusSpend, Math.max(0, caster.getEnergy()));
             caster.setEnergy(caster.getEnergy() - focusSpent);
         }
-        double totalHealing = baseHealing + healingPowerCoefficient * healingPower
-                + focusSpent * focusHealingPerPoint;
+        double totalHealing = Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient * healingPower
+                + focusSpent * focusHealingPerPoint);
         totalHealing = Math.min(treatmentTarget.getMaxHealth() * 0.3, totalHealing);
         healingPerPulse = totalHealing / 4.0;
         laterPulseMultiplier = 1.0;

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
@@ -195,7 +196,7 @@ public class ChainOfPurification extends HierophantBaseSpell {
     }
 
     private double healing() {
-        return baseHealing + healingPowerCoefficient * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100);
+        return Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100));
     }
 
     private void rescue() {

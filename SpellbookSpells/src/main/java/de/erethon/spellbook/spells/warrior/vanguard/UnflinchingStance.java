@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.warrior.vanguard;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
@@ -42,12 +43,11 @@ public class UnflinchingStance extends VanguardBaseSpell {
         double healingPower = Math.min(100, Math.max(0,
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
         double healing = Math.min(caster.getMaxHealth() * 0.25,
-                baseHealing + healingPower * healingPowerCoefficient);
+                Spellbook.byHealth(caster, baseHealing + healingPower * healingPowerCoefficient));
         caster.heal(HealingContext.isPlayerCombat(caster) ? healing * 0.65 : healing);
-        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
-                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
+        double resistance = Spellbook.toughness(caster);
         remainingGuard = Math.min(caster.getMaxHealth() * 0.2,
-                baseGuard + Math.min(100, resistance) * resistanceCoefficient);
+                Spellbook.byHealth(caster, baseGuard + resistance * resistanceCoefficient));
 
         guardRing = telegraphCircle(caster.getLocation(), 1.15).aura().follow(caster)
                 .lasting(keepAliveTicks).timer().show();

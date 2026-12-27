@@ -47,10 +47,10 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     private boolean ticking;
 
     public static final int CD_PLACEHOLDER = 0;
-    public static TextColor VALUE_COLOR = TextColor.fromCSSHexString("#027DCA");
-    public static TextColor ATTR_PHYSICAL_COLOR = TextColor.fromCSSHexString("#f02607");
-    public static TextColor ATTR_MAGIC_COLOR = TextColor.fromCSSHexString("#0fdcfa");
-    public static TextColor ATTR_HEALING_POWER_COLOR = TextColor.fromCSSHexString("#32ac21");
+    public static TextColor VALUE_COLOR = TextColor.fromCSSHexString("#F1ECDD");
+    public static TextColor ATTR_PHYSICAL_COLOR = TextColor.fromCSSHexString("#F58A4B");
+    public static TextColor ATTR_MAGIC_COLOR = TextColor.fromCSSHexString("#B99AF5");
+    public static TextColor ATTR_HEALING_POWER_COLOR = TextColor.fromCSSHexString("#6FD07C");
     public static TextColor ATTR_AIR_COLOR = TextColor.fromCSSHexString("#f0f0f0");
 
     private static final List<String> ATTRIBUTE_NAMES = new ArrayList<>(List.of(
@@ -70,6 +70,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             "class",
             "name",
             "description",
+            "tooltip",
             "availablePlaceholders",
             "icon"
     ));
@@ -213,40 +214,38 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         double healingPower = Math.max(0, Math.min(
                 data.getString("class", "").startsWith("assassin.") ? 80 : 100,
                 living.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double resistance = Math.min(100,
-                Math.max(0, living.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
-                        + Math.max(0, living.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue()));
+        double resistance = Spellbook.toughness(living);
         addTooltipValue("tooltip.physical", physical, ATTR_PHYSICAL_COLOR);
         addTooltipValue("tooltip.magical", magical, ATTR_MAGIC_COLOR);
-        addTooltipValue("tooltip.heal", data.getDouble("baseHealing")
-                + data.getDouble("healingPowerCoefficient") * healingPower, ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.castHeal", data.getDouble("castHealBase") + 0.3 * healingPower,
+        addTooltipValue("tooltip.heal", Spellbook.byHealth(living, data.getDouble("baseHealing")
+                + data.getDouble("healingPowerCoefficient") * healingPower), ATTR_HEALING_POWER_COLOR);
+        addTooltipValue("tooltip.castHeal", Spellbook.byHealth(living, data.getDouble("castHealBase") + 0.3 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.hitHeal", data.getDouble("hitHealBase") + 0.1 * healingPower,
+        addTooltipValue("tooltip.hitHeal", Spellbook.byHealth(living, data.getDouble("hitHealBase") + 0.1 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.shieldHeal", data.getDouble("healAmount") + 0.12 * healingPower,
+        addTooltipValue("tooltip.shieldHeal", Spellbook.byHealth(living, data.getDouble("healAmount") + 0.12 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.holyFireImmediate", 8 + 0.2 * healingPower,
+        addTooltipValue("tooltip.holyFireImmediate", Spellbook.byHealth(living, 8 + 0.2 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.holyFireFinish", data.getDouble("baseFinishHeal") + 0.25 * healingPower,
+        addTooltipValue("tooltip.holyFireFinish", Spellbook.byHealth(living, data.getDouble("baseFinishHeal") + 0.25 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.absorb", data.getDouble("baseAbsorb")
-                + data.getDouble("resistanceCoefficient") * resistance, VALUE_COLOR);
-        addTooltipValue("tooltip.guard", data.getDouble("baseGuard")
-                + data.getDouble("resistanceCoefficient") * resistance, VALUE_COLOR);
-        addTooltipValue("tooltip.prevented", data.getDouble("basePrevented")
-                + data.getDouble("resistanceCoefficient") * resistance, VALUE_COLOR);
+        addTooltipValue("tooltip.absorb", Spellbook.byHealth(living, data.getDouble("baseAbsorb")
+                + data.getDouble("resistanceCoefficient") * resistance), VALUE_COLOR);
+        addTooltipValue("tooltip.guard", Spellbook.byHealth(living, data.getDouble("baseGuard")
+                + data.getDouble("resistanceCoefficient") * resistance), VALUE_COLOR);
+        addTooltipValue("tooltip.prevented", Spellbook.byHealth(living, data.getDouble("basePrevented")
+                + data.getDouble("resistanceCoefficient") * resistance), VALUE_COLOR);
         addTooltipValue("tooltip.flankBonus", Math.min(data.getDouble("flankBonusMax"),
                 data.getDouble("flankBonusMin") + Math.max(0, magical)
                         * data.getDouble("flankBonusMagicalCoefficient")), ATTR_MAGIC_COLOR);
         addTooltipValue("tooltip.shadowBuffer", Math.min(0.25,
                 data.getDouble("baseBufferReduction")
-                        + Math.max(0, Math.max(
+                        + Math.min(100, Math.max(0, Math.max(
                                 living.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue(),
-                                living.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue()))
+                                living.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue())) / 10)
                         * data.getDouble("resistanceCoefficient")), 2, VALUE_COLOR); // A share from 0.10 to 0.25
-        addTooltipValue("tooltip.shieldBash", data.getDouble("counterDamage")
-                + Math.min(100, Math.max(0, physical)) * 0.2, ATTR_PHYSICAL_COLOR);
+        addTooltipValue("tooltip.shieldBash", Math.max(0, physical)
+                * data.getDouble("coefficients.players.bash.minecraft:advantage_physical"), ATTR_PHYSICAL_COLOR);
         double physicalResistance = Math.max(0, living.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue());
         double magicalResistance = Math.max(0, living.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
         addTooltipValue("tooltip.echoPhysicalGuard", Math.min(10, 2 + physicalResistance * 0.08), VALUE_COLOR);
@@ -292,6 +291,9 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
                 toCache.put(key, value);
             }
 
+            if (key.equals("cooldown") && caster != null) {
+                value = TooltipNumbers.format(caster.getCooldownMillis(data) / 1000.0, 1);
+            }
             spellAddedPlaceholders.add(Component.text(value, VALUE_COLOR));
         }
         if (cacheMiss) {

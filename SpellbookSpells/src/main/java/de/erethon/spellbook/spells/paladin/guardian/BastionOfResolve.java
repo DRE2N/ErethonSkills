@@ -41,6 +41,8 @@ import java.util.List;
 @Controls(Control.KNOCKBACK)
 public class BastionOfResolve extends GuardianBaseSpell implements Listener, Recastable {
 
+    /** The second press counts from here on, so that a double press does not waste the skill. */
+    private static final int EARLIEST = 10;
     private final WanderingBastion wandering = DisciplineTrait.find(caster, WanderingBastion.class);
     private final double radius = wandering == null ? data.getDouble("range", 4) : wandering.radius();
     private final double baseAbsorb = data.getDouble("baseAbsorb", 18);
@@ -70,10 +72,9 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
     public boolean onCast() {
         if (!super.onCast()) return false;
         center = caster.getLocation().clone();
-        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
-                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
+        double resistance = Spellbook.toughness(caster);
         remainingAbsorb = Math.min(caster.getMaxHealth() * data.getDouble("maximumHealthFraction", 0.7),
-                baseAbsorb + Math.min(100, resistance) * resistanceCoefficient);
+                Spellbook.byHealth(caster, baseAbsorb + resistance * resistanceCoefficient));
         sanctuary = telegraphCircle(center, radius).lasting(keepAliveTicks).timer();
         if (wandering != null) {
             remainingAbsorb *= wandering.absorb();
@@ -118,15 +119,21 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
                     || shot.isOnGround()) continue;
             struck(shot.getLocation());
             shot.remove();
-            absorbed += projectileCharge;
+            absorbed += Spellbook.byHealth(caster, projectileCharge);
         }
     }
 
     @Override
     public boolean recast() {
         if (collapsed || center == null) return false;
-        if (currentTicks >= 10) collapse();
+        if (currentTicks >= EARLIEST) collapse();
         return true;
+    }
+
+    @Override
+    public Recast recastState() {
+        if (collapsed || center == null) return Recast.OVER;
+        return currentTicks >= EARLIEST ? Recast.READY : Recast.SOON;
     }
 
     private void showDome() {

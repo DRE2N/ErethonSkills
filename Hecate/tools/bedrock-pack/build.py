@@ -11,6 +11,7 @@ group, so every spell gets one Bedrock item per slot.
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -54,6 +55,17 @@ def icon_texture(spell):
     model = item["model"]["model"].removeprefix("erethon:")
     texture = json.loads((ASSETS / f"models/{model}.json").read_text(encoding="utf-8"))["textures"]["layer0"]
     return ASSETS / f"textures/{texture.removeprefix('erethon:')}.png"
+
+
+def first_frame(texture):
+    """Animated icons stand still on Bedrock."""
+    if not texture.with_name(texture.name + ".mcmeta").exists():
+        return texture.read_bytes()
+    from PIL import Image
+    image = Image.open(texture)
+    still = io.BytesIO()
+    image.crop((0, 0, image.width, image.width)).save(still, "PNG")
+    return still.getvalue()
 
 
 def definition(model, identifier, icon, dye, seconds):
@@ -100,11 +112,11 @@ def main():
     items = {f"minecraft:{dye}": [] for dye in (*dyes, empty_dye)}
     for spell in spells:
         icon = f"erethon.spell.{spell}"
-        files[f"textures/items/erethon/{spell}.png"] = icon_texture(spell).read_bytes()
+        files[f"textures/items/erethon/{spell}.png"] = first_frame(icon_texture(spell))
         textures[icon] = {"textures": f"textures/items/erethon/{spell}"}
         for slot, dye in enumerate(dyes):
             items[f"minecraft:{dye}"].append(definition(f"erethon:{PREFIX}{spell}", f"erethon:{spell}_{slot}", icon, dye,
-                                                        seconds.get(spell) or 1))
+                                                        seconds.get(spell.removesuffix("_recast")) or 1))
     items[f"minecraft:{empty_dye}"].append(definition("minecraft:air", "erethon:empty_slot", "erethon.empty", empty_dye, 1))
     converted = Items(java, args.plugins / "Hephaestus/items")
     converted.convert()

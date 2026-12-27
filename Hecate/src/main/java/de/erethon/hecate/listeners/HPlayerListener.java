@@ -53,6 +53,7 @@ import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -222,6 +223,10 @@ public class HPlayerListener implements Listener {
         }
         if (hCharacter.isInCastMode()) {
             event.setCancelled(true);
+            // The swap key above a slot. Without an open inventory it reaches the server as another event and ends the combat mode.
+            if (event.getClick() == ClickType.SWAP_OFFHAND && event.getClickedInventory() == event.getWhoClicked().getInventory()) {
+                hCharacter.getCastingManager().toggleSkillDetails();
+            }
         }
     }
 

@@ -5,6 +5,7 @@ import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.api.SpellbookSpell;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 
 public class ConfusionEffect extends SpellEffect {
@@ -16,7 +17,7 @@ public class ConfusionEffect extends SpellEffect {
     @Override
     public double onAttack(LivingEntity attackTarget, double damage, PDamageType type) {
         for (int i = 0; i <= stacks; i++) {
-            target.damage(data.getDouble("attackDamage", 1.0), caster, PDamageType.PHYSICAL);
+            target.damage(data.getDouble("attackDamage", 0.1) * caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).getValue(), caster, PDamageType.PHYSICAL);
         }
         return super.onAttack(target, damage, type);
     }
@@ -24,7 +25,7 @@ public class ConfusionEffect extends SpellEffect {
     @Override
     public boolean onCast(SpellbookSpell spell) {
         for (int i = 0; i <= stacks; i++) {
-            target.damage(data.getDouble("castDamage", 1.0), caster, PDamageType.MAGIC);
+            target.damage(data.getDouble("castDamage", 0.1) * caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue(), caster, PDamageType.MAGIC);
         }
         return true;
     }

@@ -19,6 +19,12 @@ public interface PlayerDao {
     @SqlQuery("SELECT CAST(hint_state AS TEXT) FROM Players WHERE player_id = :playerId")
     Optional<String> findHintState(@Bind("playerId") UUID playerId);
 
+    @SqlQuery("SELECT skill_details FROM Players WHERE player_id = :playerId")
+    boolean showsSkillDetails(@Bind("playerId") UUID playerId);
+
+    @SqlUpdate("UPDATE Players SET skill_details = :shown WHERE player_id = :playerId")
+    int updateSkillDetails(@Bind("playerId") UUID playerId, @Bind("shown") boolean shown);
+
     @SqlUpdate("INSERT INTO Players (player_id, last_online, last_character, hint_state) " +
             "VALUES (:playerId, :lastOnline, :lastCharacter, CAST(:hintState AS JSONB)) " +
             "ON CONFLICT (player_id) DO UPDATE SET " +

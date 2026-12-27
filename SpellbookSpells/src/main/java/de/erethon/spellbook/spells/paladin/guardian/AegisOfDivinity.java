@@ -45,6 +45,8 @@ import java.util.Set;
 @Controls(Control.KNOCKBACK)
 public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Recastable {
 
+    /** The second press counts from here on, so that a double press does not waste the skill. */
+    private static final int EARLIEST = 20;
     private static final int SWORDS = 6;
 
     private final double innerRadius = data.getDouble("innerRadius", 5);
@@ -117,8 +119,14 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
     @Override
     public boolean recast() {
         if (ended || center == null) return false;
-        if (currentTicks >= 20) end();
+        if (currentTicks >= EARLIEST) end();
         return true;
+    }
+
+    @Override
+    public Recast recastState() {
+        if (ended || center == null) return Recast.OVER;
+        return currentTicks >= EARLIEST ? Recast.READY : Recast.SOON;
     }
 
     @Override
@@ -178,7 +186,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
     private void heal(double share) {
         for (LivingEntity ally : center.getNearbyLivingEntities(innerRadius, 4, innerRadius, this::isAlly)) {
             double heal = Math.min(ally.getMaxHealth() * 0.5,
-                    Spellbook.getRangedValue(data, caster, ally, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal")) * share;
+                    Spellbook.byHealth(caster, Spellbook.getRangedValue(data, caster, ally, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal"))) * share;
             CombatSourceContext.heal(this, ally, HealingContext.isPlayerCombat(caster, ally) ? heal * 0.65 : heal);
             showHeal(ally);
         }
@@ -237,7 +245,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal"), ATTR_HEALING_POWER_COLOR));
+        spellAddedPlaceholders.add(Component.text(Spellbook.byHealth(caster, Spellbook.getRangedValue(data, caster, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal")), ATTR_HEALING_POWER_COLOR));
         placeholderNames.add("heal");
     }
 }

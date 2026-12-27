@@ -42,6 +42,7 @@ public class HPlayer {
     private @Nullable UUID lastCharacter;
     private @Nullable CompoundTag loginData;
     private int maximumCharacters = 3;
+    private volatile boolean skillDetails;
 
     public HPlayer(UUID uuid) {
         this.playerId = uuid;
@@ -50,6 +51,20 @@ public class HPlayer {
 
     public HintProfile getHintProfile() {
         return hintProfile;
+    }
+
+    /** @return whether the tooltips of skills show how their numbers are calculated */
+    public boolean showsSkillDetails() {
+        return skillDetails;
+    }
+
+    public void setShowsSkillDetails(boolean shown) {
+        skillDetails = shown;
+        databaseManager.saveSkillDetails(playerId, shown);
+    }
+
+    void loadSkillDetails(boolean shown) {
+        skillDetails = shown;
     }
 
     public UUID getPlayerId() {

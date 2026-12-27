@@ -48,7 +48,6 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private final double healAmount = data.getDouble("healAmount", 8.0);
     private final double healRange = data.getDouble("healRange", 12.0);
     private final double counterRange = data.getDouble("counterRange", 3.2);
-    private final double counterDamage = data.getDouble("counterDamage", 12);
     private final int maximumHoldTicks = data.getInt("maximumHoldTicks", 40);
     private final AttributeModifier movementSpeedModifier = new AttributeModifier(
             NamespacedKey.fromString("spellbook:shield_faith"),
@@ -184,7 +183,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private void healNearbyAllies() {
         double healingPower = Math.min(100, Math.max(0,
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double amount = Math.min(caster.getMaxHealth() * 0.2, healAmount + healingPower * 0.12);
+        double amount = Math.min(caster.getMaxHealth() * 0.2, Spellbook.byHealth(caster, healAmount + healingPower * 0.12));
         healOne(caster, amount);
         for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), healRange, healRange, healRange)) {
             if (entity instanceof LivingEntity target && entity != caster && isAlly(target)) {
@@ -225,9 +224,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
                 if (!(entity instanceof LivingEntity target) || !Spellbook.canAttack(caster, target)) continue;
                 Vector toward = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
                 if (!isInCounter(toward, facing, wave) || !caster.hasLineOfSight(target)) continue;
-                double physicalAdvantage = Math.min(100, Math.max(0,
-                        caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).getValue()));
-                double damage = (counterDamage + physicalAdvantage * 0.2) * (perfect ? 1.6 : 1.0)
+                double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true,
+                        Attribute.ADVANTAGE_PHYSICAL, "bash") * (perfect ? 1.6 : 1.0)
                         + (target instanceof Player ? returned * 0.6 : returned);
                 CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
                 boolean boss = BossControl.apply(caster, target, perfect ? 55 : 30);

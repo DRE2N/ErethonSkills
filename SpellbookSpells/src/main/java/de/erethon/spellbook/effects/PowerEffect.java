@@ -13,10 +13,13 @@ public class PowerEffect extends SpellEffect {
     }
 
     @Override
+    public double damageDealtFactor() {
+        return 1 + (stacks + 1) * data.getDouble("damageShare", 0.02);
+    }
+
+    @Override
     public double onAttack(LivingEntity target, double damage, PDamageType type) {
-        for (int i = 0; i <= stacks; i++) {
-            damage = damage + data.getDouble("bonusDamage", 1.0);
-        }
+        damage *= damageDealtFactor();
         return super.onAttack(target, damage, type);
     }
 }

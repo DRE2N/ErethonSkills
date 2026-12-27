@@ -120,7 +120,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     private void heal() {
         healed = true;
         double healingPower = Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100);
-        double healing = Math.min(caster.getMaxHealth() * 0.3, baseHealing + healingPowerCoefficient * healingPower);
+        double healing = Math.min(caster.getMaxHealth() * 0.3, Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient * healingPower));
         caster.heal(HealingContext.isPlayerCombat(caster) ? healing * 0.65 : healing);
     }
 

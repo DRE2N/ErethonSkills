@@ -369,7 +369,7 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     private void heal(double worth) {
         double power = Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 80);
-        double amount = (headshotHealing + headshotHealingPowerCoefficient * power) * worth;
+        double amount = Spellbook.byHealth(caster, headshotHealing + headshotHealingPowerCoefficient * power) * worth;
         caster.heal(HealingContext.isPlayerCombat(caster) ? amount * playerCombatHealingMultiplier : amount);
     }
 

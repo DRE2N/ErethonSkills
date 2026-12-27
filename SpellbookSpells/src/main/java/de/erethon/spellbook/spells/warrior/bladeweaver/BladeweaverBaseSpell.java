@@ -45,7 +45,7 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
         if (target.getHealth() + target.getAbsorptionAmount() >= before) return false;
         giveEnergy();
         BladeweaverBasicAttack trait = BladeweaverBasicAttack.of(caster);
-        if (trait != null) trait.addBonusHealth(bonusHealthPerHit);
+        if (trait != null) trait.addBonusHealth(Spellbook.byHealth(caster, bonusHealthPerHit));
         return true;
     }
 

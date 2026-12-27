@@ -22,8 +22,13 @@ public class ResistanceEffect extends SpellEffect {
     }
 
     @Override
+    public double damageTakenFactor() {
+        return Math.pow(damageModifier, getStacks());
+    }
+
+    @Override
     public double onDamage(LivingEntity attacker, double damage, PDamageType type) {
-        damage *= Math.pow(damageModifier, getStacks());
+        damage *= damageTakenFactor();
         return super.onDamage(attacker, damage, type);
     }
 }

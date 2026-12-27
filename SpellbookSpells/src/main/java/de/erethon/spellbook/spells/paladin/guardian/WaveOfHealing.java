@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
@@ -64,7 +65,7 @@ public class WaveOfHealing extends GuardianBaseSpell {
         if (!super.onCast()) return false;
         caster.setEnergy(Math.max(0, caster.getEnergy() - spent));
         double healingPower = Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100);
-        double whole = Math.max(0, baseHealing + healingPowerCoefficient * healingPower + spent * healingPerDevotion);
+        double whole = Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient * healingPower + spent * healingPerDevotion);
         HealingGround ground = DisciplineTrait.find(caster, HealingGround.class);
         healing = ground == null ? whole : whole * ground.instant();
         if (ground != null) ground.spread(caster.getLocation(), whole);
@@ -141,8 +142,8 @@ public class WaveOfHealing extends GuardianBaseSpell {
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(baseHealing + healingPowerCoefficient * Math.min(100,
-                Math.max(0, caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue())), ATTR_HEALING_POWER_COLOR));
+        spellAddedPlaceholders.add(Component.text(Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient * Math.min(100,
+                Math.max(0, caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()))), ATTR_HEALING_POWER_COLOR));
         placeholderNames.add("baseHeal");
         spellAddedPlaceholders.add(Component.text((int) Math.round(returnShare * 100), VALUE_COLOR));
         placeholderNames.add("returnPercent");

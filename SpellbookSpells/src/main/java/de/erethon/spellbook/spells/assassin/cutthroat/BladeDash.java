@@ -125,7 +125,7 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
             struck.add(enemy);
             BossControl.apply(caster, enemy, 15);
             if (openCut == null) {
-                wound(enemy, (int) Spellbook.getRangedValue(data, caster, enemy, Attribute.ADVANTAGE_MAGICAL,
+                wound(enemy, (int) Spellbook.getGrowingValue(data, caster, enemy, Attribute.ADVANTAGE_MAGICAL,
                         woundDurationMin, woundDurationMax, "woundDuration"), 1);
             }
             SkillModel.cut(middle(enemy), way, THEME, "crescent", 2.6f, struck.size() % 2 == 0 ? 0.7f : -0.7f, 6);
@@ -155,7 +155,7 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL,
+        spellAddedPlaceholders.add(Component.text(Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL,
                 woundDurationMin, woundDurationMax, "woundDuration") / 20, VALUE_COLOR));
         placeholderNames.add("woundDuration");
     }

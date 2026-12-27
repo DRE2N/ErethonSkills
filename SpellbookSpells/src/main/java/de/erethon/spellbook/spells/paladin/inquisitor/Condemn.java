@@ -84,6 +84,11 @@ public class Condemn extends InquisitorBaseSpell implements Recastable {
         return true;
     }
 
+    @Override
+    public Recast recastState() {
+        return spear == null || state == State.RETURNING || state == State.DONE ? Recast.OVER : Recast.READY;
+    }
+
     private void callBack() {
         state = State.RETURNING;
         hit.clear();

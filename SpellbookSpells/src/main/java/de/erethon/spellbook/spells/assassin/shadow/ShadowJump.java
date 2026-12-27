@@ -102,7 +102,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
         double magical = caster.getAttribute(Attribute.RESISTANCE_MAGICAL) == null ? 0
                 : caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue();
         double reduction = Math.min(0.25, baseBufferReduction
-                + Math.max(0, Math.max(physical, magical)) * resistanceCoefficient);
+                + Math.min(100, Math.max(0, Math.max(physical, magical)) / 10) * resistanceCoefficient);
         event.setDamage(event.getDamage() * (1.0 - reduction));
     }
 

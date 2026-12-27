@@ -28,8 +28,8 @@ public class LevelUtil {
     private final static TychePlugin tychePlugin = (TychePlugin) Bukkit.getPluginManager().getPlugin("Tyche");
     private final static EconomyService economyService = tychePlugin.getEco();
 
-    public final static double CHARACTER_BASE_XP = 200.0;
-    public final static double CHARACTER_GROWTH_FACTOR = 1.1;
+    public final static double CHARACTER_BASE_XP = 500.0;
+    public final static double CHARACTER_GROWTH_FACTOR = 1.24;
     public static final int MAX_CHARACTER_LEVEL = 20;
     public final static long MAX_CHARACTER_XP = calculateMaxXp(MAX_CHARACTER_LEVEL, CHARACTER_BASE_XP, CHARACTER_GROWTH_FACTOR);
     public final static double ALLIANCE_BASE_XP = 5000.0;
@@ -48,6 +48,11 @@ public class LevelUtil {
     private static CompletableFuture<Integer> fetchLevel(UUID ownerId, OwnerType ownerType, String currency, double base, double growth) {
         return economyService.getBalance(ownerId, ownerType, currency)
                 .thenApply(totalXp -> getLevelFromXp(totalXp, base, growth));
+    }
+
+    /** @return all experience the character has ever earned */
+    public static CompletableFuture<Long> getCharacterXp(HCharacter character) {
+        return economyService.getBalance(character.getCharacterID(), OwnerType.CHARACTER, "xp_character");
     }
 
     public static CompletableFuture<Integer> getCharacterLevel(HCharacter character) {
@@ -272,6 +277,14 @@ public class LevelUtil {
             next.whenComplete((v, ex) -> xpQueues.computeIfPresent(k, (kk, existing) -> existing == next ? null : existing));
             return next;
         });
+    }
+
+    /**
+     * What an activity is worth. The share is a part of the experience that a level in the middle of the way needs.
+     * Early levels go faster and late ones slower, see {@link ExperienceReward}.
+     */
+    public static long characterReward(double share, int contentLevel, int characterLevel) {
+        return ExperienceReward.amount(share, contentLevel, characterLevel);
     }
 
     // XP for a level X is calculated as:

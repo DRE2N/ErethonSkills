@@ -90,6 +90,12 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
         return true;
     }
 
+    @Override
+    public Recast recastState() {
+        if (seal == null || striking) return Recast.OVER;
+        return currentTicks >= EARLIEST ? Recast.READY : Recast.SOON;
+    }
+
     private Location middle() {
         return target.getLocation().add(0, target.getHeight() * 0.55, 0);
     }

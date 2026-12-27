@@ -78,7 +78,7 @@ public class SweepingCleave extends VanguardBaseSpell {
             showHit(enemy, aside, shaken ? 1.7f : 1.1f);
             if (shaken) breakGround(enemy.getLocation(), 6, 1);
             if (BossControl.apply(caster, enemy, 20)) continue;
-            double strength = Spellbook.getRangedValue(data, caster, enemy, Attribute.ADVANTAGE_PHYSICAL, minKnockback, maxKnockback, "knockbackStrength");
+            double strength = Spellbook.getGrowingValue(data, caster, enemy, Attribute.ADVANTAGE_PHYSICAL, minKnockback, maxKnockback, "knockbackStrength");
             if (enemy instanceof Player) strength *= 0.7;
             enemy.setVelocity(aside.add(way.clone().multiply(0.35)).normalize().multiply(strength).setY(0.25));
         }
@@ -89,7 +89,7 @@ public class SweepingCleave extends VanguardBaseSpell {
 
     @Override
     protected void addSpellPlaceholders() {
-        double strength = Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_PHYSICAL, minKnockback, maxKnockback, "knockbackStrength");
+        double strength = Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_PHYSICAL, minKnockback, maxKnockback, "knockbackStrength");
         spellAddedPlaceholders.add(Component.text(Math.round(strength * 100) / 100.0, VALUE_COLOR));
         placeholderNames.add("knockbackStrength");
     }

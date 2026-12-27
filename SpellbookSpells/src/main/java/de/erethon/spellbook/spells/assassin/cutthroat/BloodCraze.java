@@ -56,7 +56,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     public BloodCraze(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         tickInterval = 0;
-        keepAliveTicks = (int) Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration");
+        keepAliveTicks = (int) Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration");
     }
 
     @Override
@@ -72,10 +72,10 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         if (!super.onCast()) {
             return false;
         }
-        int speedDuration = (int) Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration");
+        int speedDuration = (int) Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration");
         caster.addEffect(caster, speedBoostData, speedDuration, 1);
         double healingPower = Math.min(80, Math.max(0, caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double castHealing = Math.min(caster.getMaxHealth() * 0.2, castHealBase + 0.3 * healingPower);
+        double castHealing = Math.min(caster.getMaxHealth() * 0.2, Spellbook.byHealth(caster, castHealBase + 0.3 * healingPower));
         PackFrenzy pack = DisciplineTrait.find(caster, PackFrenzy.class);
         if (pack == null) {
             caster.heal(HealingContext.isPlayerCombat(caster) ? castHealing * playerHealingMultiplier : castHealing);
@@ -83,7 +83,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         } else {
             pack.rouse(speedDuration);
         }
-        remainingHitHealing = Math.min(caster.getMaxHealth() * 0.25, 12 + 0.5 * healingPower);
+        remainingHitHealing = Math.min(caster.getMaxHealth() * 0.25, Spellbook.byHealth(caster, 12 + 0.5 * healingPower));
         playBloodCrazeActivation();
         createBloodAura();
         caster.getTags().add("assassin.blood_craze");
@@ -142,7 +142,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
             return;
         }
         double healingPower = Math.min(80, Math.max(0, caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double healingAmount = Math.min(remainingHitHealing, hitHealBase + 0.1 * healingPower);
+        double healingAmount = Math.min(remainingHitHealing, Spellbook.byHealth(caster, hitHealBase + 0.1 * healingPower));
         remainingHitHealing -= healingAmount;
         if (target instanceof Player || HealingContext.isPlayerCombat(caster)) {
             healingAmount *= playerHealingMultiplier;
@@ -177,7 +177,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration") / 20, VALUE_COLOR));
+        spellAddedPlaceholders.add(Component.text(Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL, speedDurationMin, speedDurationMax, "speedDuration") / 20, VALUE_COLOR));
         placeholderNames.add("speedDuration");
     }
 }

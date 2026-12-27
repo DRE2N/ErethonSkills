@@ -1,6 +1,15 @@
 {
   "providers": [
     {
+      "type": "bitmap",
+      "file": "hecate:font/tooltip_symbols.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue300\ue301\ue302\ue303\ue304\ue305"
+      ]
+    },
+    {
       "type": "ttf",
       "file": "hecate_ui:body.ttf",
       "shift": [

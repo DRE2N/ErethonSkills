@@ -1,6 +1,7 @@
 package de.erethon.spellbook.effects;
 
 import de.erethon.spellbook.api.EffectData;
+import de.erethon.spellbook.api.ControlEffect;
 import de.erethon.spellbook.api.SpellEffect;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -12,7 +13,7 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 /**
  * @author Fyreum
  */
-public class SlowEffect extends SpellEffect {
+public class SlowEffect extends SpellEffect implements ControlEffect {
 
     private final NamespacedKey key = new NamespacedKey("spellbook", "slow");
 

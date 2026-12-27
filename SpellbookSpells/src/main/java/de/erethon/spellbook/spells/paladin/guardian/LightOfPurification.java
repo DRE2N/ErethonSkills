@@ -103,7 +103,7 @@ public class LightOfPurification extends GuardianBaseSpell {
         negative.forEach(ally::removeEffect);
         double healingPower = Math.min(100, Math.max(0,
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double heal = baseHealing + healingPower * healingPowerCoefficient;
+        double heal = Spellbook.byHealth(caster, baseHealing + healingPower * healingPowerCoefficient);
         if (HealingContext.isPlayerCombat(caster, ally)) heal *= playerCombatMultiplier;
         ally.setHealth(Math.min(ally.getMaxHealth(), ally.getHealth()
                 + Math.min(heal, ally.getMaxHealth() * maximumHealthFraction)));

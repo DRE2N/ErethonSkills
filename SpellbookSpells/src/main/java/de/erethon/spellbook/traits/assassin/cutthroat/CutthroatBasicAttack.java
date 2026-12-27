@@ -119,7 +119,7 @@ public class CutthroatBasicAttack extends SpellTrait implements Listener {
         Location at = hit.getLocation().add(0, hit.getHeight() * 0.6, 0);
         SkillModel.cut(at, way, CutthroatBaseSpell.THEME, "crescent", 2.2f, -0.7f, 6);
         SkillModel.scatter(at, way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.6, 0.4f, 8);
-        hit.addEffect(caster, bleedEffectData, (int) Spellbook.getRangedValue(data, caster, hit,
+        hit.addEffect(caster, bleedEffectData, (int) Spellbook.getGrowingValue(data, caster, hit,
                 Attribute.ADVANTAGE_MAGICAL, bleedMinDuration, bleedMaxDuration, "bleed") * 20, 1);
     }
 }

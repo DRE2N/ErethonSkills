@@ -33,7 +33,7 @@ public class ShieldOfFaithTrait extends SpellTrait {
             if (angleDiff < 90) {
                 damage = damage * damageModifier;
                 caster.getWorld().playSound(caster, Sound.ITEM_SHIELD_BLOCK, SoundCategory.RECORDS, 1.0f, 1.2f);
-                double heal = Spellbook.getRangedValue(data, caster, attacker, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal");
+                double heal = Spellbook.byHealth(caster, Spellbook.getRangedValue(data, caster, attacker, Attribute.STAT_HEALINGPOWER, healMin, healMax, "heal"));
                 for (LivingEntity living : caster.getLocation().getNearbyLivingEntities(healRadius)) {
                     if (living != caster && living != attacker && !Spellbook.canAttack(caster, living)) {
                         CombatSourceContext.heal(this, living, heal);

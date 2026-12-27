@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.Spellbook;
 import java.util.function.Supplier;
 import java.util.List;
 import org.bukkit.attribute.Attribute;
@@ -27,7 +28,7 @@ public class GuardianBaseSpell extends PaladinBaseSpell {
     /** Whirls of allies in here carry the light to everyone friendly around them. */
     protected SkillField carriesLight(double radius, Supplier<Location> center) {
         double power = Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100);
-        double healing = data.getDouble("whirlHealing", 2.5) + data.getDouble("whirlHealingPowerCoefficient", 0.05) * power;
+        double healing = Spellbook.byHealth(caster, data.getDouble("whirlHealing", 2.5) + data.getDouble("whirlHealingPowerCoefficient", 0.05) * power);
         return SkillField.open(SkillField.Kind.LIGHT, caster, THEME, radius, () -> List.of(center.get()), whirler -> {
             for (LivingEntity ally : whirler.getLocation().getNearbyLivingEntities(WHIRL_REACH, 3, WHIRL_REACH, this::isAlly)) {
                 double amount = Math.min(ally.getMaxHealth() * 0.05, healing);

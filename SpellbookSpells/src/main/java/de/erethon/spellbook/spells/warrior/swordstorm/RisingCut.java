@@ -59,7 +59,7 @@ public class RisingCut extends SwordstormBaseSpell {
         breakCasts(target);
         if (BossControl.apply(caster, target, 40)) return true;
         launched = true;
-        double speed = Spellbook.getRangedValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL, launchMin, launchMax, "upwardLaunchVelocity");
+        double speed = Spellbook.getGrowingValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL, launchMin, launchMax, "upwardLaunchVelocity");
         target.setVelocity(new Vector(target.getVelocity().getX() * 0.3, target instanceof Player ? speed * 0.8 : speed, target.getVelocity().getZ() * 0.3));
         mark = trackVfx(SkillModel.spawn(under(), THEME, "ring_0", new Vector3f(0.5f), flat()));
         return true;
@@ -98,7 +98,7 @@ public class RisingCut extends SwordstormBaseSpell {
     @Override
     public double onAttack(LivingEntity attacked, double damage, PDamageType type) {
         if (launched && attacked == target && type == PDamageType.PHYSICAL && currentTicks > 0) {
-            damage *= Spellbook.getRangedValue(data, caster, target, Attribute.ADVANTAGE_PHYSICAL, followUpMin, followUpMax, "followUpDamageMultiplier");
+            damage *= Spellbook.getGrowingValue(data, caster, target, Attribute.ADVANTAGE_PHYSICAL, followUpMin, followUpMax, "followUpDamageMultiplier");
             Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector()).add(new Vector(0, 0.01, 0));
             SkillModel.ring(middle(target), way, THEME, 0.4f, 3.2f, 8);
             showHit(target, way, 1.6f);
@@ -111,7 +111,7 @@ public class RisingCut extends SwordstormBaseSpell {
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Math.round(100 * Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_PHYSICAL,
+        spellAddedPlaceholders.add(Component.text(Math.round(100 * Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_PHYSICAL,
                 followUpMin, followUpMax, "followUpDamageMultiplier")) / 100.0, ATTR_PHYSICAL_COLOR));
         placeholderNames.add("followUpDamageMultiplier");
     }

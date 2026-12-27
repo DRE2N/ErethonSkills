@@ -45,21 +45,22 @@ public class MasteryManager {
     }
 
     public static final class Profile {
-        final Map<String, Long> xp = new HashMap<>();
+        /** Experience beyond the highest level that has not filled a pouch yet. */
+        long pouchXp;
+        /** Points that paid for masteries when experience still gave points. */
+        int grantedPoints;
         final Set<String> legacyRanks = new LinkedHashSet<>();
         final Set<String> claims = new LinkedHashSet<>();
         final Set<String> unlocked = new LinkedHashSet<>();
         final Set<String> looks = new LinkedHashSet<>();
         final Map<TravelLookConfig.Kind, String> worn = new java.util.EnumMap<>(TravelLookConfig.Kind.class);
 
-        public long xp(@NotNull String track) {
-            return xp.getOrDefault(track, 0L);
-        }
-
         public boolean has(@NotNull String mastery) {
             return unlocked.contains(mastery);
         }
     }
+
+    private static final int MAX_POUCHES = 20;
 
     private final Hecate plugin;
     private final File folder;
@@ -89,7 +90,7 @@ public class MasteryManager {
             for (MasteryConfig.Track track : config.tracks().values()) {
                 for (String world : track.worlds()) {
                     if (Bukkit.getWorld(world) == null) {
-                        Hecate.log("masteries.yml: track '" + track.id() + "' lists world '" + world + "', which is not loaded. XP there goes to the default track.");
+                        Hecate.log("masteries.yml: track '" + track.id() + "' lists world '" + world + "', which is not loaded.");
                     }
                 }
             }
@@ -150,8 +151,7 @@ public class MasteryManager {
     }
 
     public long earnedPoints(@NotNull Profile profile, @NotNull String track) {
-        return profile.xp(track) / config.xpPerPoint()
-                + (track.equals(config.defaultTrack()) ? profile.claims.size() : 0);
+        return track.equals(config.defaultTrack()) ? profile.claims.size() + profile.grantedPoints : 0;
     }
 
     /** Stable reward keys are shared across characters, independent of XP conversion rates. */
@@ -182,31 +182,28 @@ public class MasteryManager {
         return Math.max(0, earnedPoints(profile, track) - spentPoints(profile, track));
     }
 
-    /** XP a character earned beyond the level cap. Goes to the track of the world the player stands in. */
+    /** Experience beyond the highest level fills pouches with crafting materials. */
     public void grantOverflowXp(@NotNull Player player, long amount) {
         if (!config.enabled() || amount <= 0 || !player.isOnline()) {
             return;
         }
-        MasteryConfig.Track track = config.trackForWorld(player.getWorld().getName());
-        if (track == null) {
+        Profile profile = profile(player.getUniqueId());
+        long total = profile.pouchXp + amount;
+        int pouches = (int) Math.min(MAX_POUCHES, total / config.pouch().xp());
+        profile.pouchXp = total % config.pouch().xp();
+        save(player.getUniqueId(), profile);
+        if (pouches == 0) {
             return;
         }
-        Profile profile = profile(player.getUniqueId());
-        long before = earnedPoints(profile, track.id());
-        profile.xp.merge(track.id(), amount, Long::sum);
-        long after = earnedPoints(profile, track.id());
-        save(player.getUniqueId(), profile);
-        if (after > before) {
-            boolean german = player.locale().getLanguage().equals("de");
-            String where = config.tracks().size() == 1 ? "" : ": " + track.name().get(player.locale());
-            player.sendMessage(Component.text(german
-                    ? "Meisterschaftspunkt erhalten" + where + " (/mastery)"
-                    : "Mastery point earned" + where + " (/mastery)", NamedTextColor.GOLD));
-            Hints.show(player, Hint.MASTERY);
-            if (complete(profile, track.id())) {
-                new de.erethon.hecate.events.MasteryOverflowEvent(player, (int) (after - before)).callEvent();
-            }
+        new de.erethon.hecate.events.MaterialPouchEvent(player, config.pouch(), pouches).callEvent();
+        if (complete(profile, config.defaultTrack())) {
+            new de.erethon.hecate.events.MasteryOverflowEvent(player, pouches).callEvent();
         }
+    }
+
+    /** How many of the points in a place the player has. */
+    public int found(@NotNull Profile profile, @NotNull MasteryConfig.Place place) {
+        return (int) place.sources().stream().filter(profile.claims::contains).count();
     }
 
     /** True once every visible mastery of the track is unlocked. */
@@ -214,13 +211,6 @@ public class MasteryManager {
         return config.masteries().values().stream()
                 .filter(mastery -> !mastery.hidden() && mastery.track().equals(track))
                 .allMatch(mastery -> profile.has(mastery.id()));
-    }
-
-    /** Adds track XP directly, for quests or admins. */
-    public void addTrackXp(@NotNull UUID player, @NotNull String track, long amount) {
-        Profile profile = profile(player);
-        profile.xp.merge(track, amount, Long::sum);
-        save(player, profile);
     }
 
     public enum UnlockResult { OK, DISABLED, UNKNOWN, ALREADY, MISSING_REQUIREMENT, NOT_ENOUGH_POINTS }
@@ -342,7 +332,8 @@ public class MasteryManager {
         Profile profile = new Profile();
         Profile previous = pending.remove(player);
         if (previous != null) {
-            profile.xp.putAll(previous.xp);
+            profile.pouchXp = previous.pouchXp;
+            profile.grantedPoints = previous.grantedPoints;
             profile.legacyRanks.addAll(previous.legacyRanks);
             profile.claims.addAll(previous.claims);
             profile.unlocked.addAll(previous.unlocked);
@@ -355,16 +346,16 @@ public class MasteryManager {
             return profile;
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        var xp = yaml.getConfigurationSection("xp");
-        if (xp != null) {
-            for (String track : xp.getKeys(false)) {
-                profile.xp.put(track, xp.getLong(track));
-            }
-        }
+        profile.pouchXp = yaml.getLong("pouchXp");
+        profile.grantedPoints = yaml.getInt("grantedPoints");
         profile.claims.addAll(yaml.getStringList("claims"));
         profile.unlocked.addAll(yaml.getStringList("unlocked"));
         profile.legacyRanks.addAll(yaml.getStringList("legacyRanks"));
         training.migrate(yaml, profile);
+        if (yaml.contains("xp")) {
+            // Experience gave points before. Masteries that were bought with them stay paid.
+            profile.grantedPoints = (int) Math.max(0, spentPoints(profile, config.defaultTrack()) - profile.claims.size());
+        }
         profile.looks.addAll(yaml.getStringList("looks"));
         for (TravelLookConfig.Kind kind : TravelLookConfig.Kind.values()) {
             String look = yaml.getString("worn." + kind);
@@ -375,7 +366,8 @@ public class MasteryManager {
 
     void save(@NotNull UUID player, @NotNull Profile profile) {
         YamlConfiguration yaml = new YamlConfiguration();
-        profile.xp.forEach((track, value) -> yaml.set("xp." + track, value));
+        if (profile.pouchXp > 0) yaml.set("pouchXp", profile.pouchXp);
+        if (profile.grantedPoints > 0) yaml.set("grantedPoints", profile.grantedPoints);
         if (!profile.legacyRanks.isEmpty()) yaml.set("legacyRanks", List.copyOf(profile.legacyRanks));
         yaml.set("claims", List.copyOf(profile.claims));
         yaml.set("unlocked", List.copyOf(profile.unlocked));

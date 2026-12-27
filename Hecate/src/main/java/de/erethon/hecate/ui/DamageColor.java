@@ -21,10 +21,10 @@ public class DamageColor {
                 return TextColor.color(0xFF7B00);
             }
             case MAGIC -> {
-                return TextColor.color(0x800080);
+                return TextColor.color(0xB99AF5);
             }
             case PHYSICAL -> {
-                return TextColor.color(0xFF001C);
+                return TextColor.color(0xF58A4B);
             }
             case WATER -> {
                 return TextColor.color(0x0000FF);

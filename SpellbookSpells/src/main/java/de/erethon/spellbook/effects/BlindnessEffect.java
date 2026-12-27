@@ -1,11 +1,12 @@
 package de.erethon.spellbook.effects;
 
+import de.erethon.spellbook.api.ControlEffect;
 import de.erethon.spellbook.api.EffectData;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
-public class BlindnessEffect extends EventBasedEffect {
+public class BlindnessEffect extends EventBasedEffect implements ControlEffect {
 
     double missChancePerStack = data.getDouble("missChancePerStack", 0.1);
 

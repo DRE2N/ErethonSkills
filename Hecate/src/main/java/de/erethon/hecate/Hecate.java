@@ -392,7 +392,6 @@ public final class Hecate extends EPlugin {
         loadTraitlines();
         loadClasses();
         registerTranslations();
-        disciplineDialog.clearLoreCache();
     }
 
     private void loadClasses() {

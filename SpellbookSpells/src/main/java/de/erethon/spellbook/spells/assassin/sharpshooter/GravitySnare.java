@@ -83,6 +83,11 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
     }
 
     @Override
+    public Recast recastState() {
+        return position == null || well != null || shouldRemove() ? Recast.OVER : Recast.READY;
+    }
+
+    @Override
     protected void onTick() {
         super.onTick();
         if (well == null) {

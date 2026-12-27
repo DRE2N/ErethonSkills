@@ -5,3 +5,4 @@
 .choice:nth-child(4) { grid-column: 2 / span 2; }
 .choice-name { left: 9px; right: 37px; top: 6px; height: 24px; font-size: 14px; line-height: 18px; text-align: left; }
 .choice-status { left: auto; right: 12px; width: 24px; top: 6px; height: 24px; font-size: 13px; line-height: 18px; text-align: right; }
+.player-state span { display: block; width: 150px; height: 36px; }

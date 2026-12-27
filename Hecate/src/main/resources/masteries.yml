@@ -1,13 +1,22 @@
 # Account-wide movement masteries.
-# Character XP earned at the level cap flows into the track of the world the player is in.
-# Every xpPerPoint XP gives one point on that track; masteries cost points of their own track.
+# Points come from exploration, quests, towers, courses, dungeons, bosses, trials and riding challenges, each once per account.
+# Masteries cost points of their own track.
 # An unlocked mastery grants the permission hecate.mastery.<id> (or the one set below), so quests,
 # explorables and spells can check for it. Masteries with an effect also switch on a movement ability.
 # hidden: true keeps a mastery out of /mastery, e.g. until content uses its permission.
 # Edit this file in Hermes (Hecate > Masteries).
 
 enabled: true
-xpPerPoint: 2000
+# Characters at the highest level get materials for every "xp" experience. chance goes from 0 to 1.
+pouch:
+  xp: 10000
+  items: []
+# Tells players in /mastery where points are left, e.g. "Arvisburg: 2 of 3".
+# Sources: exploration:<set>, quest:<source>, tower:<id>, course:<id>, course:<id>:time, dungeon:<id>, boss:<id>, trial:<id>, riding:<mount>
+places:
+  riding:
+    name: { en: "Riding", de: "Reiten" }
+    sources: ["riding:wyrm", "riding:ray", "riding:strider", "riding:geode"]
 # Track for worlds that no track lists.
 defaultTrack: erethon
 

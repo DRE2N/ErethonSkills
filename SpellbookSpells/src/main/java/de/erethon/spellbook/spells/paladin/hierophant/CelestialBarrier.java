@@ -36,6 +36,8 @@ import java.util.Set;
  */
 public class CelestialBarrier extends HierophantBaseSpell implements Listener, Recastable {
 
+    /** The second press counts from here on, so that a double press does not waste the skill. */
+    private static final int EARLIEST = 10;
     private final double range = data.getDouble("range", 14);
     private final double radius = data.getDouble("radius", 4.5);
     private final double explosionRadius = data.getDouble("explosionRadius", 5.5);
@@ -72,10 +74,9 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         center = bearer != null ? bearer.getLocation() : ally != null ? ally.getLocation() : place();
         center.setRotation(0, 0);
 
-        double resistance = Math.max(0, caster.getAttribute(Attribute.RESISTANCE_PHYSICAL).getValue())
-                + Math.max(0, caster.getAttribute(Attribute.RESISTANCE_MAGICAL).getValue());
+        double resistance = Spellbook.toughness(caster);
         capacity = Math.min(caster.getMaxHealth() * (kindled ? 0.55 : 0.4),
-                baseAbsorb + Math.min(100, resistance) * resistanceCoefficient + (kindled ? empoweredAbsorb : 0));
+                Spellbook.byHealth(caster, baseAbsorb + resistance * resistanceCoefficient + (kindled ? empoweredAbsorb : 0)));
         remaining = capacity;
         heal(caster);
         if (ally != null) heal(ally);
@@ -95,8 +96,8 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
     }
 
     private void heal(LivingEntity target) {
-        double healing = Math.min(target.getMaxHealth() * 0.25, baseHealing + healingPowerCoefficient
-                * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100));
+        double healing = Math.min(target.getMaxHealth() * 0.25, Spellbook.byHealth(caster, baseHealing + healingPowerCoefficient
+                * Math.clamp(caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue(), 0, 100)));
         CombatSourceContext.heal(this, target, HealingContext.isPlayerCombat(caster, target) ? healing * playerCombatMultiplier : healing);
         showHeal(target);
         SkillSound.play(target, "hierophant/heal", 0.7f, 1f);
@@ -105,8 +106,14 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
     @Override
     public boolean recast() {
         if (over || center == null) return false;
-        if (currentTicks >= 10) burst();
+        if (currentTicks >= EARLIEST) burst();
         return true;
+    }
+
+    @Override
+    public Recast recastState() {
+        if (over || center == null) return Recast.OVER;
+        return currentTicks >= EARLIEST ? Recast.READY : Recast.SOON;
     }
 
     @Override
@@ -157,7 +164,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         SkillSound.play(center, "hierophant/barrier_burst", 1.4f, 1f);
         double magical = Math.max(0, caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue());
         double damage = Math.min(caster.getMaxHealth() * 0.45,
-                taken * (kindled ? kindledReflected : reflected) + Math.min(20, magical) * 0.2);
+                taken * (kindled ? kindledReflected : reflected) + magical * 0.2);
         Set<LivingEntity> struck = new HashSet<>(enemies(center, explosionRadius, 4));
         for (LivingEntity enemy : struck) {
             if (damage > 0) CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));

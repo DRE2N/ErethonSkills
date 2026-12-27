@@ -43,7 +43,7 @@ public class RammingStep extends DisciplineTrait {
             done[0] = true;
             caster.removeEnergy(cost);
             caster.setVelocity(new Vector(0, caster.getVelocity().getY(), 0));
-            hurt(target, power("damage", 8, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL);
+            hurt(target, power("damage", 0.6, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL);
             if (!BossControl.apply(caster, target, 45)) {
                 target.setVelocity(direction.clone().multiply(0.9).setY(0.25));
                 effect(target, "Slow", 30, 1);

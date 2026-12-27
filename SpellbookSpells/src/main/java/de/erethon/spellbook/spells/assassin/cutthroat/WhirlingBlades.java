@@ -115,7 +115,7 @@ public class WhirlingBlades extends CutthroatBaseSpell {
 
     private void splash(LivingEntity source) {
         SkillModel.pop(middle(source), THEME, "shell", 0.4f, 2f, 7);
-        int ticks = (int) Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL, minimumWound, maximumWound, "bleedingDuration");
+        int ticks = (int) Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL, minimumWound, maximumWound, "bleedingDuration");
         for (LivingEntity enemy : enemies(source.getLocation(), spreadRadius, 2.5)) {
             if (spreadLeft <= 0) return;
             if (enemy == source || torn.contains(enemy) || wounds(enemy) > 0) continue;
@@ -153,7 +153,7 @@ public class WhirlingBlades extends CutthroatBaseSpell {
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL,
+        spellAddedPlaceholders.add(Component.text(Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL,
                 minimumWound, maximumWound, "bleedingDuration") / 20, VALUE_COLOR));
         placeholderNames.add("bleedingDuration");
     }

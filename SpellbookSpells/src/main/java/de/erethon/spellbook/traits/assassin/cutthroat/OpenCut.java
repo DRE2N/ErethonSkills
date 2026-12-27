@@ -91,7 +91,7 @@ public class OpenCut extends DisciplineTrait {
         SkillSound.play(middle, "cutthroat/execute", 0.8f, 1.2f);
         for (LivingEntity enemy : enemies(middle, way.length() / 2 + 2)) {
             if (distanceToLine(enemy.getLocation(), start, end) > width() / 2 + 0.4) continue;
-            if (hurt(enemy, power("damage", 14, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL)) {
+            if (hurt(enemy, power("damage", 0.8, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL)) {
                 effect(enemy, "Bleeding", data.getInt("woundTicks", 120), 2);
                 BossControl.apply(caster, enemy, 20);
             }

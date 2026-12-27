@@ -1,6 +1,7 @@
 package de.erethon.hecate.commands;
 
 import de.erethon.bedrock.command.ECommand;
+import de.erethon.hecate.ui.SkillTooltip;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import net.kyori.adventure.key.Key;
@@ -52,10 +53,8 @@ public class DisplayCommand extends ECommand {
         Player player = (Player) commandSender;
         SpellbookSpell spell = data.getActiveSpell(player);
         player.sendMessage(Component.translatable("hecate.spellbook.spell.name." + data.getId(), data.getName()));
-        spell.getPlaceholders(player);
-        for (int i = 0; i < data.getDescriptionLineCount(); i++) {
-            player.sendMessage(Component.translatable("hecate.spellbook.spell.description." + data.getId() + "." + i, spell.getPlaceholders(player)));
-        }
+        SkillTooltip.lines(player, spell, null, new SkillTooltip.Look(true, false, false, SkillTooltip.Hint.NONE))
+                .forEach(player::sendMessage);
     }
 
     @Override

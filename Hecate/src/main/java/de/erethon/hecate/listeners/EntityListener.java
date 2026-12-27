@@ -21,9 +21,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
@@ -45,6 +47,33 @@ public class EntityListener implements Listener {
     private boolean isStatusDisplayExcluded(LivingEntity entity) {
         return entity instanceof ArmorStand
                 || entity.getPersistentDataContainer().has(MARKER_KEY, PersistentDataType.BOOLEAN);
+    }
+
+    /** Falls, fire, hunger and natural healing are made for 100 health. They keep their share at every level. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEnvironmentalDamage(EntityDamageEvent event) {
+        if (!(event instanceof EntityDamageByEntityEvent) && event.getEntity() instanceof Player player && isEnvironment(event.getCause())) {
+            event.setDamage(event.getDamage() * environmentFactor(player.getMaxHealth()));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onNaturalHealing(EntityRegainHealthEvent event) {
+        if (event.getEntity() instanceof Player player && event.getRegainReason() != EntityRegainHealthEvent.RegainReason.CUSTOM) {
+            event.setAmount(event.getAmount() * environmentFactor(player.getMaxHealth()));
+        }
+    }
+
+    static double environmentFactor(double maxHealth) {
+        return Math.max(1, maxHealth / 100);
+    }
+
+    /** CUSTOM is damage that plugins decide on. KILL and SUICIDE already take everything. */
+    static boolean isEnvironment(EntityDamageEvent.DamageCause cause) {
+        return switch (cause) {
+            case CUSTOM, KILL, SUICIDE, ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, PROJECTILE, ENTITY_EXPLOSION, THORNS -> false;
+            default -> true;
+        };
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

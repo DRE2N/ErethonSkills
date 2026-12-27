@@ -79,7 +79,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
                 keepAliveTicks);
         double healingPower = caster.getAttribute(Attribute.STAT_HEALINGPOWER) == null ? 0
                 : Math.max(0, Math.min(80, caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double totalHealing = baseHealing + healingPower * healingPowerCoefficient;
+        double totalHealing = Spellbook.byHealth(caster, baseHealing + healingPower * healingPowerCoefficient);
         if (HealingContext.isPlayerCombat(caster)) {
             totalHealing *= playerCombatHealingMultiplier;
         }

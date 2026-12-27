@@ -27,8 +27,6 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
 
     private final int reach = data.getInt("range", 12);
     private final int longestLeap = Math.max(4, data.getInt("leapTicks", 12));
-    private final double bonusPerWoundMin = data.getDouble("bleedingBonusMin", 1);
-    private final double bonusPerWoundMax = data.getDouble("bleedingBonusMax", 8);
     private final double executionThreshold = data.getDouble("executionThreshold", 0.25);
     private final double executionMultiplier = data.getDouble("executionMultiplier", 1.5);
     private final int again = data.getInt("againTicks", 80);
@@ -77,6 +75,12 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
         target = next;
         leap();
         return true;
+    }
+
+    @Override
+    public Recast recastState() {
+        if (leaping) return Recast.SOON;
+        return currentTicks < waitUntil ? Recast.READY : Recast.OVER;
     }
 
     private void leap() {
@@ -132,8 +136,7 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
 
     private void execute() {
         int wounds = wounds(target);
-        double bonus = wounds * Spellbook.getRangedValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL,
-                bonusPerWoundMin, bonusPerWoundMax, "bleedingBonus");
+        double bonus = wounds * Spellbook.getScaledValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL, "bleedingBonus");
         double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_PHYSICAL)
                 * (1 + Math.min(3, wounds) * (target instanceof Player ? 0.2 : 0.4)) + bonus;
         if (!(target instanceof Player) && target.getHealth() < target.getMaxHealth() * executionThreshold) damage *= executionMultiplier;
@@ -172,8 +175,7 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
 
     @Override
     protected void addSpellPlaceholders() {
-        spellAddedPlaceholders.add(Component.text(Spellbook.getRangedValue(data, caster, Attribute.ADVANTAGE_MAGICAL,
-                bonusPerWoundMin, bonusPerWoundMax, "bleedingBonus"), VALUE_COLOR));
+        spellAddedPlaceholders.add(Component.text(Spellbook.getScaledValue(data, caster, Attribute.ADVANTAGE_MAGICAL, "bleedingBonus"), VALUE_COLOR));
         placeholderNames.add("bleedingBonus");
         spellAddedPlaceholders.add(Component.text(again / 20.0, VALUE_COLOR));
         placeholderNames.add("againSeconds");

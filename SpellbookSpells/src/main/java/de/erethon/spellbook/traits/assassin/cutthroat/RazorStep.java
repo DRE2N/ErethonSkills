@@ -31,7 +31,7 @@ public class RazorStep extends DisciplineTrait {
             for (LivingEntity enemy : enemies(caster.getLocation(), data.getDouble("radius", 1.6))) {
                 if (!cut.add(enemy.getUniqueId())) continue;
                 if (cut.size() == 1) caster.removeEnergy(cost);
-                if (!hurt(enemy, power("damage", 4, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL)) continue;
+                if (!hurt(enemy, power("damage", 0.4, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL)) continue;
                 effect(enemy, "Bleeding", data.getInt("woundTicks", 120), 1);
                 SkillModel.cut(enemy.getLocation().add(0, 1, 0), direction, CutthroatBaseSpell.THEME, "crescent", 1.8f, 0.5f, 6);
                 SkillSound.play(enemy, "cutthroat/hit", 0.7f, 1.3f);

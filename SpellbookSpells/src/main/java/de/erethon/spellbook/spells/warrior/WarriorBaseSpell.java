@@ -64,7 +64,7 @@ public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
 
     protected boolean isOffCooldown() {
         Long lastCast = caster.getUsedSpells().get(data);
-        if (lastCast != null && System.currentTimeMillis() - lastCast < data.getCooldown() * 1000L) {
+        if (lastCast != null && System.currentTimeMillis() - lastCast < caster.getCooldownMillis(data)) {
             SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
             return false;
         }

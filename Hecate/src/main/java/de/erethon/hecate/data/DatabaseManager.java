@@ -154,6 +154,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 "ALTER TABLE Characters ADD COLUMN IF NOT EXISTS gamemode VARCHAR(20)",
                 "CREATE INDEX IF NOT EXISTS idx_characters_player_id ON Characters (player_id)",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS hint_state JSONB",
+                "ALTER TABLE Players ADD COLUMN IF NOT EXISTS skill_details BOOLEAN NOT NULL DEFAULT FALSE",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS last_known_name VARCHAR(16)",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_password_hash TEXT",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_enabled_at TIMESTAMP",
@@ -214,6 +215,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
             HPlayer hPlayer = new HPlayer(playerId);
             handle.attach(PlayerDao.class).findHintState(playerId).ifPresent(hPlayer.getHintProfile()::read);
+            hPlayer.loadSkillDetails(handle.attach(PlayerDao.class).showsSkillDetails(playerId));
 
             List<CharacterDao.FlatData> charDataList = characterDao.findCharactersByPlayerId(playerId);
             List<HCharacter> characters = new ArrayList<>();
@@ -392,6 +394,13 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                     Hecate.log("Failed to check lock status for " + characterId + ": " + ex.getMessage());
                     return false;
                 });
+    }
+
+    public void saveSkillDetails(UUID playerId, boolean shown) {
+        executeAsync(handle -> handle.attach(PlayerDao.class).updateSkillDetails(playerId, shown)).exceptionally(error -> {
+            Hecate.log("Error saving the tooltip choice of " + playerId + ": " + error);
+            return null;
+        });
     }
 
     public CompletableFuture<Void> savePlayerData(HPlayer hPlayer) {

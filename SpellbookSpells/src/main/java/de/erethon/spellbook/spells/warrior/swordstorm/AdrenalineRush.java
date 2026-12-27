@@ -63,11 +63,11 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         double healingPower = Math.min(100, Math.max(0,
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
         double castHeal = Math.min(caster.getMaxHealth() * 0.2,
-                castHealBase + 0.3 * healingPower);
+                Spellbook.byHealth(caster, castHealBase + 0.3 * healingPower));
         caster.heal(HealingContext.isPlayerCombat(caster)
                 ? castHeal * playerCombatMultiplier : castHeal);
         remainingHitHealing = Math.min(caster.getMaxHealth() * 0.25,
-                12 + 0.4 * healingPower);
+                Spellbook.byHealth(caster, 12 + 0.4 * healingPower));
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(haste);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(haste);
@@ -88,7 +88,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
                 || !Spellbook.canAttack(caster, target)) return;
         double healingPower = Math.min(100, Math.max(0,
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
-        double amount = Math.min(remainingHitHealing, hitHealBase + 0.1 * healingPower);
+        double amount = Math.min(remainingHitHealing, Spellbook.byHealth(caster, hitHealBase + 0.1 * healingPower));
         remainingHitHealing -= amount;
         if (HealingContext.isPlayerCombat(caster) || HealingContext.isPlayerCombat(target)) {
             amount *= playerCombatMultiplier;
