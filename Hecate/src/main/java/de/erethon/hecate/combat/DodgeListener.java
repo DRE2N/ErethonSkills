@@ -37,9 +37,11 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class DodgeListener implements Listener {
 
     private final Hecate plugin;
+    private final EdgeRelease edges;
 
     public DodgeListener(Hecate plugin) {
         this.plugin = plugin;
+        edges = new EdgeRelease(plugin);
     }
 
     private @Nullable HCharacter combatCharacter(Player player) {
@@ -83,6 +85,7 @@ public final class DodgeListener implements Listener {
         }
         player.setVelocity(direction.clone().multiply(strength)
                 .setY(player.isOnGround() ? config.getLift() : Math.max(0, player.getVelocity().getY())));
+        if (event.getInput().isSneak()) edges.start(player);
         for (DisciplineTrait trait : traits) {
             trait.onDodge(direction.clone());
         }
