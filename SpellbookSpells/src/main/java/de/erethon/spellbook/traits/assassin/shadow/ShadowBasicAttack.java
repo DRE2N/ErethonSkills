@@ -113,7 +113,10 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
         Vector boost = caster.getEyeLocation().getDirection().setY(0);
         if (boost.lengthSquared() > 0.01) boost.normalize().multiply(doubleJumpMultiplier);
         boost.setY(doubleJumpVelocity);
-        caster.setVelocity(caster.getVelocity().add(boost));
+        Vector velocity = caster.getVelocity();
+        // A fall is stopped first, so that the jump is always as high.
+        velocity.setY(Math.max(0, velocity.getY()));
+        caster.setVelocity(velocity.add(boost));
         usedAirJump = true;
         SkillModel.ring(caster.getLocation(), new Vector(0, 1, 0), ShadowBaseSpell.THEME, 0.4f, 2.2f, 8);
     }
