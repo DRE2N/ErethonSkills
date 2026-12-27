@@ -233,6 +233,186 @@
       "chars": [
         "\ue35d"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_frame.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue360\ue361\ue362\ue363"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_eyes.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue364\ue365\ue366"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_danger_1.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue368"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_danger_2.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue369"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_danger_4.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue36a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_danger_8.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue36b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_danger_16.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue36c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_danger_32.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue36d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_chance_1.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue370"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_chance_2.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue371"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_chance_4.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue372"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_chance_8.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue373"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_chance_16.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue374"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_chance_32.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue375"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_done_1.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue378"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_done_2.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue379"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_done_4.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue37a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_done_8.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue37b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_done_16.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue37c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_done_32.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue37d"
+      ]
     }
   ]
 }

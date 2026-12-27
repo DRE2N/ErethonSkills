@@ -37,6 +37,14 @@ LEFT, RIGHT, TOP, BOTTOM = 10, 190, 3, 9
 BREAK_TILES, BREAK_TILE, BREAK_LEFT, BREAK_RIGHT, BREAK_TOP, BREAK_BOTTOM = 3, 40, 10, 110, 5, 8
 
 
+def close_tiles(art, tiles, tile_width):
+    """Every tile has to end with a visible column, otherwise the client makes it narrower."""
+    for tile in range(tiles):
+        x = (tile + 1) * tile_width * SCALE - 1
+        if art.crop((x, 0, x + 1, art.height)).getbbox() is None:
+            art.putpixel((x, art.height // 2), (0, 0, 0, 1))
+
+
 def frame(name, tiles, tile_width, left_end, right_end, top, bottom, gem):
     fine = 4
     size = (tiles * tile_width * SCALE, HEIGHT * SCALE)
@@ -63,11 +71,7 @@ def frame(name, tiles, tile_width, left_end, right_end, top, bottom, gem):
             reach *= size_of_gem
             pen.polygon([((x - reach) * u, middle * u), (x * u, (middle - reach) * u), ((x + reach) * u, middle * u), (x * u, (middle + reach) * u)], color)
     art = big.resize(size, Image.LANCZOS)
-    # Every tile has to end with a visible column, otherwise the client makes it narrower.
-    for tile in range(tiles):
-        x = (tile + 1) * tile_width * SCALE - 1
-        if art.crop((x, 0, x + 1, size[1])).getbbox() is None:
-            art.putpixel((x, size[1] // 2), (0, 0, 0, 1))
+    close_tiles(art, tiles, tile_width)
     art.save(FONT / f"{name}.png")
 
 
@@ -84,6 +88,52 @@ def fill(top_end, bottom_end, colors):
             column.resize(((1 << bit) * SCALE, HEIGHT * SCALE), Image.NEAREST).save(FONT / f"{name}_{1 << bit}.png")
 
 
+# The bar for what is about to happen: a needle with an eye in the middle, towards which the fill draws together.
+OMEN_TILES, OMEN_TILE, OMEN_LEFT, OMEN_RIGHT, OMEN_TOP, OMEN_BOTTOM = 4, 40, 14, 146, 6, 10
+OMEN_EYES = ((96, 10, 22), (226, 40, 52), (255, 176, 150)), ((14, 56, 100), (82, 176, 236), (224, 248, 255)), ((120, 74, 16), (246, 190, 82), (255, 250, 220))
+
+
+def omen_frame():
+    u = SCALE * 4
+    big = Image.new("RGBA", (OMEN_TILES * OMEN_TILE * u, HEIGHT * u))
+    pen = ImageDraw.Draw(big)
+    middle, half = (OMEN_TOP + OMEN_BOTTOM) / 2, (OMEN_BOTTOM - OMEN_TOP) / 2
+
+    def needle(grow, point, color):
+        top, bottom, left, right = middle - half - grow, middle + half + grow, OMEN_LEFT - grow, OMEN_RIGHT + grow
+        pen.polygon([(x * u, y * u) for x, y in ((left - point, middle), (left, top), (right, top), (right + point, middle), (right, bottom), (left, bottom))], color)
+
+    needle(1.5, 12, (10, 8, 14, 150))
+    needle(1.0, 11, (78, 66, 80, 255))
+    needle(.7, 10, (206, 198, 210, 255))
+    needle(.4, 7, (112, 98, 114, 255))
+    needle(.1, 3, (24, 12, 20, 255))
+    # Thread wound around both ends.
+    for end, way in ((OMEN_LEFT, -1), (OMEN_RIGHT, 1)):
+        for turn in range(3):
+            x, reach = end + way * (2 + turn * 2), 3 - turn * .6
+            pen.line(((x - .7) * u, (middle + reach) * u, (x + .7) * u, (middle - reach) * u), (70, 6, 18, 255), round(1.5 * u))
+            pen.line(((x - .7) * u, (middle + reach) * u, (x + .7) * u, (middle - reach) * u), (214, 40, 54, 255), round(.8 * u))
+    art = big.resize((big.width // 4, big.height // 4), Image.LANCZOS)
+    close_tiles(art, OMEN_TILES, OMEN_TILE)
+    art.save(FONT / "omen_frame.png")
+
+
+def omen_eyes():
+    u = SCALE * 4
+    big = Image.new("RGBA", (len(OMEN_EYES) * HEIGHT * u, HEIGHT * u))
+    pen = ImageDraw.Draw(big)
+    for eye, (dark, color, light) in enumerate(OMEN_EYES):
+        x, y = (eye + .5) * HEIGHT, HEIGHT / 2
+        for wide, high, tone in ((7.6, 6.4, (10, 8, 14, 170)), (7, 5.8, (78, 66, 80, 255)), (6.4, 5.2, (206, 198, 210, 255)), (5.5, 4.3, (20, 10, 18, 255)), (4.8, 3.6, dark + (255,)), (3.3, 3, color + (255,))):
+            pen.polygon([((x - wide) * u, y * u), (x * u, (y - high) * u), ((x + wide) * u, y * u), (x * u, (y + high) * u)], tone)
+        pen.ellipse(((x - .7) * u, (y - 2.2) * u, (x + .7) * u, (y + 2.2) * u), (16, 6, 14, 255))
+        pen.ellipse(((x - 1.9) * u, (y - 1.5) * u, (x - .8) * u, (y - .4) * u), light + (255,))
+    art = big.resize((big.width // 4, big.height // 4), Image.LANCZOS)
+    close_tiles(art, len(OMEN_EYES), HEIGHT)
+    art.save(FONT / "omen_eyes.png")
+
+
 GOLD = (255, 246, 200), (246, 190, 82), (178, 112, 32)
 
 overhead()
@@ -91,3 +141,6 @@ frame("boss_frame", TILES, TILE, LEFT, RIGHT, TOP, BOTTOM, ((110, 30, 34, 255), 
 fill(TOP, BOTTOM, (("boss_fill", ((255, 140, 116), (214, 58, 56), (128, 24, 38))), ("boss_fill_broken", GOLD)))
 frame("boss_break_frame", BREAK_TILES, BREAK_TILE, BREAK_LEFT, BREAK_RIGHT, BREAK_TOP, BREAK_BOTTOM, ((24, 62, 104, 255), (110, 200, 255, 255)))
 fill(BREAK_TOP, BREAK_BOTTOM, (("boss_break_fill", ((190, 236, 255), (82, 176, 236), (34, 104, 168))), ("boss_break_fill_broken", GOLD)))
+omen_frame()
+omen_eyes()
+fill(OMEN_TOP, OMEN_BOTTOM, (("omen_fill_danger", ((255, 150, 130), (222, 38, 52), (120, 12, 34))), ("omen_fill_chance", ((214, 244, 255), (82, 176, 236), (30, 96, 160))), ("omen_fill_done", GOLD)))

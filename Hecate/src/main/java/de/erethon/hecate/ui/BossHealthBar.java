@@ -152,11 +152,22 @@ public final class BossHealthBar {
     }
 
     private static void paint(TextComponent.Builder bar, String frame, int width, char fill, int pixels) {
-        for (char tile : frame.toCharArray()) {
+        tiles(bar, frame);
+        bar.append(CombatHud.space(FILL_LEFT - width));
+        fill(bar, fill, pixels);
+        // Back to the end of the frame, because the client centers the whole line.
+        bar.append(CombatHud.space(width - FILL_LEFT - pixels));
+    }
+
+    static void tiles(TextComponent.Builder bar, String tiles) {
+        for (char tile : tiles.toCharArray()) {
             // The client leaves a pixel after every glyph.
             bar.append(glyph(tile)).append(CombatHud.space(-1));
         }
-        bar.append(CombatHud.space(FILL_LEFT - width));
+    }
+
+    /** @param fill the glyph that is one pixel wide, followed by those for the other powers of two */
+    static void fill(TextComponent.Builder bar, char fill, int pixels) {
         int left = pixels;
         for (int bit = WIDEST_PIECE; bit >= 0; bit--) {
             while (left >= 1 << bit) {
@@ -164,8 +175,6 @@ public final class BossHealthBar {
                 left -= 1 << bit;
             }
         }
-        // Back to the end of the frame, because the client centers the whole line.
-        bar.append(CombatHud.space(width - FILL_LEFT - pixels));
     }
 
     private static Component glyph(char glyph) {
