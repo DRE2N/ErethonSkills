@@ -3,13 +3,13 @@ name:
   en: Backstab
   de: Hinterhalt
 cooldown: 0
-energyCost: 30
+energyCost: 45
 range: 9
 strikeDelay: 5
 rearDegrees: 70
 rearMultiplier: 1.7
 markMultiplier: 1.4
-rearEnergy: 15
+rearEnergy: 0
 echoDamageMultiplier: 0.4
 coefficients:
   players:
@@ -23,7 +23,7 @@ description:
   - '<!i><#757575>Shadow'
   - ' '
   - '<!i><#C8C8BF>Slip through an enemy and stab them in the back.'
-  - '<!i><#C8C8BF>From behind: ×<arg:5> damage, <arg:7> energy back.'
+  - '<!i><#C8C8BF>From behind: ×<arg:5> damage.'
   - '<!i><#C8C8BF>Uses up the dagger mark: ×<arg:6> damage.'
   - '<!i><#C8C8BF>Your echo stabs from the other side.'
   - ' '
@@ -36,7 +36,7 @@ description:
   - '<!i><#757575>Schatten'
   - ' '
   - '<!i><#C8C8BF>Gleite durch einen Feind und stich ihm in den Rücken.'
-  - '<!i><#C8C8BF>Von hinten: ×<arg:5> Schaden, <arg:7> Energie zurück.'
+  - '<!i><#C8C8BF>Von hinten: ×<arg:5> Schaden.'
   - '<!i><#C8C8BF>Verbraucht die Dolchmarke: ×<arg:6> Schaden.'
   - '<!i><#C8C8BF>Dein Echo sticht von der anderen Seite zu.'
   - ' '
