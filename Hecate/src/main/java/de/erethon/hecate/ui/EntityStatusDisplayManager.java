@@ -31,6 +31,14 @@ public class EntityStatusDisplayManager implements org.bukkit.event.Listener {
         if (display != null) display.untrack(event.getPlayer());
     }
 
+    // The client drops all entities on a respawn. Nothing untracks the plates of models, their holder is hidden.
+    @org.bukkit.event.EventHandler
+    public void onRespawn(com.destroystokyo.paper.event.player.PlayerPostRespawnEvent event) {
+        for (EntityStatusDisplay display : displays.values()) {
+            if (display.detached()) display.untrack(event.getPlayer());
+        }
+    }
+
     // Paper has already sent vanilla pairing and passenger packets for this tick.
     @org.bukkit.event.EventHandler
     public void flush(com.destroystokyo.paper.event.server.ServerTickEndEvent event) {
