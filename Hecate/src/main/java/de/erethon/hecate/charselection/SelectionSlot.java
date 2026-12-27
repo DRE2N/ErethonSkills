@@ -24,7 +24,7 @@ final class SelectionSlot {
     private static final float FOCUSED_SCALE = 1.15f;
     private static final int LINE_WIDTH = 150;
     private static final Color BACKGROUND = Color.fromARGB(110, 18, 17, 23);
-    private static final Color FOCUSED_BACKGROUND = Color.fromARGB(205, 18, 17, 23);
+    private static final Color FOCUSED_BACKGROUND = Color.fromARGB(230, 18, 17, 23);
 
     final Location location;
     final @Nullable BaseDisplay figure;
@@ -81,8 +81,9 @@ final class SelectionSlot {
             display.setPersistent(false);
             display.setBillboard(Display.Billboard.VERTICAL);
             display.setDefaultBackground(false);
-            display.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            display.setShadowed(true);
+            display.setBackgroundColor(BACKGROUND);
+            // A shadow hangs behind the letters and drifts away from them up close
+            display.setShadowed(false);
             // Readable at night as well
             display.setBrightness(new Display.Brightness(15, 15));
             display.setTransformation(scaled(scale));

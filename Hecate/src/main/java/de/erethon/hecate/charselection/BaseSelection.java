@@ -264,8 +264,9 @@ public abstract class BaseSelection implements Listener {
         HandlerList.unregisterAll(this);
     }
 
+    // Handlers have to be public here. Bukkit does not find private ones of a superclass.
     @EventHandler
-    private void onQuit(PlayerQuitEvent event) {
+    public void onQuit(PlayerQuitEvent event) {
         if (event.getPlayer() == player) done();
     }
 
@@ -278,18 +279,18 @@ public abstract class BaseSelection implements Listener {
     }
 
     @EventHandler
-    private void onSwing(PlayerAnimationEvent event) {
+    public void onSwing(PlayerAnimationEvent event) {
         if (event.getPlayer() == player) click(lookedAt());
     }
 
     @EventHandler
-    private void onUseFigure(PlayerUseUnknownEntityEvent event) {
+    public void onUseFigure(PlayerUseUnknownEntityEvent event) {
         if (event.getPlayer() != player || event.getHand() != EquipmentSlot.HAND) return;
         slots.stream().filter(slot -> slot.figure != null && slot.figure.getEntityId() == event.getEntityId()).findFirst().ifPresent(this::click);
     }
 
     @EventHandler
-    private void onInteractWithEntity(PlayerInteractEntityEvent event) {
+    public void onInteractWithEntity(PlayerInteractEntityEvent event) {
         if (event.getPlayer() != player) return;
         event.setCancelled(true);
         if (event.getHand() == EquipmentSlot.HAND) clickHitbox(event.getRightClicked());
@@ -300,55 +301,55 @@ public abstract class BaseSelection implements Listener {
     }
 
     @EventHandler
-    private void onDrop(PlayerDropItemEvent event) {
+    public void onDrop(PlayerDropItemEvent event) {
         if (event.getPlayer() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onPickup(EntityPickupItemEvent event) {
+    public void onPickup(EntityPickupItemEvent event) {
         if (event.getEntity() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onInventoryClick(InventoryClickEvent event) {
+    public void onInventoryClick(InventoryClickEvent event) {
         if (event.getWhoClicked() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onInventoryDrag(InventoryDragEvent event) {
+    public void onInventoryDrag(InventoryDragEvent event) {
         if (event.getWhoClicked() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onSwapHands(PlayerSwapHandItemsEvent event) {
+    public void onSwapHands(PlayerSwapHandItemsEvent event) {
         if (event.getPlayer() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onInteract(PlayerInteractEvent event) {
+    public void onInteract(PlayerInteractEvent event) {
         if (event.getPlayer() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onDamage(EntityDamageEvent event) {
+    public void onDamage(EntityDamageEvent event) {
         boolean attacks = event instanceof EntityDamageByEntityEvent attack && attack.getDamager() == player;
         if (event.getEntity() == player || attacks) event.setCancelled(true);
         if (attacks) clickHitbox(event.getEntity());
     }
 
     @EventHandler
-    private void onBreak(BlockBreakEvent event) {
+    public void onBreak(BlockBreakEvent event) {
         if (event.getPlayer() == player) event.setCancelled(true);
     }
 
     @EventHandler
-    private void onPlace(BlockPlaceEvent event) {
+    public void onPlace(BlockPlaceEvent event) {
         if (event.getPlayer() == player) event.setCancelled(true);
     }
 
     // Clicks in painted windows do not go through here, Rhea uses callbacks for them
     @EventHandler
-    private void onPreCommand(PlayerCommandPreprocessEvent event) {
+    public void onPreCommand(PlayerCommandPreprocessEvent event) {
         if (event.getPlayer() != player) return;
         event.setCancelled(true);
         player.sendMessage(Component.translatable("hecate.combat.no_commands_in_selection"));
