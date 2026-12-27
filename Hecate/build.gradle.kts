@@ -125,7 +125,7 @@ val compileDisciplineRhea by tasks.registering(Exec::class) {
 val verifyDisciplineRhea by tasks.registering(Exec::class) {
     dependsOn(compileDisciplineRhea)
     workingDir = rheaCompilerDir
-    commandLine("node", "verify.mjs", disciplineRheaOutput.get().asFile.absolutePath, "31")
+    commandLine("node", "verify.mjs", disciplineRheaOutput.get().asFile.absolutePath, "34")
 }
 
 val disciplineRheaPackFragment by tasks.registering(Zip::class) {

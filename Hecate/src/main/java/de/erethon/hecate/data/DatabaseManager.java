@@ -710,9 +710,6 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             return;
         }
 
-        if (hPlayer.getCharacters().isEmpty()) {
-            player.sendMessage(Component.translatable("hecate.character.selection.welcome_new_player", "Welcome to Erethon! Choose a slot to create your first character."));
-        }
         lobby.createSelectionForPlayer(player);
     }
 

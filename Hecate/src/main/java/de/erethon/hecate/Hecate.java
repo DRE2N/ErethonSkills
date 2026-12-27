@@ -28,6 +28,7 @@ import de.erethon.hecate.progression.LevelMessages;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.hecate.ui.EntityStatusDisplayManager;
+import de.erethon.hecate.ui.ClassDialog;
 import de.erethon.hecate.ui.DisciplineDialog;
 import de.erethon.hecate.ui.CombatHud;
 import de.erethon.hecate.util.ResourcePackServer;
@@ -93,6 +94,7 @@ public final class Hecate extends EPlugin {
     private String webLoginUrl = "";
     private EntityStatusDisplayManager statusDisplayManager;
     private DisciplineDialog disciplineDialog;
+    private ClassDialog classDialog;
     private TranslationManager translationManager;
     private CombatLogManager combatLogManager;
     private ResourcePackServer resourcePackServer;
@@ -183,6 +185,7 @@ public final class Hecate extends EPlugin {
         loadTraitlines();
         loadClasses();
         disciplineDialog = new DisciplineDialog(this);
+        classDialog = new ClassDialog(this);
         traitDialog = new de.erethon.hecate.ui.TraitDialog(this, traitManager);
         registerTranslations();
         translator.addSource(reg);
@@ -642,6 +645,10 @@ public final class Hecate extends EPlugin {
 
     public EntityStatusDisplayManager getStatusDisplayManager() {
         return statusDisplayManager;
+    }
+
+    public ClassDialog getClassDialog() {
+        return classDialog;
     }
 
     public DisciplineDialog getDisciplineDialog() {

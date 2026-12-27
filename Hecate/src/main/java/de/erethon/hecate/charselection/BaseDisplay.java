@@ -2,102 +2,127 @@ package de.erethon.hecate.charselection;
 
 import com.destroystokyo.paper.profile.CraftPlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Pair;
 import de.erethon.hecate.Hecate;
-import net.minecraft.core.NonNullList;
+import de.erethon.hecate.classes.Traitline;
+import de.erethon.hecate.ui.CombatHud;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ResolvableProfile;
-import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+/** A figure with the player's skin in the gear of a discipline. Only that player sees it. */
 public class BaseDisplay {
 
-    private final Hecate plugin = Hecate.getInstance();
+    private final @Nullable Traitline discipline;
+    private int entityId = -1;
+    private Mannequin mannequin;
 
-    private UUID uuid;
-    protected int entityId;
-    protected NonNullList<ItemStack> items = NonNullList.withSize(36, ItemStack.EMPTY);
-    protected NonNullList<ItemStack> armor = NonNullList.withSize(4, ItemStack.EMPTY);
-    protected NonNullList<ItemStack> offhand = NonNullList.withSize(1, ItemStack.EMPTY);
-    protected int selectedSlot = 1;
+    /** @param discipline whose gear the figure wears, or null for none */
+    public BaseDisplay(@Nullable Traitline discipline) {
+        this.discipline = discipline;
+    }
 
-    protected final BaseSelection selection;
-
-    public BaseDisplay(BaseSelection selection) {
-        this.selection = selection;
+    public int getEntityId() {
+        return entityId;
     }
 
     public void display(Player player, Location location) {
-        uuid = UUID.randomUUID();
+        UUID uuid = UUID.randomUUID();
         entityId = Bukkit.getUnsafe().nextEntityId(location.getWorld());
-        sendPlayerPackets(player, location);
-    }
-
-    public void remove(Player player) {
-        CraftPlayer craftPlayer = (CraftPlayer) player;
-        net.minecraft.server.level.ServerPlayer serverPlayer = craftPlayer.getHandle();
-        serverPlayer.connection.send(new ClientboundRemoveEntitiesPacket(entityId));
-    }
-
-    private void sendPlayerPackets(Player player, Location location) {
         try { // Futures swallow exceptions otherwise
-            double x = location.getX();
-            double y = location.getY();
-            double z = location.getZ();
             float yaw = location.getYaw();
-            float pitch = location.getPitch();
             CraftPlayer craftPlayer = (CraftPlayer) player;
-            net.minecraft.server.level.ServerPlayer serverPlayer = craftPlayer.getHandle();
             ServerGamePacketListenerImpl connection = craftPlayer.getHandle().connection;
-            // Create a new GameProfile with the same properties as the player's profile, so the client can render the skin
+            // A profile with the properties of the player's profile, so the client can render the skin
             Set<ProfileProperty> properties = player.getPlayerProfile().getProperties();
-            CraftPlayerProfile craftPlayerProfile = new CraftPlayerProfile(uuid, "CharSel");
-            craftPlayerProfile.getProperties().addAll(properties);
-            // Send info to the client to display the player
-            Mannequin mannequin = new Mannequin(EntityTypes.MANNEQUIN, serverPlayer.level());
-            mannequin.setProfile(craftPlayerProfile.buildResolvableProfile());
+            CraftPlayerProfile profile = new CraftPlayerProfile(uuid, "CharSel");
+            profile.getProperties().addAll(properties);
+            mannequin = new Mannequin(EntityTypes.MANNEQUIN, craftPlayer.getHandle().level());
+            mannequin.setProfile(profile.buildResolvableProfile());
 
-            ClientboundAddEntityPacket addEntityPacket = new ClientboundAddEntityPacket(entityId, uuid, x, y, z, pitch, yaw, EntityTypes.MANNEQUIN, 0, Vec3.ZERO, yaw);
-            ClientboundSetEntityDataPacket entityDataPacket = new ClientboundSetEntityDataPacket(entityId, mannequin.getEntityData().packAll());
-            connection.send(addEntityPacket);
-            connection.send(entityDataPacket);
-            sendEntityEquipmentPacket(connection);
+            connection.send(new ClientboundAddEntityPacket(entityId, uuid, location.getX(), location.getY(), location.getZ(),
+                    location.getPitch(), yaw, EntityTypes.MANNEQUIN, 0, Vec3.ZERO, yaw));
+            sendData(player);
+            sendEquipment(player);
         } catch (Exception e) {
+            Hecate.log("Could not show a figure in the character lobby: " + e);
             e.printStackTrace();
         }
     }
 
-    private void sendEntityEquipmentPacket(ServerGamePacketListenerImpl connection) {
-        List<Pair<EquipmentSlot, ItemStack>> slots = NonNullList.create();
-        slots.add(Pair.of(EquipmentSlot.MAINHAND, items.get(selectedSlot)));
-        slots.add(Pair.of(EquipmentSlot.OFFHAND, offhand.getFirst()));
-        slots.add(Pair.of(EquipmentSlot.HEAD, armor.get(3)));
-        slots.add(Pair.of(EquipmentSlot.CHEST, armor.get(2)));
-        slots.add(Pair.of(EquipmentSlot.LEGS, armor.get(1)));
-        slots.add(Pair.of(EquipmentSlot.FEET, armor.get(0)));
-        ClientboundSetEquipmentPacket equipmentPacket = new ClientboundSetEquipmentPacket(entityId, slots, true);
-        connection.send(equipmentPacket);
+    public void remove(Player player) {
+        if (entityId == -1) return;
+        ((CraftPlayer) player).getHandle().connection.send(new ClientboundRemoveEntitiesPacket(entityId));
+        entityId = -1;
+        mannequin = null;
+    }
+
+    public void setGlowing(Player player, boolean glowing) {
+        if (mannequin == null) return;
+        mannequin.setGlowingTag(glowing);
+        sendData(player);
+    }
+
+    private void sendData(Player player) {
+        ((CraftPlayer) player).getHandle().connection.send(new ClientboundSetEntityDataPacket(entityId, mannequin.getEntityData().packAll()));
+    }
+
+    /** Also needed again once the resource pack has loaded, because the weapons have models of their own there. */
+    public void sendEquipment(Player player) {
+        if (discipline == null || entityId == -1) return;
+        List<Pair<EquipmentSlot, ItemStack>> slots = new ArrayList<>();
+        String weapon = SelectionText.tag(discipline.getWeaponTags(), "weapon.");
+        if (weapon != null) slots.add(Pair.of(EquipmentSlot.MAINHAND, weapon(weapon, CombatHud.painted(player))));
+        String armor = SelectionText.tag(discipline.getArmorTags(), "armor.");
+        if (armor != null) {
+            // The face stays visible, so players recognize themselves
+            boolean light = armor.equals("light"), medium = armor.equals("medium");
+            slots.add(armor(EquipmentSlot.CHEST, light ? Items.LEATHER_CHESTPLATE : medium ? Items.CHAINMAIL_CHESTPLATE : Items.IRON_CHESTPLATE));
+            slots.add(armor(EquipmentSlot.LEGS, light ? Items.LEATHER_LEGGINGS : medium ? Items.CHAINMAIL_LEGGINGS : Items.IRON_LEGGINGS));
+            slots.add(armor(EquipmentSlot.FEET, light ? Items.LEATHER_BOOTS : medium ? Items.CHAINMAIL_BOOTS : Items.IRON_BOOTS));
+        }
+        if (slots.isEmpty()) return;
+        ((CraftPlayer) player).getHandle().connection.send(new ClientboundSetEquipmentPacket(entityId, slots, true));
+    }
+
+    private static Pair<EquipmentSlot, ItemStack> armor(EquipmentSlot slot, Item item) {
+        return Pair.of(slot, new ItemStack(item));
+    }
+
+    private static ItemStack weapon(String type, boolean seesPackModels) {
+        ItemStack stack = new ItemStack(switch (type) {
+            case "axe" -> Items.STONE_AXE;
+            case "shield" -> Items.SHIELD;
+            case "spear", "glaive" -> Items.TRIDENT;
+            case "bow" -> Items.BOW;
+            case "seeker", "crossbow" -> Items.CROSSBOW;
+            default -> Items.STONE_SWORD;
+        });
+        // The basic weapons of Hephaestus use these models. The seeker has none.
+        if (seesPackModels && Set.of("axe", "dagger", "glaive", "greatsword", "shield", "shortsword", "spear", "sword").contains(type)) {
+            stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("erethon", type));
+        }
+        return stack;
     }
 }

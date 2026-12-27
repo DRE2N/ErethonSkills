@@ -10,92 +10,146 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.entity.Display;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.util.Transformation;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
 
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
+/**
+ * The classes a new character can start with. The character is only created once the player has decided, so leaving
+ * the lobby before leaves nothing behind.
+ */
 public class ClassSelection extends BaseSelection {
 
     private final HPlayer hPlayer;
-    private final HCharacter character;
-    private final CharacterLobby lobby;
+    private HCharacter character;
 
+    /** For a character that has no class yet. */
     public ClassSelection(Player player, CharacterLobby lobby) {
-        super(player);
+        this(player, lobby, false);
+    }
+
+    private ClassSelection(Player player, CharacterLobby lobby, boolean createsCharacter) {
+        super(player, lobby);
         this.hPlayer = databaseManager.getHPlayer(player);
-        this.lobby = lobby;
-        this.character = hPlayer == null ? null : hPlayer.getSelectedCharacter();
-        if (character == null || character.getClassId() != null) {
+        this.character = hPlayer == null || createsCharacter ? null : hPlayer.getSelectedCharacter();
+        if (hPlayer == null || !createsCharacter && (character == null || character.getClassId() != null)) {
             done();
-            return;
-        }
-        if (plugin.getHClasses().isEmpty()) {
-            done();
-            player.kick(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
             return;
         }
         try {
-            setup();
+            if (playableClasses().isEmpty()) throw new IllegalStateException("No class can be played");
+            open(SelectionText.tr("choose_class", SelectionText.GOLD));
         } catch (RuntimeException error) {
             done();
             Hecate.log("Could not open class selection for " + player.getUniqueId() + ": " + error);
             player.kick(Component.translatable("hecate.character.selection.error_starting", "Character selection could not be opened. Please try again."));
+            return;
+        }
+        if (hPlayer.getCharacters().isEmpty()) {
+            player.showTitle(Title.title(SelectionText.tr("welcome", SelectionText.GOLD), SelectionText.tr("choose_class", SelectionText.LIGHT),
+                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(3), Duration.ofSeconds(1))));
         }
     }
 
-    @Override
-    protected void setup() {
-        // Clear any existing displays from character selection
-        for (TextDisplay display : emptySlotDisplays) {
-            display.remove();
-        }
-        emptySlotDisplays.clear();
+    /** Opens the selection for a player in the lobby who wants another character. */
+    static void forNewCharacter(Player player, CharacterLobby lobby) {
+        new ClassSelection(player, lobby, true);
+    }
 
-        player.sendMessage(Component.translatable("hecate.class.selection.prompt"));
-
-        for (HClass hClass : plugin.getHClasses()) {
-            if (hClass.getStarterTraitline() == null) continue; // Cannot be played yet
-            ClassDisplay display = new ClassDisplay(this, hClass);
-            displayed.add(display);
-        }
-        List<Location> locations = lobby.getPedestalLocations();
-        if (locations.size() < displayed.size()) {
-            player.sendMessage(Component.translatable("hecate.class.selection.not_enough_pedestals"));
-        }
-
-        for (int i = 0; i < Math.min(displayed.size(), locations.size()); i++) {
-            displayed.get(i).display(player, locations.get(i));
-            spawnClassInfoDisplay(((ClassDisplay) displayed.get(i)).getHClass(), locations.get(i));
-        }
+    private List<HClass> playableClasses() {
+        return plugin.getHClasses().stream().filter(hClass -> hClass.getStarterTraitline() != null)
+                .sorted(Comparator.comparing(HClass::getId)).toList();
     }
 
     @Override
-    public void onRightClick(BaseDisplay display) {
-        if (playerIsDone) return;
-
-        if (!(display instanceof ClassDisplay classDisplay)) {
-            return;
+    protected void fillSlots(List<Location> pedestals) {
+        List<HClass> classes = playableClasses();
+        if (pedestals.size() < classes.size()) {
+            Hecate.log("The character lobby has " + pedestals.size() + " pedestals for " + classes.size() + " classes.");
         }
-        if (classDisplay.getHClass() == null) {
-            player.sendMessage(Component.translatable("hecate.class.selection.not_found"));
-            return;
+        int free = Math.max(0, pedestals.size() - classes.size());
+        boolean leadsBack = free > 0 && !hPlayer.getCharacters().isEmpty();
+        int first = leadsBack ? Math.max(1, free / 2) : free / 2;
+        if (leadsBack) {
+            addSlot(new SelectionSlot(pedestals.getFirst(), null,
+                    focused -> SelectionText.body(player, Component.text("← ", SelectionText.GOLD)
+                            .append(SelectionText.tr("your_characters", focused ? SelectionText.LIGHT : SelectionText.GOLD))),
+                    () -> SelectionText.tr("control.back", SelectionText.LIGHT),
+                    sneaking -> {
+                        playClick();
+                        done();
+                        new CharacterSelection(hPlayer, player, lobby);
+                    }));
         }
-
-        HClass selectedClass = classDisplay.getHClass();
-        if (selectedClass.getStarterTraitline() == null) {
-            reportFailure("Starter discipline is unavailable");
-            return;
+        for (int i = 0; i < Math.min(classes.size(), pedestals.size()); i++) {
+            HClass hClass = classes.get(i);
+            addSlot(new SelectionSlot(pedestals.get(first + i), new BaseDisplay(hClass.getStarterTraitline()),
+                    focused -> plate(hClass, focused),
+                    () -> SelectionText.tr("control.open_class", SelectionText.LIGHT),
+                    sneaking -> view(hClass)));
         }
-        Location destination = getStartingLocation();
+    }
 
+    private Component plate(HClass hClass, boolean focused) {
+        Component plate = SelectionText.name(player, SelectionText.translated(player, hClass.getDisplayName()), SelectionText.color(hClass))
+                .append(Component.newline()).append(SelectionText.body(player, SelectionText.gear(hClass.getStarterTraitline())));
+        // The window has the text for everyone else
+        return focused && !seesWindows() ? plate.append(Component.newline())
+                .append(SelectionText.body(player, hClass.getDescription().colorIfAbsent(SelectionText.MUTED))) : plate;
+    }
+
+    private void view(HClass hClass) {
+        playClick();
+        if (seesWindows() && plugin.getClassDialog().hasPictures(hClass)) {
+            plugin.getClassDialog().open(player, hClass, () -> choose(hClass));
+        } else {
+            confirmByClick(hClass, SelectionText.tr("control.confirm_class", SelectionText.GOLD, hClass.getDisplayName()), () -> choose(hClass));
+        }
+    }
+
+    private void choose(HClass hClass) {
+        if (playerIsDone || !player.isOnline()) return;
         playerIsDone = true;
+        if (character != null) {
+            start(hClass);
+            return;
+        }
+        HCharacter created = new HCharacter(UUID.randomUUID(), hPlayer, 1, null, new Timestamp(System.currentTimeMillis()), new ArrayList<>());
+        Executor mainThread = Bukkit.getScheduler().getMainThreadExecutor(plugin);
+        hPlayer.createCharacter(created).thenComposeAsync(ignored -> {
+            if (!player.isOnline() || hPlayer.getPlayer() != player) return CompletableFuture.completedFuture(false);
+            hPlayer.getCharacters().add(created);
+            return hPlayer.selectCharacter(created, true, true);
+        }, mainThread).whenCompleteAsync((selected, error) -> {
+            if (!player.isOnline() || hPlayer.getPlayer() != player) return;
+            if (error == null && Boolean.TRUE.equals(selected)) {
+                character = created;
+                start(hClass);
+                return;
+            }
+            Hecate.log("Could not create a character for " + player.getUniqueId() + ": " + error);
+            player.sendMessage(Component.translatable("hecate.data.error_saving", Component.text("Please try again.")));
+            if (hPlayer.getCharacters().contains(created)) {
+                // It exists, only without a class. The player can pick it up from there.
+                done();
+                new CharacterSelection(hPlayer, player, lobby);
+            } else {
+                playerIsDone = false;
+            }
+        }, mainThread);
+    }
+
+    private void start(HClass selectedClass) {
+        Location destination = getStartingLocation();
         player.teleportAsync(destination, PlayerTeleportEvent.TeleportCause.PLUGIN)
                 .thenComposeAsync(teleported -> {
                     if (!player.isOnline() || hPlayer.getPlayer() != player) {
@@ -120,6 +174,7 @@ public class ClassSelection extends BaseSelection {
                             }
                         }
                         playerIsDone = false;
+                        open(SelectionText.tr("choose_class", SelectionText.GOLD));
                         reportFailure(error.getMessage());
                         return;
                     }
@@ -149,50 +204,9 @@ public class ClassSelection extends BaseSelection {
     private void finishSelection(HClass selectedClass) {
         hPlayer.setInCharacterLobby(false);
         done();
-        player.showTitle(Title.title(Component.translatable("hecate.class.selected.title"), selectedClass.getDisplayName()));
+        player.showTitle(Title.title(selectedClass.getDisplayName().color(SelectionText.color(selectedClass)),
+                selectedClass.getStarterTraitline().getDisplayName().colorIfAbsent(SelectionText.LIGHT)));
+        player.playSound(player, Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.3f);
         new PlayerSelectedClassEvent(player, character, selectedClass).callEvent();
     }
-
-    @Override
-    public void onLeftClick(BaseDisplay display) {
-        if (playerIsDone) return;
-
-        if (!(display instanceof ClassDisplay classDisplay)) {
-            return;
-        }
-        if (classDisplay.getHClass() == null) {
-            player.sendMessage(Component.translatable("hecate.class.selection.not_found"));
-            return;
-        }
-
-        HClass cl = classDisplay.getHClass();
-        player.sendMessage(cl.getDisplayName());
-        player.sendMessage(cl.getDescription());
-        player.sendMessage(Component.translatable("hecate.class.selected.traitline_label",
-            Component.text(cl.getStarterTraitline().getName())));
-        player.sendMessage(Component.translatable("hecate.class.selection.right_click_to_select"));
-    }
-
-    private void spawnClassInfoDisplay(HClass hClass, Location location) {
-        Location locCopy = location.clone();
-        locCopy.setYaw(0);
-        locCopy.setPitch(0);
-        locCopy.setY(locCopy.getY() + 2.5);
-        TextDisplay display = locCopy.getWorld().spawn(locCopy, TextDisplay.class, textDisplay -> {
-            textDisplay.setVisibleByDefault(false);
-            textDisplay.setPersistent(false);
-            Component text = hClass.getDisplayName();
-            text = text.append(Component.newline());
-            text = text.append(Component.translatable("hecate.class.selection.click_learn_more"));
-            textDisplay.text(text);
-            textDisplay.setBillboard(Display.Billboard.VERTICAL);
-            textDisplay.setDefaultBackground(false);
-            textDisplay.setBackgroundColor(org.bukkit.Color.fromARGB(0, 0, 0, 0));
-            Transformation transformation = new Transformation(new Vector3f(0f), new AxisAngle4f(), new Vector3f(0.7f), new AxisAngle4f());
-            textDisplay.setTransformation(transformation);
-        });
-        showPrivateEntity(display);
-        emptySlotDisplays.add(display);
-    }
-
 }

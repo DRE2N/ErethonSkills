@@ -1,0 +1,23 @@
+@font-face { font-family: Alegreya; src: url('assets/AlegreyaSans-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: Alegreya; src: url('assets/AlegreyaSans-Bold.ttf'); font-weight: 700; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+#rhea-page { position: relative; width: 400px; height: 459px; overflow: hidden; color: #f1ece2;
+  font: 15px/18px Alegreya, sans-serif; background: url('assets/paint-backdrop.png') 0 0 / 100% 100%; }
+/* Leads back to the pedestals. */
+.back { position: absolute; left: 13px; top: 14px; width: 28px; height: 28px; cursor: pointer;
+  background: url('assets/paint-back.png') center / 26px 20px no-repeat; }
+.crest { position: absolute; left: 45px; top: 14px; width: 28px; height: 28px; }
+.title { position: absolute; left: 81px; top: 6px; width: 200px; height: 27px; font-size: 23px; line-height: 27px; font-weight: 700; color: #fff; }
+.gear { position: absolute; left: 81px; top: 33px; width: 200px; height: 18px; color: #c3c9c8; }
+/* One large picture with two small ones below. */
+.pictures { display: none; }
+.pictures.selected { display: block; }
+.pictures img { position: absolute; left: 14px; top: 62px; width: 372px; height: 160px; }
+.pictures img:nth-child(n+2) { top: 227px; width: 183px; height: 84px; }
+.pictures img:nth-child(3) { left: 203px; }
+.description { position: absolute; left: 20px; top: 319px; width: 360px; height: 74px; }
+.choose { position: absolute; left: 90px; top: 403px; width: 220px; height: 38px; cursor: pointer;
+  background: url('assets/paint-button.png') center / 100% 100% no-repeat; }
+.choose span { position: absolute; left: 4px; right: 9px; top: 0; height: 36px; font-size: 17px; line-height: 21px; font-weight: 700;
+  text-align: center; align-content: center; color: #fff; }

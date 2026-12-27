@@ -30,33 +30,14 @@ character:
     choose_class: "<yellow>Now select your starting class..."
     initializing: "Initializing new character..."
     combat_mode_error: "<red>You can't select a character while in combat mode."
-    slot_locked: "<gold>This character slot is currently locked!"
-    slot_locked_help: "<gray><italic>You can unlock more slots through gameplay or"
-    slot_locked_store: "<gray><italic>by purchasing them at <gold>store.erethon.net"
-    slot_empty: "<yellow>This character slot is empty."
-    slot_empty_confirm: "<gray>Click again to create a new character."
     max_characters: "<red>You have reached the maximum number of characters (<arg:0>)!"
     max_characters_help: "<gray>You can unlock more slots through gameplay or at <gold>store.erethon.net"
     error_starting: "<red>Character selection could not be opened. Please try again."
     error_restoring: "<red>Your character data could not be restored. Please reconnect."
     no_lobby: "<red>The character lobby is currently unavailable. Please try again later."
-    welcome_new_player: "<gold>Welcome to Erethon! <gray>Choose a slot to create your first character."
 
   deletion:
-    warning_title: "<red>⚠ CHARACTER DELETION WARNING ⚠"
-    warning_about_to_delete: "<yellow>You are about to delete your <arg:0> (Level <arg:1>)"
-    warning_irreversible: "<red><b>THIS ACTION CANNOT BE UNDONE!</b>"
-    warning_confirm: "<gray>Sneak + Right-click again within 10 seconds to confirm deletion."
-    warning_cancel: "<gray>Click anything else to cancel."
-    title_delete: "⚠ DELETE CHARACTER ⚠"
-    title_confirm: "Sneak + Right-click again to confirm"
-    cancelled: "<gray>Character deletion cancelled."
-    success: "<green>Character deleted successfully!"
-    success_detail: "<gray>Your <arg:0> (Level <arg:1>) has been permanently removed."
-    title_deleted: "Character Deleted"
-    title_removed: "<arg:0> has been removed"
     failed: "<red>The character could not be deleted. Please try again."
-    restore_info: "<gray>Was this a mistake? A staff member can restore the character."
 
   info:
     title: "<gold><b>        Character Info</b>"
@@ -66,27 +47,53 @@ character:
     created: "<yellow>Created: <gray><arg:0>"
     skills: "<yellow>Skills: <gray><arg:0> unlocked"
 
-  controls:
-    left_click_select: "Left-click: Select"
-    sneak_right_click_delete: "Sneak + Right-click: Delete"
-  slot:
-    locked: "<red>Locked"
-    empty: "<gray>Empty Slot"
-    click_to_create: "<green>Create New Character"
+  lobby:
+    loading: "Loading character"
+    your_characters: "Your characters"
+    choose_class: "Choose your class"
+    welcome: "Welcome to Erethon"
+    new_character: "New character"
+    locked: "Locked"
+    locked_hint: "Locked slot"
+    level: "Level <arg:0>"
+    last_played: "Last played"
+    created: "Created <arg:0>"
+    aim: "Look at a pedestal and click"
+    delete_title: "Delete character"
+    delete_info: "Only the team can restore it afterwards."
+    delete: "Delete"
+    keep: "Keep"
+    cancel: "Cancel"
+    choose: "Choose class"
+    back: "Back"
+    deleted: "Character deleted: <arg:0>, level <arg:1>. The team can restore it."
+    control:
+      play: "Click: Play"
+      delete: "Sneak + click: Delete"
+      create: "Click: Choose a class"
+      open_class: "Click: View class"
+      back: "Click: Back"
+      confirm_delete: "Click again: Delete"
+      confirm_class: "Click again: Start as <arg:0>"
+    weapon:
+      axe: "Axe"
+      dagger: "Dagger"
+      glaive: "Glaive"
+      greatsword: "Greatsword"
+      seeker: "Seeker"
+      shield: "Shield"
+      shortsword: "Shortsword"
+      spear: "Spear"
+      sword: "Sword"
+      bow: "Bow"
+      crossbow: "Crossbow"
+    armor:
+      heavy: "Heavy armor"
+      medium: "Medium armor"
+      light: "Light armor"
 
 # Class selection
 class:
-  selection:
-    prompt: "<yellow>Choose your class. <gray>Left-click to read about it, right-click to pick it."
-    not_enough_pedestals: "<red>Warning: Not enough pedestals for all classes!"
-    click_learn_more: "Click to learn more"
-    right_click_to_select: "<green>Right-click to select this class!"
-    not_found: "<red>Class not found."
-
-  selected:
-    title: "Class Selected!"
-    traitline_label: "<yellow>Starting Traitline: <aqua><arg:0>"
-
   already_has_class: "<red>You already have a class. This shouldn't be possible."
 
 # Commands

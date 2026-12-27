@@ -30,33 +30,14 @@ character:
     choose_class: "<yellow>Wähle nun deine Startklasse..."
     initializing: "Initialisiere neuen Charakter..."
     combat_mode_error: "<red>Du kannst keinen Charakter auswählen während du im Kampfmodus bist."
-    slot_locked: "<gold>Dieser Charakterslot ist momentan gesperrt!"
-    slot_locked_help: "<gray><italic>Du kannst weitere Slots durch Gameplay freischalten oder"
-    slot_locked_store: "<gray><italic>durch Kauf bei <gold>store.erethon.net"
-    slot_empty: "<yellow>Dieser Charakterslot ist leer."
-    slot_empty_confirm: "<gray>Klicke erneut um einen neuen Charakter zu erstellen."
     max_characters: "<red>Du hast die maximale Anzahl an Charakteren erreicht (<arg:0>)!"
     max_characters_help: "<gray>Du kannst weitere Slots durch Gameplay oder bei <gold>store.erethon.net freischalten"
     error_starting: "<red>Die Charakterauswahl konnte nicht geöffnet werden. Bitte versuche es erneut."
     error_restoring: "<red>Deine Charakterdaten konnten nicht wiederhergestellt werden. Bitte verbinde dich erneut."
     no_lobby: "<red>Die Charakterlobby ist momentan nicht verfügbar. Bitte versuche es später erneut."
-    welcome_new_player: "<gold>Willkommen auf Erethon! <gray>Wähle einen Slot, um deinen ersten Charakter zu erstellen."
 
   deletion:
-    warning_title: "<red>⚠ CHARAKTER LÖSCHUNG WARNUNG ⚠"
-    warning_about_to_delete: "<yellow>Du bist dabei deinen <arg:0> (Level <arg:1>) zu löschen"
-    warning_irreversible: "<red><b>DIESE AKTION KANN NICHT RÜCKGÄNGIG GEMACHT WERDEN!</b>"
-    warning_confirm: "<gray>Ducken + Rechtsklick erneut innerhalb von 10 Sekunden zur Bestätigung."
-    warning_cancel: "<gray>Klicke etwas anderes zum Abbrechen."
-    title_delete: "⚠ CHARAKTER LÖSCHEN ⚠"
-    title_confirm: "Ducken + Rechtsklick erneut zur Bestätigung"
-    cancelled: "<gray>Charakterlöschung abgebrochen."
-    success: "<green>Charakter erfolgreich gelöscht!"
-    success_detail: "<gray>Dein <arg:0> (Level <arg:1>) wurde dauerhaft entfernt."
-    title_deleted: "Charakter gelöscht"
-    title_removed: "<arg:0> wurde entfernt"
     failed: "<red>Der Charakter konnte nicht gelöscht werden. Bitte versuche es erneut."
-    restore_info: "<gray>War das ein Versehen? Ein Teammitglied kann den Charakter wiederherstellen."
 
   info:
     title: "<gold><b>        Charakter Info</b>"
@@ -66,27 +47,53 @@ character:
     created: "<yellow>Erstellt: <gray><arg:0>"
     skills: "<yellow>Fähigkeiten: <gray><arg:0> freigeschaltet"
 
-  controls:
-    left_click_select: "Linksklick: Auswählen"
-    sneak_right_click_delete: "Ducken + Rechtsklick: Löschen"
-  slot:
-    locked: "<red>Gesperrt"
-    empty: "<gray>Leerer Slot"
-    click_to_create: "<green>Charakter erstellen"
+  lobby:
+    loading: "Charakter wird geladen"
+    your_characters: "Deine Charaktere"
+    choose_class: "Wähle deine Klasse"
+    welcome: "Willkommen in Erethon"
+    new_character: "Neuer Charakter"
+    locked: "Gesperrt"
+    locked_hint: "Gesperrter Platz"
+    level: "Stufe <arg:0>"
+    last_played: "Zuletzt gespielt"
+    created: "Erstellt: <arg:0>"
+    aim: "Sockel ansehen und klicken"
+    delete_title: "Charakter löschen"
+    delete_info: "Danach kann ihn nur noch das Team wiederherstellen."
+    delete: "Löschen"
+    keep: "Behalten"
+    cancel: "Abbrechen"
+    choose: "Klasse wählen"
+    back: "Zurück"
+    deleted: "Charakter gelöscht: <arg:0>, Stufe <arg:1>. Das Team kann ihn wiederherstellen."
+    control:
+      play: "Klick: Spielen"
+      delete: "Ducken + Klick: Löschen"
+      create: "Klick: Klasse wählen"
+      open_class: "Klick: Klasse ansehen"
+      back: "Klick: Zurück"
+      confirm_delete: "Nochmal klicken: Löschen"
+      confirm_class: "Nochmal klicken: Als <arg:0> beginnen"
+    weapon:
+      axe: "Axt"
+      dagger: "Dolch"
+      glaive: "Glaive"
+      greatsword: "Großschwert"
+      seeker: "Sucher"
+      shield: "Schild"
+      shortsword: "Kurzschwert"
+      spear: "Speer"
+      sword: "Schwert"
+      bow: "Bogen"
+      crossbow: "Armbrust"
+    armor:
+      heavy: "Schwere Rüstung"
+      medium: "Mittlere Rüstung"
+      light: "Leichte Rüstung"
 
 # Klassenwahl
 class:
-  selection:
-    prompt: "<yellow>Wähle deine Klasse. <gray>Linksklick für Infos, Rechtsklick zum Wählen."
-    not_enough_pedestals: "<red>Warnung: Nicht genug Sockel für alle Klassen!"
-    click_learn_more: "Klicken um mehr zu erfahren"
-    right_click_to_select: "<green>Rechtsklick um diese Klasse zu wählen!"
-    not_found: "<red>Klasse nicht gefunden."
-
-  selected:
-    title: "Klasse gewählt!"
-    traitline_label: "<yellow>Start-Eigenschaftslinie: <aqua><arg:0>"
-
   already_has_class: "<red>Du hast bereits eine Klasse. Das sollte nicht möglich sein."
 
 # Befehle

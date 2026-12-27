@@ -138,7 +138,7 @@ public class HPlayer {
         }
 
         selectingCharacter = true;
-        session.showTitle(Title.title(Component.empty(), Component.text("Loading character...", NamedTextColor.YELLOW),
+        session.showTitle(Title.title(Component.empty(), Component.translatable("hecate.character.lobby.loading", NamedTextColor.GRAY),
                 Title.Times.times(Duration.ZERO, Duration.ofSeconds(999999), Duration.ZERO)));
         HCharacter previous = selectedCharacter;
         CompletableFuture<Void> saved = CompletableFuture.completedFuture(null);
