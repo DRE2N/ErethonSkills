@@ -24,6 +24,8 @@ public class EntityStatusDisplay {
 
     // Display render distance is 64 blocks times this factor times the client entity-distance scale.
     private static final float NAMEPLATE_VIEW_RANGE = 0.25f;
+    /** Set by plugins for mobs that players have to find. */
+    private static final org.bukkit.NamespacedKey NAME_FROM_AFAR = new org.bukkit.NamespacedKey("hecate", "name_from_afar");
     /** Bosses are fought from further away. */
     private static final float BOSS_VIEW_RANGE = 0.75f;
     /** Name, health, effects and the bar of a boss that control skills break. */
@@ -56,6 +58,7 @@ public class EntityStatusDisplay {
     public EntityStatusDisplay(LivingEntity holder) {
         this.holder = holder;
         this.plates = new PacketNameplates(this);
+        this.boss = holder.getPersistentDataContainer().has(NAME_FROM_AFAR);
         if (!(holder instanceof Player)) holder.setCustomNameVisible(false);
         name = displayName();
         lastHealthBar = getHealth(holder.getHealth(), holder.getMaxHealth());
