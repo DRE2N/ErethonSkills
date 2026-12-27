@@ -31,7 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Dodge in combat mode: double-tap left, right or backwards to roll that way. Players choose the key themselves. Sprint and sneak bindings
- * use the held direction, or backwards if none is held. The evade window cancels incoming entity
+ * use the held direction, or backwards if none is held. Sneak plus a direction needs only one press. The evade window cancels incoming entity
  * damage and negative effects, so it works against every skill without the skill knowing about it.
  */
 public final class DodgeListener implements Listener {
@@ -54,8 +54,9 @@ public final class DodgeListener implements Listener {
         if (!config.isEnabled()) {
             return;
         }
+        boolean chord = config.getKey() == DodgeConfig.Key.SNEAK_DIRECTION;
         Tap tap = pressed(config.getKey(), config.isBack(), player.getCurrentInput(), event.getInput());
-        if (tap == null) {
+        if (tap == null && !chord) {
             return;
         }
         HCharacter character = combatCharacter(player);
@@ -63,7 +64,8 @@ public final class DodgeListener implements Listener {
             return;
         }
         DodgeState state = character.getCastingManager().getDodgeState();
-        if (!state.press(tap, System.nanoTime() / 1_000_000L, config)) {
+        long now = System.nanoTime() / 1_000_000L;
+        if (chord ? !state.chord(player.getCurrentInput(), event.getInput(), now) : !state.press(tap, now, config)) {
             return;
         }
         long tick = Bukkit.getCurrentTick();
@@ -129,11 +131,11 @@ public final class DodgeListener implements Listener {
             }
             case SPRINT -> current.isSprint() && !previous.isSprint() ? Tap.SPRINT : null;
             case SNEAK -> current.isSneak() && !previous.isSneak() ? Tap.SNEAK : null;
-            case NONE -> null;
+            case SNEAK_DIRECTION, NONE -> null;
         };
     }
 
-    static Vector direction(float yaw, Input input, Tap tap) {
+    static Vector direction(float yaw, Input input, @Nullable Tap tap) {
         if (tap != Tap.LEFT && tap != Tap.RIGHT && tap != Tap.BACK) return direction(yaw, input);
         double angle = Math.toRadians(yaw);
         if (tap == Tap.BACK) return new Vector(Math.sin(angle), 0, -Math.cos(angle));

@@ -15,8 +15,11 @@ import java.util.Map;
  */
 public final class DodgeConfig {
 
-    /** Which key is double-tapped to dodge. NONE is only for players who turned it off, not for the configuration. */
-    public enum Key { STRAFE, SNEAK, SPRINT, NONE }
+    /**
+     * Which key is double-tapped to dodge. SNEAK_DIRECTION is a single press of sneak together with a direction.
+     * NONE is only for players who turned it off, not for the configuration.
+     */
+    public enum Key { STRAFE, SNEAK, SPRINT, SNEAK_DIRECTION, NONE }
 
     enum Value {
         DOUBLE_TAP("doubleTapMillis", 300, 100, 600, false),
@@ -99,8 +102,9 @@ public final class DodgeConfig {
         String key = config.getString("key");
         if (key == null) {
             errors.add("Missing 'key'.");
-        } else if (!key.equalsIgnoreCase("STRAFE") && !key.equalsIgnoreCase("SNEAK") && !key.equalsIgnoreCase("SPRINT")) {
-            errors.add("key must be STRAFE, SNEAK or SPRINT.");
+        } else if (!key.equalsIgnoreCase("STRAFE") && !key.equalsIgnoreCase("SNEAK") && !key.equalsIgnoreCase("SPRINT")
+                && !key.equalsIgnoreCase("SNEAK_DIRECTION")) {
+            errors.add("key must be STRAFE, SNEAK, SPRINT or SNEAK_DIRECTION.");
         }
         for (Value value : Value.values()) {
             if (!config.contains(value.path)) {

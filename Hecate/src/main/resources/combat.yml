@@ -2,7 +2,7 @@
 dodge:
   enabled: true
   # The key, back and doubleTapMillis are defaults. Players can choose their own with /settings.
-  # Double-tap STRAFE (left or right), SNEAK or SPRINT.
+  # Double-tap STRAFE (left or right), SNEAK or SPRINT. SNEAK_DIRECTION is one press of sneak plus a direction.
   key: STRAFE
   # With STRAFE, double-tapping backwards dodges too.
   back: true

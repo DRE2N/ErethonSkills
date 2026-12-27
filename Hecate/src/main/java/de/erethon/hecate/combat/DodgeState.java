@@ -1,5 +1,6 @@
 package de.erethon.hecate.combat;
 
+import org.bukkit.Input;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -7,12 +8,16 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class DodgeState {
 
+    /** The two keys of a chord rarely arrive in the same tick, so the direction may follow sneak this late. */
+    private static final long CHORD_MILLIS = 150;
+
     private double endurance;
     private double recovery = 1;
     private boolean locked;
     enum Tap { LEFT, RIGHT, BACK, SPRINT, SNEAK }
     private Tap lastTap;
     private long lastPress = Long.MIN_VALUE;
+    private long sneakPress = Long.MIN_VALUE;
     private long lastDodgeTick = Long.MIN_VALUE;
     private long evadeUntilTick = Long.MIN_VALUE;
     private boolean evaded;
@@ -39,6 +44,7 @@ public final class DodgeState {
     public void clearInput() {
         lastTap = null;
         lastPress = Long.MIN_VALUE;
+        sneakPress = Long.MIN_VALUE;
         evadeUntilTick = Long.MIN_VALUE;
     }
 
@@ -60,6 +66,26 @@ public final class DodgeState {
         lastTap = tap;
         lastPress = nowMillis;
         return false;
+    }
+
+    /**
+     * Registers input for sneak plus a direction.
+     * @return true once per press of sneak, if a direction is held or follows right after
+     */
+    boolean chord(Input previous, Input current, long nowMillis) {
+        if (!current.isSneak()) {
+            sneakPress = Long.MIN_VALUE;
+            return false;
+        }
+        if (!previous.isSneak()) {
+            sneakPress = nowMillis;
+        }
+        boolean direction = current.isLeft() != current.isRight() || current.isForward() != current.isBackward();
+        if (!direction || sneakPress == Long.MIN_VALUE || nowMillis - sneakPress > CHORD_MILLIS) {
+            return false;
+        }
+        sneakPress = Long.MIN_VALUE;
+        return true;
     }
 
     public boolean canDodge(long tick, @NotNull DodgeConfig config) {

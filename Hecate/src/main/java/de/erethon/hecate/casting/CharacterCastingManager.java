@@ -44,6 +44,7 @@ import org.bukkit.Registry;
 import org.bukkit.attribute.Attributable;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -63,6 +64,9 @@ public class CharacterCastingManager implements Listener {
     private final HCharacter character;
     private final Player player;
     private final NamespacedKey PERSISTENT_CASTING_KEY = new NamespacedKey("spellbook", "cast_mode");
+    private static final NamespacedKey SNEAK_SPEED_KEY = new NamespacedKey("hecate", "combat_sneak_speed");
+    /** The attribute ends at 1, which is normal walking speed. */
+    private static final AttributeModifier SNEAK_SPEED = new AttributeModifier(SNEAK_SPEED_KEY, 1, AttributeModifier.Operation.ADD_NUMBER);
     private boolean isInCastMode = false;
     private ItemStack castingItem;
     private ItemStack originalCastingItem; // Store the original weapon
@@ -447,6 +451,7 @@ public class CharacterCastingManager implements Listener {
                 + ", innateTraits=" + character.getTraitline().getInnateTraits().size()
                 + ", hasBonuses=" + character.getTraitline().hasBonuses());
         setAttributesForLevel(level, movementSpeedLevel);
+        setFullSneakSpeed(true);
         applyTraits(getUnlockLevel(character.getLevel()));
         populateSlots();
         updateSkillUI();
@@ -458,10 +463,24 @@ public class CharacterCastingManager implements Listener {
         castingItemNameSetTick = -1;
         endActiveSpells();
         updateTask.cancel();
+        setFullSneakSpeed(false);
         removeTraits();
         player.getInventory().setHeldItemSlot(previousSlot);
         player.getPersistentDataContainer().remove(PERSISTENT_CASTING_KEY);
         closeHud();
+    }
+
+    /** A respawn drops transient modifiers, but not combat mode. */
+    public void onRespawn() {
+        if (isInCastMode) setFullSneakSpeed(true);
+    }
+
+    /** Sneaking does not slow anyone down in combat mode. */
+    private void setFullSneakSpeed(boolean full) {
+        AttributeInstance speed = player.getAttribute(Attribute.SNEAKING_SPEED);
+        if (speed == null) return;
+        speed.removeModifier(SNEAK_SPEED_KEY);
+        if (full) speed.addTransientModifier(SNEAK_SPEED);
     }
 
     /** Folds the painted console back up, from the stage it reached, and then clears the action bar. */

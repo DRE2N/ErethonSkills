@@ -332,6 +332,8 @@ public class HPlayerListener implements Listener {
     private void onRespawn(PlayerPostRespawnEvent event) {
         clearEffects(event.getPlayer()); // The killing spell may have applied more effects after the death
         LevelUtil.displayCharLevel(event.getPlayer());
+        HCharacter character = cache.getCurrentCharacter(event.getPlayer());
+        if (character != null && character.isInCastMode()) character.getCastingManager().onRespawn();
     }
 
     @EventHandler(ignoreCancelled = true)

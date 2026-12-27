@@ -46,6 +46,14 @@ class DodgeConfigTest {
     }
 
     @Test
+    void sneakPlusDirectionIsAValidDefault() {
+        ConfigurationSection yaml = bundled();
+        yaml.set("key", "SNEAK_DIRECTION");
+        assertEquals(List.of(), DodgeConfig.validate(yaml));
+        assertEquals(DodgeConfig.Key.SNEAK_DIRECTION, DodgeConfig.load(yaml).getKey());
+    }
+
+    @Test
     void brokenValuesAreReportedAndClamped() {
         ConfigurationSection yaml = bundled();
         yaml.set("key", "JUMP");

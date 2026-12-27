@@ -80,9 +80,35 @@ class DodgeDirectionTest {
         assertTrue(state.press(RIGHT, 1400, config));
     }
 
-    private record Keys(boolean isForward, boolean isBackward, boolean isLeft, boolean isRight) implements Input {
+    @Test
+    void sneakPlusDirectionNeedsOnePress() {
+        var state = new DodgeState();
+        var idle = new Keys(false, false, false, false);
+        var sneak = new Keys(false, false, false, false, true);
+        for (Keys way : new Keys[]{new Keys(true, false, false, false), new Keys(false, true, false, false),
+                new Keys(false, false, true, false), new Keys(false, false, false, true)}) {
+            var both = new Keys(way.isForward(), way.isBackward(), way.isLeft(), way.isRight(), true);
+            assertFalse(state.chord(idle, way, 1000), "a direction alone");
+            assertTrue(state.chord(way, both, 1050), "sneak while moving");
+            assertFalse(state.chord(both, sneak, 1080));
+            assertFalse(state.chord(sneak, both, 1100), "once per press of sneak");
+            assertFalse(state.chord(both, idle, 1200));
+
+            assertFalse(state.chord(idle, sneak, 2000), "sneak alone");
+            assertTrue(state.chord(sneak, both, 2100), "direction right after sneak");
+            assertFalse(state.chord(both, idle, 2200));
+
+            assertFalse(state.chord(idle, sneak, 3000));
+            assertFalse(state.chord(sneak, both, 3500), "starting to walk while sneaking");
+            assertFalse(state.chord(both, idle, 3600));
+        }
+        assertFalse(state.chord(idle, new Keys(true, true, false, false, true), 4000), "opposite keys are no direction");
+        assertEquals(new Vector(0, 0, 1), DodgeListener.direction(0, new Keys(true, false, false, false, true), null));
+    }
+
+    private record Keys(boolean isForward, boolean isBackward, boolean isLeft, boolean isRight, boolean isSneak) implements Input {
+        Keys(boolean forward, boolean backward, boolean left, boolean right) { this(forward, backward, left, right, false); }
         public boolean isJump() { return false; }
-        public boolean isSneak() { return false; }
         public boolean isSprint() { return true; }
     }
 }
