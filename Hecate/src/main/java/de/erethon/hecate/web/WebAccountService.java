@@ -115,15 +115,21 @@ public class WebAccountService {
      */
     public CompletableFuture<String> createLoginCode(UUID playerId) {
         String code = newLoginCode();
-        return databaseManager.executeAsync(handle -> handle.createUpdate("""
+        return databaseManager.executeAsync(handle -> {
+            // Hermes only lists players with this set, so an admin can give them a role.
+            handle.createUpdate("UPDATE Players SET web_enabled_at = NOW() WHERE player_id = :playerId AND web_enabled_at IS NULL")
+                    .bind("playerId", playerId)
+                    .execute();
+            handle.createUpdate("""
                         INSERT INTO web_logins (player_id, code_hash, expires_at)
                         VALUES (:playerId, :hash, NOW() + :minutes * INTERVAL '1 minute')
                         ON CONFLICT (player_id) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at
                         """)
-                .bind("playerId", playerId)
-                .bind("hash", hashLoginCode(code))
-                .bind("minutes", LOGIN_CODE_MINUTES)
-                .execute()).thenApply(done -> code);
+                    .bind("playerId", playerId)
+                    .bind("hash", hashLoginCode(code))
+                    .bind("minutes", LOGIN_CODE_MINUTES)
+                    .execute();
+        }).thenApply(done -> code);
     }
 
     static String newLoginCode() {
