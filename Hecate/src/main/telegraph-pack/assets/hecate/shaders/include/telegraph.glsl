@@ -14,6 +14,10 @@ const int RIDER_MARK = 0x5AC3E9;
 // Further away from the position the server sent, a rider has lost its creature.
 const float RIDER_REACH = 4.0;
 
+// What the vertex shader found out about the data of other effects.
+const int FOREIGN_ROWS = 1;
+const int FOREIGN_WATER = 2;
+
 const int SHAPE_CIRCLE = 0;
 const int SHAPE_RECTANGLE = 1;
 const int SHAPE_CONE = 2;
@@ -73,14 +77,11 @@ vec3 rgb(int value) {
     return vec3(float(value >> 16), float((value >> 8) & 255), float(value & 255)) / 255.0;
 }
 
-bool readTelegraph(int index, out Telegraph t) {
+// Where the area lies and how large it is.
+void readPlace(int index, out Telegraph t) {
     int x = (index % 16) * 16;
     int row = 3 + index / 16;
     int header = pixelValue(x + 6, row);
-    int footer = pixelValue(x + 15, row);
-    if ((header >> 16) != HEADER_MARK || (footer >> 8) != FOOTER_MARK) {
-        return false;
-    }
     // The volume did not fit into the flags alone, its upper bits sit above the shape.
     t.shape = (header >> 12) & 3;
     t.volume = ((header >> 5) & 7) | (((header >> 14) & 3) << 3);
@@ -94,14 +95,28 @@ bool readTelegraph(int index, out Telegraph t) {
             t.center.xz = rider;
         }
     }
+    int size = pixelValue(x + 9, row);
+    t.size = vec2(float(size >> 12), float(size & 4095)) / 32.0;
+}
+
+// Since when it is there, and how much of it is left.
+void readTime(int index, inout Telegraph t) {
+    int x = (index % 16) * 16;
+    int row = 3 + index / 16;
     int start = pixelValue(x + 7, row);
     t.age = start == 0xFFFFFF ? 1000.0 : ticksSince(start);
     int timing = pixelValue(x + 8, row);
     t.charge = float(timing >> 12);
     int total = timing & 4095;
     t.total = total == 4095 ? 1000000.0 : float(total);
-    int size = pixelValue(x + 9, row);
-    t.size = vec2(float(size >> 12), float(size & 4095)) / 32.0;
+    int end = pixelValue(x + 14, row);
+    float ended = end == 0xFFFFFF ? 0.0 : ticksSince(end);
+    t.visible = (1.0 - smoothstep(0.0, FADE_TICKS, t.age - t.total)) * (1.0 - smoothstep(0.0, FADE_TICKS, ended));
+}
+
+void readLook(int index, inout Telegraph t) {
+    int x = (index % 16) * 16;
+    int row = 3 + index / 16;
     int height = pixelValue(x + 10, row);
     t.halfHeight = float(height >> 12) / 64.0;
     t.innerRadius = float(height & 4095) / 32.0;
@@ -110,10 +125,18 @@ bool readTelegraph(int index, out Telegraph t) {
     t.halfAngle = float(angles & 4095) / 4095.0 * PI;
     t.primary = rgb(pixelValue(x + 12, row));
     t.secondary = rgb(pixelValue(x + 13, row));
-    int end = pixelValue(x + 14, row);
-    float ended = end == 0xFFFFFF ? 0.0 : ticksSince(end);
-    t.seed = float(footer & 255);
-    t.visible = (1.0 - smoothstep(0.0, FADE_TICKS, t.age - t.total)) * (1.0 - smoothstep(0.0, FADE_TICKS, ended));
+    t.seed = float(pixelValue(x + 15, row) & 255);
+}
+
+// Whether a block holds an area that can be seen.
+bool isActive(int index) {
+    int x = (index % 16) * 16;
+    int row = 3 + index / 16;
+    if ((pixelValue(x + 6, row) >> 16) != HEADER_MARK || (pixelValue(x + 15, row) >> 8) != FOOTER_MARK) {
+        return false;
+    }
+    Telegraph t;
+    readTime(index, t);
     return t.visible > 0.001;
 }
 

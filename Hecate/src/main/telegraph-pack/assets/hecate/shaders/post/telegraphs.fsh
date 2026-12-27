@@ -18,12 +18,15 @@ uniform sampler2D MainDepthSampler;
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
-// First slot of the data another effect keeps in the same rows. It runs later and hides them itself.
-const int OTHER_DATA = 0xDEAD1A;
-const int ATMOSPHERE_DATA = 0xA7305E;
-// The water of a dungeon in those rows. If it is clear, people stand on blocks that nobody sees.
-const int WATER_DATA = 0xA9A7E4;
-const int WATER_CLEAR = 1 << 20;
+// What is the same for the whole frame, see telegraphs.vsh.
+layout(location = 1) flat in uint blocks;
+layout(location = 2) flat in int foreign;
+layout(location = 3) flat in vec4 view0;
+layout(location = 4) flat in vec4 view1;
+layout(location = 5) flat in vec4 view2;
+layout(location = 6) flat in vec4 view3;
+layout(location = 7) flat in vec4 water;
+layout(location = 8) flat in vec2 waterBox;
 
 mat4 inverseView;
 
@@ -55,31 +58,27 @@ bool isCreature(ivec2 pixel) {
 // What the light wall is made of. h runs from 0 on the ground to 1 at its top.
 float curtainLight(Telegraph t, float along, float y, float h, float seconds) {
     float fade = exp(-h * 3.4) * (1.0 - h);
+    float glow;
     if (t.style == STYLE_BLOOD) {
         // Strands that run down.
         float strand = noise(vec2(along * 5.0, y * 0.9 + seconds * 0.8 + t.seed));
         float tall = noise(vec2(along * 2.1, t.seed + 3.0));
-        return smoothstep(0.52, 0.78, strand) * smoothstep(tall, tall * 0.3, h) * 0.75 + fade * 0.22;
-    }
-    if (t.style == STYLE_SCOPE) {
-        return stroke(fract(h * 3.0 - seconds * 0.7) - 0.5, 0.10, 0.02) * (1.0 - h) * 0.45 + fade * 0.18;
-    }
-    if (t.style == STYLE_BULWARK) {
+        glow = smoothstep(0.52, 0.78, strand) * smoothstep(tall, tall * 0.3, h) * 0.75 + fade * 0.22;
+    } else if (t.style == STYLE_SCOPE) {
+        glow = stroke(fract(h * 3.0 - seconds * 0.7) - 0.5, 0.10, 0.02) * (1.0 - h) * 0.45 + fade * 0.18;
+    } else if (t.style == STYLE_BULWARK) {
         vec3 hex = hexagon(vec2(along, y) / 0.62 + 40.0);
         float wave = pow(0.5 + 0.5 * sin(hex.y * 0.9 - seconds * 2.6), 4.0);
-        return (1.0 - h) * (smoothstep(0.10, 0.02, hex.x) * (0.22 + 0.45 * wave) + 0.06 + 0.10 * wave);
-    }
-    if (t.style == STYLE_PYRE || t.style == STYLE_FIRE) {
+        glow = (1.0 - h) * (smoothstep(0.10, 0.02, hex.x) * (0.22 + 0.45 * wave) + 0.06 + 0.10 * wave);
+    } else if (t.style == STYLE_PYRE || t.style == STYLE_FIRE) {
         float tongue = noise(vec2(along * 2.3, seconds * 1.7 + t.seed)) * 0.65 + noise(vec2(along * 5.5, y * 1.6 - seconds * 4.0)) * 0.45;
-        return smoothstep(0.0, 0.5, tongue * 0.80 - h) * (1.0 - h) * 0.55;
-    }
-    if (t.style == STYLE_BRAND) {
+        glow = smoothstep(0.0, 0.5, tongue * 0.80 - h) * (1.0 - h) * 0.55;
+    } else if (t.style == STYLE_BRAND) {
         // Spikes of light.
         float cell = along * 1.3, spike = 1.0 - abs(fract(cell) - 0.5) * 2.0;
         float tall = 0.45 + 0.5 * hash(vec2(floor(cell), t.seed));
-        return smoothstep(0.0, 0.12, spike * tall - h * 1.05) * (1.0 - h) * 0.55 + fade * 0.2;
-    }
-    if (t.style == STYLE_STORM) {
+        glow = smoothstep(0.0, 0.12, spike * tall - h * 1.05) * (1.0 - h) * 0.55 + fade * 0.2;
+    } else if (t.style == STYLE_STORM) {
         float flow = y * 1.6 + seconds * 6.5;
         float streak = noise(vec2(along * 0.8 - flow, y * 6.0 + t.seed));
         if (t.shape == SHAPE_CIRCLE) {
@@ -87,25 +86,25 @@ float curtainLight(Telegraph t, float along, float y, float h, float seconds) {
             float turn = (along - flow) / t.size.x;
             streak = noise(vec2(sin(turn), cos(turn)) * t.size.x * 0.8 + vec2(y * 4.0, y * 5.0) + t.seed);
         }
-        return smoothstep(0.50, 0.85, streak) * (1.0 - h) * 0.85 + fade * 0.12;
-    }
-    if (t.style == STYLE_WEAVE) {
+        glow = smoothstep(0.50, 0.85, streak) * (1.0 - h) * 0.85 + fade * 0.12;
+    } else if (t.style == STYLE_WEAVE) {
         vec2 q = vec2(along + y, along - y) * 1.7 - vec2(seconds * 0.9, -seconds * 0.9);
         vec2 x = abs(fract(q) - 0.5);
-        return (smoothstep(0.07, 0.0, x.x) + smoothstep(0.07, 0.0, x.y)) * fade * 0.9 + fade * 0.12;
-    }
-    if (t.style == STYLE_QUAKE) {
+        glow = (smoothstep(0.07, 0.0, x.x) + smoothstep(0.07, 0.0, x.y)) * fade * 0.9 + fade * 0.12;
+    } else if (t.style == STYLE_QUAKE) {
         float dust = fbm(vec2(along * 1.5, y * 2.0 - seconds * 0.7) + t.seed);
-        return smoothstep(0.35, 0.75, dust) * (1.0 - h) * (1.0 - h) * 0.75;
+        glow = smoothstep(0.35, 0.75, dust) * (1.0 - h) * (1.0 - h) * 0.75;
+    } else {
+        float streaks = noise(vec2(along * 3.0, y * 1.1 - seconds * 1.5 + t.seed)) * 0.65
+                + noise(vec2(along * 9.0, y * 2.0 - seconds * 2.6)) * 0.35;
+        float light = fade * (0.25 + 1.1 * streaks * streaks);
+        // Motes that rise from the edge.
+        vec2 cell = vec2(along * 2.2, y * 2.6 - seconds * 1.1);
+        vec2 id = floor(cell);
+        float mote = length(fract(cell) - 0.2 - 0.6 * hash2(id + t.seed));
+        glow = light + step(0.72, hash(id + 5.0)) * smoothstep(0.12, 0.02, mote) * (1.0 - h) * 0.55;
     }
-    float streaks = noise(vec2(along * 3.0, y * 1.1 - seconds * 1.5 + t.seed)) * 0.65
-            + noise(vec2(along * 9.0, y * 2.0 - seconds * 2.6)) * 0.35;
-    float light = fade * (0.25 + 1.1 * streaks * streaks);
-    // Motes that rise from the edge.
-    vec2 cell = vec2(along * 2.2, y * 2.6 - seconds * 1.1);
-    vec2 id = floor(cell);
-    float mote = length(fract(cell) - 0.2 - 0.6 * hash2(id + t.seed));
-    return light + step(0.72, hash(id + 5.0)) * smoothstep(0.12, 0.02, mote) * (1.0 - h) * 0.55;
+    return glow;
 }
 
 // Brightness of the light wall where the view ray passes it at distance s.
@@ -127,49 +126,48 @@ float wall(Telegraph t, vec3 direction, float s, float limit, float along, float
 // The outline seen as a thin wall of light: straight edges, an arc, or both.
 float curtain(Telegraph t, vec3 direction, float limit, float seconds) {
     vec2 origin = toLocal(-t.center.xz, t.yaw), ray = toLocal(direction.xz, t.yaw);
-    float light = 0.0;
-    if (t.shape == SHAPE_RECTANGLE) {
-        for (int i = 0; i < 4; i++) {
-            float side = i % 2 == 0 ? 1.0 : -1.0;
-            bool flank = i < 2;
-            float speed = flank ? ray.x : ray.y;
-            if (abs(speed) < 0.00001) {
-                continue;
-            }
-            float s = ((flank ? t.size.x : t.size.y) * side - (flank ? origin.x : origin.y)) / speed;
-            vec2 hit = origin + ray * s;
-            float along = flank ? hit.y : hit.x;
-            if (abs(along) <= (flank ? t.size.y : t.size.x)) {
-                light += wall(t, direction, s, limit, along + float(i) * 19.0, seconds);
-            }
-        }
-        return light;
-    }
+    bool rectangle = t.shape == SHAPE_RECTANGLE;
     float a = dot(ray, ray), b = dot(origin, ray), c = dot(origin, origin) - t.size.x * t.size.x;
     float root = b * b - a * c;
-    if (root > 0.0 && a > 0.000001) {
-        root = sqrt(root);
-        for (int i = 0; i < 2; i++) {
-            float s = (-b + (i == 0 ? -root : root)) / a;
-            vec2 hit = origin + ray * s;
-            float angle = atan(hit.x, hit.y);
-            if (t.shape == SHAPE_CIRCLE || abs(angle) <= t.halfAngle) {
-                light += wall(t, direction, s, limit, angle * t.size.x, seconds);
+    bool arc = root > 0.0 && a > 0.000001;
+    root = sqrt(max(root, 0.0));
+    float light = 0.0;
+    // Four edges, or two hits of the arc and then the two edges of a cone. They share one call of the wall, because
+    // drivers copy it for every call and need seconds for that.
+    int walls = t.shape == SHAPE_CIRCLE ? 2 : 4;
+    for (int i = 0; i < walls; i++) {
+        float side = i % 2 == 0 ? 1.0 : -1.0;
+        float s = -1.0, along = 0.0, shown = 0.0;
+        if (rectangle) {
+            bool flank = i < 2;
+            float speed = flank ? ray.x : ray.y;
+            if (abs(speed) >= 0.00001) {
+                s = ((flank ? t.size.x : t.size.y) * side - (flank ? origin.x : origin.y)) / speed;
+                vec2 hit = origin + ray * s;
+                along = flank ? hit.y : hit.x;
+                shown = abs(along) <= (flank ? t.size.y : t.size.x) ? 1.0 : 0.0;
+                along += float(i) * 19.0;
+            }
+        } else if (i < 2) {
+            if (arc) {
+                s = (-b - side * root) / a;
+                vec2 hit = origin + ray * s;
+                float angle = atan(hit.x, hit.y);
+                shown = t.shape == SHAPE_CIRCLE || abs(angle) <= t.halfAngle ? 1.0 : 0.0;
+                along = angle * t.size.x;
+            }
+        } else {
+            vec2 edge = vec2(sin(t.halfAngle) * side, cos(t.halfAngle));
+            float speed = ray.x * edge.y - ray.y * edge.x;
+            if (abs(speed) >= 0.00001) {
+                s = -(origin.x * edge.y - origin.y * edge.x) / speed;
+                along = dot(origin + ray * s, edge);
+                shown = along >= 0.0 && along <= t.size.x ? smoothstep(0.0, 1.0, along) : 0.0;
+                along += float(i - 1) * 19.0;
             }
         }
-    }
-    if (t.shape == SHAPE_CONE) {
-        for (int i = 0; i < 2; i++) {
-            vec2 edge = vec2(sin(t.halfAngle) * (i == 0 ? 1.0 : -1.0), cos(t.halfAngle));
-            float speed = ray.x * edge.y - ray.y * edge.x;
-            if (abs(speed) < 0.00001) {
-                continue;
-            }
-            float s = -(origin.x * edge.y - origin.y * edge.x) / speed;
-            float along = dot(origin + ray * s, edge);
-            if (along >= 0.0 && along <= t.size.x) {
-                light += wall(t, direction, s, limit, along + float(i + 1) * 19.0, seconds) * smoothstep(0.0, 1.0, along);
-            }
+        if (shown > 0.0) {
+            light += wall(t, direction, s, limit, along, seconds) * shown;
         }
     }
     return light;
@@ -271,17 +269,11 @@ vec3 clarity(Telegraph t, ivec2 size) {
 
 // Distance to the clear water that this pixel looks through, or 0.
 float clearWater(vec3 direction, float limit) {
-    if (pixelValue(0, 0) != OTHER_DATA || pixelValue(9, 0) != WATER_DATA || (pixelValue(4, 0) & WATER_CLEAR) == 0) return 0.0;
-    int form = pixelValue(3, 0);
-    float surface = float((form >> 8) - 2048 - CameraBlockPos.y) + CameraOffset.y;
-    if (surface >= 0.0 || direction.y >= -0.0005) return 0.0;
-    float reach = surface / direction.y;
+    if ((foreign & FOREIGN_WATER) == 0 || direction.y >= -0.0005) return 0.0;
+    float reach = water.x / direction.y;
     if (reach >= limit) return 0.0;
-    vec2 middle = vec2(ivec2(pixelValue(1, 0), pixelValue(2, 0)) - 8388608 - CameraBlockPos.xz * 2) * 0.5 + CameraOffset.xz;
-    float radius = float(form & 255) * 0.5;
-    int box = pixelValue(4, 0) & (WATER_CLEAR - 1);
-    vec2 place = abs(direction.xz * reach - middle);
-    bool inside = radius > 0.0 ? length(place) <= radius : all(lessThanEqual(place, vec2(float(box >> 8), float(box & 255)) * 0.5));
+    vec2 place = abs(direction.xz * reach - water.yz);
+    bool inside = water.w > 0.0 ? length(place) <= water.w : all(lessThanEqual(place, waterBox));
     return inside ? reach : 0.0;
 }
 
@@ -292,15 +284,19 @@ void main() {
         fragColor = vec4(texelFetch(MainSampler, pixel, 0).rgb, 1.0);
         return;
     }
-    if (pixel.y >= size.y - SHARED_ROWS && (pixelValue(0, 0) == OTHER_DATA || pixelValue(126, 1) == ATMOSPHERE_DATA)
-            || isMapData(pixel)) {
+    if (pixel.y >= size.y - SHARED_ROWS && (foreign & FOREIGN_ROWS) != 0 || pixel.y >= size.y - 1 - LAST_ROW && isMapData(pixel)) {
         fragColor = vec4(texelFetch(MainSampler, pixel, 0).rgb, 1.0);
         return;
     }
     // The data rows at the top edge repeat the first clean row below them.
     vec3 color = texelFetch(MainSampler, ivec2(pixel.x, min(pixel.y, size.y - LAST_ROW - 2)), 0).rgb;
 
-    inverseView = readInverseView();
+    if (blocks == 0u) {
+        fragColor = vec4(color, 1.0);
+        return;
+    }
+
+    inverseView = mat4(view0, view1, view2, view3);
     float depth = texelFetch(MainDepthSampler, pixel, 0).r;
     vec3 near = sceneOffset(inverseView, texCoord, 1.0);
     vec3 direction = normalize(sceneOffset(inverseView, texCoord, 0.01) - near);
@@ -311,12 +307,12 @@ void main() {
     vec3 offset = solid ? sceneOffset(inverseView, texCoord, depth) : direction * 1000.0;
     float limit = length(offset);
     vec3 normal = vec3(0.0);
-    float water = clearWater(direction, limit);
-    if (water > 0.0) {
+    float surface = clearWater(direction, limit);
+    if (surface > 0.0) {
         creature = false;
         ground = true;
-        limit = water;
-        offset = direction * water;
+        limit = surface;
+        offset = direction * surface;
         normal = vec3(0.0, 1.0, 0.0);
     }
     // The hand is closer than anything in the world and keeps its look.
@@ -329,16 +325,23 @@ void main() {
     vec3 light = vec3(0.0);
 
     for (int i = 0; i < MAX_TELEGRAPHS; i++) {
-        Telegraph t;
-        if (!readTelegraph(i, t)) {
+        uint left = blocks >> i;
+        if (left == 0u) {
+            break;
+        }
+        if ((left & 1u) == 0u) {
             continue;
         }
+        Telegraph t;
+        readPlace(i, t);
         float reach = (t.shape == SHAPE_RECTANGLE ? length(t.size) : t.size.x) + 3.0;
         // Closest approach seen from above, where the area is a disc.
         float along = clamp(dot(t.center.xz, direction.xz) / max(dot(direction.xz, direction.xz), 0.000001), 0.0, limit);
         if (length(t.center.xz - direction.xz * along) > reach) {
             continue;
         }
+        readTime(i, t);
+        readLook(i, t);
 
         bool strike = has(t, FLAG_STRIKE);
         float charging = t.charge > 0.0 ? clamp(t.age / t.charge, 0.0, 1.0) : 1.0;
@@ -364,6 +367,9 @@ void main() {
         float strength = strike ? exp(-t.age * 0.22) * 0.5
                 : (0.55 + 0.35 * beat) * smoothstep(0.0, 4.0, t.age) + (since >= 0.0 ? exp(-since * 0.28) * 0.9 : 0.0);
         light += mix(t.primary, t.secondary, 0.18) * curtain(t, direction, limit, seconds) * strength * shown;
+        if (t.volume == 0) {
+            continue;
+        }
         vec3 standing = volume(t, direction, limit, seconds) * shown * clarity(t, size);
         if (creature) {
             // Targets stay readable behind the light.

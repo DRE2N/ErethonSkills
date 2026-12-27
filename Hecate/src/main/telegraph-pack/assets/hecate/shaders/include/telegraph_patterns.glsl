@@ -560,70 +560,86 @@ float outlineNoise(Telegraph t, vec2 q, float scale, float shift, float salt) {
 // How strongly the outline glows at a point beside it. The thin line on the exact border stays the same for all.
 float outline(Telegraph t, vec2 q, float d, float seconds, float footprint) {
     float full = stroke(d + 0.05, 0.055, footprint) * 1.2 + exp(min(d, 0.0) * 4.5) * step(d, 0.0) * 0.42;
+    float glow;
     if (has(t, FLAG_DANGER)) {
         // Wide marching dashes, so that a hostile area never passes for a red one of an ally.
         float dash = smoothstep(0.42, 0.50, abs(fract(repeats(t, q, 0.55) - seconds * 0.9) - 0.5) * 2.0);
-        return full + stroke(d + 0.24, 0.13, footprint) * dash * 0.95;
-    }
-    if (t.style == STYLE_BLOOD) {
+        glow = full + stroke(d + 0.24, 0.13, footprint) * dash * 0.95;
+    } else if (t.style == STYLE_BLOOD) {
         // It runs down into the area.
         float run = outlineNoise(t, q, 2.6, 0.0, t.seed) * outlineNoise(t, q, 6.5, 0.0, t.seed + 5.0);
         float drip = smoothstep(-0.25 - 1.9 * run, -0.05 - 1.2 * run, d) * step(d, 0.0);
-        return drip * 0.55 + stroke(d + 0.05, 0.05, footprint) * 0.7;
-    }
-    if (t.style == STYLE_SCOPE) {
-        return stroke(d + 0.04, 0.030, footprint) * step(0.22, fract(repeats(t, q, 0.8))) * 1.2;
-    }
-    if (t.style == STYLE_BULWARK) {
-        return stroke(d + 0.08, 0.11, footprint) * 1.25;
-    }
-    if (t.style == STYLE_PYRE || t.style == STYLE_FIRE) {
+        glow = drip * 0.55 + stroke(d + 0.05, 0.05, footprint) * 0.7;
+    } else if (t.style == STYLE_SCOPE) {
+        glow = stroke(d + 0.04, 0.030, footprint) * step(0.22, fract(repeats(t, q, 0.8))) * 1.2;
+    } else if (t.style == STYLE_BULWARK) {
+        glow = stroke(d + 0.08, 0.11, footprint) * 1.25;
+    } else if (t.style == STYLE_PYRE || t.style == STYLE_FIRE) {
         float lick = outlineNoise(t, q, 2.4, 0.0, seconds * 1.6 + t.seed);
-        return full * 0.6 + exp(-abs(d) * (9.0 - 6.0 * lick)) * step(d, 0.0) * lick * 0.8;
-    }
-    if (t.style == STYLE_BRAND) {
+        glow = full * 0.6 + exp(-abs(d) * (9.0 - 6.0 * lick)) * step(d, 0.0) * lick * 0.8;
+    } else if (t.style == STYLE_BRAND) {
         float thorn = 1.0 - abs(fract(repeats(t, q, 1.3)) - 0.5) * 2.0;
-        return stroke(d + 0.05, 0.05, footprint) + smoothstep(-0.05 - 0.38 * thorn * thorn, -0.02 - 0.34 * thorn * thorn, d) * step(d, 0.0) * 0.75;
-    }
-    if (t.style == STYLE_STORM) {
+        glow = stroke(d + 0.05, 0.05, footprint) + smoothstep(-0.05 - 0.38 * thorn * thorn, -0.02 - 0.34 * thorn * thorn, d) * step(d, 0.0) * 0.75;
+    } else if (t.style == STYLE_STORM) {
         float gust = outlineNoise(t, q, 0.75, seconds * 6.0, t.seed);
-        return full * smoothstep(0.25, 0.75, gust) * 1.35;
-    }
-    if (t.style == STYLE_WEAVE) {
+        glow = full * smoothstep(0.25, 0.75, gust) * 1.35;
+    } else if (t.style == STYLE_WEAVE) {
         float wind = sin(repeats(t, q, 0.8) * 2.0 * PI - seconds * 3.0) * 0.07;
-        return stroke(d + 0.13 + wind, 0.026, footprint) + stroke(d + 0.13 - wind, 0.026, footprint);
-    }
-    if (t.style == STYLE_QUAKE) {
+        glow = stroke(d + 0.13 + wind, 0.026, footprint) + stroke(d + 0.13 - wind, 0.026, footprint);
+    } else if (t.style == STYLE_QUAKE) {
         float broken = outlineNoise(t, q, 1.9, 0.0, t.seed) - 0.5;
-        return stroke(d + 0.16 + broken * 0.32, 0.07, footprint) * 1.1 + exp(min(d, 0.0) * 3.0) * step(d, 0.0) * 0.16;
+        glow = stroke(d + 0.16 + broken * 0.32, 0.07, footprint) * 1.1 + exp(min(d, 0.0) * 3.0) * step(d, 0.0) * 0.16;
+    } else {
+        glow = full;
     }
-    return full;
+    return glow;
 }
 
+// One chain with one exit, here and in the other choices by style: drivers take far longer for early returns.
 vec3 pattern(Telegraph t, vec2 p, float d, float seconds, float footprint) {
-    if (t.style == STYLE_BLOOD) return bloodPattern(t, p, d, seconds, footprint);
-    if (t.style == STYLE_SCOPE) return scopePattern(t, p, seconds, footprint);
-    if (t.style == STYLE_BULWARK) return bulwarkPattern(t, p, d, seconds, footprint);
-    if (t.style == STYLE_PYRE) return pyrePattern(t, p, seconds, footprint);
-    if (t.style == STYLE_BRAND) return brandPattern(t, p, seconds, footprint);
-    if (t.style == STYLE_STORM) return stormPattern(t, p, seconds, footprint);
-    if (t.style == STYLE_WEAVE) return weavePattern(t, p, seconds, footprint);
-    if (t.style == STYLE_QUAKE) return quakePattern(t, p, d, seconds, footprint);
     float radius = t.shape == SHAPE_RECTANGLE ? min(t.size.x, t.size.y) : t.size.x;
     bool round = t.style == STYLE_ARCANE || t.style == STYLE_HOLY || t.style == STYLE_NATURE;
-    if (t.shape != SHAPE_CIRCLE && round) {
-        // Round figures do not fit here, so these take the moving chevrons with a haze of their own.
-        float haze = fbm(p * 1.2 + vec2(0.0, -seconds * 0.5) + t.seed);
-        return steelPattern(t, p, seconds) + vec3(haze * haze * 0.35, haze * 0.06, 0.08);
+    // Round figures only fit into circles. Other shapes take the moving chevrons with a haze of their own.
+    bool chevrons = round && t.shape != SHAPE_CIRCLE;
+    vec3 paint;
+    if (t.style == STYLE_STEEL || chevrons) {
+        paint = steelPattern(t, p, seconds);
+        if (chevrons) {
+            float haze = fbm(p * 1.2 + vec2(0.0, -seconds * 0.5) + t.seed);
+            paint += vec3(haze * haze * 0.35, haze * 0.06, 0.08);
+        }
+    } else if (t.style == STYLE_BLOOD) {
+        paint = bloodPattern(t, p, d, seconds, footprint);
+    } else if (t.style == STYLE_SCOPE) {
+        paint = scopePattern(t, p, seconds, footprint);
+    } else if (t.style == STYLE_BULWARK) {
+        paint = bulwarkPattern(t, p, d, seconds, footprint);
+    } else if (t.style == STYLE_PYRE) {
+        paint = pyrePattern(t, p, seconds, footprint);
+    } else if (t.style == STYLE_BRAND) {
+        paint = brandPattern(t, p, seconds, footprint);
+    } else if (t.style == STYLE_STORM) {
+        paint = stormPattern(t, p, seconds, footprint);
+    } else if (t.style == STYLE_WEAVE) {
+        paint = weavePattern(t, p, seconds, footprint);
+    } else if (t.style == STYLE_QUAKE) {
+        paint = quakePattern(t, p, d, seconds, footprint);
+    } else if (t.style == STYLE_ARCANE) {
+        paint = arcanePattern(p, radius, seconds, t.seed, footprint);
+    } else if (t.style == STYLE_HOLY) {
+        paint = holyPattern(p, radius, seconds, t.seed, footprint);
+    } else if (t.style == STYLE_NATURE) {
+        paint = naturePattern(p, radius, seconds, t.seed, footprint);
+    } else if (t.style == STYLE_SHADOW) {
+        paint = shadowPattern(p, radius, seconds, t.seed, footprint);
+    } else if (t.style == STYLE_FROST) {
+        paint = frostPattern(p, d, seconds, t.seed, footprint);
+    } else if (t.style == STYLE_FIRE) {
+        paint = firePattern(p, seconds, t.seed);
+    } else {
+        paint = plainPattern(p, d, seconds);
     }
-    if (t.style == STYLE_ARCANE) return arcanePattern(p, radius, seconds, t.seed, footprint);
-    if (t.style == STYLE_HOLY) return holyPattern(p, radius, seconds, t.seed, footprint);
-    if (t.style == STYLE_NATURE) return naturePattern(p, radius, seconds, t.seed, footprint);
-    if (t.style == STYLE_SHADOW) return shadowPattern(p, radius, seconds, t.seed, footprint);
-    if (t.style == STYLE_FROST) return frostPattern(p, d, seconds, t.seed, footprint);
-    if (t.style == STYLE_FIRE) return firePattern(p, seconds, t.seed);
-    if (t.style == STYLE_STEEL) return steelPattern(t, p, seconds);
-    return plainPattern(p, d, seconds);
+    return paint;
 }
 
 #endif

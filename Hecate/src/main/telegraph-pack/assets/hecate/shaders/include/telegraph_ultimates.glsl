@@ -582,27 +582,50 @@ vec3 volume(Telegraph t, vec3 direction, float limit, float seconds) {
     }
     vec2 o = toLocal(-t.center.xz, t.yaw), d = toLocal(direction.xz, t.yaw);
     Ray ray = Ray(vec3(o.x, -t.center.y, o.y), vec3(d.x, direction.y, d.y), limit);
-    if (kind == VOLUME_SLASH) return slashVolume(t, ray);
-    if (kind == VOLUME_WAVE) return waveVolume(t, ray, seconds, since);
-    if (kind == VOLUME_BEAM) return beamVolume(t, ray, seconds, since);
-    if (kind == VOLUME_PILLAR) return since < -4.0 ? vec3(0.0) : pillarVolume(t, ray, seconds, since);
-    if (kind == VOLUME_DOME) return domeVolume(t, ray, seconds, since);
-    if (kind == VOLUME_SPIKES || kind == VOLUME_ROCKS || kind == VOLUME_SPEARS) return standingVolume(t, ray, kind, seconds, since);
-    if (kind == VOLUME_ORB) return orbVolume(t, ray, seconds, since);
-    if (kind == VOLUME_FLAMES) return flamesVolume(t, ray, seconds, since);
-    if (kind == VOLUME_LIGHTNING) return lightningVolume(t, ray, seconds, since);
-    if (kind == VOLUME_LOOM) return loomVolume(t, ray, seconds, since);
-    if (kind == VOLUME_TEMPEST) return tempestVolume(t, ray, seconds, since);
-    if (kind == VOLUME_SANCTUM) return sanctumVolume(t, ray, seconds, since);
-    if (kind == VOLUME_SKULL) return skullVolume(t, ray, seconds, since);
-    if (kind == VOLUME_SWORD) return swordVolume(t, ray, seconds, since);
-    if (kind == VOLUME_SINGULARITY) return singularityVolume(t, ray, seconds, since);
-    if (kind == VOLUME_ERUPTION) return eruptionVolume(t, ray, seconds, since);
-    if (kind == VOLUME_SERAPH) return seraphVolume(t, ray, seconds, since);
-    if (kind == VOLUME_MAW) return mawVolume(t, ray, seconds, since);
     float grown = smoothstep(0.0, 4.0, since);
-    if (kind == VOLUME_BLADES) return bladesVolume(t, ray, seconds) * grown;
-    return vortexVolume(t, ray, seconds) * (since < 0.0 ? 0.6 * smoothstep(0.0, t.charge, t.age) : mix(t.charge > 0.0 ? 0.6 : 0.0, 1.0, grown));
+    vec3 light;
+    if (kind == VOLUME_SLASH) {
+        light = slashVolume(t, ray);
+    } else if (kind == VOLUME_WAVE) {
+        light = waveVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_BEAM) {
+        light = beamVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_PILLAR) {
+        light = since < -4.0 ? vec3(0.0) : pillarVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_DOME) {
+        light = domeVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_SPIKES || kind == VOLUME_ROCKS || kind == VOLUME_SPEARS) {
+        light = standingVolume(t, ray, kind, seconds, since);
+    } else if (kind == VOLUME_ORB) {
+        light = orbVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_FLAMES) {
+        light = flamesVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_LIGHTNING) {
+        light = lightningVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_LOOM) {
+        light = loomVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_TEMPEST) {
+        light = tempestVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_SANCTUM) {
+        light = sanctumVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_SKULL) {
+        light = skullVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_SWORD) {
+        light = swordVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_SINGULARITY) {
+        light = singularityVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_ERUPTION) {
+        light = eruptionVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_SERAPH) {
+        light = seraphVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_MAW) {
+        light = mawVolume(t, ray, seconds, since);
+    } else if (kind == VOLUME_BLADES) {
+        light = bladesVolume(t, ray, seconds) * grown;
+    } else {
+        light = vortexVolume(t, ray, seconds) * (since < 0.0 ? 0.6 * smoothstep(0.0, t.charge, t.age) : mix(t.charge > 0.0 ? 0.6 : 0.0, 1.0, grown));
+    }
+    return light;
 }
 
 #endif

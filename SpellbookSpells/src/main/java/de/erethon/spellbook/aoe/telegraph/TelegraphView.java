@@ -77,6 +77,11 @@ final class TelegraphView {
         return settings;
     }
 
+    /** Switches the effect on without an area. It goes off again like after the last one. */
+    void prepare() {
+        addEffect();
+    }
+
     /** @return false when nothing is left to do for this player */
     boolean update(List<Telegraph> visible) {
         if (player.getWorld() != world) {

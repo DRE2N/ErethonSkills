@@ -8,7 +8,9 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -120,6 +122,18 @@ public final class TelegraphManager implements Listener {
             }
         }
         return location.add(0, 0.1, 0);
+    }
+
+    /** The client compiles the effect when it first sees it, which takes seconds. Better on the loading screen than in a fight. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    private void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        VisualSettings settings = VisualSettings.of(player);
+        if (TelegraphView.isSupported(player, settings)) {
+            TelegraphView view = new TelegraphView(player, settings);
+            view.prepare();
+            views.put(player.getUniqueId(), view);
+        }
     }
 
     @EventHandler
