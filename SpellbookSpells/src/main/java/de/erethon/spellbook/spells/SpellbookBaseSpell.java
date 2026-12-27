@@ -523,7 +523,8 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         LivingEntity best = null;
         double smallest = Math.toRadians(degrees);
         for (LivingEntity entity : eye.getNearbyLivingEntities(reach)) {
-            if (entity == caster || !filter.test(entity) || !caster.hasLineOfSight(entity)) continue;
+            // The dead stay around while they fall over.
+            if (entity == caster || entity.isDead() || !filter.test(entity) || !caster.hasLineOfSight(entity)) continue;
             Vector way = entity.getBoundingBox().getCenter().subtract(eye.toVector());
             // Large and close creatures cover more of the view.
             double angle = way.angle(direction) - Math.atan2(entity.getWidth() / 2, way.length());
