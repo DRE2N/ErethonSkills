@@ -1007,7 +1007,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         }
         bankWork.pending().join();
         Hecate.log("Saved " + saved + "/" + players + " players before shutdown.");
-        super.close();
+        // The inherited method logs through the plugin instance that all plugins share. It is gone once one of them is disabled.
+        if (dataSource instanceof com.zaxxer.hikari.HikariDataSource pool) pool.close();
     }
 
     private CompletableFuture<Void> saveLoadedPlayerForShutdown(HPlayer hPlayer) {
