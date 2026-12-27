@@ -13,10 +13,15 @@ import de.erethon.tyche.models.OwnerType;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class XpCommand extends ECommand {
+
+    private static final List<String> TYPES = List.of("character", "alliance", "worldseeker", "job");
 
     private final DatabaseManager databaseManager;
 
@@ -59,14 +64,44 @@ public class XpCommand extends ECommand {
         }
     }
 
+    /** args[0] is "xp", so the action is args[1]. */
+    @Override
+    public List<String> onTabComplete(CommandSender sender, String[] args) {
+        List<String> options = new ArrayList<>();
+        if (args.length < 2 || !senderHasPermissions(sender)) {
+            return options;
+        }
+        String action = args[1].toLowerCase();
+        boolean check = action.equals("check") || action.equals("info");
+        boolean set = action.equals("set");
+        boolean change = set || action.equals("give") || action.equals("add");
+        if (args.length == 2) {
+            options.addAll(List.of("check", "give", "set"));
+        } else if (args.length == 3 && (check || change)) {
+            Bukkit.getOnlinePlayers().forEach(online -> options.add(online.getName()));
+            if (check && sender instanceof Player) {
+                options.addAll(TYPES);
+            }
+        } else if (args.length == 4 && (change || check && !TYPES.contains(args[2].toLowerCase()))) {
+            options.addAll(TYPES);
+        } else if (args.length == 5 && change) {
+            options.addAll(set ? List.of("0", "100", "1000", "10000") : List.of("100", "1000", "10000"));
+        }
+        return StringUtil.copyPartialMatches(args[args.length - 1], options, new ArrayList<>());
+    }
+
     private void handleCheck(String[] args, CommandSender sender) {
         Player target;
         String type = "all";
 
         if (args.length >= 3) {
-            if (args[2].equalsIgnoreCase("character") || args[2].equalsIgnoreCase("alliance") || args[2].equalsIgnoreCase("worldseeker")) {
+            if (TYPES.contains(args[2].toLowerCase())) {
                 type = args[2].toLowerCase();
-                target = (Player) sender;
+                if (!(sender instanceof Player self)) {
+                    MessageUtil.sendMessage(sender, "<red>Console must specify a player name.");
+                    return;
+                }
+                target = self;
             } else {
                 target = Bukkit.getPlayer(args[2]);
                 if (target == null) {
@@ -108,7 +143,7 @@ public class XpCommand extends ECommand {
     private void handleGive(String[] args, CommandSender sender) {
         if (args.length < 5) {
             MessageUtil.sendMessage(sender, "<red>Usage: /h xp give <player> <type> <amount>");
-            MessageUtil.sendMessage(sender, "<gray>Types: character, alliance, worldseeker");
+            MessageUtil.sendMessage(sender, "<gray>Types: " + String.join(", ", TYPES));
             return;
         }
 
@@ -166,7 +201,7 @@ public class XpCommand extends ECommand {
                 MessageUtil.sendMessage(sender, "<green>Gave " + amount + " job XP to " + target.getName());
                 break;
             default:
-                MessageUtil.sendMessage(sender, "<red>Invalid type. Use: character, alliance, worldseeker");
+                MessageUtil.sendMessage(sender, "<red>Invalid type. Use: " + String.join(", ", TYPES));
                 break;
         }
     }
@@ -174,7 +209,7 @@ public class XpCommand extends ECommand {
     private void handleSet(String[] args, CommandSender sender) {
         if (args.length < 5) {
             MessageUtil.sendMessage(sender, "<red>Usage: /h xp set <player> <type> <amount>");
-            MessageUtil.sendMessage(sender, "<gray>Types: character, alliance, worldseeker");
+            MessageUtil.sendMessage(sender, "<gray>Types: " + String.join(", ", TYPES));
             return;
         }
 
@@ -237,9 +272,10 @@ public class XpCommand extends ECommand {
                     return;
                 }
                 setXpBalance(jobChar.getCharacterID(), OwnerType.CHARACTER, "xp_job", amount);
+                MessageUtil.sendMessage(sender, "<green>Set job XP for " + target.getName() + " to " + amount);
                 break;
             default:
-                MessageUtil.sendMessage(sender, "<red>Invalid type. Use: character, alliance, worldseeker");
+                MessageUtil.sendMessage(sender, "<red>Invalid type. Use: " + String.join(", ", TYPES));
                 break;
         }
     }
