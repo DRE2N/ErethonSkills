@@ -81,6 +81,7 @@ public class MasteryListener implements Listener {
     private final Set<UUID> virtualGliders = new HashSet<>();
     private final TravelPlaces places;
     private final Grapple grapple;
+    private final GlideCobwebs cobwebs = new GlideCobwebs();
     private ToDoubleFunction<Player> recovery = player -> 1;
     private ToDoubleFunction<Player> gallop = player -> 1;
 
@@ -94,6 +95,7 @@ public class MasteryListener implements Listener {
                         ? Component.text(player.locale().getLanguage().equals("de") ? "Hier trägt dich der Wind nicht." : "The wind does not carry you here.")
                         : null);
         this.mountKey = new NamespacedKey(plugin, "mastery_mount");
+        plugin.getServer().getPluginManager().registerEvents(cobwebs, plugin);
     }
 
     /** Sets how fast endurance comes back outside combat, as a factor for each player. */
@@ -529,6 +531,7 @@ public class MasteryListener implements Listener {
         }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             UUID id = player.getUniqueId();
+            cobwebs.tick(player);
             if (grapple.isPulling(id)) {
                 if (inCombat(player) || !survival(player) || player.isInsideVehicle() || player.isDead()) {
                     grapple.cancel(id);
