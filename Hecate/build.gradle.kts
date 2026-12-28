@@ -80,7 +80,7 @@ tasks {
     shadowJar {
         dependencies {
             include(project(":SpellbookSpells"))
-            include(dependency("de.erethon.rhea:Rhea:0.1.0-SNAPSHOT"))
+            include(dependency("de.erethon.rhea:.*"))
             include(dependency("com.elmakers.mine.bukkit:EffectLib:10.12-SNAPSHOT"))
         }
         // Comment relocations out for hotswapping
