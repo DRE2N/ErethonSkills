@@ -975,9 +975,10 @@ public class CharacterCastingManager implements Listener {
                 }
             }
         }
+        // Health first: the scale is sent right away, and a lower share of the new maximum looks like a hit to the client
+        player.setHealth(Math.min(player.getMaxHealth(), Math.max(0.0, player.getMaxHealth() * healthPercentage)));
         player.setHealthScaled(true);
         player.setHealthScale(20.0);
-        player.setHealth(Math.min(player.getMaxHealth(), Math.max(0.0, player.getMaxHealth() * healthPercentage)));
     }
 
     private void applyMovementSpeed(int level, Double bonus, HClass.AttributeCurve curve) {
