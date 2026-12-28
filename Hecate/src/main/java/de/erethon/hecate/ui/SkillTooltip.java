@@ -28,7 +28,10 @@ import java.util.stream.Collectors;
  */
 public final class SkillTooltip {
 
-    static final int WIDTH = 176;
+    /** The client breaks lines above 170 pixels on its own, which tears the rows of the details apart. */
+    static final int WIDTH = 166;
+    /** On items, where {@link SpellTooltip} turns that off. Wide enough for the longest rows of the details. */
+    static final int ITEM_WIDTH = 200;
     private static final TextColor TEXT = TextColor.color(0xC8C8BF);
     private static final TextColor STRONG = TextColor.color(0xFFFFFF);
     private static final TextColor TERM = TextColor.color(0xEBCB8B);
@@ -45,7 +48,7 @@ public final class SkillTooltip {
     record Piece(@NotNull String text, @NotNull TextColor color) {
     }
 
-    /** How the player gets to the details here. */
+    /** How the player gets to the details here. The key only works on items. */
     public enum Hint { KEY, CLICK, NONE }
 
     /**
@@ -58,12 +61,14 @@ public final class SkillTooltip {
     private final boolean german;
     private final Look look;
     private final TextColor energyColor;
+    private final int width;
     private final List<Component> lines = new ArrayList<>();
 
     private SkillTooltip(boolean german, Look look, TextColor energyColor) {
         this.german = german;
         this.look = look;
         this.energyColor = energyColor;
+        this.width = look.painted() && look.hint() == Hint.KEY ? ITEM_WIDTH : WIDTH;
     }
 
     /** @return the lines below the name, in the language of the player */
@@ -86,7 +91,9 @@ public final class SkillTooltip {
         tooltip.heading(text, discipline, ultimate);
         tooltip.facts(skill, text, values);
         if (!controls.isEmpty()) {
-            tooltip.lines.add(tooltip.text("◆ " + controls.stream().map(control -> control.label(german)).collect(Collectors.joining(", ")), CONTROL));
+            List<Piece> pieces = new ArrayList<>();
+            words(pieces, "◆ " + controls.stream().map(control -> control.label(german)).collect(Collectors.joining(", ")), CONTROL);
+            tooltip.lines.addAll(tooltip.wrap(pieces));
         }
         for (String paragraph : text.paragraphs(german)) {
             tooltip.lines.add(Component.empty());
@@ -165,12 +172,16 @@ public final class SkillTooltip {
         double valueWidth = value.stream().mapToDouble(piece -> TooltipFont.width(piece.text())).sum();
         double labelWidth = TooltipFont.width(label);
         Component line = text(label, QUIET);
-        if (labelWidth + valueWidth + 6 > WIDTH) {
+        if (labelWidth + valueWidth + 6 > width) {
             lines.add(line);
+            if (valueWidth > width) {
+                lines.addAll(wrap(value));
+                return;
+            }
             line = Component.empty();
             labelWidth = 0;
         }
-        line = line.append(TooltipFont.space((int) Math.max(0, Math.round(WIDTH - labelWidth - valueWidth))));
+        line = line.append(TooltipFont.space((int) Math.max(0, Math.round(width - labelWidth - valueWidth))));
         for (Piece piece : value) line = line.append(text(piece.text(), piece.color()));
         lines.add(line);
     }
@@ -230,7 +241,7 @@ public final class SkillTooltip {
                 word.add(piece);
                 continue;
             }
-            if (!line.isEmpty() && width(line) + width(word) > WIDTH) {
+            if (!line.isEmpty() && width(line) + width(word) > width) {
                 wrapped.add(join(line));
                 line.clear();
             }
@@ -246,9 +257,12 @@ public final class SkillTooltip {
         return pieces.stream().mapToDouble(piece -> TooltipFont.width(piece.text())).sum();
     }
 
+    /** Without the space at the end: if only that is too wide, the client adds an empty line. */
     private Component join(List<Piece> pieces) {
+        int end = pieces.size();
+        while (end > 0 && pieces.get(end - 1).text().equals(" ")) end--;
         Component line = Component.empty();
-        for (Piece piece : pieces) line = line.append(text(piece.text(), piece.color()));
+        for (Piece piece : pieces.subList(0, end)) line = line.append(text(piece.text(), piece.color()));
         return line;
     }
 

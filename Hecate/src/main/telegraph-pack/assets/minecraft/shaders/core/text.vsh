@@ -42,6 +42,7 @@ uniform sampler2D Sampler0;
 layout(location = 10) flat out vec4 hudData;
 layout(location = 11) out vec2 hudLocal;
 layout(location = 12) flat out float guiText;
+layout(location = 13) out vec2 glyphCorner;
 #include <hecate:combat_hud.glsl>
 #include <hecate:screen_edge.glsl>
 #endif
@@ -77,6 +78,8 @@ void main() {
     // The GUI projection is orthographic, the world's is not.
     bool gui = ProjMat[2][3] == 0.0;
     guiText = gui ? 1.0 : 0.0;
+    // Glyph UVs sit a hair inside the glyph's texels, which tells the corners apart.
+    glyphCorner = step(0.5, fract(UV0 * vec2(textureSize(Sampler0, 0))));
     hudData = vec4(0.0);
     hudLocal = vec2(0.0);
     if (gui) {

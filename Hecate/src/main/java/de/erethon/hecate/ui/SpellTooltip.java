@@ -2,6 +2,7 @@ package de.erethon.hecate.ui;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -42,6 +43,7 @@ public final class SpellTooltip {
     }
 
     public static void lore(Player player, ItemStack item, List<Component> lines, boolean ultimate) {
+        keepLines(item);
         if (!CombatHud.painted(player)) {
             item.setData(DataComponentTypes.LORE, ItemLore.lore(lines));
             return;
@@ -52,5 +54,13 @@ public final class SpellTooltip {
             painted.add(Component.empty().font(BODY_FONT).decoration(TextDecoration.ITALIC, false).append(line));
         }
         item.setData(DataComponentTypes.LORE, ItemLore.lore(painted));
+    }
+
+    /** The lines are already wrapped. Otherwise the client breaks them again above 170 pixels. */
+    private static void keepLines(ItemStack item) {
+        TooltipDisplay.Builder display = TooltipDisplay.tooltipDisplay().splitLines(false);
+        TooltipDisplay current = item.getData(DataComponentTypes.TOOLTIP_DISPLAY);
+        if (current != null) display.hideTooltip(current.hideTooltip()).hiddenComponents(current.hiddenComponents());
+        item.setData(DataComponentTypes.TOOLTIP_DISPLAY, display.build());
     }
 }

@@ -40,6 +40,7 @@ layout(location = 9) in float shaderDataPixel;
 layout(location = 10) flat in vec4 hudData;
 layout(location = 11) in vec2 hudLocal;
 layout(location = 12) flat in float guiText;
+layout(location = 13) in vec2 glyphCorner; // 0 to 1 across the glyph
 #include <hecate:combat_hud.glsl>
 // Where the vertex shader puts the shader data, from the top left corner.
 const float DATA_WIDTH = 256.0;
@@ -48,16 +49,21 @@ const float DATA_ROWS = 10.0;
 // Font textures use nearest filtering. TrueType fonts are rasterised larger than
 // they are drawn, so plain sampling drops whole texel rows and strokes look
 // broken. When a glyph is scaled down, average the texels under the pixel instead.
-vec4 guiGlyph(vec2 uv, vec2 footprint) {
+// Only those of the glyph itself: the texel between two glyphs in the font texture is
+// never cleared by the client, and the next glyph follows right behind it.
+vec4 guiGlyph(vec2 uv, vec2 footprint, vec2 cornerStep) {
     if (max(footprint.x, footprint.y) <= 1.01) {
         return texture(Sampler0, uv);
     }
     vec2 texel = uv * vec2(textureSize(Sampler0, 0));
+    vec2 size = footprint / max(cornerStep, vec2(1e-6));
+    vec2 first = floor(texel - glyphCorner * size + 0.5);
+    vec2 last = max(first, floor(texel + (1.0 - glyphCorner) * size + 0.5) - 1.0);
     vec4 sum = vec4(0.0);
     for (int y = 0; y < 4; y++) {
         for (int x = 0; x < 4; x++) {
             vec2 offset = ((vec2(x, y) + 0.5) / 4.0 - 0.5) * footprint;
-            sum += texelFetch(Sampler0, ivec2(floor(texel + offset)), 0);
+            sum += texelFetch(Sampler0, ivec2(clamp(floor(texel + offset), first, last)), 0);
         }
     }
     return sum / 16.0;
@@ -85,6 +91,7 @@ void main() {
     // Derivatives before any branch.
     vec2 texelUv = texCoord0 * vec2(textureSize(Sampler0, 0));
     vec2 footprint = abs(dFdx(texelUv)) + abs(dFdy(texelUv));
+    vec2 cornerStep = abs(dFdx(glyphCorner)) + abs(dFdy(glyphCorner));
     #endif
 
     #if defined(SHADER_DATA) && !defined(OIT_ALPHA_ONLY)
@@ -126,7 +133,7 @@ void main() {
 
     #ifdef GUI_OR_SEE_THROUGH
     bool scaledDown = guiText > 0.5 && max(footprint.x, footprint.y) > 1.01;
-    vec4 texColor = scaledDown ? guiGlyph(texCoord0, footprint) : texture(Sampler0, texCoord0);
+    vec4 texColor = scaledDown ? guiGlyph(texCoord0, footprint, cornerStep) : texture(Sampler0, texCoord0);
     float cutoff = scaledDown ? 0.02 : 0.1;
     #else
     vec4 texColor = texture(Sampler0, texCoord0);
