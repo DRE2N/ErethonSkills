@@ -153,6 +153,21 @@ public class CharacterCastingManager implements Listener {
         }
     }
 
+    /** Fights on with another weapon, without restarting combat mode. */
+    public void replaceWeapon(ItemStack weapon) {
+        if (!isInCastMode) return;
+        originalCastingItem = weapon;
+        castingItem = weapon.clone();
+        castingItemNameSetTick = -1;
+        placeCastingItem();
+    }
+
+    /** The casting item is put into the hand again from time to time, which must not undo its wear. */
+    public void setWeaponDamage(int damage) {
+        if (castingItem != null) castingItem.setData(DataComponentTypes.DAMAGE, damage);
+        if (originalCastingItem != null) originalCastingItem.setData(DataComponentTypes.DAMAGE, damage);
+    }
+
     /** Casts the spell on a hotbar slot; the ultimate goes through its windup first. */
     public void castSlot(int slot) {
         SpellData spell = getSpellAtSlot(slot);
@@ -786,16 +801,7 @@ public class CharacterCastingManager implements Listener {
         // Add the weapon to its place
         previousSlot = player.getInventory().getHeldItemSlot();
         player.getInventory().setHeldItemSlot(8);
-        if (castingItem != null && "WarriorSwordstorm".equals(character.getTraitline().getId())) {
-            castingItem.setData(DataComponentTypes.BLOCKS_ATTACKS, Blocking.nativeSwordBlock());
-        }
-        if (castingItem != null && "WarlockSharpshooter".equals(character.getTraitline().getId())) {
-            SharpshooterBasicAttack.makeAimable(castingItem);
-        }
-        player.getInventory().setItem(8, castingItem);
-        if (castingItem != null) {
-            updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
-        }
+        placeCastingItem();
         List<SpellData> traitlineSpells = character.getTraitline().getHotbarLayout();
         int characterLevel = getUnlockLevel(character.getLevel());
         // Populate the player's slots
@@ -825,6 +831,19 @@ public class CharacterCastingManager implements Listener {
             highlighted[i] = false;
             slotSpells[i] = spellData;
             cachedActiveSpells[i] = spellData.getActiveSpell(player);
+        }
+    }
+
+    private void placeCastingItem() {
+        if (castingItem != null && "WarriorSwordstorm".equals(character.getTraitline().getId())) {
+            castingItem.setData(DataComponentTypes.BLOCKS_ATTACKS, Blocking.nativeSwordBlock());
+        }
+        if (castingItem != null && "WarlockSharpshooter".equals(character.getTraitline().getId())) {
+            SharpshooterBasicAttack.makeAimable(castingItem);
+        }
+        player.getInventory().setItem(8, castingItem);
+        if (castingItem != null) {
+            updateCastingItemLore(character.getTraitline().getSpecialAction(SpecialActionKey.RIGHT_CLICK));
         }
     }
 

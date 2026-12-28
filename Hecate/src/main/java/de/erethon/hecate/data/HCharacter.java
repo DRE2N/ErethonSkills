@@ -14,6 +14,7 @@ import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellTrait;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
@@ -36,6 +37,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -44,6 +46,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.server.MinecraftServer.getServer;
@@ -88,6 +91,8 @@ public class HCharacter {
     private final ItemStack[] hotbar = new ItemStack[9];
     private ItemStack offhandItem;
     private ItemStack castingItem; // Store the original casting item for restoration
+    private int weaponSlot; // Where the weapon of the combat mode belongs in the stored hotbar
+    private boolean weaponBroken;
 
     public HCharacter(UUID characterID, HPlayer hPlayer, int level, String classId, Timestamp createdAt, List<String> skills) {
         this.characterID = characterID;
@@ -647,6 +652,7 @@ public class HCharacter {
             for (int i = 0; i < 9; i++) {
                 hotbar[i] = player.getInventory().getItem(i);
             }
+            weaponSlot = player.getInventory().getHeldItemSlot();
             ItemStack weapon = player.getInventory().getItemInMainHand();
             offhandItem = player.getInventory().getItemInOffHand();
             castingItem = weapon != null ? weapon.clone() : null; // Store the casting item for restoration
@@ -685,6 +691,60 @@ public class HCharacter {
                 saveCharacterPlayerData(false);
             }
         }
+    }
+
+    /** Combat mode fights with a copy of the weapon, so the real one has to take the same wear. */
+    public void setWeaponDamage(int damage) {
+        if (!isInCastMode || weaponBroken) return;
+        ItemStack weapon = hotbar[weaponSlot];
+        if (weapon != null && !weapon.isEmpty()) weapon.setData(DataComponentTypes.DAMAGE, damage);
+        if (castingItem != null && !castingItem.isEmpty()) castingItem.setData(DataComponentTypes.DAMAGE, damage);
+        castingManager.setWeaponDamage(damage);
+    }
+
+    /** Takes the broken weapon away. The first spare that fits replaces it, otherwise combat mode ends. */
+    public void breakWeapon(Predicate<ItemStack> fits) {
+        if (!isInCastMode || weaponBroken) return;
+        weaponBroken = true;
+        hotbar[weaponSlot] = null;
+        castingItem = null;
+        // The server is still busy with the broken item and would clear the hand again
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            weaponBroken = false;
+            Player player = getPlayer();
+            if (!isInCastMode || player == null) return;
+            ItemStack spare = takeSpare(player, fits);
+            if (spare == null) {
+                player.sendMessage(Component.translatable("hecate.combat.weapon_broken"));
+                switchCastMode(CombatModeReason.PLUGIN, false);
+                return;
+            }
+            hotbar[weaponSlot] = spare;
+            castingItem = spare.clone();
+            castingManager.replaceWeapon(spare);
+            player.sendMessage(Component.translatable("hecate.combat.weapon_replaced", spare.effectiveName()));
+        });
+    }
+
+    /** The real hotbar is stored away during combat mode, the rest of the inventory is still in place. */
+    private ItemStack takeSpare(Player player, Predicate<ItemStack> fits) {
+        for (int slot = 0; slot < hotbar.length; slot++) {
+            ItemStack item = hotbar[slot];
+            if (item != null && !item.isEmpty() && fits.test(item)) {
+                hotbar[slot] = null;
+                return item;
+            }
+        }
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = hotbar.length; slot < inventory.getStorageContents().length; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && !item.isEmpty() && fits.test(item)) {
+                ItemStack spare = item.clone();
+                inventory.setItem(slot, null);
+                return spare;
+            }
+        }
+        return null;
     }
 
     private void forgetStoredHands() {

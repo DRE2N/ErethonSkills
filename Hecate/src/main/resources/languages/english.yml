@@ -179,6 +179,8 @@ combat:
   left_cast_mode: "Left cast mode"
   no_commands_in_selection: "<red>You can't use commands while in character selection."
   mob_level: "Lv."
+  weapon_broken: "<red>Weapon broken, no spare left"
+  weapon_replaced: "<yellow>Weapon broken, now using: <arg:0>"
 
 # Miscellaneous
 misc:

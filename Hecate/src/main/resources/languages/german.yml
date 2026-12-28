@@ -179,6 +179,8 @@ combat:
   left_cast_mode: "Zaubermodus verlassen"
   no_commands_in_selection: "<red>Du kannst keine Befehle während der Charakterauswahl verwenden."
   mob_level: "Lv."
+  weapon_broken: "<red>Waffe zerbrochen, kein Ersatz vorhanden"
+  weapon_replaced: "<yellow>Waffe zerbrochen, Ersatz: <arg:0>"
 
 # Verschiedenes
 misc:

@@ -166,6 +166,7 @@ public final class Hecate extends EPlugin {
         loadCombatConfig();
         getServer().getPluginManager().registerEvents(new DodgeListener(this), this);
         getServer().getPluginManager().registerEvents(new SwingCancelListener(this), this);
+        getServer().getPluginManager().registerEvents(new de.erethon.hecate.combat.WeaponWearListener(this), this);
         hintManager = new de.erethon.hecate.hint.HintManager(this);
         hintDialog = new de.erethon.hecate.hint.HintDialog(hintManager);
         getServer().getPluginManager().registerEvents(new de.erethon.hecate.hint.HintListener(this, hintManager), this);
