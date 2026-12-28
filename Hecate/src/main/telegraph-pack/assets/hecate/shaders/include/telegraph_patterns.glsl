@@ -378,8 +378,10 @@ vec3 pyrePattern(Telegraph t, vec2 p, float seconds, float footprint) {
             flame = end * (0.18 + 0.27 * k) + end * (0.10 + 0.18 * flicker) * tongue * tongue * (3.0 - 2.0 * tongue) - c.x;
         }
         float within = smoothstep(-footprint, footprint, flame);
-        light += stroke(flame, 0.035, footprint) * (1.1 - 0.2 * k) + within * exp(-flame * 4.5) * 0.36;
-        core += within * exp(-flame * 9.0) * 0.30;
+        // Far ahead of the flames of a long lane this would become infinite, and black.
+        float depth = max(flame, 0.0);
+        light += stroke(flame, 0.035, footprint) * (1.1 - 0.2 * k) + within * exp(-depth * 4.5) * 0.36;
+        core += within * exp(-depth * 9.0) * 0.30;
         body = max(body, within);
     }
     float heat = fbm(p * 1.6 + vec2(seconds * 0.35, -seconds * 0.5) + t.seed);
