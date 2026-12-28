@@ -61,7 +61,7 @@ public class SweepingCleave extends VanguardBaseSpell {
         if (!caster.isValid() || caster.isDead()) return;
         Location from = caster.getLocation();
         caster.swingMainHand();
-        SkillModel.cut(middle(caster).add(way.clone().multiply(1.4)), way, THEME, "sweep", (float) coneRange * 1.7f, 8, 8);
+        SkillModel.cut(look, middle(caster).add(way.clone().multiply(1.4)), way, THEME, "sweep", (float) coneRange * 1.7f, 8, 8);
         SkillSound.play(caster, "vanguard/swing", 1.1f, 1f);
         if (WarStomp.launch(caster, way, coneRange + 1.5, coneAngle / 2) > 0) {
             SkillSound.play(caster, "vanguard/slam", 1.2f, 0.85f);

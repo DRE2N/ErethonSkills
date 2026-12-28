@@ -55,7 +55,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
         momentum = caster.getEnergy() / momentumPerStack;
         caster.setEnergy(0);
         warning = telegraphCircle(target.getLocation(), 1.4).charge(windup).gather().follow(target).show();
-        axe = trackVfx(SkillModel.spawn(raised(0), THEME, "axe", new Vector3f(0.4f), lifted(0)));
+        axe = trackVfx(SkillModel.spawn(look, raised(0), THEME, "axe", new Vector3f(0.4f), lifted(0)));
         SkillSound.play(caster, "vanguard/lift", 1f, momentum >= 6 ? 0.85f : 1f);
         return true;
     }
@@ -103,8 +103,8 @@ public class ExecutionersSwing extends VanguardBaseSpell {
         Vector way = way();
         float heavy = 1 + 0.07f * momentum;
         caster.swingMainHand();
-        SkillModel.cut(middle(target), way, THEME, "sweep", 4.6f * heavy, 90, 7);
-        SkillModel.thrust(middle(target).add(0, 1, 0), new Vector(0, -1, 0).add(way.clone().multiply(0.3)), THEME, "axe", 3 * heavy, 6);
+        SkillModel.cut(look, middle(target), way, THEME, "sweep", 4.6f * heavy, 90, 7);
+        SkillModel.thrust(look, middle(target).add(0, 1, 0), new Vector(0, -1, 0).add(way.clone().multiply(0.3)), THEME, "axe", 3 * heavy, 6);
         SkillSound.play(caster, "vanguard/swing", 1f, 0.85f);
         if (caster.getLocation().distance(target.getLocation()) > range + 1 + target.getWidth() / 2 || !caster.hasLineOfSight(target)) return;
 
@@ -115,7 +115,7 @@ public class ExecutionersSwing extends VanguardBaseSpell {
         BossControl.apply(caster, target, 35);
         showHit(target, way, 1.2f * heavy);
         breakGround(target.getLocation(), 6 + momentum, heavy);
-        SkillModel.ring(target.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, 4f * heavy, 9);
+        SkillModel.ring(look, target.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, 4f * heavy, 9);
         boolean killed = target.isDead() || target.getHealth() <= 0;
         SkillSound.play(target, killed ? "vanguard/execute" : "vanguard/crush", 1.2f, 1f);
         if (killed) caster.addEnergy(momentumOnKill);

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 
@@ -43,6 +44,9 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targeted {
+
+    /** How allies see what this skill shows. */
+    protected SkillLook look = SkillLook.of(caster, getClass());
 
     private boolean ticking;
 
@@ -104,7 +108,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     @Override
     public boolean onCast() {
         boolean cast = super.onCast();
-        if (cast) SkillSignatureVfx.cast(caster, target, getClass());
+        if (cast) SkillSignatureVfx.cast(look, caster, target, getClass());
         if (cast && this instanceof MovementSkill && caster instanceof Player player) {
             new MovementSkillEvent(player, this).callEvent();
         }
@@ -431,7 +435,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     }
 
     private Telegraph inStyle(Telegraph telegraph) {
-        return telegraph.by(caster).style(TelegraphStyle.of(getClass()));
+        return telegraph.by(caster).style(TelegraphStyle.of(getClass())).shared(look.forAllies());
     }
 
     protected boolean lookForTarget() {

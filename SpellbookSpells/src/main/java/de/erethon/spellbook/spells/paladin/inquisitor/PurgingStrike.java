@@ -38,7 +38,7 @@ public class PurgingStrike extends InquisitorBaseSpell {
         if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
         way.normalize();
         caster.swingMainHand();
-        SkillModel.cut(middle(caster).add(way.clone().multiply(1.6)), way, THEME, "sweep", 4.2f, -25, 7);
+        SkillModel.cut(look, middle(caster).add(way.clone().multiply(1.6)), way, THEME, "sweep", 4.2f, -25, 7);
         SkillSound.play(caster, "inquisitor/purge", 1f, 1f);
         if (!spearHit(target, 1)) return true;
         showHit(target, way, 1.2f);
@@ -46,8 +46,8 @@ public class PurgingStrike extends InquisitorBaseSpell {
         boolean stopped = breakCasts(target);
         if (stopped) {
             judge(target, MOST_JUDGEMENT);
-            SkillModel.pop(middle(target), THEME, "shell", 0.6f, 3f, 8);
-            SkillModel.ring(middle(target), way, THEME, 0.4f, 4f, 9);
+            SkillModel.pop(look, middle(target), THEME, "shell", 0.6f, 3f, 8);
+            SkillModel.ring(look, middle(target), way, THEME, 0.4f, 4f, 9);
             SkillSound.play(target, "inquisitor/silenced", 1.1f, 1f);
         } else {
             judge(target, 1);
@@ -58,7 +58,7 @@ public class PurgingStrike extends InquisitorBaseSpell {
         for (SpellEffect effect : target.getEffects()) {
             if (effect.data == null || !effect.data.isPositive()) continue;
             target.removeEffect(effect.data);
-            SkillModel.scatter(middle(target), new Vector(0, 1, 0), THEME, "star", 8, 2, 0.6, 0.4f, 12);
+            SkillModel.scatter(look, middle(target), new Vector(0, 1, 0), THEME, "star", 8, 2, 0.6, 0.4f, 12);
             break;
         }
         triggerTraits(target);

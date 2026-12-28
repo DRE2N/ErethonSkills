@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger;
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.utils.TargetedParticles;
 
 import de.erethon.spellbook.Spellbook;
@@ -15,6 +16,7 @@ import org.bukkit.util.Vector;
 import java.util.HashSet;
 import java.util.Set;
 
+@AllySupport
 public class HealingWave extends RangerBaseSpell {
 
     private final Set<FallingBlock> blocks = new HashSet<>();

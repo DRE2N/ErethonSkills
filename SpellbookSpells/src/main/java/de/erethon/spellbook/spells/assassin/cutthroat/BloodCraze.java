@@ -93,9 +93,9 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     }
 
     private void playBloodCrazeActivation() {
-        SkillModel.pop(middle(caster), THEME, "shell", 3.4f, 0.4f, 8);
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, (float) bloodAuraRadius * 2, 10);
-        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "shard", 12, 2.2, 1.1, 0.6f, 12);
+        SkillModel.pop(look, middle(caster), THEME, "shell", 3.4f, 0.4f, 8);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, (float) bloodAuraRadius * 2, 10);
+        SkillModel.scatter(look, middle(caster), new Vector(0, 1, 0), THEME, "shard", 12, 2.2, 1.1, 0.6f, 12);
         SkillSound.play(caster, "cutthroat/craze", 1f, 1f);
     }
 
@@ -119,7 +119,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     }
 
     private void playBloodCrazeEnd() {
-        SkillModel.pop(middle(caster), THEME, "shell", 1.6f, 0.05f, 8);
+        SkillModel.pop(look, middle(caster), THEME, "shell", 1.6f, 0.05f, 8);
         SkillSound.playTo(caster, "cutthroat/ready", 0.6f, 0.6f);
     }
 
@@ -129,7 +129,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         // A heartbeat that gets faster towards the end.
         int beat = keepAliveTicks - currentTicks > 40 ? 20 : 10;
         if (currentTicks % beat == 0) {
-            SkillModel.scatter(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "shard", 4, 1.7, 0.7, 0.4f, 12);
+            SkillModel.scatter(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "shard", 4, 1.7, 0.7, 0.4f, 12);
         }
     }
 
@@ -149,7 +149,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         }
         if (healingAmount > 0) {
             caster.heal(healingAmount);
-            SkillModel.flash(middle(target), middle(caster).toVector(), THEME, "beam_twist", 0.35f, 7);
+            SkillModel.flash(look, middle(target), middle(caster).toVector(), THEME, "beam_twist", 0.35f, 7);
         }
         double cleavingDamage = event.getDamage() * cleavingDamageMultiplier;
         dealingCleaveDamage = true;
@@ -166,13 +166,13 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     }
 
     private void playHealingEffect() {
-        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "shard", 6, 1.3, 0.8, 0.4f, 10);
+        SkillModel.scatter(look, middle(caster), new Vector(0, 1, 0), THEME, "shard", 6, 1.3, 0.8, 0.4f, 10);
     }
 
     private void playCleavingEffect(LivingEntity entity) {
         Vector way = entity.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         if (way.lengthSquared() < 0.01) way = new Vector(1, 0, 0);
-        SkillModel.cut(middle(entity), way, THEME, "crescent", 2f, 0.4f, 6);
+        SkillModel.cut(look, middle(entity), way, THEME, "crescent", 2f, 0.4f, 6);
     }
 
     @Override

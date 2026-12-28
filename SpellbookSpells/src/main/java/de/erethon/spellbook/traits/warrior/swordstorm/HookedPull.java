@@ -28,7 +28,7 @@ public class HookedPull extends DisciplineTrait {
         caster.setVelocity(way.normalize().multiply(Math.min(1.7, 0.45 + distance * 0.16)).setY(lift));
         caster.setFallDistance(0);
         SkillSound.play(caster, "swordstorm/rise", 0.8f, 1.2f);
-        SkillModel.flash(chest(caster), chest(target).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.35f, 9);
-        repeat(1, 3, 3, () -> SkillModel.ring(chest(caster), way, SwordstormBaseSpell.THEME, 0.5f, 2.2f, 7));
+        SkillModel.flash(look, chest(caster), chest(target).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.35f, 9);
+        repeat(1, 3, 3, () -> SkillModel.ring(look, chest(caster), way, SwordstormBaseSpell.THEME, 0.5f, 2.2f, 7));
     }
 }

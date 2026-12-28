@@ -421,6 +421,18 @@ public class Spellbook {
         return !getInstance().getTeamManager().isInSameTeam(attacker, target);
     }
 
+    /**
+     * Whether the viewer fights on the side of the caster. Unlike {@link #canAttack} this is false for the caster and
+     * does not change while someone cannot be hurt. Creatures without a team are nobody's allies.
+     */
+    public static boolean isAlly(LivingEntity caster, LivingEntity viewer) {
+        if (caster == null || viewer == null || caster == viewer || getInstance().DEBUG) {
+            return false;
+        }
+        TeamManager teams = getInstance().getTeamManager();
+        return teams.isInSameTeam(caster, viewer) && (caster instanceof Player || teams.getTeam(caster) != null);
+    }
+
     public static Color parseColor(String input) {
         if (input.startsWith("#")) {
             return Color.fromRGB(Integer.parseInt(input.substring(1)));

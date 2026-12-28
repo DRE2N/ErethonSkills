@@ -35,12 +35,12 @@ public class GuardianBaseSpell extends PaladinBaseSpell {
                 CombatSourceContext.runSpell(this, () -> ally.heal(HealingContext.isPlayerCombat(caster, ally) ? amount * 0.65 : amount));
                 showHeal(ally);
             }
-            SkillModel.ring(whirler.getLocation().add(0, 0.8, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) WHIRL_REACH * 2, 10);
+            SkillModel.ring(look, whirler.getLocation().add(0, 0.8, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) WHIRL_REACH * 2, 10);
         });
     }
 
     protected void showHeal(LivingEntity target) {
-        SkillModel.scatter(target.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 5, target.getHeight(), 0.4, 0.35f, 14);
+        SkillModel.scatter(look.shared(), target.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 5, target.getHeight(), 0.4, 0.35f, 14);
         SkillSound.play(target, "guardian/heal", 0.7f, 1f);
     }
 }

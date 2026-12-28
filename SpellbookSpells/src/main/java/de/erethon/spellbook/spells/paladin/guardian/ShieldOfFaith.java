@@ -142,8 +142,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
             damage *= blockDamageMultiplier;
 
             Location front = front();
-            SkillModel.ring(front, facing(), THEME, 0.4f, 2.6f, 7);
-            SkillModel.scatter(front, facing(), THEME, "shard", 7, 1.6, 0.9, 0.45f, 9);
+            SkillModel.ring(look, front, facing(), THEME, 0.4f, 2.6f, 7);
+            SkillModel.scatter(look, front, facing(), THEME, "shard", 7, 1.6, 0.9, 0.45f, 9);
             SkillSound.play(caster, "guardian/block", 1f, 1f);
             flare = 1;
             lastBlockedTick = Bukkit.getCurrentTick();
@@ -163,7 +163,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
 
     private void showShield() {
         if (shield == null) {
-            shield = trackVfx(SkillModel.spawn(front(), THEME, "shield", new Vector3f(0.2f), SkillVfx.projectileRotation(facing())));
+            shield = trackVfx(SkillModel.spawn(look, front(), THEME, "shield", new Vector3f(0.2f), SkillVfx.projectileRotation(facing())));
             return;
         }
         // A blocked hit makes it flare up for as long as a perfect counter is possible.
@@ -231,8 +231,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
                 boolean boss = BossControl.apply(caster, target, perfect ? 55 : 30);
                 if (perfect && !boss) target.setVelocity(facing.clone().multiply(0.7).setY(0.25));
                 Location at = middle(target);
-                SkillModel.ring(at, facing, THEME, 0.3f, perfect ? 2.6f : 1.5f, 8);
-                SkillModel.scatter(at, facing, THEME, "shard", perfect ? 10 : 5, 1.8, 0.6, 0.5f, 9);
+                SkillModel.ring(look, at, facing, THEME, 0.3f, perfect ? 2.6f : 1.5f, 8);
+                SkillModel.scatter(look, at, facing, THEME, "shard", perfect ? 10 : 5, 1.8, 0.6, 0.5f, 9);
                 hits++;
                 if (hits >= most) break;
             }
@@ -240,8 +240,8 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
         if (perfect && retribution == null) healNearbyAllies();
         caster.swingMainHand();
         Vector way = facing();
-        SkillModel.thrust(front().add(way.clone().multiply(0.8)), way, THEME, "shield", perfect ? 2.6f : 1.6f, 7);
-        if (perfect) SkillModel.ring(front(), way, THEME, 0.6f, 5f, 10);
+        SkillModel.thrust(look, front().add(way.clone().multiply(0.8)), way, THEME, "shield", perfect ? 2.6f : 1.6f, 7);
+        if (perfect) SkillModel.ring(look, front(), way, THEME, 0.6f, 5f, 10);
         SkillSound.play(caster, perfect ? "guardian/perfect" : "guardian/bash", 1f, 1f);
     }
 

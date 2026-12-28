@@ -43,7 +43,7 @@ public class Kindle extends HierophantBaseSpell {
         if (kindle == null) return false;
         kindle.used = true;
         kindle.endSpell();
-        SkillModel.scatter(middle(caster), caster.getLocation().getDirection(), THEME, "flame", 7, 2, 0.7, 0.9f, 8);
+        SkillModel.scatter(kindle.look, middle(caster), caster.getLocation().getDirection(), THEME, "flame", 7, 2, 0.7, 0.9f, 8);
         SkillSound.play(caster, "hierophant/release", 0.8f, 1f);
         return true;
     }
@@ -57,10 +57,10 @@ public class Kindle extends HierophantBaseSpell {
     public boolean onCast() {
         if (!super.onCast()) return false;
         for (int i = 0; i < FLAMES; i++) {
-            flames.add(trackVfx(SkillModel.spawn(flame(i), THEME, "flame", new Vector3f(0.2f), up())));
+            flames.add(trackVfx(SkillModel.spawn(look, flame(i), THEME, "flame", new Vector3f(0.2f), up())));
         }
-        SkillModel.ring(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 3.4f, 9);
-        SkillModel.scatter(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "flame", 8, 2, 0.5, 1.1f, 11);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 3.4f, 9);
+        SkillModel.scatter(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "flame", 8, 2, 0.5, 1.1f, 11);
         SkillSound.play(caster, "hierophant/kindle", 1f, 1f);
         return true;
     }

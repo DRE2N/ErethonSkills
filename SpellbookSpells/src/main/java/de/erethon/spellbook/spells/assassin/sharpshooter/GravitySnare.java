@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
@@ -68,9 +69,9 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
         if (!super.onCast()) return false;
         direction = caster.getEyeLocation().getDirection();
         position = SharpshooterBasicAttack.muzzle(caster);
-        orb = trackVfx(SkillModel.spawn(position, SharpshooterBasicAttack.THEME, "orb", 0.55f));
-        shell = trackVfx(SkillModel.spawn(position, SharpshooterBasicAttack.THEME, "shell", 0.85f));
-        SkillModel.ring(position, direction, SharpshooterBasicAttack.THEME, 0.2f, 1.4f, 7);
+        orb = trackVfx(SkillModel.spawn(look, position, SharpshooterBasicAttack.THEME, "orb", 0.55f));
+        shell = trackVfx(SkillModel.spawn(look, position, SharpshooterBasicAttack.THEME, "shell", 0.85f));
+        SkillModel.ring(look, position, direction, SharpshooterBasicAttack.THEME, 0.2f, 1.4f, 7);
         SkillSound.play(caster, "sharpshooter/hook", 0.8f, 0.7f);
         return true;
     }
@@ -123,7 +124,7 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
         if (currentTicks % 4 == 1) {
             Quaternionf turn = new Quaternionf().rotateXYZ(currentTicks * 0.2f, currentTicks * 0.3f, 0);
             SkillModel.pose(shell, new Vector3f(), new Vector3f(0.95f), turn, 4);
-            SkillModel.ring(position, direction, SharpshooterBasicAttack.THEME, 0.5f, 0.9f, 7);
+            SkillModel.ring(look, position, direction, SharpshooterBasicAttack.THEME, 0.5f, 0.9f, 7);
         }
         if (currentTicks * projectileSpeed >= range || currentTicks >= LONGEST_FLIGHT) open(position);
     }
@@ -135,12 +136,12 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
         RayTraceResult floor = at.getWorld().rayTraceBlocks(at, new Vector(0, -1, 0), 4, FluidCollisionMode.NEVER, true);
         double ground = floor == null ? at.getY() - 1.2 : floor.getHitPosition().getY();
         center.setY(Math.max(at.getY(), ground + 1.2));
-        well = new GravityWell(caster, center, snareRadius, 0.9f, this::burst);
+        well = new GravityWell(look, caster, center, snareRadius, 0.9f, this::burst);
         Location below = center.clone();
         below.setY(ground);
         this.ground = telegraphCircle(below, snareRadius).gather().charge(OPENING_TICKS).lasting(snareTicks).timer().show();
         SkillSound.play(center, "sharpshooter/snare", 1.4f, 1f);
-        SkillModel.ring(center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, (float) snareRadius * 2.2f, 0.8f, 9);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, (float) snareRadius * 2.2f, 0.8f, 9);
     }
 
     private void enter(LivingEntity target) {
@@ -164,16 +165,16 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
             target.setVelocity(way.setY(0.42));
         }
         SkillSound.play(center, "sharpshooter/burst", 1.8f, 1.08f - 0.16f * (float) charge);
-        showBurst(center, (float) snareRadius * (0.85f + 0.35f * (float) charge));
+        showBurst(look, center, (float) snareRadius * (0.85f + 0.35f * (float) charge));
         finish();
     }
 
-    static void showBurst(Location center, float reach) {
-        SkillModel.pop(center, SharpshooterBasicAttack.THEME, "shell", 0.6f, reach * 1.9f, 7);
-        SkillModel.ring(center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, 0.6f, reach * 2.3f, 11);
-        SkillModel.ring(center, new Vector(1, 0.5, 0.2), SharpshooterBasicAttack.THEME, 0.4f, reach * 1.7f, 9);
-        SkillModel.ring(center, new Vector(-0.3, 0.6, 1), SharpshooterBasicAttack.THEME, 0.4f, reach * 1.7f, 9);
-        SkillModel.scatter(center, null, SharpshooterBasicAttack.THEME, "shard", 20, reach, 1, 0.9f, 11);
+    static void showBurst(SkillLook look, Location center, float reach) {
+        SkillModel.pop(look, center, SharpshooterBasicAttack.THEME, "shell", 0.6f, reach * 1.9f, 7);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, 0.6f, reach * 2.3f, 11);
+        SkillModel.ring(look, center, new Vector(1, 0.5, 0.2), SharpshooterBasicAttack.THEME, 0.4f, reach * 1.7f, 9);
+        SkillModel.ring(look, center, new Vector(-0.3, 0.6, 1), SharpshooterBasicAttack.THEME, 0.4f, reach * 1.7f, 9);
+        SkillModel.scatter(look, center, null, SharpshooterBasicAttack.THEME, "shard", 20, reach, 1, 0.9f, 11);
     }
 
     private boolean damage(LivingEntity target, double factor) {

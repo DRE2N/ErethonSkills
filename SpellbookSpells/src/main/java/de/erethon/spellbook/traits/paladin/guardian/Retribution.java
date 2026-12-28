@@ -28,8 +28,8 @@ public class Retribution extends DisciplineTrait {
         double maximum = Spellbook.byHealth(caster, data.getDouble("maximum", 60));
         stored = Math.min(maximum, stored + prevented * data.getDouble("share", 0.5));
         float full = (float) (stored / maximum);
-        SkillModel.pop(chest(caster), "hierophant", "flare", 0.4f, 0.8f + 1.6f * full, 8);
-        SkillModel.scatter(chest(caster), null, "hierophant", "shard", 2 + (int) (6 * full), 1.4, 1, 0.4f, 10);
+        SkillModel.pop(look, chest(caster), "hierophant", "flare", 0.4f, 0.8f + 1.6f * full, 8);
+        SkillModel.scatter(look, chest(caster), null, "hierophant", "shard", 2 + (int) (6 * full), 1.4, 1, 0.4f, 10);
     }
 
     /** @return the kept damage, which is gone afterwards */
@@ -37,8 +37,8 @@ public class Retribution extends DisciplineTrait {
         double released = stored;
         stored = 0;
         if (released > 1) {
-            SkillModel.ring(chest(caster), caster.getLocation().getDirection(), "hierophant", 0.6f, 5f, 9);
-            SkillModel.scatter(chest(caster), caster.getLocation().getDirection(), "hierophant", "shard", 12, 3, 0.7, 0.6f, 11);
+            SkillModel.ring(look, chest(caster), caster.getLocation().getDirection(), "hierophant", 0.6f, 5f, 9);
+            SkillModel.scatter(look, chest(caster), caster.getLocation().getDirection(), "hierophant", "shard", 12, 3, 0.7, 0.6f, 11);
             SkillSound.play(caster, "hierophant/hit", 1f, 0.8f);
             show(Telegraph.circle(caster.getLocation(), 3.2).volume(TelegraphVolume.SLASH).color(Color.fromRGB(0xFF7A2A)).strike(10));
         }

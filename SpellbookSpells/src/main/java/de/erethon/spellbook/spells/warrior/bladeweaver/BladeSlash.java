@@ -55,7 +55,7 @@ public class BladeSlash extends BladeweaverBaseSpell {
             cuts.add(new Cut(from, direction.clone().rotateAroundY(-Math.toRadians(demonFanDegrees))));
         }
         caster.swingMainHand();
-        SkillModel.ring(from.clone().add(direction), direction, THEME, 0.4f, 2.2f, 7);
+        SkillModel.ring(look, from.clone().add(direction), direction, THEME, 0.4f, 2.2f, 7);
         SkillSound.play(caster, "bladeweaver/slash", 1f, isInDemonForm() ? 0.85f : 1f);
         return true;
     }
@@ -83,7 +83,7 @@ public class BladeSlash extends BladeweaverBaseSpell {
             this.direction = direction;
             position = from.clone().add(direction.clone().multiply(0.8));
             rotation = SkillVfx.projectileRotation(direction).rotateX(0.3f);
-            display = trackVfx(SkillModel.spawn(position, THEME, "crescent", new Vector3f(1.4f), rotation));
+            display = trackVfx(SkillModel.spawn(look, position, THEME, "crescent", new Vector3f(1.4f), rotation));
         }
 
         /** @return whether the cut ended at a wall */
@@ -92,8 +92,8 @@ public class BladeSlash extends BladeweaverBaseSpell {
             strike();
             if (wall != null) {
                 Location at = wall.getHitPosition().toLocation(position.getWorld());
-                SkillModel.ring(at, direction, THEME, 0.4f, 2.6f, 7);
-                SkillModel.scatter(at, direction.clone().multiply(-1), THEME, "shard", 7, 1.8, 0.8, 0.5f, 8);
+                SkillModel.ring(look, at, direction, THEME, 0.4f, 2.6f, 7);
+                SkillModel.scatter(look, at, direction.clone().multiply(-1), THEME, "shard", 7, 1.8, 0.8, 0.5f, 8);
                 SkillSound.play(at, "bladeweaver/hit", 0.8f, 1.2f);
                 display.remove();
                 return true;
@@ -104,7 +104,7 @@ public class BladeSlash extends BladeweaverBaseSpell {
             float size = (float) (hitboxWidth * 2.1 * Math.min(1, 0.5 + gone / 8));
             SkillModel.pose(display, new Vector3f(), new Vector3f(size, size * 1.3f, size), rotation, 1);
             if (currentTicks % 2 == 0) {
-                SkillModel.scatter(position, direction.clone().multiply(-1), THEME, "shard", 2, 1.2, 0.5, 0.4f, 7);
+                SkillModel.scatter(look, position, direction.clone().multiply(-1), THEME, "shard", 2, 1.2, 0.5, 0.4f, 7);
             }
             return false;
         }

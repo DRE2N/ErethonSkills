@@ -36,8 +36,8 @@ public class StormRun extends DisciplineTrait {
         caster.setVelocity(direction.clone().multiply(data.getDouble("speed", 1.5)).setY(0.12));
         SkillSound.play(caster, "swordstorm/storm", 1f, 1.1f);
         repeat(1, 2, 5, () -> {
-            SkillModel.ring(chest(caster), direction, SwordstormBaseSpell.THEME, 0.6f, 2.8f, 8);
-            SkillModel.cut(chest(caster), direction, SwordstormBaseSpell.THEME, "crescent", 2.6f, (float) (Math.random() * 2 - 1), 6);
+            SkillModel.ring(look, chest(caster), direction, SwordstormBaseSpell.THEME, 0.6f, 2.8f, 8);
+            SkillModel.cut(look, chest(caster), direction, SwordstormBaseSpell.THEME, "crescent", 2.6f, (float) (Math.random() * 2 - 1), 6);
         });
     }
 }

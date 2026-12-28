@@ -64,11 +64,11 @@ public class GhostlyRiposte extends DisciplineTrait {
             if (!isFree(behind)) return;
         }
         behind.setDirection(target.getEyeLocation().toVector().subtract(behind.clone().add(0, caster.getEyeHeight(), 0).toVector()));
-        SkillModel.pop(chest(caster), CutthroatBaseSpell.THEME, "shell", 1.8f, 0.1f, 6);
-        SkillModel.flash(chest(caster), behind.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 9);
+        SkillModel.pop(look, chest(caster), CutthroatBaseSpell.THEME, "shell", 1.8f, 0.1f, 6);
+        SkillModel.flash(look, chest(caster), behind.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 9);
         caster.teleport(behind);
         caster.setFallDistance(0);
-        SkillModel.scatter(behind.clone().add(0, 1.1, 0), null, CutthroatBaseSpell.THEME, "shard", 7, 1.4, 1, 0.4f, 8);
+        SkillModel.scatter(look, behind.clone().add(0, 1.1, 0), null, CutthroatBaseSpell.THEME, "shard", 7, 1.4, 1, 0.4f, 8);
         SkillSound.play(behind, "cutthroat/leap", 0.8f, 1.35f);
     }
 

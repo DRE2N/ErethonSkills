@@ -45,7 +45,7 @@ public class BladeGate extends BladeweaverBaseSpell {
         if (!super.onCast()) return false;
         left = blades * (isInDemonForm() ? 2 : 1);
         for (int side = 0; side < gates.length; side++) {
-            gates[side] = trackVfx(SkillModel.spawn(gate(side), THEME, "portal", new Vector3f(0.05f), facingRotation()));
+            gates[side] = trackVfx(SkillModel.spawn(look, gate(side), THEME, "portal", new Vector3f(0.05f), facingRotation()));
         }
         SkillSound.play(caster, "bladeweaver/call", 0.8f, 1.15f);
         return true;
@@ -110,7 +110,7 @@ public class BladeGate extends BladeweaverBaseSpell {
         Location from = gate(side);
         Vector way = target.getBoundingBox().getCenter().subtract(from.toVector());
         Quaternionf rotation = SkillVfx.projectileRotation(way);
-        ItemDisplay blade = trackVfx(SkillModel.spawn(from, THEME, "greatsword", new Vector3f(1.1f), rotation));
+        ItemDisplay blade = trackVfx(SkillModel.spawn(look, from, THEME, "greatsword", new Vector3f(1.1f), rotation));
         SkillSound.play(from, "bladeweaver/gate_blade", 0.4f, 1f);
         var plugin = Spellbook.getInstance().getImplementer();
         var scheduler = plugin.getServer().getScheduler();
@@ -130,7 +130,7 @@ public class BladeGate extends BladeweaverBaseSpell {
         if (!hit(target, 1, null)) return;
         BossControl.apply(caster, target, bladePressure);
         Location at = target.getLocation().add(0, target.getHeight() * 0.55, 0);
-        SkillModel.scatter(at, way, THEME, "shard", 4, 1.4, 0.6, 0.45f, 7);
+        SkillModel.scatter(look, at, way, THEME, "shard", 4, 1.4, 0.6, 0.45f, 7);
     }
 
     private void close() {

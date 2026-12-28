@@ -104,8 +104,8 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
         portal(end, direction);
         Location middle = start.clone().add(0, 1, 0);
         if (end.distanceSquared(start) > 1) {
-            SkillModel.flash(middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.6f, 6);
-            SkillModel.flash(middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.9f, 7);
+            SkillModel.flash(look, middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.6f, 6);
+            SkillModel.flash(look, middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.9f, 7);
         }
         SkillSound.play(start, "bladeweaver/step", 0.9f, 0.9f);
         SkillSound.play(end, "bladeweaver/step", 1f, 1.1f);
@@ -154,12 +154,12 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
     private void portal(Location feet, Vector direction) {
         Location center = feet.clone().add(0, 1.05, 0);
         Quaternionf rotation = SkillVfx.projectileRotation(direction);
-        ItemDisplay portal = trackVfx(SkillModel.spawn(center, THEME, "portal", new Vector3f(0.4f, 0.1f, 0.1f), rotation));
+        ItemDisplay portal = trackVfx(SkillModel.spawn(look, center, THEME, "portal", new Vector3f(0.4f, 0.1f, 0.1f), rotation));
         later(1, () -> SkillModel.pose(portal, new Vector3f(), new Vector3f(1.6f, 2.7f, 2f),
                 new Quaternionf(rotation).rotateX(1.2f), 4));
         later(6, () -> SkillModel.pose(portal, new Vector3f(), new Vector3f(0.2f, 0.01f, 0.01f),
                 new Quaternionf(rotation).rotateX(3.4f), PORTAL_TICKS - 6));
-        SkillModel.scatter(center, null, THEME, "shard", 8, 1.6, 1, 0.45f, 9);
+        SkillModel.scatter(look, center, null, THEME, "shard", 8, 1.6, 1, 0.45f, 9);
     }
 
     private void later(int ticks, Runnable action) {
@@ -179,8 +179,8 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
     private void burst() {
         Location center = start.clone().add(0, 1, 0);
-        SkillModel.ring(center, new Vector(0, 1, 0), THEME, 0.6f, (float) afterimageDamageRadius * 2.4f, 9);
-        SkillModel.scatter(center, null, THEME, "shard", 12, afterimageDamageRadius, 1, 0.7f, 10);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), THEME, 0.6f, (float) afterimageDamageRadius * 2.4f, 9);
+        SkillModel.scatter(look, center, null, THEME, "shard", 12, afterimageDamageRadius, 1, 0.7f, 10);
         SkillSound.play(center, "bladeweaver/finisher", 1f, 1.2f);
         for (LivingEntity target : enemies(start, afterimageDamageRadius, 2.5)) hit(target, 1, "afterimageDamage");
     }

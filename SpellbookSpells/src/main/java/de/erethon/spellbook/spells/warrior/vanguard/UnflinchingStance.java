@@ -51,8 +51,8 @@ public class UnflinchingStance extends VanguardBaseSpell {
 
         guardRing = telegraphCircle(caster.getLocation(), 1.15).aura().follow(caster)
                 .lasting(keepAliveTicks).timer().show();
-        for (int i = 0; i < PLATES; i++) plates.add(trackVfx(SkillModel.spawn(plate(i), THEME, "shield", new Vector3f(0.2f), outwards(i))));
-        SkillModel.ring(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 3f, 8);
+        for (int i = 0; i < PLATES; i++) plates.add(trackVfx(SkillModel.spawn(look, plate(i), THEME, "shield", new Vector3f(0.2f), outwards(i))));
+        SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 3f, 8);
         SkillSound.play(caster, "vanguard/stance", 1f, 1f);
         return true;
     }
@@ -92,7 +92,7 @@ public class UnflinchingStance extends VanguardBaseSpell {
         if (remainingGuard > 0 || plates.isEmpty()) return;
         // Everything it could take is gone, so the plates break.
         plates.forEach(plate -> {
-            SkillModel.scatter(plate.getLocation(), null, THEME, "shard", 3, 1.2, 1, 0.4f, 8);
+            SkillModel.scatter(look, plate.getLocation(), null, THEME, "shard", 3, 1.2, 1, 0.4f, 8);
             plate.remove();
         });
         plates.clear();
@@ -104,8 +104,8 @@ public class UnflinchingStance extends VanguardBaseSpell {
                 : attacker.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         if (incoming.lengthSquared() < 0.001) incoming = new Vector(0, 0, 1);
         Location at = caster.getLocation().add(incoming.normalize().multiply(0.95)).add(0, 1, 0);
-        SkillModel.ring(at, incoming, THEME, 0.3f, 2f, 7);
-        SkillModel.scatter(at, incoming, THEME, "shard", 5, 1.3, 0.8, 0.4f, 8);
+        SkillModel.ring(look, at, incoming, THEME, 0.3f, 2f, 7);
+        SkillModel.scatter(look, at, incoming, THEME, "shard", 5, 1.3, 0.8, 0.4f, 8);
         SkillSound.play(caster, "vanguard/block", 0.9f, 1f);
     }
 

@@ -94,16 +94,16 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
 
         Location middle = caster.getLocation().add(0, 1.2, 0);
         SkillSound.play(caster, "bladeweaver/demon", 1.8f, 1f);
-        SkillModel.ring(middle, new Vector(0, 1, 0), THEME, 0.6f, 8f, 12);
-        SkillModel.ring(middle, new Vector(1, 0.4, 0), THEME, 0.4f, 5f, 10);
-        SkillModel.ring(middle, new Vector(0, 0.4, 1), THEME, 0.4f, 5f, 10);
-        SkillModel.pop(middle, THEME, "shell", 0.8f, 5f, 8);
-        SkillModel.scatter(middle, new Vector(0, 1, 0), THEME, "shard", 24, 4, 1.2, 1f, 14);
+        SkillModel.ring(look, middle, new Vector(0, 1, 0), THEME, 0.6f, 8f, 12);
+        SkillModel.ring(look, middle, new Vector(1, 0.4, 0), THEME, 0.4f, 5f, 10);
+        SkillModel.ring(look, middle, new Vector(0, 0.4, 1), THEME, 0.4f, 5f, 10);
+        SkillModel.pop(look, middle, THEME, "shell", 0.8f, 5f, 8);
+        SkillModel.scatter(look, middle, new Vector(0, 1, 0), THEME, "shard", 24, 4, 1.2, 1f, 14);
         sigil = telegraphCircle(caster.getLocation(), 1.65).volume(TelegraphVolume.LOOM).aura().follow(caster)
                 .lasting(transformDuration).timer().show();
-        head = trackVfx(SkillModel.spawn(place(0, 0, 0), THEME, "demon", new Vector3f(0.05f), facing()));
-        leftBlade = trackVfx(SkillModel.spawn(place(-1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
-        rightBlade = trackVfx(SkillModel.spawn(place(1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
+        head = trackVfx(SkillModel.spawn(look, place(0, 0, 0), THEME, "demon", new Vector3f(0.05f), facing()));
+        leftBlade = trackVfx(SkillModel.spawn(look, place(-1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
+        rightBlade = trackVfx(SkillModel.spawn(look, place(1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
         // It would sit in front of their own eyes.
         if (caster instanceof Player player) player.hideEntity(Spellbook.getInstance().getImplementer(), head);
         return true;
@@ -182,7 +182,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         blade(leftBlade, -1, open, breath, strike);
         blade(rightBlade, 1, open, breath, strike);
         if (currentTicks % 6 == 0) {
-            SkillModel.scatter(place(0, -0.6, 0.2), new Vector(0, 1, 0), THEME, "shard", 2, 1.6, 0.6, 0.4f, 10);
+            SkillModel.scatter(look, place(0, -0.6, 0.2), new Vector(0, 1, 0), THEME, "shard", 2, 1.6, 0.6, 0.4f, 10);
         }
     }
 
@@ -216,7 +216,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
             }
         }
         for (Location gate : List.of(caster.getLocation().add(0, 1, 0), above.clone().add(0, 1, 0))) {
-            SkillModel.pop(gate, THEME, "portal", 0.5f, 3.6f, 8);
+            SkillModel.pop(look, gate, THEME, "portal", 0.5f, 3.6f, 8);
         }
         SkillSound.play(caster, "bladeweaver/step", 1f, 0.7f);
         caster.teleport(above, PlayerTeleportEvent.TeleportCause.PLUGIN);
@@ -238,13 +238,13 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         keepAliveTicks = slamAt + 2;
         if (sigil != null) sigil.close();
         slamArea = telegraphCircle(ground, slamRadius).volume(TelegraphVolume.ERUPTION).charge(slamDelay).show();
-        DemonBlade.fall(ground, 9f, slamDelay, Math.toRadians(caster.getLocation().getYaw()));
+        DemonBlade.fall(look, ground, 9f, slamDelay, Math.toRadians(caster.getLocation().getYaw()));
         SkillSound.play(ground, "bladeweaver/call", 1.8f, 0.75f);
     }
 
     private void slam() {
-        DemonBlade.impact(slamPlace, (float) slamRadius);
-        SkillModel.pop(slamPlace.clone().add(0, 0.5, 0), THEME, "shell", 1f, (float) slamRadius * 2, 8);
+        DemonBlade.impact(look, slamPlace, (float) slamRadius);
+        SkillModel.pop(look, slamPlace.clone().add(0, 0.5, 0), THEME, "shell", 1f, (float) slamRadius * 2, 8);
         for (LivingEntity target : enemies(slamPlace, slamRadius, 4)) {
             if (!hit(target, 1, "slamDamage")) continue;
             Vector out = target.getLocation().toVector().subtract(slamPlace.toVector()).setY(0);
@@ -267,7 +267,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         if (sigil != null) sigil.close();
         if (slamArea != null) slamArea.close();
         for (ItemDisplay display : List.of(head, leftBlade, rightBlade)) display.remove();
-        SkillModel.scatter(caster.getLocation().add(0, 1.2, 0), null, THEME, "shard", 14, 2.4, 1, 0.6f, 12);
+        SkillModel.scatter(look, caster.getLocation().add(0, 1.2, 0), null, THEME, "shard", 14, 2.4, 1, 0.6f, 12);
         SkillSound.play(caster, "bladeweaver/demon_end", 1f, 1f);
     }
 

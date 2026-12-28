@@ -98,10 +98,11 @@ public final class TelegraphManager implements Listener {
         if (!telegraph.isRunning()) {
             return;
         }
-        Particle.DustOptions dust = new Particle.DustOptions(Color.fromRGB(telegraph.primary(telegraph.isDangerTo(player), settings.warning())), 1);
+        boolean faint = telegraph.isFaintFor(player);
+        Particle.DustOptions dust = new Particle.DustOptions(Color.fromRGB(telegraph.primary(telegraph.isDangerTo(player), settings.warning())), faint ? 0.5f : 1);
         drawOutline(player, telegraph, 1, dust);
         double progress = telegraph.progress();
-        if (progress < 1) {
+        if (progress < 1 && !faint) {
             drawOutline(player, telegraph, progress, dust);
         }
     }

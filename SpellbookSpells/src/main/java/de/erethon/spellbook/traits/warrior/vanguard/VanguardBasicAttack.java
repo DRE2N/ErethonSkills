@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.warrior.vanguard;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
@@ -31,6 +32,8 @@ import java.util.UUID;
 
 /** Normal modern charge timing: a full axe hit earns impact, Momentum, and boss stagger. The shield in the other hand blocks the front. */
 public class VanguardBasicAttack extends SpellTrait implements Listener {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
     private final int momentumPerAttack = data.getInt("momentumPerAttack", 10);
     private final int momentumForChargedAttack = data.getInt("momentumForChargedAttack", 20);
@@ -87,7 +90,7 @@ public class VanguardBasicAttack extends SpellTrait implements Listener {
         Location edge = player.getEyeLocation().add(way.clone().multiply(0.9)).add(0, -0.5, 0);
         boolean down = source != null && source.type() == CombatSource.Type.BASIC_ATTACK
                 && event.getDamager() instanceof LivingEntity attacker && knocksShieldsDown(attacker);
-        SkillModel.scatter(edge, way, VanguardBaseSpell.THEME, "shard", down ? 9 : 4, 1.3, 0.8, 0.35f, 8);
+        SkillModel.scatter(look, edge, way, VanguardBaseSpell.THEME, "shard", down ? 9 : 4, 1.3, 0.8, 0.35f, 8);
         SkillSound.play(player, down ? "vanguard/shatter" : "vanguard/block", 1f, 1f);
         if (down) VanguardBaseSpell.lowerGuard(player, shieldDownTicks);
     }
@@ -135,8 +138,8 @@ public class VanguardBasicAttack extends SpellTrait implements Listener {
             BossControl.apply(caster, (LivingEntity) event.getEntity(), 30);
             var point = event.getEntity().getLocation().add(0, 1, 0);
             Vector way = point.toVector().subtract(caster.getEyeLocation().toVector());
-            SkillModel.cut(point, way, VanguardBaseSpell.THEME, "flare", 1.7f, 0, 6);
-            SkillModel.scatter(point, way, VanguardBaseSpell.THEME, "shard", 5, 1.4, 0.7, 0.45f, 8);
+            SkillModel.cut(look, point, way, VanguardBaseSpell.THEME, "flare", 1.7f, 0, 6);
+            SkillModel.scatter(look, point, way, VanguardBaseSpell.THEME, "shard", 5, 1.4, 0.7, 0.45f, 8);
             SkillSound.play(point, "vanguard/full", 0.45f, 1f);
         } else if (charge >= 0.9f) {
             caster.addEnergy(momentumPerAttack);

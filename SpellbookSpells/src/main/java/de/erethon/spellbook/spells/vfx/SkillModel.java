@@ -34,7 +34,12 @@ public final class SkillModel {
         return item;
     }
 
+    /** For effects that belong to no skill. */
     public static ItemDisplay spawn(Location location, String theme, String shape, Vector3f size, Quaternionf rotation) {
+        return spawn(SkillLook.EVERYONE, location, theme, shape, size, rotation);
+    }
+
+    public static ItemDisplay spawn(SkillLook look, Location location, String theme, String shape, Vector3f size, Quaternionf rotation) {
         Location spawn = location.clone();
         spawn.setRotation(0, 0);
         return spawn.getWorld().spawn(spawn, ItemDisplay.class, display -> {
@@ -46,11 +51,12 @@ public final class SkillModel {
             display.setTeleportDuration(1);
             display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(rotation),
                     new Vector3f(size), new Quaternionf()));
+            look.apply(display, spawn);
         });
     }
 
-    public static ItemDisplay spawn(Location location, String theme, String shape, float size) {
-        return spawn(location, theme, shape, new Vector3f(size), new Quaternionf());
+    public static ItemDisplay spawn(SkillLook look, Location location, String theme, String shape, float size) {
+        return spawn(look, location, theme, shape, new Vector3f(size), new Quaternionf());
     }
 
     /** Lets the client move the display to this pose. It only shows if the display is at least a tick old. */
@@ -63,9 +69,9 @@ public final class SkillModel {
     }
 
     /** A ray between two points. It stays until it is removed. */
-    public static ItemDisplay beam(Location from, Vector to, String theme, String shape, float width) {
+    public static ItemDisplay beam(SkillLook look, Location from, Vector to, String theme, String shape, float width) {
         Vector span = to.clone().subtract(from.toVector());
-        return spawn(from.clone().add(span.clone().multiply(0.5)), theme, shape,
+        return spawn(look, from.clone().add(span.clone().multiply(0.5)), theme, shape,
                 new Vector3f((float) Math.max(0.01, span.length()), width, width), SkillVfx.projectileRotation(span));
     }
 
@@ -77,8 +83,8 @@ public final class SkillModel {
     }
 
     /** A ray that is there at once and thins out to nothing. */
-    public static void flash(Location from, Vector to, String theme, String shape, float width, int ticks) {
-        ItemDisplay beam = beam(from, to, theme, shape, width);
+    public static void flash(SkillLook look, Location from, Vector to, String theme, String shape, float width, int ticks) {
+        ItemDisplay beam = beam(look, from, to, theme, shape, width);
         Quaternionf rotation = beam.getTransformation().getLeftRotation();
         float length = beam.getTransformation().getScale().x;
         later(1, () -> pose(beam, new Vector3f(), new Vector3f(length, GONE, GONE), rotation, ticks));
@@ -86,10 +92,10 @@ public final class SkillModel {
     }
 
     /** A ring across the axis that opens and breaks apart. */
-    public static void ring(Location center, Vector axis, String theme, float from, float to, int ticks) {
+    public static void ring(SkillLook look, Location center, Vector axis, String theme, float from, float to, int ticks) {
         Quaternionf rotation = SkillVfx.projectileRotation(axis)
                 .rotateX((float) (ThreadLocalRandom.current().nextDouble() * Math.PI / 2));
-        ItemDisplay ring = SkillVfx.extra(spawn(center, theme, "ring_0", new Vector3f(from), rotation));
+        ItemDisplay ring = SkillVfx.extra(spawn(look, center, theme, "ring_0", new Vector3f(from), rotation));
         later(1, () -> pose(ring, new Vector3f(), new Vector3f(to), rotation, ticks));
         for (int frame = 1; frame < RING_FRAMES; frame++) {
             ItemStack item = item(theme, "ring_" + frame);
@@ -101,9 +107,9 @@ public final class SkillModel {
     }
 
     /** A model that changes its size and turns once, then goes. */
-    public static void pop(Location center, String theme, String shape, float from, float to, int ticks) {
+    public static void pop(SkillLook look, Location center, String theme, String shape, float from, float to, int ticks) {
         Quaternionf start = new Quaternionf().rotateY((float) (ThreadLocalRandom.current().nextDouble() * Math.PI * 2));
-        ItemDisplay display = SkillVfx.extra(spawn(center, theme, shape, new Vector3f(from), start));
+        ItemDisplay display = SkillVfx.extra(spawn(look, center, theme, shape, new Vector3f(from), start));
         later(1, () -> pose(display, new Vector3f(), new Vector3f(to), new Quaternionf(start).rotateY(2f), ticks));
         later(ticks + 1, display::remove);
     }
@@ -113,19 +119,19 @@ public final class SkillModel {
      *
      * @param roll how far it is turned around its way, in radians. 0 is a level cut
      */
-    public static void cut(Location center, Vector direction, String theme, String shape, float size, float roll, int ticks) {
+    public static void cut(SkillLook look, Location center, Vector direction, String theme, String shape, float size, float roll, int ticks) {
         Quaternionf start = SkillVfx.projectileRotation(direction).rotateX(roll);
         Vector3f way = direction.clone().normalize().multiply(size * 0.3).toVector3f();
-        ItemDisplay display = spawn(center, theme, shape, new Vector3f(size * 0.55f), new Quaternionf(start).rotateY(0.7f));
+        ItemDisplay display = spawn(look, center, theme, shape, new Vector3f(size * 0.55f), new Quaternionf(start).rotateY(0.7f));
         later(1, () -> pose(display, way, new Vector3f(size, 0.05f, size), new Quaternionf(start).rotateY(-0.7f), ticks));
         later(ticks + 1, display::remove);
     }
 
     /** A weapon that is pushed through a place and gone at the end. */
-    public static void thrust(Location center, Vector direction, String theme, String shape, float size, int ticks) {
+    public static void thrust(SkillLook look, Location center, Vector direction, String theme, String shape, float size, int ticks) {
         Vector way = direction.clone().normalize();
         Quaternionf rotation = SkillVfx.projectileRotation(way);
-        ItemDisplay display = spawn(center.clone().subtract(way.clone().multiply(size * 0.5)), theme, shape, new Vector3f(size), rotation);
+        ItemDisplay display = spawn(look, center.clone().subtract(way.clone().multiply(size * 0.5)), theme, shape, new Vector3f(size), rotation);
         later(1, () -> pose(display, way.clone().multiply(size * 0.8).toVector3f(), new Vector3f(size, 0.05f, 0.05f), rotation, ticks));
         later(ticks + 1, display::remove);
     }
@@ -136,7 +142,7 @@ public final class SkillModel {
      * @param direction where they go, or null for every direction
      * @param spread    0 keeps them on the direction, 1 lets them go nearly anywhere
      */
-    public static void scatter(Location center, Vector direction, String theme, String shape, int count,
+    public static void scatter(SkillLook look, Location center, Vector direction, String theme, String shape, int count,
                                double distance, double spread, float size, int ticks) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < count; i++) {
@@ -147,7 +153,7 @@ public final class SkillModel {
             Quaternionf rotation = SkillVfx.projectileRotation(way);
             float piece = size * (float) random.nextDouble(0.6, 1.3);
             Vector3f end = way.clone().multiply(distance * random.nextDouble(0.5, 1.2)).toVector3f();
-            ItemDisplay display = SkillVfx.extra(spawn(center, theme, shape, new Vector3f(piece), rotation));
+            ItemDisplay display = SkillVfx.extra(spawn(look, center, theme, shape, new Vector3f(piece), rotation));
             later(1, () -> pose(display, end, new Vector3f(GONE), rotation, ticks));
             later(ticks + 1, display::remove);
         }

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillModel;
@@ -18,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** The harpoon deals no damage. Instead it marks the target, and the first hit of every ally on it gives both energy. */
+@AllySupport
 public class DragChain extends DisciplineTrait implements Listener {
 
     private final Set<UUID> rewarded = new HashSet<>();
@@ -49,9 +51,9 @@ public class DragChain extends DisciplineTrait implements Listener {
         ((LivingEntity) event.getDamager()).addEnergy(energy);
         caster.addEnergy(energy);
         LivingEntity helper = (LivingEntity) event.getDamager();
-        SkillModel.flash(chest(marked), chest(helper).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
-        SkillModel.flash(chest(marked), chest(caster).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
-        SkillModel.scatter(chest(marked), null, SwordstormBaseSpell.THEME, "shard", 7, 1.6, 1, 0.4f, 9);
+        SkillModel.flash(look, chest(marked), chest(helper).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
+        SkillModel.flash(look, chest(marked), chest(caster).toVector(), SwordstormBaseSpell.THEME, "beam_twist", 0.4f, 9);
+        SkillModel.scatter(look, chest(marked), null, SwordstormBaseSpell.THEME, "shard", 7, 1.6, 1, 0.4f, 9);
         SkillSound.play(marked, "swordstorm/hook", 0.8f, 1.3f);
     }
 }

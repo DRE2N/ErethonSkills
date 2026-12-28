@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger;
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
@@ -18,6 +19,7 @@ import org.bukkit.entity.Player;
 
 import java.util.HashMap;
 
+@AllySupport
 public class SpiritGrove extends RangerBaseSpell {
 
     private final int range = data.getInt("radius", 16);

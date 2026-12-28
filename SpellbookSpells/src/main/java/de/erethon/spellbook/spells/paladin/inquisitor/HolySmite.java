@@ -58,8 +58,8 @@ public class HolySmite extends InquisitorBaseSpell {
         point = goal();
         point.setRotation(0, 0);
         telegraphCircle(point, impactRadius).charge(delay).show();
-        spear = trackVfx(SkillModel.spawn(point.clone().add(0, 11, 0), THEME, "spear", new Vector3f(4.5f), down()));
-        pillar = trackVfx(SkillModel.spawn(point.clone().add(0, 7, 0), THEME, "pillar", new Vector3f(14, 0.3f, 0.3f), up()));
+        spear = trackVfx(SkillModel.spawn(look, point.clone().add(0, 11, 0), THEME, "spear", new Vector3f(4.5f), down()));
+        pillar = trackVfx(SkillModel.spawn(look, point.clone().add(0, 7, 0), THEME, "pillar", new Vector3f(14, 0.3f, 0.3f), up()));
         caster.swingMainHand();
         SkillSound.play(point, "inquisitor/call", 1.1f, 1f);
         return true;
@@ -124,10 +124,10 @@ public class HolySmite extends InquisitorBaseSpell {
             if (stacks == MOST_JUDGEMENT) enemy.addEffect(caster, Spellbook.getEffectData("Burning"), 60, 1);
             BossControl.apply(caster, enemy, 5 + 10 * stacks);
         }
-        SkillModel.ring(point.clone().add(0, 0.25, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) impactRadius * (2f + 0.4f * most), 10);
+        SkillModel.ring(look, point.clone().add(0, 0.25, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) impactRadius * (2f + 0.4f * most), 10);
         if (most == MOST_JUDGEMENT) {
-            SkillModel.pop(point.clone().add(0, 0.8, 0), THEME, "shell", 0.8f, (float) impactRadius * 2, 8);
-            SkillModel.scatter(point.clone().add(0, 0.5, 0), new Vector(0, 1, 0), THEME, "shard", 14, 3.5, 0.8, 0.8f, 12);
+            SkillModel.pop(look, point.clone().add(0, 0.8, 0), THEME, "shell", 0.8f, (float) impactRadius * 2, 8);
+            SkillModel.scatter(look, point.clone().add(0, 0.5, 0), new Vector(0, 1, 0), THEME, "shard", 14, 3.5, 0.8, 0.8f, 12);
             telegraphCircle(point, impactRadius).volume(TelegraphVolume.PILLAR).strike(14).show();
         }
         SkillSound.play(point, most == MOST_JUDGEMENT ? "inquisitor/verdict" : "inquisitor/smite", 1.3f, 1f);
@@ -142,8 +142,8 @@ public class HolySmite extends InquisitorBaseSpell {
     private void heal(int stacks) {
         double healing = Math.min(caster.getMaxHealth() * 0.3, healPerStack() * stacks);
         caster.heal(HealingContext.isPlayerCombat(caster, caster) ? healing * playerCombatMultiplier : healing);
-        SkillModel.flash(point.clone().add(0, 1, 0), middle(caster).toVector(), THEME, "beam_twist", 0.5f, 10);
-        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "star", 6, 1.4, 0.7, 0.35f, 12);
+        SkillModel.flash(look, point.clone().add(0, 1, 0), middle(caster).toVector(), THEME, "beam_twist", 0.5f, 10);
+        SkillModel.scatter(look, middle(caster), new Vector(0, 1, 0), THEME, "star", 6, 1.4, 0.7, 0.35f, 12);
         SkillSound.play(caster, "inquisitor/heal", 0.7f, 1f);
     }
 

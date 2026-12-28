@@ -90,11 +90,11 @@ public class HierophantsVerdict extends HierophantBaseSpell {
         }
         caster.swingMainHand();
         Location front = origin.clone().add(way.clone().multiply(1.8)).add(0, 1.2, 0);
-        SkillModel.cut(front, way, THEME, "sweep", 5f, 90, 7);
-        SkillModel.flash(origin.clone().add(0, 0.35, 0).add(way), origin.toVector().add(way.clone().multiply(range)).add(new Vector(0, 0.35, 0)),
+        SkillModel.cut(look, front, way, THEME, "sweep", 5f, 90, 7);
+        SkillModel.flash(look, origin.clone().add(0, 0.35, 0).add(way), origin.toVector().add(way.clone().multiply(range)).add(new Vector(0, 0.35, 0)),
                 THEME, "beam", 1.4f, 9);
         for (int i = 1; i <= 4; i++) {
-            SkillModel.scatter(origin.clone().add(way.clone().multiply(range * i / 4)).add(0, 0.2, 0), new Vector(0, 1, 0),
+            SkillModel.scatter(look, origin.clone().add(way.clone().multiply(range * i / 4)).add(0, 0.2, 0), new Vector(0, 1, 0),
                     THEME, "shard", 4, 1.6, 0.5, 0.7f, 9 + i);
         }
         SkillSound.play(front, "hierophant/verdict", 1.3f, 1f);
@@ -109,7 +109,7 @@ public class HierophantsVerdict extends HierophantBaseSpell {
         if (!struck.isEmpty()) triggerTraits(struck);
         struck.clear();
         if (!kindled) return;
-        for (int i = 0; i < FLAMES; i++) flames.add(trackVfx(SkillModel.spawn(flame(i), THEME, "flame", new Vector3f(0.3f), up())));
+        for (int i = 0; i < FLAMES; i++) flames.add(trackVfx(SkillModel.spawn(look.shared(), flame(i), THEME, "flame", new Vector3f(0.3f), up())));
         fire = lightsShots(flames);
         SkillSound.play(front, "hierophant/wall", 1.3f, 1f);
     }
@@ -134,7 +134,7 @@ public class HierophantsVerdict extends HierophantBaseSpell {
         Location middle = origin.clone().add(way.clone().multiply(travelled));
         if (travelled >= wallRange || !level(middle).add(0, 1.2, 0).getBlock().isPassable()) {
             for (ItemDisplay flame : flames) {
-                SkillModel.scatter(flame.getLocation(), way, THEME, "flame", 2, 1.6, 0.8, 1.2f, 9);
+                SkillModel.scatter(look, flame.getLocation(), way, THEME, "flame", 2, 1.6, 0.8, 1.2f, 9);
                 flame.remove();
             }
             kindled = false;

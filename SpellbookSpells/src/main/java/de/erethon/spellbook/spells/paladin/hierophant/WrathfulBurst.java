@@ -56,7 +56,7 @@ public class WrathfulBurst extends HierophantBaseSpell {
         useKindled();
         if (kindled) keepAliveTicks = delay + ringTicks;
         telegraphCircle(caster.getLocation(), radius).volume(TelegraphVolume.WAVE).charge(delay).follow(caster).show();
-        SkillModel.ring(caster.getLocation().add(0, 1, 0), new Vector(0, 1, 0), THEME, (float) radius * 1.6f, 0.6f, delay);
+        SkillModel.ring(look, caster.getLocation().add(0, 1, 0), new Vector(0, 1, 0), THEME, (float) radius * 1.6f, 0.6f, delay);
         SkillSound.play(caster, "hierophant/gather", 1f, kindled ? 0.85f : 1f);
         return true;
     }
@@ -85,9 +85,9 @@ public class WrathfulBurst extends HierophantBaseSpell {
         if (!caster.isValid() || caster.isDead()) return;
         center = level(caster.getLocation());
         Location middle = center.clone().add(0, 0.9, 0);
-        SkillModel.pop(middle, THEME, "shell", 0.6f, (float) radius * 2, 8);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) radius * (kindled ? 2.9f : 2.3f), 10);
-        SkillModel.scatter(center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", kindled ? 18 : 10, 3, 1.3, 1.6f, 11);
+        SkillModel.pop(look, middle, THEME, "shell", 0.6f, (float) radius * 2, 8);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) radius * (kindled ? 2.9f : 2.3f), 10);
+        SkillModel.scatter(look, center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", kindled ? 18 : 10, 3, 1.3, 1.6f, 11);
         SkillSound.play(center, kindled ? "hierophant/burst_kindled" : "hierophant/burst", 1.3f, 1f);
         Set<LivingEntity> struck = new HashSet<>();
         for (LivingEntity enemy : enemies(center, radius, 3)) {
@@ -108,7 +108,7 @@ public class WrathfulBurst extends HierophantBaseSpell {
         for (int i = 0; i < FLAMES; i++) {
             double angle = Math.PI * 2 * i / FLAMES;
             Location at = level(center.clone().add(Math.cos(angle) * radius, 0.5, Math.sin(angle) * radius)).add(0, 0.8, 0);
-            flames.add(trackVfx(SkillModel.spawn(at, THEME, "flame", new Vector3f(0.2f), up())));
+            flames.add(trackVfx(SkillModel.spawn(look.shared(), at, THEME, "flame", new Vector3f(0.2f), up())));
         }
         fire = lightsShots(flames);
     }

@@ -83,7 +83,7 @@ public class PreciseStab extends CutthroatBaseSpell {
         if (way.length() > reach + 1 + target.getWidth() / 2 || way.lengthSquared() < 0.01 || !caster.hasLineOfSight(target)) return;
         boolean rear = Facing.isExposed(caster, target, rearDegrees) || BossControl.apply(caster, target, 0);
         MarkedPrey prey = DisciplineTrait.find(caster, MarkedPrey.class);
-        SkillModel.thrust(middle(target), way, THEME, "dagger", rear ? 2f : 1.4f, 5);
+        SkillModel.thrust(look, middle(target), way, THEME, "dagger", rear ? 2f : 1.4f, 5);
         double factor = (rear ? rearMultiplier : 1) * (prey == null ? 1 : prey.factor());
         if (!hit(target, factor, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) return;
         if (prey != null) prey.mark(target);

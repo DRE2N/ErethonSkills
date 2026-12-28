@@ -33,7 +33,7 @@ public class CutthroatBaseSpell extends AssassinBaseSpell {
 
     protected void wound(LivingEntity target, int ticks, int count) {
         target.addEffect(caster, wound, ticks, count);
-        SkillModel.scatter(middle(target), null, THEME, "shard", 3 + 2 * count, 1.1, 1, 0.4f, 9);
+        SkillModel.scatter(look, middle(target), null, THEME, "shard", 3 + 2 * count, 1.1, 1, 0.4f, 9);
     }
 
     protected void closeWounds(LivingEntity target) {
@@ -42,8 +42,8 @@ public class CutthroatBaseSpell extends AssassinBaseSpell {
 
     protected void showHit(LivingEntity target, Vector direction, float scale) {
         Location at = middle(target);
-        SkillModel.ring(at, direction, THEME, 0.2f, 1.3f * scale, 7);
-        SkillModel.scatter(at, direction, THEME, "shard", (int) (6 * scale), 1.8 * scale, 0.55, 0.45f, 8);
+        SkillModel.ring(look, at, direction, THEME, 0.2f, 1.3f * scale, 7);
+        SkillModel.scatter(look, at, direction, THEME, "shard", (int) (6 * scale), 1.8 * scale, 0.55, 0.45f, 8);
         SkillSound.play(at, "cutthroat/hit", 0.9f, 1.1f - 0.1f * scale);
     }
 }

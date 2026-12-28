@@ -101,9 +101,9 @@ public class HuntersFocus extends SharpshooterBaseSpell {
 
     private void createActivationVFX() {
         focusArea = telegraphCircle(caster.getLocation(), 1.1).alliesOnly().aura().follow(caster).show();
-        sightDisplay = trackVfx(SkillVfx.billboard(caster.getLocation().add(0, 2.25, 0),
+        sightDisplay = trackVfx(SkillVfx.billboard(look, caster.getLocation().add(0, 2.25, 0),
                 "sig_assassin_sharpshooter_huntersfocus_wake_f4", 1.6f));
-        SkillSignatureVfx.accent(caster.getEyeLocation(), getClass(), "main", 2.2f, 18);
+        SkillSignatureVfx.accent(look, caster.getEyeLocation(), getClass(), "main", 2.2f, 18);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class HuntersFocus extends SharpshooterBaseSpell {
     private void createDeactivationVFX() {
         if (sightDisplay != null && sightDisplay.isValid()) sightDisplay.remove();
         sightDisplay = null;
-        SkillSignatureVfx.accent(caster.getEyeLocation(), getClass(), "wake", 1.7f, 14);
+        SkillSignatureVfx.accent(look, caster.getEyeLocation(), getClass(), "wake", 1.7f, 14);
     }
 
     private void updateSight() {
@@ -136,7 +136,7 @@ public class HuntersFocus extends SharpshooterBaseSpell {
 
     private void createRevealRune(LivingEntity entity) {
         Location center = entity.getLocation().add(0, entity.getHeight() + 0.45, 0);
-        SkillSignatureVfx.accent(center, getClass(), "lead", 2.3f, 18);
+        SkillSignatureVfx.accent(look, center, getClass(), "lead", 2.3f, 18);
     }
     @Override
     protected void addSpellPlaceholders() {

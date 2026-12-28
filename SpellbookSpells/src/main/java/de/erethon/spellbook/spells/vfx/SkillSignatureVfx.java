@@ -60,13 +60,13 @@ public final class SkillSignatureVfx {
     }
 
     /** Reuses the skill's painted art for a delayed impact or a gameplay cue. */
-    public static void accent(Location location, Class<?> spellClass, String layer,
+    public static void accent(SkillLook look, Location location, Class<?> spellClass, String layer,
                               float scale, int ticks) {
-        accent(location, spellClass, layer, scale, ticks, null);
+        accent(look, location, spellClass, layer, scale, ticks, null);
     }
 
     /** A moving afterimage can carry its direction without changing stationary impact art. */
-    public static void accent(Location location, Class<?> spellClass, String layer,
+    public static void accent(SkillLook look, Location location, Class<?> spellClass, String layer,
                               float scale, int ticks, Vector direction) {
         String name = spellClass.getName();
         if (!name.startsWith(PREFIX) || location.getWorld() == null) return;
@@ -85,12 +85,12 @@ public final class SkillSignatureVfx {
         if (direction == null) {
             // The same picture over and over looks like a particle, so every one is turned a little.
             rotations.add(new Quaternionf().rotateZ((float) Math.toRadians(ThreadLocalRandom.current().nextDouble(-20, 20))));
-            displays.add(SkillVfx.extra(SkillVfx.billboard(location, asset + "_f0", 0.01f)));
+            displays.add(SkillVfx.extra(SkillVfx.billboard(look, location, asset + "_f0", 0.01f)));
             offset.z = IN_FRONT;
         } else {
             for (Quaternionf rotation : List.of(SkillVfx.upright(direction, 0), SkillVfx.lying(direction, 0))) {
                 rotations.add(rotation.mul(SkillVfx.artRotation(asset)));
-                displays.add(SkillVfx.extra(SkillVfx.plane(location, asset + "_f0", 0.01f, Display.Billboard.FIXED, rotations.getLast())));
+                displays.add(SkillVfx.extra(SkillVfx.plane(look, location, asset + "_f0", 0.01f, Display.Billboard.FIXED, rotations.getLast())));
             }
         }
         int lifetime = Math.max(2, ticks);
@@ -129,12 +129,12 @@ public final class SkillSignatureVfx {
      *
      * @param radius how far they reach, in blocks
      */
-    public static void whirl(LivingEntity center, Class<?> spellClass, double radius, int ticks) {
+    public static void whirl(SkillLook look, LivingEntity center, Class<?> spellClass, double radius, int ticks) {
         Signature signature = signature(spellClass);
         if (signature == null) return;
         List<ItemDisplay> blades = new ArrayList<>(WHIRL_BLADES);
         for (int i = 0; i < WHIRL_BLADES; i++) {
-            blades.add(SkillVfx.plane(center.getLocation().add(0, 1, 0), signature.effectId() + "_f3", 0.01f,
+            blades.add(SkillVfx.plane(look, center.getLocation().add(0, 1, 0), signature.effectId() + "_f3", 0.01f,
                     Display.Billboard.FIXED, new Quaternionf()));
         }
         new BukkitRunnable() {
@@ -164,7 +164,7 @@ public final class SkillSignatureVfx {
     }
 
     /** One sweep of the painted weapon through the air in front of the caster, followed by two afterimages. */
-    private static void swing(LivingEntity caster, Signature signature, Vector forward, Vector right) {
+    private static void swing(SkillLook look, LivingEntity caster, Signature signature, Vector forward, Vector right) {
         String asset = signature.effectId() + signature.swing();
         boolean blade = isBlade(asset);
         double hand = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
@@ -173,7 +173,7 @@ public final class SkillSignatureVfx {
                 : right.clone().multiply(hand).add(new Vector(0, 0.28, 0)).normalize();
         List<ItemDisplay> images = new ArrayList<>(SWING_IMAGES);
         for (int i = 0; i < SWING_IMAGES; i++) {
-            ItemDisplay image = SkillVfx.plane(caster.getLocation().add(0, 1.1, 0), asset + "_f" + (3 + i), 0.01f,
+            ItemDisplay image = SkillVfx.plane(look, caster.getLocation().add(0, 1.1, 0), asset + "_f" + (3 + i), 0.01f,
                     Display.Billboard.FIXED, new Quaternionf());
             images.add(i == 0 ? image : SkillVfx.extra(image));
         }
@@ -221,7 +221,7 @@ public final class SkillSignatureVfx {
         return name.startsWith(PREFIX) ? SIGNATURES.get(name.substring(PREFIX.length())) : null;
     }
 
-    public static void cast(LivingEntity caster, LivingEntity target, Class<?> spellClass) {
+    public static void cast(SkillLook look, LivingEntity caster, LivingEntity target, Class<?> spellClass) {
         if (!SkillVfx.availableTo(caster)) return;
         String className = spellClass.getName();
         if (!className.startsWith(PREFIX)) return;
@@ -235,21 +235,21 @@ public final class SkillSignatureVfx {
         Location origin = anchor(caster, target, forward, profile.anchor());
         origin.setRotation(0, 0);
         if (signature.swing() != null) {
-            swing(caster, signature, forward, right);
+            swing(look, caster, signature, forward, right);
             // The weapon itself is the scene, emblems keep their place in front of the caster.
             if (signature.swing().isEmpty()) return;
         }
         Location initial = position(origin, right, forward, profile.frames().getFirst());
-        ItemDisplay display = sceneLayer(initial, signature.effectId() + "_f0", 0.05f, profile, forward);
-        ItemDisplay lead = SkillVfx.extra(sceneLayer(initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward));
-        ItemDisplay wake = SkillVfx.extra(sceneLayer(initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward));
-        ItemDisplay twin = profile.directional() ? SkillVfx.plane(initial, signature.effectId() + "_f0", 0.01f,
+        ItemDisplay display = sceneLayer(look, initial, signature.effectId() + "_f0", 0.05f, profile, forward);
+        ItemDisplay lead = SkillVfx.extra(sceneLayer(look, initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward));
+        ItemDisplay wake = SkillVfx.extra(sceneLayer(look, initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward));
+        ItemDisplay twin = profile.directional() ? SkillVfx.plane(look, initial, signature.effectId() + "_f0", 0.01f,
                 Display.Billboard.FIXED, SkillVfx.lying(forward, 0)) : null;
         List<ItemDisplay> fragments = new ArrayList<>(signature.assemble() ? 4 : 0);
         if (signature.assemble()) {
             for (int quadrant = 0; quadrant < 4; quadrant++) {
                 String asset = signature.effectId() + "_q" + quadrant + "_f0";
-                fragments.add(SkillVfx.extra(sceneLayer(initial, asset, 0.05f, profile, forward)));
+                fragments.add(SkillVfx.extra(sceneLayer(look, initial, asset, 0.05f, profile, forward)));
             }
         }
         if (profile.frames().getLast().tick() < 1) {
@@ -338,12 +338,12 @@ public final class SkillSignatureVfx {
         }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
     }
 
-    private static ItemDisplay sceneLayer(Location location, String asset, float scale,
+    private static ItemDisplay sceneLayer(SkillLook look, Location location, String asset, float scale,
                                           Profile profile, Vector forward) {
-        if (profile.directional()) return SkillVfx.projectile(location, forward, asset, scale);
-        if (profile.flat()) return SkillVfx.plane(location, asset, scale, Display.Billboard.FIXED,
+        if (profile.directional()) return SkillVfx.projectile(look, location, forward, asset, scale);
+        if (profile.flat()) return SkillVfx.plane(look, location, asset, scale, Display.Billboard.FIXED,
                 sceneRotation(profile, forward, 0, asset));
-        return SkillVfx.billboard(location, asset, scale);
+        return SkillVfx.billboard(look, location, asset, scale);
     }
 
     private static Quaternionf sceneRotation(Profile profile, Vector forward, float roll, String asset) {

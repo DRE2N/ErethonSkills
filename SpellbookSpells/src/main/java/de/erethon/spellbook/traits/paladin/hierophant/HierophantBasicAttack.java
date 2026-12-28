@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.paladin.hierophant;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
@@ -22,6 +23,8 @@ import org.bukkit.util.Vector;
 
 /** Confirmed glaive hits earn Wrath that Kindle can spend. Hits with the blade at the end earn twice as much. */
 public class HierophantBasicAttack extends SpellTrait implements Listener {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
     private final int wrathPerHit = data.getInt("wrathPerHit", 8);
     private final double edgeShare = data.getDouble("edgeShare", 0.66);
@@ -57,8 +60,8 @@ public class HierophantBasicAttack extends SpellTrait implements Listener {
         if (!outer) return;
         Location at = target.getBoundingBox().getCenter().toLocation(target.getWorld());
         Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
-        SkillModel.scatter(at, way, HierophantBaseSpell.THEME, "flame", 4, 1.4, 0.6, 0.8f, 8);
-        SkillModel.ring(at, way, HierophantBaseSpell.THEME, 0.3f, 1.6f, 6);
+        SkillModel.scatter(look, at, way, HierophantBaseSpell.THEME, "flame", 4, 1.4, 0.6, 0.8f, 8);
+        SkillModel.ring(look, at, way, HierophantBaseSpell.THEME, 0.3f, 1.6f, 6);
     }
 
     /** The blade sits at the end of the glaive. Whoever keeps that distance hits with it instead of the shaft. */

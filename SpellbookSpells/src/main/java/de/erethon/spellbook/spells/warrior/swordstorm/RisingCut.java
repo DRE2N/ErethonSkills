@@ -51,8 +51,8 @@ public class RisingCut extends SwordstormBaseSpell {
         Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection().setY(0.01);
         caster.swingMainHand();
-        SkillModel.cut(middle(target), way, THEME, "sweep", 4f, 90, 7);
-        SkillModel.cut(middle(target).add(0, 0.8, 0), new Vector(0, 1, 0).add(way.clone().normalize().multiply(0.25)), THEME, "crescent", 3f, 0, 8);
+        SkillModel.cut(look, middle(target), way, THEME, "sweep", 4f, 90, 7);
+        SkillModel.cut(look, middle(target).add(0, 0.8, 0), new Vector(0, 1, 0).add(way.clone().normalize().multiply(0.25)), THEME, "crescent", 3f, 0, 8);
         SkillSound.play(caster, "swordstorm/rise", 1f, 1f);
         if (!hit(target, 1, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL) || target.isDead()) return true;
         showHit(target, new Vector(0, 1, 0), 1.3f);
@@ -61,7 +61,7 @@ public class RisingCut extends SwordstormBaseSpell {
         launched = true;
         double speed = Spellbook.getGrowingValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL, launchMin, launchMax, "upwardLaunchVelocity");
         target.setVelocity(new Vector(target.getVelocity().getX() * 0.3, target instanceof Player ? speed * 0.8 : speed, target.getVelocity().getZ() * 0.3));
-        mark = trackVfx(SkillModel.spawn(under(), THEME, "ring_0", new Vector3f(0.5f), flat()));
+        mark = trackVfx(SkillModel.spawn(look, under(), THEME, "ring_0", new Vector3f(0.5f), flat()));
         return true;
     }
 
@@ -100,7 +100,7 @@ public class RisingCut extends SwordstormBaseSpell {
         if (launched && attacked == target && type == PDamageType.PHYSICAL && currentTicks > 0) {
             damage *= Spellbook.getGrowingValue(data, caster, target, Attribute.ADVANTAGE_PHYSICAL, followUpMin, followUpMax, "followUpDamageMultiplier");
             Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector()).add(new Vector(0, 0.01, 0));
-            SkillModel.ring(middle(target), way, THEME, 0.4f, 3.2f, 8);
+            SkillModel.ring(look, middle(target), way, THEME, 0.4f, 3.2f, 8);
             showHit(target, way, 1.6f);
             SkillSound.play(target, "swordstorm/third", 1f, 0.85f);
             // Keeps the target in the air for the next hit.

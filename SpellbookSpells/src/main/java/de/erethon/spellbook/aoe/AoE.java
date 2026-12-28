@@ -1,5 +1,6 @@
 package de.erethon.spellbook.aoe;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -476,7 +477,8 @@ public class AoE {
             case RECTANGLE -> Telegraph.rectangle(center, parameters.getWidth(), parameters.getLength(), rotation);
             case CONE -> Telegraph.cone(center, parameters.getRadius(), parameters.getAngle(),
                     rotation != null ? rotation : new Vector(0, 0, 1));
-        }).by(caster).style(style).volume(telegraphVolume).height(parameters.getHeight());
+        }).by(caster).style(style).volume(telegraphVolume).height(parameters.getHeight())
+                .shared(sourceSpell != null && SkillLook.isSupport(sourceSpell.getClass()));
         if (duration >= 0 && duration <= STRIKE_TICKS) {
             telegraph.strike((int) duration);
         } else {

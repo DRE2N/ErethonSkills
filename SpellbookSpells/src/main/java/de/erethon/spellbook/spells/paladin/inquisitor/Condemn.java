@@ -70,9 +70,9 @@ public class Condemn extends InquisitorBaseSpell implements Recastable {
         spear.setRotation(0, 0);
         RayTraceResult wall = spear.getWorld().rayTraceBlocks(spear, way, range, FluidCollisionMode.NEVER, true);
         left = wall == null ? range : Math.max(0.2, wall.getHitPosition().distance(spear.toVector()) - 0.3);
-        display = trackVfx(SkillModel.spawn(spear, THEME, "spear", new Vector3f(LENGTH), SkillVfx.projectileRotation(way)));
+        display = trackVfx(SkillModel.spawn(look.shared(), spear, THEME, "spear", new Vector3f(LENGTH), SkillVfx.projectileRotation(way)));
         caster.swingMainHand();
-        SkillModel.ring(spear.clone().add(way), way, THEME, 0.3f, 2.4f, 7);
+        SkillModel.ring(look, spear.clone().add(way), way, THEME, 0.3f, 2.4f, 7);
         SkillSound.play(caster, "inquisitor/throw", 1f, 1f);
         return true;
     }
@@ -94,7 +94,7 @@ public class Condemn extends InquisitorBaseSpell implements Recastable {
         hit.clear();
         keepAliveTicks = currentTicks + 60;
         SkillSound.play(caster, "inquisitor/recall", 1f, 1f);
-        SkillModel.ring(spear, new Vector(0, 1, 0), THEME, 0.4f, 2.6f, 7);
+        SkillModel.ring(look, spear, new Vector(0, 1, 0), THEME, 0.4f, 2.6f, 7);
     }
 
     @Override
@@ -134,7 +134,7 @@ public class Condemn extends InquisitorBaseSpell implements Recastable {
         spear.add(way.clone().multiply(step));
         SkillVfx.move(display, spear);
         SkillModel.pose(display, new Vector3f(), new Vector3f(LENGTH), SkillVfx.projectileRotation(way).rotateX(currentTicks * 0.8f), 1);
-        SkillModel.flash(before, spear.toVector(), THEME, "beam_glow", 0.7f, 8);
+        SkillModel.flash(look, before, spear.toVector(), THEME, "beam_glow", 0.7f, 8);
         boolean back = state == State.RETURNING;
         for (LivingEntity enemy : enemies(before.clone().add(spear).multiply(0.5), step / 2 + width + 1, step / 2 + 2.5)) {
             // Its box, widened by the spear, has to be crossed by this step.
@@ -164,13 +164,13 @@ public class Condemn extends InquisitorBaseSpell implements Recastable {
         SkillVfx.move(display, spear);
         Vector leaning = way.clone().setY(0).multiply(0.35).add(new Vector(0, -1, 0));
         SkillModel.pose(display, new Vector3f(), new Vector3f(LENGTH), SkillVfx.projectileRotation(leaning), 2);
-        SkillModel.ring(spear, new Vector(0, 1, 0), THEME, 0.3f, 2.8f, 9);
-        SkillModel.scatter(spear, new Vector(0, 1, 0), THEME, "shard", 6, 1.4, 0.8, 0.4f, 9);
+        SkillModel.ring(look, spear, new Vector(0, 1, 0), THEME, 0.3f, 2.8f, 9);
+        SkillModel.scatter(look, spear, new Vector(0, 1, 0), THEME, "shard", 6, 1.4, 0.8, 0.4f, 9);
         SkillSound.play(spear, "inquisitor/stick", 1f, 1f);
     }
 
     private void caught() {
-        SkillModel.ring(middle(caster), way, THEME, 1.8f, 0.3f, 6);
+        SkillModel.ring(look, middle(caster), way, THEME, 1.8f, 0.3f, 6);
         SkillSound.play(caster, "inquisitor/catch", 0.9f, 1f);
         caster.swingMainHand();
         if (!hit.isEmpty()) triggerTraits(hit);

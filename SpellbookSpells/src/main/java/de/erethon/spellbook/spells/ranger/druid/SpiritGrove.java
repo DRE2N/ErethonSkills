@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger.druid;
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
@@ -16,6 +17,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 
+@AllySupport
 public class SpiritGrove extends DruidBaseSpell {
 
     private final int groveDuration = data.getInt("groveDuration", 7) * 20;

@@ -75,9 +75,9 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
         if (!super.onCast()) return false;
         seal = telegraphCircle(target.getLocation(), 2.2).volume(TelegraphVolume.SKULL).follow(target).lasting(sealTicks).timer().show();
         SkillSound.play(target, "shadow/seal", 1.6f, 1f);
-        SkillModel.ring(middle(), new Vector(0, 1, 0), THEME, 5f, 0.6f, 9);
+        SkillModel.ring(look, middle(), new Vector(0, 1, 0), THEME, 5f, 0.6f, 9);
         for (int i = 0; i < BLADES; i++) {
-            blades.add(trackVfx(SkillModel.spawn(place(i, 3), THEME, "dagger", new Vector3f(0.05f), inwards(i))));
+            blades.add(trackVfx(SkillModel.spawn(look, place(i, 3), THEME, "dagger", new Vector3f(0.05f), inwards(i))));
         }
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         return true;
@@ -171,12 +171,12 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
         for (int i = 0; i < 4; i++) {
             double angle = Math.PI * i / 4;
             Vector way = new Vector(Math.cos(angle), i % 2 == 0 ? 0.5 : -0.5, Math.sin(angle)).normalize().multiply(4);
-            SkillModel.flash(center.clone().subtract(way), center.toVector().add(way), THEME, "beam", 0.7f, 9);
+            SkillModel.flash(look, center.clone().subtract(way), center.toVector().add(way), THEME, "beam", 0.7f, 9);
         }
-        SkillModel.pop(center, THEME, "void", 3.2f, 0.05f, 6);
-        SkillModel.pop(center, THEME, "shell", 0.6f, (float) splashRadius * 1.9f, 9);
-        SkillModel.ring(center, new Vector(0, 1, 0), THEME, 0.6f, (float) splashRadius * 2.2f, 11);
-        SkillModel.scatter(center, null, THEME, "shard", 24, splashRadius, 1, 1f, 12);
+        SkillModel.pop(look, center, THEME, "void", 3.2f, 0.05f, 6);
+        SkillModel.pop(look, center, THEME, "shell", 0.6f, (float) splashRadius * 1.9f, 9);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), THEME, 0.6f, (float) splashRadius * 2.2f, 11);
+        SkillModel.scatter(look, center, null, THEME, "shard", 24, splashRadius, 1, 1f, 12);
         telegraphCircle(target.getLocation(), splashRadius).volume(TelegraphVolume.WAVE).strike(14).show();
         LivingEcho echo = LivingEcho.of(caster);
         if (echo != null) echo.swing(target);

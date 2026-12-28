@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.api.SpellData;
@@ -27,6 +28,7 @@ import java.util.Set;
  * A wave of light that runs out along the aim and comes back. It heals every ally it passes, on both ways, and the
  * caster when it leaves and when they catch it again. All spare Devotion makes it stronger.
  */
+@AllySupport
 public class WaveOfHealing extends GuardianBaseSpell {
 
     private final double range = data.getDouble("range", 14);
@@ -75,10 +77,10 @@ public class WaveOfHealing extends GuardianBaseSpell {
         wave = middle(caster).add(way.clone().multiply(0.8));
         RayTraceResult wall = wave.getWorld().rayTraceBlocks(wave, way, range, FluidCollisionMode.NEVER, true);
         left = wall == null ? range : Math.max(0.5, wall.getHitPosition().distance(wave.toVector()) - 0.6);
-        display = trackVfx(SkillModel.spawn(wave, THEME, "crescent", new Vector3f(0.5f), SkillVfx.projectileRotation(way)));
+        display = trackVfx(SkillModel.spawn(look, wave, THEME, "crescent", new Vector3f(0.5f), SkillVfx.projectileRotation(way)));
         caster.swingMainHand();
         SkillSound.play(caster, "guardian/wave", 1f, 1f);
-        SkillModel.ring(wave, way, THEME, 0.5f, 3f, 9);
+        SkillModel.ring(look, wave, way, THEME, 0.5f, 3f, 9);
         return true;
     }
 
@@ -104,11 +106,11 @@ public class WaveOfHealing extends GuardianBaseSpell {
         }
         Vector before = wave.toVector();
         wave.add(way.clone().multiply(Math.min(step, left)));
-        SkillModel.flash(before.toLocation(wave.getWorld()), wave.toVector(), THEME, "beam_glow", 1.6f, 10);
+        SkillModel.flash(look, before.toLocation(wave.getWorld()), wave.toVector(), THEME, "beam_glow", 1.6f, 10);
         SkillVfx.move(display, wave);
         float size = (float) width * 1.25f;
         SkillModel.pose(display, new Vector3f(), new Vector3f(size, size * 0.8f, size), SkillVfx.projectileRotation(way), 1);
-        if (currentTicks % 3 == 0) SkillModel.scatter(wave, way.clone().multiply(-1), THEME, "star", 2, 1.2, 0.8, 0.3f, 12);
+        if (currentTicks % 3 == 0) SkillModel.scatter(look, wave, way.clone().multiply(-1), THEME, "star", 2, 1.2, 0.8, 0.3f, 12);
         for (LivingEntity ally : wave.getNearbyLivingEntities(width / 2 + 1, 2, width / 2 + 1, this::isAlly)) {
             if (ally == caster || !passed.add(ally)) continue;
             heal(ally, returning ? healing * returnShare : healing);
@@ -119,14 +121,14 @@ public class WaveOfHealing extends GuardianBaseSpell {
         if (left <= 0) {
             returning = true;
             passed.clear();
-            SkillModel.ring(wave, way, THEME, 0.6f, (float) width * 1.4f, 9);
+            SkillModel.ring(look, wave, way, THEME, 0.6f, (float) width * 1.4f, 9);
             SkillSound.play(wave, "guardian/turn", 0.8f, 1f);
         }
     }
 
     private void arrive() {
         heal(caster, healing * returnShare);
-        SkillModel.pop(middle(caster), THEME, "shell", 2.6f, 0.6f, 7);
+        SkillModel.pop(look, middle(caster), THEME, "shell", 2.6f, 0.6f, 7);
         triggerTraits(healed);
         display.remove();
         display = null;

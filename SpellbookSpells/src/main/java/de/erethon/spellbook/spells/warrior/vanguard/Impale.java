@@ -62,8 +62,8 @@ public class Impale extends VanguardBaseSpell {
         Location from = middle(caster).add(0, 0.2, 0);
         caster.swingMainHand();
         if (caster.isOnGround() && !caster.isSneaking()) caster.setVelocity(way.clone().multiply(0.45));
-        SkillModel.thrust(from.clone().add(way.clone().multiply(range * 0.55)), way, THEME, "axe", (float) range * 0.75f, 6);
-        SkillModel.flash(from.clone().add(way), from.toVector().add(way.clone().multiply(range)), THEME, "beam_glow", 0.9f, 7);
+        SkillModel.thrust(look, from.clone().add(way.clone().multiply(range * 0.55)), way, THEME, "axe", (float) range * 0.75f, 6);
+        SkillModel.flash(look, from.clone().add(way), from.toVector().add(way.clone().multiply(range)), THEME, "beam_glow", 0.9f, 7);
         LivingEntity enemy = enemies(caster.getLocation(), range, 2.5).stream().filter(this::isAhead)
                 .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(caster.getLocation()))).orElse(null);
         if (enemy == null || !axeHit(enemy, 1)) {
@@ -76,7 +76,7 @@ public class Impale extends VanguardBaseSpell {
         int stacks = (int) Spellbook.getRangedValue(data, caster, enemy, Attribute.ADVANTAGE_PHYSICAL, minBleedStacks, maxBleedStacks, "bleedStacks");
         enemy.addEffect(caster, bleeding, weak ? duration * 2 : duration, stacks);
         showHit(enemy, way, weak ? 1.8f : 1.2f);
-        if (weak) SkillModel.ring(middle(enemy), way, THEME, 0.4f, 3f, 8);
+        if (weak) SkillModel.ring(look, middle(enemy), way, THEME, 0.4f, 3f, 8);
         SkillSound.play(enemy, weak ? "vanguard/crush" : "vanguard/hit", 1f, 1f);
         triggerTraits(enemy);
     }

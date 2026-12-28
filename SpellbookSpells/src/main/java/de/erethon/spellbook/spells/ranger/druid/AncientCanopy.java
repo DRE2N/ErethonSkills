@@ -1,4 +1,5 @@
 package de.erethon.spellbook.spells.ranger.druid;
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.utils.TargetedParticles;
 
@@ -15,6 +16,7 @@ import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 
+@AllySupport
 public class AncientCanopy extends DruidBaseSpell {
 
     private final int canopyDuration = data.getInt("canopyDuration", 9) * 20;

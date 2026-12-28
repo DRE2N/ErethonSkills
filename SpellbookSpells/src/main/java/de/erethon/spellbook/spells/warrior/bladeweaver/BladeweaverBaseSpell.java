@@ -57,8 +57,8 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
 
     protected void showHit(LivingEntity target, Vector direction, float scale) {
         Location at = target.getLocation().add(0, target.getHeight() * 0.55, 0);
-        SkillModel.ring(at, direction, THEME, 0.3f, 1.5f * scale, 7);
-        SkillModel.scatter(at, direction, THEME, "shard", (int) (5 * scale), 1.8 * scale, 0.6, 0.5f, 8);
+        SkillModel.ring(look, at, direction, THEME, 0.3f, 1.5f * scale, 7);
+        SkillModel.scatter(look, at, direction, THEME, "shard", (int) (5 * scale), 1.8 * scale, 0.6, 0.5f, 8);
         SkillSound.play(at, "bladeweaver/hit", 0.9f, 1.05f - 0.1f * scale);
     }
 

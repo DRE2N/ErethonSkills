@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
@@ -43,6 +44,7 @@ import java.util.Set;
  * Everything it stops charges the blast it ends with. Pressing the key again ends it early.
  */
 @Controls(Control.KNOCKBACK)
+@AllySupport
 public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Recastable {
 
     /** The second press counts from here on, so that a double press does not waste the skill. */
@@ -88,12 +90,12 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         innerArea = telegraphCircle(center, innerRadius).volume(TelegraphVolume.SANCTUM).aura().lasting(sanctuaryDuration).show();
         outerArea = telegraphCircle(center, outerRadius).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
         light = carriesLight(outerRadius, () -> center);
-        dome = trackVfx(SkillModel.spawn(center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
-        pillar = trackVfx(SkillModel.spawn(center.clone().add(0, 9, 0), THEME, "pillar", new Vector3f(18, 0.3f, 0.3f), up()));
+        dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        pillar = trackVfx(SkillModel.spawn(look, center.clone().add(0, 9, 0), THEME, "pillar", new Vector3f(18, 0.3f, 0.3f), up()));
         for (int i = 0; i < SWORDS; i++) {
-            wards.add(trackVfx(SkillModel.spawn(ward(i), THEME, "shield", new Vector3f(0.1f), outwards(i))));
+            wards.add(trackVfx(SkillModel.spawn(look, ward(i), THEME, "shield", new Vector3f(0.1f), outwards(i))));
         }
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) outerRadius * 2.3f, 14);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) outerRadius * 2.3f, 14);
         SkillSound.play(center, "guardian/aegis", 2f, 1f);
         heal(1);
         return true;
@@ -166,8 +168,8 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         flash = 1;
         charge = Math.min(maximumCharge, charge + chargePerStop);
         Vector out = at.toVector().subtract(center.toVector());
-        SkillModel.ring(at, out.lengthSquared() < 0.01 ? new Vector(0, 1, 0) : out, THEME, 0.3f, 2.6f, 8);
-        SkillModel.flash(at, center.clone().add(0, 1, 0).toVector(), THEME, "beam_twist", 0.4f, 8);
+        SkillModel.ring(look, at, out.lengthSquared() < 0.01 ? new Vector(0, 1, 0) : out, THEME, 0.3f, 2.6f, 8);
+        SkillModel.flash(look, at, center.clone().add(0, 1, 0).toVector(), THEME, "beam_twist", 0.4f, 8);
         SkillSound.play(at, "guardian/block", 1f, 0.8f + 0.5f * (float) (charge / maximumCharge));
     }
 
@@ -199,11 +201,11 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         endSpell();
         Location middle = center.clone().add(0, 1, 0);
         float size = (float) outerRadius * 2;
-        SkillModel.pop(middle, THEME, "shell", 1f, size * 1.1f, 10);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.4f, 13);
-        SkillModel.ring(center.clone().add(0, 2, 0), new Vector(0, 1, 0), THEME, 1f, size, 10);
-        SkillModel.flash(center, center.toVector().add(new Vector(0, 18, 0)), THEME, "beam", 2f + 3f * (float) charge, 14);
-        SkillModel.scatter(middle, null, THEME, "star", 30, outerRadius, 1, 0.9f, 16);
+        SkillModel.pop(look, middle, THEME, "shell", 1f, size * 1.1f, 10);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.4f, 13);
+        SkillModel.ring(look, center.clone().add(0, 2, 0), new Vector(0, 1, 0), THEME, 1f, size, 10);
+        SkillModel.flash(look, center, center.toVector().add(new Vector(0, 18, 0)), THEME, "beam", 2f + 3f * (float) charge, 14);
+        SkillModel.scatter(look, middle, null, THEME, "star", 30, outerRadius, 1, 0.9f, 16);
         telegraphCircle(center, outerRadius).volume(TelegraphVolume.WAVE).strike(16).show();
         SkillSound.play(center, "guardian/collapse", 2f, 0.75f);
         for (LivingEntity enemy : enemies(center, outerRadius, 5)) {
@@ -228,9 +230,9 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         }
         if (saved.getLocation().distance(center) > innerRadius) saved.teleport(center);
         saved.setHealth(Math.max(1, saved.getMaxHealth() * 0.2));
-        SkillModel.flash(saved.getLocation(), saved.getLocation().toVector().add(new Vector(0, 12, 0)), THEME, "beam", 2.4f, 16);
-        SkillModel.pop(middle(saved), THEME, "shell", 0.5f, 4f, 10);
-        SkillModel.scatter(middle(saved), new Vector(0, 1, 0), THEME, "star", 16, 3, 1, 0.7f, 16);
+        SkillModel.flash(look, saved.getLocation(), saved.getLocation().toVector().add(new Vector(0, 12, 0)), THEME, "beam", 2.4f, 16);
+        SkillModel.pop(look, middle(saved), THEME, "shell", 0.5f, 4f, 10);
+        SkillModel.scatter(look, middle(saved), new Vector(0, 1, 0), THEME, "star", 16, 3, 1, 0.7f, 16);
         SkillSound.play(saved, "guardian/rescue", 1.4f, 1f);
     }
 

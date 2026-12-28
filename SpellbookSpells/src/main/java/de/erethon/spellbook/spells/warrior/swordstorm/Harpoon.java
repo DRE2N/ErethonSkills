@@ -51,8 +51,8 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
         hook.setShooter(caster);
         hook.setVelocity(caster.getEyeLocation().getDirection().multiply(projectileSpeed));
         hook.setInvisible(true);
-        line = trackVfx(SkillModel.beam(hand(), hook.getLocation().toVector(), THEME, "beam", 0.12f));
-        barb = trackVfx(SkillModel.spawn(hook.getLocation(), THEME, "shard", new Vector3f(0.7f), SkillVfx.projectileRotation(hook.getVelocity())));
+        line = trackVfx(SkillModel.beam(look, hand(), hook.getLocation().toVector(), THEME, "beam", 0.12f));
+        barb = trackVfx(SkillModel.spawn(look, hook.getLocation(), THEME, "shard", new Vector3f(0.7f), SkillVfx.projectileRotation(hook.getVelocity())));
         caster.swingMainHand();
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         SkillSound.play(caster, "swordstorm/cast", 0.9f, 1f);
@@ -97,8 +97,8 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
                     }
                 }
                 Vector back = caster.getLocation().toVector().subtract(target.getLocation().toVector());
-                SkillModel.flash(hand(), middle(target).toVector(), THEME, "beam", 0.3f, 7);
-                SkillModel.ring(middle(target), back, THEME, 0.3f, 1.8f, 7);
+                SkillModel.flash(look, hand(), middle(target).toVector(), THEME, "beam", 0.3f, 7);
+                SkillModel.ring(look, middle(target), back, THEME, 0.3f, 1.8f, 7);
                 showHit(target, back, 0.9f);
                 SkillSound.play(target, "swordstorm/hook", 1f, 1f);
             }

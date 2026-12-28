@@ -99,7 +99,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
         // The view decides where the cut begins; it always runs from right to left through the middle of the view.
         float start = (float) Math.toRadians(-caster.getLocation().getYaw()) + turn * 2.1f;
         Quaternionf tilt = new Quaternionf().rotateZ(TILT[turn - 1]).rotateX(TILT[turn - 1] * 0.6f);
-        ItemDisplay display = trackVfx(SkillModel.spawn(middle(), THEME, "sweep", new Vector3f(size * 0.8f),
+        ItemDisplay display = trackVfx(SkillModel.spawn(look, middle(), THEME, "sweep", new Vector3f(size * 0.8f),
                 new Quaternionf(tilt).rotateY(start)));
         sweep = display;
         var plugin = Spellbook.getInstance().getImplementer();
@@ -113,7 +113,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
         caster.swingMainHand();
         SkillSound.play(caster, last ? "bladeweaver/finisher" : "bladeweaver/whirl", 1f, last ? 1f : 0.95f + 0.12f * turn);
         if (last) {
-            SkillModel.ring(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.15f, 9);
+            SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.15f, 9);
         }
     }
 

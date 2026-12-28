@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
@@ -25,6 +26,8 @@ import org.bukkit.util.Vector;
 
 /** Three confirmed rapid sword hits build to one visible, stronger weapon strike. */
 public class SwordstormBasicAttack extends SpellTrait implements Listener {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
     private static final String RAPID_MELEE_TAG = "papyrus:rapid_melee";
     private final int ragePerAttack = data.getInt("ragePerAttack", 10);
@@ -106,9 +109,9 @@ public class SwordstormBasicAttack extends SpellTrait implements Listener {
             BossControl.apply(caster, (LivingEntity) event.getEntity(), 20);
             Location at = event.getEntity().getLocation().add(0, event.getEntity().getHeight() / 2, 0);
             Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
-            SkillModel.cut(at, way, SwordstormBaseSpell.THEME, "sweep", 2.6f, 30, 6);
-            SkillModel.cut(at, way, SwordstormBaseSpell.THEME, "sweep", 2.6f, 150, 6);
-            SkillModel.scatter(at, way, SwordstormBaseSpell.THEME, "shard", 5, 1.5, 0.7, 0.35f, 7);
+            SkillModel.cut(look, at, way, SwordstormBaseSpell.THEME, "sweep", 2.6f, 30, 6);
+            SkillModel.cut(look, at, way, SwordstormBaseSpell.THEME, "sweep", 2.6f, 150, 6);
+            SkillModel.scatter(look, at, way, SwordstormBaseSpell.THEME, "shard", 5, 1.5, 0.7, 0.35f, 7);
             SkillSound.play(at, "swordstorm/third", 0.55f, 1f);
         } else {
             BossControl.apply(caster, (LivingEntity) event.getEntity(), 5);

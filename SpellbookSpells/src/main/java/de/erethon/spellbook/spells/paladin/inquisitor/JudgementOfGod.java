@@ -83,9 +83,9 @@ public class JudgementOfGod extends InquisitorBaseSpell {
         if (!super.onCast()) return false;
         area = telegraphCircle(center, radius).volume(TelegraphVolume.SWORD).charge(warmupTicks).show();
         for (int i = 0; i < SPEARS; i++) {
-            spears.add(trackVfx(SkillModel.spawn(post(i).add(0, 6, 0), THEME, "spear", new Vector3f(3.4f), down())));
+            spears.add(trackVfx(SkillModel.spawn(look, post(i).add(0, 6, 0), THEME, "spear", new Vector3f(3.4f), down())));
         }
-        verdict = trackVfx(SkillModel.spawn(center.clone().add(0, 13, 0), THEME, "spear", new Vector3f(0.5f), down()));
+        verdict = trackVfx(SkillModel.spawn(look, center.clone().add(0, 13, 0), THEME, "spear", new Vector3f(0.5f), down()));
         SkillSound.play(center, "inquisitor/trial", 1.8f, 1f);
         caster.swingMainHand();
         return true;
@@ -127,7 +127,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
         hold();
         if (currentTicks == warmupTicks / 2) {
             chained.keySet().forEach(enemy -> judge(enemy, 1));
-            SkillModel.ring(center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, (float) radius * 2, 1f, 12);
+            SkillModel.ring(look, center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, (float) radius * 2, 1f, 12);
         }
         if (currentTicks % 10 == 0) SkillSound.play(center, "inquisitor/toll", 0.8f, 0.8f + 0.4f * done);
         if (currentTicks >= warmupTicks) strike();
@@ -136,12 +136,12 @@ public class JudgementOfGod extends InquisitorBaseSpell {
     private void chain() {
         for (LivingEntity enemy : enemies(center, radius, 4)) {
             if (chained.size() >= maxTargets) break;
-            chained.put(enemy, new SkillChain(center.getWorld(), THEME, 1.8f, this::trackVfx));
+            chained.put(enemy, new SkillChain(look, center.getWorld(), THEME, 1.8f, this::trackVfx));
             judge(enemy, 1);
             if (BossControl.apply(caster, enemy, 10)) bosses.add(enemy);
         }
         if (!chained.isEmpty()) SkillSound.play(center, "inquisitor/chains", 1.3f, 1f);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius * 2.4f, (float) radius * 1.8f, 9);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius * 2.4f, (float) radius * 1.8f, 9);
     }
 
     private void hold() {
@@ -152,7 +152,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
             if (!enemy.isValid() || enemy.isDead() || enemy.getWorld() != center.getWorld() || distance > radius + breakDistance) {
                 entry.getValue().remove();
                 if (enemy.isValid()) {
-                    SkillModel.scatter(middle(enemy), null, THEME, "shard", 8, 1.6, 1, 0.4f, 8);
+                    SkillModel.scatter(look, middle(enemy), null, THEME, "shard", 8, 1.6, 1, 0.4f, 8);
                     SkillSound.play(enemy, "inquisitor/hit", 0.9f, 1.4f);
                 }
                 return true;
@@ -180,11 +180,11 @@ public class JudgementOfGod extends InquisitorBaseSpell {
         chained.values().forEach(SkillChain::remove);
         Location middle = center.clone().add(0, 1, 0);
         float size = (float) radius * 2;
-        SkillModel.flash(center, center.toVector().add(new Vector(0, 24, 0)), THEME, "beam", 5f, 14);
-        SkillModel.pop(middle, THEME, "shell", 1f, size * 1.15f, 10);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.5f, 13);
-        SkillModel.ring(center.clone().add(0, 1.8, 0), new Vector(0, 1, 0), THEME, 1f, size, 10);
-        SkillModel.scatter(middle, new Vector(0, 1, 0), THEME, "shard", 26, radius, 1.2, 1.1f, 15);
+        SkillModel.flash(look, center, center.toVector().add(new Vector(0, 24, 0)), THEME, "beam", 5f, 14);
+        SkillModel.pop(look, middle, THEME, "shell", 1f, size * 1.15f, 10);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.5f, 13);
+        SkillModel.ring(look, center.clone().add(0, 1.8, 0), new Vector(0, 1, 0), THEME, 1f, size, 10);
+        SkillModel.scatter(look, middle, new Vector(0, 1, 0), THEME, "shard", 26, radius, 1.2, 1.1f, 15);
         SkillSound.play(center, "inquisitor/god", 2f, 1f);
         HashSet<LivingEntity> struck = new HashSet<>();
         for (LivingEntity enemy : enemies(center, radius, 5)) {

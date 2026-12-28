@@ -30,13 +30,13 @@ public class SmokeStep extends DisciplineTrait {
         double radius = data.getDouble("radius", 2.5);
         int duration = data.getInt("duration", 60);
         SkillSound.play(center, "shadow/fade", 0.9f, 0.8f);
-        SkillModel.pop(center.clone().add(0, 0.9, 0), "shadow", "shell", 0.4f, (float) radius * 1.8f, 9);
+        SkillModel.pop(look, center.clone().add(0, 0.9, 0), "shadow", "shell", 0.4f, (float) radius * 1.8f, 9);
         repeat(1, 4, duration / 4, () -> {
             double angle = Math.random() * Math.PI * 2;
             double out = Math.sqrt(Math.random()) * radius * 0.8;
             Location puff = center.clone().add(Math.cos(angle) * out, 0.3, Math.sin(angle) * out);
-            SkillModel.pop(puff.clone().add(0, 0.4, 0), "shadow", "orb", 0.3f, 1.7f, 14);
-            SkillModel.scatter(puff, new Vector(0, 1, 0), "shadow", "shard", 2, 1.8, 0.4, 0.7f, 16);
+            SkillModel.pop(look, puff.clone().add(0, 0.4, 0), "shadow", "orb", 0.3f, 1.7f, 14);
+            SkillModel.scatter(look, puff, new Vector(0, 1, 0), "shadow", "shard", 2, 1.8, 0.4, 0.7f, 16);
         });
         zone(Telegraph.circle(center, radius), center, radius,
                 enemy -> enemy != caster && Spellbook.canAttack(caster, enemy), duration, 10, enemy -> {

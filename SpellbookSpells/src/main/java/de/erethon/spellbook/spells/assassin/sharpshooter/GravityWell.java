@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.ShotCatcher;
@@ -22,6 +23,7 @@ final class GravityWell implements ShotCatcher {
 
     private static final int TURN_TICKS = 5;
 
+    private final SkillLook look;
     private final LivingEntity owner;
     private final Location center;
     private final double reach;
@@ -34,17 +36,19 @@ final class GravityWell implements ShotCatcher {
     private final SkillField field;
     private int age;
 
-    GravityWell(LivingEntity owner, Location center, double reach, float size, ObjDoubleConsumer<LivingEntity> onShot) {
+    GravityWell(SkillLook look, LivingEntity owner, Location center, double reach, float size, ObjDoubleConsumer<LivingEntity> onShot) {
+        this.look = look;
         this.owner = owner;
         this.center = center.clone();
         this.reach = reach;
         this.size = size;
         this.onShot = onShot;
-        halo = SkillModel.spawn(center, SharpshooterBasicAttack.THEME, "halo", 0.1f);
+        // Allies can shoot the ball, so they have to see it.
+        halo = SkillModel.spawn(look, center, SharpshooterBasicAttack.THEME, "halo", 0.1f);
         halo.setBillboard(Display.Billboard.CENTER);
-        ball = SkillModel.spawn(center, SharpshooterBasicAttack.THEME, "void", 0.1f);
-        disc = SkillModel.spawn(center, SharpshooterBasicAttack.THEME, "disc", 0.1f);
-        outerDisc = SkillModel.spawn(center, SharpshooterBasicAttack.THEME, "disc", 0.1f);
+        ball = SkillModel.spawn(look.shared(), center, SharpshooterBasicAttack.THEME, "void", 0.1f);
+        disc = SkillModel.spawn(look, center, SharpshooterBasicAttack.THEME, "disc", 0.1f);
+        outerDisc = SkillModel.spawn(look, center, SharpshooterBasicAttack.THEME, "disc", 0.1f);
         ACTIVE.add(this);
         field = SkillField.open(SkillField.Kind.GRAVITY, owner, SharpshooterBasicAttack.THEME, reach,
                 () -> List.of(this.center), target -> { });
@@ -72,7 +76,7 @@ final class GravityWell implements ShotCatcher {
         double angle = Math.random() * Math.PI * 2;
         Vector out = new Vector(Math.cos(angle), Math.random() * 0.8 - 0.2, Math.sin(angle)).normalize();
         Quaternionf rotation = SkillVfx.projectileRotation(out.clone().multiply(-1));
-        ItemDisplay shard = SkillModel.spawn(center.clone().add(out.clone().multiply(reach * 0.9)),
+        ItemDisplay shard = SkillModel.spawn(look, center.clone().add(out.clone().multiply(reach * 0.9)),
                 SharpshooterBasicAttack.THEME, "shard", new Vector3f(0.9f), rotation);
         var plugin = Spellbook.getInstance().getImplementer();
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> SkillModel.pose(shard,

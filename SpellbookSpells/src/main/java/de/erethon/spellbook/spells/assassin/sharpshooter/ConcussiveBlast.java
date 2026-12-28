@@ -94,8 +94,8 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
         target.setVelocity(new Vector(0, 0.1, 0));
         target.addEffect(caster, slow, wallSlowTicks, 2);
         SkillSound.play(impact, "sharpshooter/slam", 1.4f, 1f);
-        SkillModel.ring(impact, face, SharpshooterBasicAttack.THEME, 0.4f, 3.4f, 10);
-        SkillModel.scatter(impact, face, SharpshooterBasicAttack.THEME, "shard", 12, 2.4, 0.9, 0.6f, 11);
+        SkillModel.ring(look, impact, face, SharpshooterBasicAttack.THEME, 0.4f, 3.4f, 10);
+        SkillModel.scatter(look, impact, face, SharpshooterBasicAttack.THEME, "shard", 12, 2.4, 0.9, 0.6f, 11);
     }
 
     private boolean damage(LivingEntity target, double factor) {
@@ -113,22 +113,22 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
         launch.setY(Math.max(launch.getY(), 0.42));
         caster.setVelocity(launch);
         SafeLanding.grant(caster);
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, 0.6f, 4.2f, 10);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, 0.6f, 4.2f, 10);
     }
 
     private void show(Location muzzle, Vector direction) {
         SkillSound.play(muzzle, "sharpshooter/blast", 1.6f, 1f);
         float length = (float) coneRange;
         float width = (float) (2 * coneRange * Math.tan(Math.toRadians(coneAngle / 2)));
-        ItemDisplay cone = trackVfx(SkillModel.spawn(muzzle, SharpshooterBasicAttack.THEME, "cone",
+        ItemDisplay cone = trackVfx(SkillModel.spawn(look, muzzle, SharpshooterBasicAttack.THEME, "cone",
                 new Vector3f(0.4f), SkillVfx.projectileRotation(direction)));
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> SkillModel.pose(cone,
                 direction.clone().multiply(length / 2).toVector3f(), new Vector3f(length, width, width),
                 SkillVfx.projectileRotation(direction).rotateX(1.2f), 4), 1);
         for (int i = 1; i <= 3; i++) {
-            SkillModel.ring(muzzle.clone().add(direction.clone().multiply(coneRange * i / 3.5)), direction,
+            SkillModel.ring(look, muzzle.clone().add(direction.clone().multiply(coneRange * i / 3.5)), direction,
                     SharpshooterBasicAttack.THEME, 0.4f * i, width * i / 3.2f, 6 + 2 * i);
         }
-        SkillModel.scatter(muzzle, direction, SharpshooterBasicAttack.THEME, "shard", 14, coneRange, 0.45, 0.7f, 9);
+        SkillModel.scatter(look, muzzle, direction, SharpshooterBasicAttack.THEME, "shard", 14, coneRange, 0.45, 0.7f, 9);
     }
 }

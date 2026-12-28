@@ -13,8 +13,8 @@ public class SwordstormBaseSpell extends WarriorBaseSpell {
         super(caster, spellData);
     }
 
-    protected static void showHit(LivingEntity target, Vector way, float size) {
-        SkillModel.cut(middle(target), way, THEME, "flare", size * 1.5f, 0, 5);
-        SkillModel.scatter(middle(target), way, THEME, "shard", 4, 1.5 * size, 0.6, 0.35f * size, 7);
+    protected void showHit(LivingEntity target, Vector way, float size) {
+        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.5f, 0, 5);
+        SkillModel.scatter(look, middle(target), way, THEME, "shard", 4, 1.5 * size, 0.6, 0.35f * size, 7);
     }
 }

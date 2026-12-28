@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.warrior.banners;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
@@ -19,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
+@AllySupport
 public class WarBanner extends WarriorBaseSpell {
     protected ItemStack itemStack;
     private ItemDisplay banner;

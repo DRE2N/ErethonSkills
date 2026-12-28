@@ -87,8 +87,8 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         aim = caster.getEyeLocation().getDirection();
         slowCaster(true);
         Location muzzle = front();
-        source = trackVfx(SkillModel.spawn(muzzle, SharpshooterBasicAttack.THEME, "void", 0.05f));
-        sourceShell = trackVfx(SkillModel.spawn(muzzle, SharpshooterBasicAttack.THEME, "shell", 0.1f));
+        source = trackVfx(SkillModel.spawn(look, muzzle, SharpshooterBasicAttack.THEME, "void", 0.05f));
+        sourceShell = trackVfx(SkillModel.spawn(look, muzzle, SharpshooterBasicAttack.THEME, "shell", 0.1f));
         SkillSound.play(caster, "sharpshooter/charge", 1.8f, 22f / (chargeTicks + 2f));
         return true;
     }
@@ -130,7 +130,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
             SkillModel.pose(sourceShell, new Vector3f(), new Vector3f(0.3f + 0.9f * share),
                     new Quaternionf().rotateXYZ(currentTicks * 0.3f, currentTicks * 0.2f, 0), 4);
             // Rings that close on the source.
-            SkillModel.ring(muzzle, aim, SharpshooterBasicAttack.THEME, 3.2f, 0.5f, 7);
+            SkillModel.ring(look, muzzle, aim, SharpshooterBasicAttack.THEME, 3.2f, 0.5f, 7);
         }
     }
 
@@ -143,11 +143,11 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         float beat = (float) (1 + 0.12 * Math.sin(age * 1.7));
         float width = (float) beamWidth * Math.min(1f, age / 3f) * beat;
         if (core == null) {
-            core = trackVfx(SkillModel.beam(from, end, SharpshooterBasicAttack.THEME, "beam", 0.05f));
-            glow = trackVfx(SkillModel.beam(from, end, SharpshooterBasicAttack.THEME, "beam_glow", 0.05f));
-            twist = trackVfx(SkillModel.beam(from, end, SharpshooterBasicAttack.THEME, "beam_twist", 0.05f));
+            core = trackVfx(SkillModel.beam(look, from, end, SharpshooterBasicAttack.THEME, "beam", 0.05f));
+            glow = trackVfx(SkillModel.beam(look, from, end, SharpshooterBasicAttack.THEME, "beam_glow", 0.05f));
+            twist = trackVfx(SkillModel.beam(look, from, end, SharpshooterBasicAttack.THEME, "beam_twist", 0.05f));
             SkillSound.play(caster.getEyeLocation(), "sharpshooter/pierce", 3f, 0.7f);
-            SkillModel.ring(from, aim, SharpshooterBasicAttack.THEME, 0.5f, 5f, 10);
+            SkillModel.ring(look, from, aim, SharpshooterBasicAttack.THEME, 0.5f, 5f, 10);
         }
         SkillVfx.move(source, from);
         SkillVfx.move(sourceShell, from);
@@ -158,8 +158,8 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         if (age % 28 == 1) SkillSound.play(caster, "sharpshooter/beam_loop", 2f, 1f);
         if (age % 3 == 0) {
             Vector back = block == null || block.getHitBlockFace() == null ? aim.clone().multiply(-1) : block.getHitBlockFace().getDirection();
-            SkillModel.ring(impact, back, SharpshooterBasicAttack.THEME, 0.5f, 3f, 7);
-            SkillModel.scatter(impact, back, SharpshooterBasicAttack.THEME, "shard", 5, 2.6, 0.9, 0.7f, 8);
+            SkillModel.ring(look, impact, back, SharpshooterBasicAttack.THEME, 0.5f, 3f, 7);
+            SkillModel.scatter(look, impact, back, SharpshooterBasicAttack.THEME, "shard", 5, 2.6, 0.9, 0.7f, 8);
         }
         if (age % DAMAGE_INTERVAL == 0) {
             double share = beamShare * DAMAGE_INTERVAL / beamTicks;
@@ -191,18 +191,18 @@ public class SingularityCannon extends SharpshooterBaseSpell {
         SkillSound.stop(caster.getLocation(), "sharpshooter/beam_loop");
         Location from = front();
         for (ItemDisplay display : List.of(core, glow, twist, source, sourceShell)) display.remove();
-        SkillModel.flash(from, end, SharpshooterBasicAttack.THEME, "beam", (float) beamWidth * 1.6f, 6);
+        SkillModel.flash(look, from, end, SharpshooterBasicAttack.THEME, "beam", (float) beamWidth * 1.6f, 6);
         Location center = end.clone().subtract(aim.clone().multiply(0.8)).toLocation(caster.getWorld());
         RayTraceResult floor = center.getWorld().rayTraceBlocks(center, new Vector(0, -1, 0), 8, FluidCollisionMode.NEVER, true);
         double floorY = floor == null ? center.getY() - 2 : floor.getHitPosition().getY();
         // Low enough to be reached on foot and high enough to be seen as a whole.
         center.setY(floorY + 2.2);
-        hole = new GravityWell(caster, center, holeRadius, 1.9f, this::shot);
+        hole = new GravityWell(look, caster, center, holeRadius, 1.9f, this::shot);
         Location below = center.clone();
         below.setY(floorY);
         ground = telegraphCircle(below, holeRadius).gather().lasting(holeTicks).timer().show();
         SkillSound.play(center, "sharpshooter/hole", 2.4f, 1f);
-        SkillModel.ring(center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, (float) holeRadius * 2.6f, 1.5f, 10);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, (float) holeRadius * 2.6f, 1.5f, 10);
     }
 
     private void tickHole() {
@@ -221,10 +221,10 @@ public class SingularityCannon extends SharpshooterBaseSpell {
     private void shot(LivingEntity shooter, double charge) {
         Location center = hole.center();
         SkillSound.play(center, "sharpshooter/burst", 1.4f, 1.3f - 0.3f * (float) charge);
-        SkillModel.ring(center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, 1.5f, (float) holeRadius * 1.6f, 9);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), SharpshooterBasicAttack.THEME, 1.5f, (float) holeRadius * 1.6f, 9);
         for (LivingEntity target : hole.targets()) {
             damage(target, shotShare * (0.4 + 0.6 * charge));
-            SkillModel.flash(center, target.getLocation().add(0, target.getHeight() / 2, 0).toVector(),
+            SkillModel.flash(look, center, target.getLocation().add(0, target.getHeight() / 2, 0).toVector(),
                     SharpshooterBasicAttack.THEME, "beam", 0.35f, 6);
         }
     }
@@ -237,9 +237,9 @@ public class SingularityCannon extends SharpshooterBaseSpell {
             if (out.lengthSquared() > 0.01) out.normalize().multiply(0.5);
             target.setVelocity(out.setY(0.6));
         }
-        GravitySnare.showBurst(center, (float) holeRadius * 1.25f);
-        SkillModel.pop(center, SharpshooterBasicAttack.THEME, "orb", 2f, 0.05f, 5);
-        ItemDisplay flare = SkillModel.spawn(center, SharpshooterBasicAttack.THEME, "flare", 10f);
+        GravitySnare.showBurst(look, center, (float) holeRadius * 1.25f);
+        SkillModel.pop(look, center, SharpshooterBasicAttack.THEME, "orb", 2f, 0.05f, 5);
+        ItemDisplay flare = SkillModel.spawn(look, center, SharpshooterBasicAttack.THEME, "flare", 10f);
         flare.setBillboard(Display.Billboard.CENTER);
         var plugin = Spellbook.getInstance().getImplementer();
         plugin.getServer().getScheduler().runTaskLater(plugin, () ->

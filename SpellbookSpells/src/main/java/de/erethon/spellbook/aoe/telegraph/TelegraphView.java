@@ -51,6 +51,7 @@ final class TelegraphView {
         private int block;
         private int version;
         private boolean danger;
+        private boolean faint;
         private double x, y, z;
         private @Nullable TextDisplay rider;
         private @Nullable LivingEntity vehicle;
@@ -132,6 +133,7 @@ final class TelegraphView {
 
     private void spawn(Telegraph telegraph) {
         boolean danger = telegraph.isDangerTo(player);
+        boolean faint = !danger && telegraph.isFaintFor(player);
         int block = freeBlock(danger);
         if (block < 0) {
             return;
@@ -139,13 +141,14 @@ final class TelegraphView {
         blocks[block] = true;
         Location center = telegraph.center();
         Location location = center.clone().add(0, TelegraphData.ANCHOR_HEIGHT, 0);
-        TextDisplay display = createDisplay(location, new Vector3f(), telegraph.encode(block, danger, settings.warning()));
+        TextDisplay display = createDisplay(location, new Vector3f(), encode(telegraph, block, danger, faint));
         display.setTeleportDuration(GLIDE_TICKS);
 
         Shown created = new Shown();
         created.display = display;
         created.block = block;
         created.danger = danger;
+        created.faint = faint;
         created.version = telegraph.version();
         created.x = center.getX();
         created.y = center.getY();
@@ -153,6 +156,10 @@ final class TelegraphView {
         shown.put(telegraph, created);
         send(display, location);
         updateRider(telegraph, created);
+    }
+
+    private int[] encode(Telegraph telegraph, int block, boolean danger, boolean faint) {
+        return faint ? telegraph.encodeFaint(block, settings.warning()) : telegraph.encode(block, danger, settings.warning());
     }
 
     private TextDisplay createDisplay(Location location, Vector3f translation, int[] payload) {
@@ -226,7 +233,7 @@ final class TelegraphView {
     private void refresh(Telegraph telegraph, Shown current) {
         if (current.version != telegraph.version()) {
             current.version = telegraph.version();
-            current.display.text(glyphs(telegraph.encode(current.block, current.danger, settings.warning())));
+            current.display.text(glyphs(encode(telegraph, current.block, current.danger, current.faint)));
             sendData(current.display);
         }
         Location center = telegraph.center();

@@ -132,8 +132,8 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
                 if (perfect) planted.deflect(attacker);
             }
             Location edge = caster.getEyeLocation().add(blockDirection.clone().multiply(0.9)).add(0, -0.4, 0);
-            SkillModel.ring(edge, blockDirection, THEME, 0.2f, 1.6f, 6);
-            SkillModel.scatter(edge, blockDirection, THEME, "shard", 5, 1.2, 0.9, 0.3f, 7);
+            SkillModel.ring(look, edge, blockDirection, THEME, 0.2f, 1.6f, 6);
+            SkillModel.scatter(look, edge, blockDirection, THEME, "shard", 5, 1.2, 0.9, 0.3f, 7);
             SkillSound.play(caster, "swordstorm/parry", 0.9f, 1f);
         }
         return super.onDamage(attacker, damage, type);

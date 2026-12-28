@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
@@ -34,6 +35,7 @@ import java.util.Map;
  * monsters turn to the caster. Without an ally in view the caster shouts where they stand.
  */
 @Controls(Control.TAUNT)
+@AllySupport
 public class ShoutOfResolve extends GuardianBaseSpell implements Listener, MovementSkill {
 
     private static final int LONGEST_LEAP = 16;
@@ -78,7 +80,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
         leaping = true;
         keepAliveTicks = LONGEST_LEAP + activeTicks;
         SafeLanding.grant(caster);
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, 3f, 8);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.5f, 3f, 8);
         SkillSound.play(caster, "guardian/leap", 1f, 1f);
         return true;
     }
@@ -104,7 +106,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
             return;
         }
         Location chest = middle(caster);
-        SkillModel.flash(chest.clone().subtract(caster.getVelocity()), chest.toVector(), THEME, "beam_glow", 1.6f, 8);
+        SkillModel.flash(look, chest.clone().subtract(caster.getVelocity()), chest.toVector(), THEME, "beam_glow", 1.6f, 8);
         double lift = currentTicks < 3 && distance > 5 ? 0.3 : 0;
         caster.setVelocity(way.normalize().multiply(Math.min(1.6, distance * 0.35)).add(new Vector(0, lift, 0)));
     }
@@ -119,8 +121,8 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
         keepAliveTicks = currentTicks + activeTicks;
         Location center = caster.getLocation();
         telegraphCircle(center, range).volume(TelegraphVolume.WAVE).aura().strike(16).show();
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) range * 2, 11);
-        SkillModel.ring(center.clone().add(0, 1.2, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) range * 1.3f, 9);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) range * 2, 11);
+        SkillModel.ring(look, center.clone().add(0, 1.2, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) range * 1.3f, 9);
         SkillSound.play(caster, "guardian/shout", 1.3f, 1f);
         for (LivingEntity entity : center.getNearbyLivingEntities(range)) {
             if (isAlly(entity)) {
@@ -134,7 +136,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     }
 
     private void guard(LivingEntity entity) {
-        ItemDisplay dome = trackVfx(SkillModel.spawn(entity.getLocation(), THEME, "dome", new Vector3f(0.4f), new Quaternionf()));
+        ItemDisplay dome = trackVfx(SkillModel.spawn(look, entity.getLocation(), THEME, "dome", new Vector3f(0.4f), new Quaternionf()));
         guarded.put(entity, dome);
         double resistance = Spellbook.toughness(caster);
         left.put(entity, Math.min(entity.getMaxHealth() * maximumHealthFraction,
@@ -161,8 +163,8 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
         guarded.remove(entity);
         left.remove(entity);
         dome.remove();
-        SkillModel.scatter(middle(entity), null, THEME, "shard", 10, 1.8, 1, 0.5f, 9);
-        SkillModel.pop(middle(entity), THEME, "shell", 1.8f, 2.8f, 6);
+        SkillModel.scatter(look, middle(entity), null, THEME, "shard", 10, 1.8, 1, 0.5f, 9);
+        SkillModel.pop(look, middle(entity), THEME, "shell", 1.8f, 2.8f, 6);
     }
 
     @Override

@@ -84,7 +84,7 @@ public class WarStomp extends VanguardBaseSpell {
         warning = telegraphCircle(caster.getLocation(), shockwaveRadius).volume(TelegraphVolume.ERUPTION).height(shockwaveHeight * 2)
                 .charge(WINDUP).follow(caster).show();
         SkillSound.play(caster, "vanguard/roar", 1.4f, 1f);
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, (float) shockwaveRadius * 1.6f, 0.8f, 12);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, (float) shockwaveRadius * 1.6f, 0.8f, 12);
         return true;
     }
 
@@ -112,8 +112,8 @@ public class WarStomp extends VanguardBaseSpell {
         caster.setFallDistance(0);
         caster.swingMainHand();
         float size = (float) shockwaveRadius * 2;
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.3f, 12);
-        SkillModel.ring(center.clone().add(0, 0.9, 0), new Vector(0, 1, 0), THEME, 0.6f, size * 0.8f, 9);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.3f, 12);
+        SkillModel.ring(look, center.clone().add(0, 0.9, 0), new Vector(0, 1, 0), THEME, 0.6f, size * 0.8f, 9);
         breakGround(center, 21, 2);
         SkillSound.play(center, "vanguard/quake", 1.8f, 1f);
         for (LivingEntity enemy : enemies(center, shockwaveRadius, shockwaveHeight)) {
@@ -156,14 +156,14 @@ public class WarStomp extends VanguardBaseSpell {
             at.setRotation(0, 0);
             // They lean away from the crater.
             standing = SkillVfx.projectileRotation(new Vector(0, 1, 0).add(out.clone().multiply(0.45)));
-            display = trackVfx(SkillModel.spawn(at.clone().add(0, -1.2, 0), THEME, "rock_" + index % 3, new Vector3f(1.8f), standing));
+            display = trackVfx(SkillModel.spawn(look, at.clone().add(0, -1.2, 0), THEME, "rock_" + index % 3, new Vector3f(1.8f), standing));
         }
 
         void launch(Vector direction) {
             way = direction.clone();
             thrown = currentTicks;
             at.add(0, 0.9, 0);
-            SkillModel.ring(at, way, THEME, 0.5f, 2.6f, 7);
+            SkillModel.ring(look, at, way, THEME, 0.5f, 2.6f, 7);
         }
 
         /** @return true once it is gone */

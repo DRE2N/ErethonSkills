@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.ranger.beastmaster;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.utils.TargetedParticles;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCaster;
@@ -11,6 +12,7 @@ import org.bukkit.entity.LivingEntity;
 
 import java.util.List;
 
+@AllySupport
 public class PetHealAround extends RangerPetBaseSpell {
 
 

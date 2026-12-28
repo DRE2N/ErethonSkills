@@ -17,7 +17,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * An area drawn onto the ground. Purely visual: it shows where something happens, the spell decides what.
- * Allies see it in the colours of its style, enemies of the caster in their warning colour, which is red by default.
+ * The caster sees it in the colours of its style, enemies in their warning colour, which is red by default, and allies
+ * as a faint outline unless it is {@link #shared}.
  * <p>
  * Without a charge an area appears at once and stays until it is closed or {@link #lasting(long)} runs out.
  * With {@link #charge(int)} it fills up and bursts when the time is over, so the charge should end with the hit.
@@ -31,6 +32,7 @@ public final class Telegraph implements AutoCloseable {
     /** After that many ticks the start of an endless area no longer matters. */
     private static final int SETTLED_TICKS = 100;
     private static final double MIN_HEIGHT = 5;
+    private static final double FAINT = 0.3;
 
     private final int shape;
     private final int seed = ThreadLocalRandom.current().nextInt(256);
@@ -51,6 +53,7 @@ public final class Telegraph implements AutoCloseable {
     private int active = -1;
     private boolean aura;
     private boolean alliesOnly;
+    private boolean shared;
     private @Nullable LivingEntity followed;
     private Vector offset = new Vector();
 
@@ -175,6 +178,12 @@ public final class Telegraph implements AutoCloseable {
     /** Enemies do not see it at all. Nothing about it is sent to them. */
     public Telegraph alliesOnly() {
         alliesOnly = true;
+        return this;
+    }
+
+    /** Allies of the caster see it as clearly as the caster. Otherwise they only get a faint outline. */
+    public Telegraph shared(boolean shared) {
+        this.shared = shared;
         return this;
     }
 
@@ -317,7 +326,28 @@ public final class Telegraph implements AutoCloseable {
 
     /** Areas without a caster belong to the world and may hurt, so they do not count. */
     boolean isOfAlly(Player viewer) {
-        return caster != null && caster != viewer && !Spellbook.canAttack(caster, viewer);
+        return Spellbook.isAlly(caster, viewer);
+    }
+
+    /** Skills of allies stay in the background, unless they are meant for them. */
+    boolean isFaintFor(Player viewer) {
+        return !shared && viewer != followed && isOfAlly(viewer);
+    }
+
+    int[] encodeFaint(int block, WarningColor warning) {
+        int kept = flags & (TelegraphData.DIRECTIONAL | TelegraphData.GATHER);
+        return TelegraphData.encode(block, shape, TelegraphStyle.PLAIN.ordinal(), kept,
+                settled ? -1 : start, charge, isEndless() ? -1 : charge + active, sizeA, sizeB, height, inner, yaw, halfAngle,
+                faint(primary(false, warning)), faint(secondary(false, warning)), end, seed);
+    }
+
+    /** The shader adds the colours to the ground as light, so darker ones are weaker. */
+    static int faint(int color) {
+        int faint = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            faint |= (int) ((color >> shift & 255) * FAINT) << shift;
+        }
+        return faint;
     }
 
     int[] encode(int block, boolean danger, WarningColor warning) {

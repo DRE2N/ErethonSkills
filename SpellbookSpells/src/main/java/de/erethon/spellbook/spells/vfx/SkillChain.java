@@ -14,6 +14,7 @@ public final class SkillChain {
 
     private static final int MOST_PIECES = 6;
 
+    private final SkillLook look;
     private final World world;
     private final String theme;
     private final float links;
@@ -24,7 +25,8 @@ public final class SkillChain {
      * @param links   how long and thick one piece is
      * @param tracker gets every new display, so that the skill can remove it if it ends early
      */
-    public SkillChain(World world, String theme, float links, Consumer<ItemDisplay> tracker) {
+    public SkillChain(SkillLook look, World world, String theme, float links, Consumer<ItemDisplay> tracker) {
+        this.look = look;
         this.world = world;
         this.theme = theme;
         this.links = links;
@@ -39,7 +41,7 @@ public final class SkillChain {
         for (int i = 0; i < needed; i++) {
             var middle = from.clone().add(span.clone().multiply((i + 0.5) / needed)).toLocation(world);
             if (i == pieces.size()) {
-                ItemDisplay piece = SkillModel.spawn(middle, theme, "chain", size, SkillVfx.projectileRotation(span));
+                ItemDisplay piece = SkillModel.spawn(look, middle, theme, "chain", size, SkillVfx.projectileRotation(span));
                 tracker.accept(piece);
                 pieces.add(piece);
             } else {

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.combat;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -101,8 +102,8 @@ public final class SkillField {
         if (now - lastCue < CUE_PAUSE) return;
         lastCue = now;
         Location at = subject.getLocation().add(0, subject.getHeight() * 0.6, 0);
-        SkillModel.ring(at, new Vector(0, 1, 0), theme, 0.4f, 3.2f, 9);
-        SkillModel.scatter(at, new Vector(0, 1, 0), theme, "shard", 7, 1.8, 0.9, 0.45f, 10);
+        SkillModel.ring(SkillLook.EVERYONE, at, new Vector(0, 1, 0), theme, 0.4f, 3.2f, 9);
+        SkillModel.scatter(SkillLook.EVERYONE, at, new Vector(0, 1, 0), theme, "shard", 7, 1.8, 0.9, 0.45f, 10);
         SkillSound.playTo(user, "combo/link", 0.8f, 1f);
         if (owner != user) SkillSound.playTo(owner, "combo/link", 0.8f, 1f);
     }

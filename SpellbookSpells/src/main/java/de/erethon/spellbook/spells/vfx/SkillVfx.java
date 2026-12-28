@@ -56,13 +56,13 @@ public final class SkillVfx {
     }
 
     /** A flat effect that remains readable from any first-person view angle. */
-    public static ItemDisplay billboard(Location location, String effectId, float scale) {
-        return plane(location, effectId, scale, Display.Billboard.CENTER, new Quaternionf());
+    public static ItemDisplay billboard(SkillLook look, Location location, String effectId, float scale) {
+        return plane(look, location, effectId, scale, Display.Billboard.CENTER, new Quaternionf());
     }
 
     /** Orients the painted texture's right-facing tip (+X) along travel in world space. */
-    public static ItemDisplay projectile(Location location, Vector direction, String effectId, float scale) {
-        return plane(location, effectId, scale, Display.Billboard.FIXED, upright(direction, 0).mul(artRotation(effectId)));
+    public static ItemDisplay projectile(SkillLook look, Location location, Vector direction, String effectId, float scale) {
+        return plane(look, location, effectId, scale, Display.Billboard.FIXED, upright(direction, 0).mul(artRotation(effectId)));
     }
 
     /**
@@ -118,12 +118,12 @@ public final class SkillVfx {
     }
 
     /** A flat effect with a caller-chosen orientation and billboard behavior. */
-    public static ItemDisplay plane(Location location, String effectId, float scale,
+    public static ItemDisplay plane(SkillLook look, Location location, String effectId, float scale,
                                     Display.Billboard billboard, Quaternionf rotation) {
-        return plane(location, effectId, new Vector3f(scale), billboard, rotation);
+        return plane(look, location, effectId, new Vector3f(scale), billboard, rotation);
     }
 
-    public static ItemDisplay plane(Location location, String effectId, Vector3f size,
+    public static ItemDisplay plane(SkillLook look, Location location, String effectId, Vector3f size,
                                     Display.Billboard billboard, Quaternionf rotation) {
         Location spawn = location.clone();
         spawn.setYaw(0);
@@ -140,6 +140,7 @@ public final class SkillVfx {
             display.setInterpolationDelay(0);
             display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(rotation),
                     new Vector3f(size), new Quaternionf()));
+            look.apply(display, spawn);
         });
     }
 }

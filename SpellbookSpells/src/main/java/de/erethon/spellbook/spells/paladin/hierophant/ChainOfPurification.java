@@ -65,13 +65,14 @@ public class ChainOfPurification extends HierophantBaseSpell {
         if (!super.onCast()) return false;
         useKindled();
         ally = kindled ? aimedAlly(range, 8) : null;
+        if (ally != null) look = look.shared();
         LivingEntity enemy = caster instanceof Player ? null : aimed(range, 60);
         head = hand();
         way = enemy == null ? caster.getEyeLocation().getDirection() : middle(enemy).subtract(head).toVector().normalize();
         left = range;
-        chain = new SkillChain(caster.getWorld(), THEME, 2f, this::trackVfx);
+        chain = new SkillChain(look, caster.getWorld(), THEME, 2f, this::trackVfx);
         caster.swingMainHand();
-        SkillModel.ring(caster.getEyeLocation().add(way), way, THEME, 0.3f, 2f, 7);
+        SkillModel.ring(look, caster.getEyeLocation().add(way), way, THEME, 0.3f, 2f, 7);
         SkillSound.play(caster, "hierophant/chain", 1f, kindled ? 0.85f : 1f);
         return true;
     }
@@ -105,7 +106,7 @@ public class ChainOfPurification extends HierophantBaseSpell {
         anchor = spear.place().clone().add(0, 0.5, 0);
         hold = chain;
         hold.span(hand().toVector(), anchor.toVector());
-        chain = new SkillChain(caster.getWorld(), THEME, 2f, this::trackVfx);
+        chain = new SkillChain(look, caster.getWorld(), THEME, 2f, this::trackVfx);
         head = anchor.clone();
         left = relayRange;
         keepAliveTicks = currentTicks + (int) (relayRange / speed) + PULL_TICKS + 8;
@@ -114,7 +115,7 @@ public class ChainOfPurification extends HierophantBaseSpell {
         way = next == null ? way.setY(0) : middle(next).subtract(anchor).toVector();
         way = way.lengthSquared() < 0.01 ? facing() : way.normalize();
         SkillSound.play(anchor, "hierophant/chain_hit", 1f, 1.3f);
-        SkillModel.ring(anchor, new Vector(0, 1, 0), THEME, 0.4f, 3f, 9);
+        SkillModel.ring(look, anchor, new Vector(0, 1, 0), THEME, 0.4f, 3f, 9);
         spear.field().combine(caster, caster);
         return true;
     }
@@ -160,7 +161,7 @@ public class ChainOfPurification extends HierophantBaseSpell {
             }
         }
         if (left <= 0 || ally == null && !head.getBlock().isPassable()) {
-            SkillModel.scatter(head, way.clone().multiply(-1), THEME, "shard", 4, 1, 0.9, 0.3f, 7);
+            SkillModel.scatter(look, head, way.clone().multiply(-1), THEME, "shard", 4, 1, 0.9, 0.3f, 7);
             end();
         }
     }
@@ -169,7 +170,7 @@ public class ChainOfPurification extends HierophantBaseSpell {
         landedAt = currentTicks;
         keepAliveTicks = currentTicks + PULL_TICKS + 2;
         pulled.put(target, chain);
-        SkillModel.ring(middle(target), way, THEME, 0.3f, 2.2f, 7);
+        SkillModel.ring(look, middle(target), way, THEME, 0.3f, 2.2f, 7);
         SkillSound.play(target, "hierophant/chain_hit", 1f, 1f);
     }
 
@@ -189,8 +190,8 @@ public class ChainOfPurification extends HierophantBaseSpell {
         enemies(first.getLocation(), bonusRadius, 3).stream().filter(enemy -> enemy != first)
                 .sorted(Comparator.comparingDouble(enemy -> enemy.getLocation().distanceSquared(first.getLocation())))
                 .limit(bonusEnemyCount).toList().forEach(enemy -> {
-                    SkillModel.flash(middle(first), middle(enemy).toVector(), THEME, "beam_twist", 0.4f, 8);
-                    pulled.put(enemy, new SkillChain(caster.getWorld(), THEME, 2f, this::trackVfx));
+                    SkillModel.flash(look, middle(first), middle(enemy).toVector(), THEME, "beam_twist", 0.4f, 8);
+                    pulled.put(enemy, new SkillChain(look, caster.getWorld(), THEME, 2f, this::trackVfx));
                     bite(enemy, 20);
                 });
     }

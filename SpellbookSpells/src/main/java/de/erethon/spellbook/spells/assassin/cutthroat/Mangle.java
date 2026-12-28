@@ -67,16 +67,16 @@ public class Mangle extends CutthroatBaseSpell {
         if (way.length() > reach + 1 + target.getWidth() / 2 || way.lengthSquared() < 0.01 || !caster.hasLineOfSight(target)) return;
         int wounds = Math.min(maximumWounds, wounds(target));
         float size = 2.6f + 0.5f * wounds;
-        SkillModel.cut(middle(target), way, THEME, "rake", size, 0.9f, 7);
+        SkillModel.cut(look, middle(target), way, THEME, "rake", size, 0.9f, 7);
         if (!hit(target, 1 + wounds * bonusDamagePerStack, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) return;
         showHit(target, way, 1 + 0.25f * wounds);
         if (wounds == 0) {
             BossControl.apply(caster, target, 25);
             return;
         }
-        SkillModel.cut(middle(target), way, THEME, "rake", size, -0.9f, 9);
-        SkillModel.pop(middle(target), THEME, "shell", 0.4f, size, 7);
-        SkillModel.scatter(middle(target), null, THEME, "shard", 6 * wounds, 2.6, 1, 0.6f, 11);
+        SkillModel.cut(look, middle(target), way, THEME, "rake", size, -0.9f, 9);
+        SkillModel.pop(look, middle(target), THEME, "shell", 0.4f, size, 7);
+        SkillModel.scatter(look, middle(target), null, THEME, "shard", 6 * wounds, 2.6, 1, 0.6f, 11);
         SkillSound.play(target, "cutthroat/deep", 1.1f, 1.1f - 0.08f * wounds);
         closeWounds(target);
         if (!BossControl.apply(caster, target, 40 + 10 * wounds)) breakCasts(target);

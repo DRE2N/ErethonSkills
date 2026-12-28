@@ -29,7 +29,7 @@ public class EchoingSlash extends DisciplineTrait {
         later(delay, () -> {
             if (caster.getWorld() != origin.getWorld()) return;
             SkillSound.play(origin, "swordstorm/slash", 1f, 0.8f);
-            SkillModel.cut(origin.clone().add(direction.clone().multiply(range / 2)).add(0, 1.1, 0), direction,
+            SkillModel.cut(look, origin.clone().add(direction.clone().multiply(range / 2)).add(0, 1.1, 0), direction,
                     SwordstormBaseSpell.THEME, "crescent", (float) range * 0.7f, 90, 8);
             strike.hit(range, data.getDouble("echoHit", 0.7));
         });

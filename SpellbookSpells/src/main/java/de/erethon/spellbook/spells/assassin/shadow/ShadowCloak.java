@@ -91,9 +91,9 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         caster.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, keepAliveTicks, speedLevel, true, false, false));
         // One puff where the caster vanished. Anything that stays with them would give them away.
         SkillSound.play(caster.getLocation(), "shadow/cloak", 0.9f, 1f);
-        SkillModel.pop(middle(caster), THEME, "shell", 0.5f, 3f, 9);
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 3.4f, 0.4f, 9);
-        SkillModel.scatter(middle(caster), new Vector(0, 1, 0), THEME, "shard", 12, 2, 1, 0.7f, 14);
+        SkillModel.pop(look, middle(caster), THEME, "shell", 0.5f, 3f, 9);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 3.4f, 0.4f, 9);
+        SkillModel.scatter(look, middle(caster), new Vector(0, 1, 0), THEME, "shard", 12, 2, 1, 0.7f, 14);
         leaveDecoy();
         return true;
     }
@@ -174,8 +174,8 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
             caster.addPotionEffect(previousGlowing.withDuration(previousGlowing.getDuration() - currentTicks));
         }
         if (caster.isValid()) {
-            SkillModel.pop(middle(caster), THEME, "shell", 2.6f, 0.2f, 7);
-            SkillModel.scatter(middle(caster), null, THEME, "shard", 8, 1.6, 1, 0.5f, 10);
+            SkillModel.pop(look, middle(caster), THEME, "shell", 2.6f, 0.2f, 7);
+            SkillModel.scatter(look, middle(caster), null, THEME, "shard", 8, 1.6, 1, 0.5f, 10);
             SkillSound.play(caster, "shadow/fade", 0.7f, 1.2f);
         }
     }

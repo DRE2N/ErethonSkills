@@ -49,15 +49,15 @@ public class VanguardBaseSpell extends WarriorBaseSpell {
         player.clearActiveItem();
     }
 
-    protected static void showHit(LivingEntity target, Vector way, float size) {
-        SkillModel.cut(middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
-        SkillModel.scatter(middle(target), way, THEME, "shard", 6, 1.5 * size, 0.7, 0.45f * size, 8);
+    protected void showHit(LivingEntity target, Vector way, float size) {
+        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
+        SkillModel.scatter(look, middle(target), way, THEME, "shard", 6, 1.5 * size, 0.7, 0.45f * size, 8);
     }
 
     /** Broken ground that is thrown up. */
-    protected static void breakGround(Location at, int pieces, float size) {
+    protected void breakGround(Location at, int pieces, float size) {
         for (int i = 0; i < 3; i++) {
-            SkillModel.scatter(at.clone().add(0, 0.15, 0), new Vector(0, 1, 0), THEME, "rock_" + i, Math.max(1, pieces / 3), 1.6 * size, 0.8, 0.5f * size, 10);
+            SkillModel.scatter(look, at.clone().add(0, 0.15, 0), new Vector(0, 1, 0), THEME, "rock_" + i, Math.max(1, pieces / 3), 1.6 * size, 0.8, 0.5f * size, 10);
         }
     }
 }

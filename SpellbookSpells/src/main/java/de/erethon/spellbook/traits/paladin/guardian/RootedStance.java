@@ -38,7 +38,7 @@ public class RootedStance extends DisciplineTrait {
             ward = show(Telegraph.circle(here, 1.1).volume(TelegraphVolume.DOME).aura().lasting(-1));
             Telegraph raised = ward;
             carry(caster, GuardianBaseSpell.THEME, "shield", 0.8f, 72000, () -> ward == raised);
-            SkillModel.ring(here.clone().add(0, 0.2, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, 2.8f, 0.8f, 8);
+            SkillModel.ring(look, here.clone().add(0, 0.2, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, 2.8f, 0.8f, 8);
             SkillSound.play(caster, "guardian/raise", 0.7f, 0.8f);
         }
     }
@@ -55,8 +55,8 @@ public class RootedStance extends DisciplineTrait {
         blockedUntil = now() + data.getInt("cooldown", 120);
         since = now();
         later(1, () -> caster.setVelocity(new Vector(0, Math.min(0, caster.getVelocity().getY()), 0)));
-        SkillModel.pop(chest(caster), GuardianBaseSpell.THEME, "shell", 1f, 3f, 7);
-        SkillModel.scatter(chest(caster), null, GuardianBaseSpell.THEME, "shard", 9, 1.8, 1, 0.45f, 9);
+        SkillModel.pop(look, chest(caster), GuardianBaseSpell.THEME, "shell", 1f, 3f, 7);
+        SkillModel.scatter(look, chest(caster), null, GuardianBaseSpell.THEME, "shard", 9, 1.8, 1, 0.45f, 9);
         SkillSound.play(caster, "guardian/block", 1f, 0.85f);
         return damage * data.getDouble("factor", 0.5);
     }

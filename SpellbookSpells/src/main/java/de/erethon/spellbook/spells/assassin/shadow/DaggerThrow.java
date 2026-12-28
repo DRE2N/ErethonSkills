@@ -101,8 +101,8 @@ public class DaggerThrow extends ShadowBaseSpell {
     private void strike(LivingEntity entity, Vector direction, Location at, double factor) {
         if (!hit(entity, factor, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) return;
         BossControl.apply(caster, entity, 10);
-        SkillModel.ring(at, direction, THEME, 0.2f, 1.4f, 7);
-        SkillModel.scatter(at, direction, THEME, "shard", 6, 1.6, 0.6, 0.45f, 8);
+        SkillModel.ring(look, at, direction, THEME, 0.2f, 1.4f, 7);
+        SkillModel.scatter(look, at, direction, THEME, "shard", 6, 1.6, 0.6, 0.45f, 8);
         SkillSound.play(at, "shadow/hit", 0.9f, 1f);
         if (target == entity) return;
         if (target != null) ShadowMark.clearIfCurrent(caster, target, token);
@@ -111,7 +111,7 @@ public class DaggerThrow extends ShadowBaseSpell {
         markedUntil = currentTicks + markTicks;
         keepAliveTicks = Math.max(keepAliveTicks, markedUntil + 1);
         if (stuck == null) {
-            stuck = trackVfx(SkillModel.spawn(markPlace(entity), THEME, "dagger", new Vector3f(0.1f), markRotation(0)));
+            stuck = trackVfx(SkillModel.spawn(look, markPlace(entity), THEME, "dagger", new Vector3f(0.1f), markRotation(0)));
         }
         triggerTraits(entity);
     }
@@ -128,14 +128,14 @@ public class DaggerThrow extends ShadowBaseSpell {
             this.position = from;
             this.direction = direction;
             this.factor = factor;
-            display = trackVfx(SkillModel.spawn(from, THEME, "dagger", new Vector3f(0.95f), SkillVfx.projectileRotation(direction)));
+            display = trackVfx(SkillModel.spawn(look, from, THEME, "dagger", new Vector3f(0.95f), SkillVfx.projectileRotation(direction)));
         }
 
         boolean fly() {
             RayTraceResult hit = position.getWorld().rayTrace(position, direction, speed, FluidCollisionMode.NEVER, true, HIT_SIZE,
                     entity -> entity instanceof LivingEntity living && Spellbook.canAttack(caster, living));
             Vector next = hit == null ? position.toVector().add(direction.clone().multiply(speed)) : hit.getHitPosition();
-            SkillModel.flash(position, next, THEME, "beam", 0.16f, 6);
+            SkillModel.flash(look, position, next, THEME, "beam", 0.16f, 6);
             position.set(next.getX(), next.getY(), next.getZ());
             gone += speed;
             if (hit == null && gone < range) {
@@ -148,7 +148,7 @@ public class DaggerThrow extends ShadowBaseSpell {
             if (hit != null && hit.getHitEntity() instanceof LivingEntity entity) {
                 strike(entity, direction, position, factor);
             } else if (hit != null) {
-                SkillModel.scatter(position, direction.clone().multiply(-1), THEME, "shard", 5, 1.1, 0.8, 0.35f, 7);
+                SkillModel.scatter(look, position, direction.clone().multiply(-1), THEME, "shard", 5, 1.1, 0.8, 0.35f, 7);
                 SkillSound.play(position, "shadow/hit", 0.5f, 1.4f);
             }
             return true;

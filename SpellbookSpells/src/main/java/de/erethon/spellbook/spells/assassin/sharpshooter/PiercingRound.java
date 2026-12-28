@@ -101,9 +101,9 @@ public class PiercingRound extends SharpshooterBaseSpell {
             SharpshooterBasicAttack.showHeadshot(caster, target, at, direction, 1.6f);
         } else {
             SkillSound.playTo(caster, "sharpshooter/hit", 1f, 0.8f);
-            SkillModel.ring(at, direction, SharpshooterBasicAttack.THEME, 0.3f, 2.2f, 8);
+            SkillModel.ring(look, at, direction, SharpshooterBasicAttack.THEME, 0.3f, 2.2f, 8);
         }
-        SkillModel.scatter(at, direction, SharpshooterBasicAttack.THEME, "shard", 8, 3, 0.4, 0.7f, 10);
+        SkillModel.scatter(look, at, direction, SharpshooterBasicAttack.THEME, "shard", 8, 3, 0.4, 0.7f, 10);
         return headshot;
     }
 
@@ -116,20 +116,20 @@ public class PiercingRound extends SharpshooterBaseSpell {
         for (int i = 1; i < corners.size(); i++) {
             Vector to = corners.get(i);
             if (to.distanceSquared(from.toVector()) < 0.01) continue;
-            SkillModel.flash(from, to, SharpshooterBasicAttack.THEME, "beam", 0.75f * size, 9);
-            SkillModel.flash(from, to, SharpshooterBasicAttack.THEME, "beam_glow", 2.2f * size, 12);
-            SkillModel.flash(from, to, SharpshooterBasicAttack.THEME, "beam_twist", 1.1f * size, 14);
+            SkillModel.flash(look, from, to, SharpshooterBasicAttack.THEME, "beam", 0.75f * size, 9);
+            SkillModel.flash(look, from, to, SharpshooterBasicAttack.THEME, "beam_glow", 2.2f * size, 12);
+            SkillModel.flash(look, from, to, SharpshooterBasicAttack.THEME, "beam_twist", 1.1f * size, 14);
             from = to.toLocation(muzzle.getWorld());
         }
         Vector direction = caster.getEyeLocation().getDirection();
-        SkillModel.ring(muzzle, direction, SharpshooterBasicAttack.THEME, 0.3f, 2.8f * size, 9);
+        SkillModel.ring(look, muzzle, direction, SharpshooterBasicAttack.THEME, 0.3f, 2.8f * size, 9);
         for (double distance = 4; distance < path.length() - 1; distance += 5) {
             Vector axis = path.at(distance + 0.5).subtract(path.at(distance - 0.5));
-            SkillModel.ring(path.at(distance).toLocation(muzzle.getWorld()), axis, SharpshooterBasicAttack.THEME,
+            SkillModel.ring(look, path.at(distance).toLocation(muzzle.getWorld()), axis, SharpshooterBasicAttack.THEME,
                     0.4f, 2.4f * size, 9 + (int) (distance / 6));
         }
-        SkillModel.ring(from, direction, SharpshooterBasicAttack.THEME, 0.3f, 3.2f * size, 9);
-        SkillModel.scatter(from, direction.clone().multiply(-1), SharpshooterBasicAttack.THEME, "shard", 10, 2.4, 0.9, 0.6f, 10);
+        SkillModel.ring(look, from, direction, SharpshooterBasicAttack.THEME, 0.3f, 3.2f * size, 9);
+        SkillModel.scatter(look, from, direction.clone().multiply(-1), SharpshooterBasicAttack.THEME, "shard", 10, 2.4, 0.9, 0.6f, 10);
         caster.swingMainHand();
     }
 

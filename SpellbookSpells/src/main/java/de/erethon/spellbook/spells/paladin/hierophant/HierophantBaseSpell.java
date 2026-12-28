@@ -54,7 +54,7 @@ public class HierophantBaseSpell extends PaladinBaseSpell {
 
     protected void burn(LivingEntity target) {
         target.addEffect(caster, burning, 60, 1);
-        SkillModel.scatter(middle(target), new Vector(0, 1, 0), THEME, "flame", 4, 1.3, 0.6, 0.9f, 10);
+        SkillModel.scatter(look, middle(target), new Vector(0, 1, 0), THEME, "flame", 4, 1.3, 0.6, 0.9f, 10);
     }
 
     /** Shots of allies that pass these flames set alight whoever they hit. */
@@ -65,12 +65,12 @@ public class HierophantBaseSpell extends PaladinBaseSpell {
     }
 
     protected void showHit(LivingEntity target, Vector way, float size) {
-        SkillModel.cut(middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
-        SkillModel.scatter(middle(target), way, THEME, "shard", 5, 1.5 * size, 0.6, 0.4f * size, 8);
+        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
+        SkillModel.scatter(look, middle(target), way, THEME, "shard", 5, 1.5 * size, 0.6, 0.4f * size, 8);
     }
 
     protected void showHeal(LivingEntity target) {
-        SkillModel.scatter(target.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 5, target.getHeight(), 0.4, 0.35f, 14);
+        SkillModel.scatter(look.shared(), target.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 5, target.getHeight(), 0.4, 0.35f, 14);
     }
 
     protected static Location level(Location at) {

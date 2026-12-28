@@ -72,7 +72,7 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
         dashing = true;
         caster.setVelocity(way.clone().multiply(speed).setY(0.1));
         caster.swingMainHand();
-        SkillModel.ring(start.clone().add(0, 1, 0), way, THEME, 0.4f, free ? 3f : 2f, 8);
+        SkillModel.ring(look, start.clone().add(0, 1, 0), way, THEME, 0.4f, free ? 3f : 2f, 8);
         SkillSound.play(caster, "cutthroat/dash", 1f, free ? 1.2f : 1f);
         return true;
     }
@@ -101,8 +101,8 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
         double gone = now.clone().subtract(start.toVector()).setY(0).length();
         boolean blocked = currentTicks > 2 && now.distanceSquared(last) < 0.01;
         Vector chest = new Vector(0, 1, 0);
-        SkillModel.flash(last.toLocation(caster.getWorld()).add(chest), now.clone().add(chest), THEME, "beam", 0.45f, 9);
-        SkillModel.flash(last.toLocation(caster.getWorld()).add(chest), now.clone().add(chest), THEME, "beam_glow", 1.2f, 6);
+        SkillModel.flash(look, last.toLocation(caster.getWorld()).add(chest), now.clone().add(chest), THEME, "beam", 0.45f, 9);
+        SkillModel.flash(look, last.toLocation(caster.getWorld()).add(chest), now.clone().add(chest), THEME, "beam_glow", 1.2f, 6);
         strikeAlong(now);
         last = now;
         if (gone >= distance || blocked || currentTicks >= longest) {
@@ -128,7 +128,7 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill {
                 wound(enemy, (int) Spellbook.getGrowingValue(data, caster, enemy, Attribute.ADVANTAGE_MAGICAL,
                         woundDurationMin, woundDurationMax, "woundDuration"), 1);
             }
-            SkillModel.cut(middle(enemy), way, THEME, "crescent", 2.6f, struck.size() % 2 == 0 ? 0.7f : -0.7f, 6);
+            SkillModel.cut(look, middle(enemy), way, THEME, "crescent", 2.6f, struck.size() % 2 == 0 ? 0.7f : -0.7f, 6);
             showHit(enemy, way, 1);
         }
     }

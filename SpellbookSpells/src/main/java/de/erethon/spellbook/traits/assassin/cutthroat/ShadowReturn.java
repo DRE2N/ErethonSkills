@@ -36,7 +36,7 @@ public class ShadowReturn extends DisciplineTrait implements Listener {
         until = now() + window;
         sign = show(Telegraph.circle(from, 0.9).aura().lasting(window).timer());
         if (door != null) door.remove();
-        door = keep(SkillModel.spawn(from.clone().add(0, 1.1, 0), CutthroatBaseSpell.THEME, "portal", 0.1f), window);
+        door = keep(SkillModel.spawn(look, from.clone().add(0, 1.1, 0), CutthroatBaseSpell.THEME, "portal", 0.1f), window);
         ItemDisplay opened = door;
         later(1, () -> SkillModel.pose(opened, new Vector3f(), new Vector3f(1.9f), new Quaternionf(), 5));
     }
@@ -51,13 +51,13 @@ public class ShadowReturn extends DisciplineTrait implements Listener {
         back.setYaw(caster.getYaw());
         back.setPitch(caster.getPitch());
         if (door != null) door.remove();
-        SkillModel.pop(chest(caster), CutthroatBaseSpell.THEME, "shell", 1.8f, 0.1f, 6);
-        SkillModel.flash(chest(caster), back.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 9);
+        SkillModel.pop(look, chest(caster), CutthroatBaseSpell.THEME, "shell", 1.8f, 0.1f, 6);
+        SkillModel.flash(look, chest(caster), back.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 9);
         caster.teleport(back);
         caster.setVelocity(new Vector());
         caster.setFallDistance(0);
-        SkillModel.ring(back.clone().add(0, 1.1, 0), back.getDirection(), CutthroatBaseSpell.THEME, 0.4f, 3f, 8);
-        SkillModel.scatter(back.clone().add(0, 1.1, 0), null, CutthroatBaseSpell.THEME, "shard", 8, 1.6, 1, 0.45f, 9);
+        SkillModel.ring(look, back.clone().add(0, 1.1, 0), back.getDirection(), CutthroatBaseSpell.THEME, 0.4f, 3f, 8);
+        SkillModel.scatter(look, back.clone().add(0, 1.1, 0), null, CutthroatBaseSpell.THEME, "shard", 8, 1.6, 1, 0.45f, 9);
         SkillSound.play(back, "cutthroat/leap", 0.8f, 1.25f);
     }
 }

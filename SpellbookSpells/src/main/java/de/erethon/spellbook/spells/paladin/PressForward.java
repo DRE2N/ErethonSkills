@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.EffectData;
@@ -14,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@AllySupport
 public class PressForward extends AoEBaseSpell {
 
     private final int stacks = data.getInt("stacks", 1);

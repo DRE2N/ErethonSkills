@@ -55,7 +55,7 @@ public class RighteousBlow extends HierophantBaseSpell {
         BossControl.apply(caster, target, empowered ? 25 : 20);
         Vector way = middle(target).subtract(middle(caster)).toVector();
         caster.swingMainHand();
-        SkillModel.cut(middle(target), way, THEME, "sweep", empowered ? 3.6f : 2.6f, 20, 7);
+        SkillModel.cut(look, middle(target), way, THEME, "sweep", empowered ? 3.6f : 2.6f, 20, 7);
         showHit(target, way, empowered ? 1.4f : 1);
         if (empowered) burn(target);
         SkillSound.play(target, "hierophant/hit", 1f, empowered ? 0.85f : 1.1f);

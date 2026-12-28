@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
@@ -15,6 +16,7 @@ import org.bukkit.entity.Projectile;
 
 import java.util.List;
 
+@AllySupport
 public class ArrowShield extends AoEBaseSpell {
 
     private SphereEffect sphereEffect;

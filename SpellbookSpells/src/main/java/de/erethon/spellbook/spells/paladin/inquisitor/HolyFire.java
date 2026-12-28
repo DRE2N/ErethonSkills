@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -24,6 +25,7 @@ import java.util.Set;
  * A ring of fire that burns and judges enemies and heals allies. It goes with the caster, but as soon as the spear is
  * thrown it follows the spear, and it comes back with it.
  */
+@AllySupport
 public class HolyFire extends InquisitorBaseSpell {
 
     private static final int FLAMES = 11;
@@ -52,10 +54,10 @@ public class HolyFire extends InquisitorBaseSpell {
         Location spear = Condemn.spearOf(caster);
         center = feet(spear == null ? caster.getLocation() : spear);
         for (int i = 0; i < FLAMES; i++) {
-            flames.add(trackVfx(SkillModel.spawn(flame(i), THEME, "flame", new Vector3f(0.2f), SkillVfx.projectileRotation(new Vector(0, 1, 0)))));
+            flames.add(trackVfx(SkillModel.spawn(look, flame(i), THEME, "flame", new Vector3f(0.2f), SkillVfx.projectileRotation(new Vector(0, 1, 0)))));
         }
         ground = telegraphCircle(center, radius).aura().lasting(keepAliveTicks).show();
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) radius * 2.3f, 9);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.6f, (float) radius * 2.3f, 9);
         SkillSound.play(center, "inquisitor/fire", 1.2f, 1f);
         return true;
     }
@@ -111,7 +113,7 @@ public class HolyFire extends InquisitorBaseSpell {
         for (LivingEntity enemy : enemies(center, radius, 2.5)) {
             if (!lightHit(enemy, factor)) continue;
             if (judges) judge(enemy, 1);
-            SkillModel.scatter(middle(enemy), new Vector(0, 1, 0), THEME, "flame", 2, 1, 0.5, 0.7f, 8);
+            SkillModel.scatter(look, middle(enemy), new Vector(0, 1, 0), THEME, "flame", 2, 1, 0.5, 0.7f, 8);
         }
     }
 
@@ -121,16 +123,16 @@ public class HolyFire extends InquisitorBaseSpell {
         for (LivingEntity ally : center.getNearbyLivingEntities(radius, 2.5, radius, this::isAlly)) {
             double capped = Math.min(ally.getMaxHealth() * 0.1 * share, healing);
             CombatSourceContext.heal(this, ally, HealingContext.isPlayerCombat(caster, ally) ? capped * playerCombatMultiplier : capped);
-            SkillModel.scatter(ally.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 3, 1.6, 0.4, 0.3f, 12);
+            SkillModel.scatter(look, ally.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 3, 1.6, 0.4, 0.3f, 12);
         }
     }
 
     private void finish() {
         out = true;
         flames.forEach(ItemDisplay::remove);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) radius * 2.6f, 10);
-        SkillModel.scatter(center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", 14, 3, 1, 1.8f, 11);
-        SkillModel.pop(center.clone().add(0, 0.6, 0), THEME, "shell", 1f, (float) radius * 2, 8);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, (float) radius * 2.6f, 10);
+        SkillModel.scatter(look, center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", 14, 3, 1, 1.8f, 11);
+        SkillModel.pop(look, center.clone().add(0, 0.6, 0), THEME, "shell", 1f, (float) radius * 2, 8);
         SkillSound.play(center, "inquisitor/burst", 1.2f, 1f);
         Set<LivingEntity> burnt = new HashSet<>(enemies(center, radius, 2.5));
         burn(finalDamage);

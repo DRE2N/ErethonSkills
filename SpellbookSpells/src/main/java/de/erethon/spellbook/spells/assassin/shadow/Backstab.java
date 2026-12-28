@@ -79,11 +79,11 @@ public class Backstab extends ShadowBaseSpell implements MovementSkill {
     public boolean onCast() {
         if (!super.onCast()) return false;
         Location start = caster.getLocation();
-        LivingEcho.smoke(start, 1.5f);
-        SkillModel.flash(start.clone().add(0, 1, 0), landing.toVector().add(new Vector(0, 1, 0)), THEME, "beam", 0.8f, 8);
+        LivingEcho.smoke(look, start, 1.5f);
+        SkillModel.flash(look, start.clone().add(0, 1, 0), landing.toVector().add(new Vector(0, 1, 0)), THEME, "beam", 0.8f, 8);
         caster.teleport(landing, PlayerTeleportEvent.TeleportCause.PLUGIN);
         caster.setFallDistance(0);
-        LivingEcho.smoke(landing, 1.2f);
+        LivingEcho.smoke(look, landing, 1.2f);
         SkillSound.play(landing, "shadow/jump", 1f, 0.8f);
         warning = telegraphCircle(target.getLocation(), target.getWidth() / 2 + 0.6).charge(strikeDelay).follow(target).show();
         return true;
@@ -122,15 +122,15 @@ public class Backstab extends ShadowBaseSpell implements MovementSkill {
         if (rear) caster.addEnergy(rearEnergy);
         BossControl.apply(caster, target, rear && marked ? 50 : 20);
         SkillSound.play(at, rear ? "shadow/backstab" : "shadow/hit", 1.1f, 1f);
-        if (marked) SkillModel.pop(at, THEME, "shell", 0.4f, 3f, 7);
+        if (marked) SkillModel.pop(look, at, THEME, "shell", 0.4f, 3f, 7);
     }
 
     private void thrust(Location at, Vector direction, boolean strong) {
         if (direction.lengthSquared() < 0.01) return;
         Vector way = direction.clone().normalize();
-        SkillModel.thrust(at, way, THEME, "dagger", strong ? 2.4f : 1.6f, 5);
-        SkillModel.ring(at, way, THEME, 0.2f, strong ? 3f : 1.6f, 8);
-        SkillModel.scatter(at, way, THEME, "shard", strong ? 14 : 5, strong ? 2.6 : 1.4, 0.5, 0.6f, 9);
+        SkillModel.thrust(look, at, way, THEME, "dagger", strong ? 2.4f : 1.6f, 5);
+        SkillModel.ring(look, at, way, THEME, 0.2f, strong ? 3f : 1.6f, 8);
+        SkillModel.scatter(look, at, way, THEME, "shard", strong ? 14 : 5, strong ? 2.6 : 1.4, 0.5, 0.6f, 9);
     }
 
     @Override

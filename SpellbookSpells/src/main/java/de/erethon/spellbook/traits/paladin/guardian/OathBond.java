@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillModel;
@@ -14,6 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 
 /** An ally healed by Wave of Healing is bound to you. Part of what hits them hits you instead. */
+@AllySupport
 public class OathBond extends DisciplineTrait implements Listener {
 
     private LivingEntity bound;
@@ -50,8 +52,8 @@ public class OathBond extends DisciplineTrait implements Listener {
         event.setDamage(event.getDamage() * (1 - share));
         caster.setHealth(caster.getHealth() - taken);
         caster.playHurtAnimation(0);
-        SkillModel.flash(chest(bound), chest(caster).toVector(), GuardianBaseSpell.THEME, "beam_glow", 0.6f, 7);
-        SkillModel.scatter(chest(caster), null, GuardianBaseSpell.THEME, "shard", 5, 1.2, 1, 0.35f, 8);
+        SkillModel.flash(look, chest(bound), chest(caster).toVector(), GuardianBaseSpell.THEME, "beam_glow", 0.6f, 7);
+        SkillModel.scatter(look, chest(caster), null, GuardianBaseSpell.THEME, "shard", 5, 1.2, 1, 0.35f, 8);
         SkillSound.play(caster, "guardian/block", 0.7f, 0.75f);
     }
 }

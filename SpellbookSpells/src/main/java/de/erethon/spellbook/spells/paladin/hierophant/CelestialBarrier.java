@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -34,6 +35,7 @@ import java.util.Set;
  * Heals and raises a dome that takes damage for everyone inside. What it took goes back to the enemies when it bursts.
  * Kindled it walks with an ally and takes more. Pressing the key again bursts it early.
  */
+@AllySupport
 public class CelestialBarrier extends HierophantBaseSpell implements Listener, Recastable {
 
     /** The second press counts from here on, so that a double press does not waste the skill. */
@@ -82,9 +84,9 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         if (ally != null) heal(ally);
 
         ground = telegraphCircle(center, radius).aura().lasting(keepAliveTicks).timer().show();
-        dome = trackVfx(SkillModel.spawn(center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
         caster.swingMainHand();
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) radius * 2.3f, 10);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) radius * 2.3f, 10);
         SkillSound.play(center, "hierophant/barrier", 1.2f, kindled ? 0.9f : 1f);
         return true;
     }
@@ -145,7 +147,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         taken += prevented;
         event.setDamage(Math.max(0, event.getDamage() - prevented));
         flash = 1;
-        SkillModel.scatter(middle(damaged), null, THEME, "shard", 6, 1.5, 1, 0.4f, 8);
+        SkillModel.scatter(look, middle(damaged), null, THEME, "shard", 6, 1.5, 1, 0.4f, 8);
         SkillSound.play(damaged, "hierophant/shielded", 0.9f, 1f);
         // Not here: the burst deals damage itself.
         if (remaining <= 0) keepAliveTicks = Math.min(keepAliveTicks, currentTicks + 2);
@@ -157,9 +159,9 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         endSpell();
         dome.remove();
         float size = (float) explosionRadius * 2;
-        SkillModel.pop(center.clone().add(0, 0.8, 0), THEME, "shell", (float) radius * 1.6f, size, 7);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius * 1.5f, size * 1.25f, 10);
-        SkillModel.scatter(center.clone().add(0, 1, 0), null, THEME, "shard", 20, explosionRadius, 1, 0.8f, 12);
+        SkillModel.pop(look, center.clone().add(0, 0.8, 0), THEME, "shell", (float) radius * 1.6f, size, 7);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius * 1.5f, size * 1.25f, 10);
+        SkillModel.scatter(look, center.clone().add(0, 1, 0), null, THEME, "shard", 20, explosionRadius, 1, 0.8f, 12);
         telegraphCircle(center, explosionRadius).volume(TelegraphVolume.WAVE).strike(16).show();
         SkillSound.play(center, "hierophant/barrier_burst", 1.4f, 1f);
         double magical = Math.max(0, caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue());

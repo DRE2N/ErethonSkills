@@ -38,8 +38,8 @@ public class ShieldWave extends DisciplineTrait {
         int steps = Math.max(1, (int) (range() / 1.6));
         repeat(1, 1, steps, () -> {
             front.add(direction.clone().multiply(1.6));
-            SkillModel.thrust(front, direction, GuardianBaseSpell.THEME, "shield", (float) halfWidth() * 1.6f, 6);
-            SkillModel.ring(front, direction, GuardianBaseSpell.THEME, 0.6f, (float) halfWidth() * 2.4f, 7);
+            SkillModel.thrust(look, front, direction, GuardianBaseSpell.THEME, "shield", (float) halfWidth() * 1.6f, 6);
+            SkillModel.ring(look, front, direction, GuardianBaseSpell.THEME, 0.6f, (float) halfWidth() * 2.4f, 7);
         });
     }
 }

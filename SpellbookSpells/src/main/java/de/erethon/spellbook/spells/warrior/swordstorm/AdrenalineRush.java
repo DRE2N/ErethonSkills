@@ -71,8 +71,8 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(haste);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(haste);
-        SkillModel.ring(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 5f, 11);
-        SkillModel.scatter(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "crescent", 4, 1.8, 1.2, 0.8f, 11);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 5f, 11);
+        SkillModel.scatter(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "crescent", 4, 1.8, 1.2, 0.8f, 11);
         SkillSound.play(caster, "swordstorm/rush", 1.4f, 1f);
         rushArea = telegraphCircle(caster.getLocation(), 1.15).volume(TelegraphVolume.TEMPEST).aura().follow(caster)
                 .lasting(activeTicks).timer().show();
@@ -120,9 +120,9 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         if (!caster.isValid() || caster.isDead() || caster.getWorld() != target.getWorld()) return;
         Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector());
         if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
-        SkillModel.cut(middle(target), way, THEME, "crescent", (float) waveRadius * 0.8f, currentTicks % 2 == 0 ? 25 : -25, 6);
+        SkillModel.cut(look, middle(target), way, THEME, "crescent", (float) waveRadius * 0.8f, currentTicks % 2 == 0 ? 25 : -25, 6);
         // At the feet, because this comes with every hit and must not stand in the view.
-        SkillModel.ring(target.getLocation().add(0, 0.15, 0), new Vector(0, 1, 0), THEME, 0.5f, (float) waveRadius * 1.5f, 7);
+        SkillModel.ring(look, target.getLocation().add(0, 0.15, 0), new Vector(0, 1, 0), THEME, 0.5f, (float) waveRadius * 1.5f, 7);
         for (LivingEntity enemy : enemies(target.getLocation(), waveRadius, 2.5)) {
             if (enemy == target) continue;
             CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.PHYSICAL));

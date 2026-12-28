@@ -98,13 +98,13 @@ public class ChargingSlash extends SwordstormBaseSpell {
         caster.swingMainHand();
         if (caster.isOnGround() && !caster.isSneaking()) caster.setVelocity(direction.clone().multiply(strong ? 0.75 : 0.35).setY(0.08));
         Location middle = origin.clone().add(0, 1.1, 0).add(direction.clone().multiply(reach * (wide ? 0.35 : 0.45)));
-        SkillModel.cut(middle, direction, THEME, "sweep", (float) reach * (wide ? 1.7f : 1.1f), wide ? 5 : strong ? -35 : 25, 7);
+        SkillModel.cut(look, middle, direction, THEME, "sweep", (float) reach * (wide ? 1.7f : 1.1f), wide ? 5 : strong ? -35 : 25, 7);
         if (!wide) {
-            SkillModel.cut(middle.clone().add(direction), direction, THEME, "crescent", (float) reach * 0.8f, strong ? 35 : 90, 7);
-            SkillModel.flash(origin.clone().add(0, 1, 0).add(direction), origin.toVector().add(new Vector(0, 1, 0)).add(direction.clone().multiply(reach)),
+            SkillModel.cut(look, middle.clone().add(direction), direction, THEME, "crescent", (float) reach * 0.8f, strong ? 35 : 90, 7);
+            SkillModel.flash(look, origin.clone().add(0, 1, 0).add(direction), origin.toVector().add(new Vector(0, 1, 0)).add(direction.clone().multiply(reach)),
                     THEME, "beam_glow", strong ? 1.4f : 0.8f, 7);
         }
-        if (strong) SkillModel.ring(origin.clone().add(0, 1, 0).add(direction.clone().multiply(1.2)), direction, THEME, 0.4f, 3.4f, 8);
+        if (strong) SkillModel.ring(look, origin.clone().add(0, 1, 0).add(direction.clone().multiply(1.2)), direction, THEME, 0.4f, 3.4f, 8);
         SkillSound.play(caster, strong ? "swordstorm/storm" : "swordstorm/slash", 1f, 1f);
     }
 

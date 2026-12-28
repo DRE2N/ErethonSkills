@@ -44,7 +44,7 @@ public class OpenCut extends DisciplineTrait {
         to = end.clone();
         openedAt = now();
         cut = show(Telegraph.lane(start, way, way.length(), width() * 0.5).lasting(data.getInt("duration", 80)).timer());
-        gash = keep(SkillModel.beam(start.clone().add(0, 1.1, 0), end.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_glow", 0.45f),
+        gash = keep(SkillModel.beam(look, start.clone().add(0, 1.1, 0), end.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam_glow", 0.45f),
                 data.getInt("duration", 80));
     }
 
@@ -82,11 +82,11 @@ public class OpenCut extends DisciplineTrait {
         Location middle = start.clone().add(way.clone().multiply(0.5));
         show(Telegraph.lane(start, way, way.length(), width()).volume(TelegraphVolume.SLASH).strike(12));
         if (gash != null) gash.remove();
-        SkillModel.flash(start.clone().add(0, 1.1, 0), end.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam", 1.2f, 9);
+        SkillModel.flash(look, start.clone().add(0, 1.1, 0), end.toVector().add(new Vector(0, 1.1, 0)), CutthroatBaseSpell.THEME, "beam", 1.2f, 9);
         for (double share = 0.2; share < 1; share += 0.3) {
             Location at = start.clone().add(way.clone().multiply(share)).add(0, 1.1, 0);
-            SkillModel.cut(at, way, CutthroatBaseSpell.THEME, "crescent", 3f, share < 0.4 ? 0.8f : -0.8f, 7);
-            SkillModel.scatter(at, null, CutthroatBaseSpell.THEME, "shard", 5, 1.8, 1, 0.45f, 9);
+            SkillModel.cut(look, at, way, CutthroatBaseSpell.THEME, "crescent", 3f, share < 0.4 ? 0.8f : -0.8f, 7);
+            SkillModel.scatter(look, at, null, CutthroatBaseSpell.THEME, "shard", 5, 1.8, 1, 0.45f, 9);
         }
         SkillSound.play(middle, "cutthroat/execute", 0.8f, 1.2f);
         for (LivingEntity enemy : enemies(middle, way.length() / 2 + 2)) {

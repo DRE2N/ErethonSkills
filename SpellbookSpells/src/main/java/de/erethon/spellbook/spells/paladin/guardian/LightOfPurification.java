@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A brief, visible cleanse pulse with a useful fallback and a small boss interrupt. */
+@AllySupport
 public class LightOfPurification extends GuardianBaseSpell {
 
     private final double radius = data.getDouble("range", 5);
@@ -74,8 +76,8 @@ public class LightOfPurification extends GuardianBaseSpell {
             }
             caster.setEnergy(Math.min(caster.getMaxEnergy(), caster.getEnergy()
                     + Math.min(10, removed * devotionPerEffect)));
-            SkillModel.ring(center.clone().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 1f, (float) radius * 2, 11);
-            SkillModel.pop(center.clone().add(0, 0.6, 0), THEME, "shell", 0.6f, (float) radius * 1.6f, 8);
+            SkillModel.ring(look, center.clone().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 1f, (float) radius * 2, 11);
+            SkillModel.pop(look, center.clone().add(0, 0.6, 0), THEME, "shell", 0.6f, (float) radius * 1.6f, 8);
             SkillSound.play(center, "guardian/purify", 1f, 1f);
         }, charge);
         return true;
@@ -84,7 +86,7 @@ public class LightOfPurification extends GuardianBaseSpell {
     /** The light falls from above and widens when it arrives. */
     private void descend(Location center, int charge) {
         Quaternionf upright = SkillVfx.projectileRotation(new Vector(0, 1, 0));
-        ItemDisplay pillar = SkillModel.spawn(center.clone().add(0, 5, 0), THEME, "pillar", new Vector3f(10, 0.3f, 0.3f), upright);
+        ItemDisplay pillar = SkillModel.spawn(look, center.clone().add(0, 5, 0), THEME, "pillar", new Vector3f(10, 0.3f, 0.3f), upright);
         var plugin = Spellbook.getInstance().getImplementer();
         float wide = (float) radius * 1.3f;
         Bukkit.getScheduler().runTaskLater(plugin, () -> SkillModel.pose(pillar, new Vector3f(), new Vector3f(10, wide, wide), upright, charge), 1);
@@ -119,7 +121,7 @@ public class LightOfPurification extends GuardianBaseSpell {
         CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));
         if (enemy.getHealth() + enemy.getAbsorptionAmount() < before) {
             BossControl.apply(caster, enemy, 30);
-            SkillModel.scatter(middle(enemy), new Vector(0, 1, 0), THEME, "shard", 7, 1.8, 0.8, 0.5f, 9);
+            SkillModel.scatter(look, middle(enemy), new Vector(0, 1, 0), THEME, "shard", 7, 1.8, 0.8, 0.5f, 9);
         }
     }
 }

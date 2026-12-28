@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
@@ -49,9 +50,10 @@ public class InquisitorBaseSpell extends PaladinBaseSpell {
         if (added <= 0) return;
         target.addEffect(caster, data, JUDGEMENT_TICKS, added);
         if (before + added < MOST_JUDGEMENT) return;
+        SkillLook look = SkillLook.of(caster, InquisitorBaseSpell.class);
         Location above = target.getLocation().add(0, target.getHeight() + 0.5, 0);
-        SkillModel.pop(above, THEME, "halo", 0.4f, 1.8f, 12);
-        SkillModel.scatter(above, new Vector(0, -1, 0), THEME, "star", 6, 1.4, 0.9, 0.4f, 11);
+        SkillModel.pop(look, above, THEME, "halo", 0.4f, 1.8f, 12);
+        SkillModel.scatter(look, above, new Vector(0, -1, 0), THEME, "star", 6, 1.4, 0.9, 0.4f, 11);
         SkillSound.play(target, "inquisitor/judged", 0.8f, 1f);
     }
 
@@ -71,7 +73,7 @@ public class InquisitorBaseSpell extends PaladinBaseSpell {
     }
 
     protected void showHit(LivingEntity target, Vector way, float size) {
-        SkillModel.cut(middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
-        SkillModel.scatter(middle(target), way, THEME, "shard", 5, 1.5 * size, 0.6, 0.4f * size, 8);
+        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
+        SkillModel.scatter(look, middle(target), way, THEME, "shard", 5, 1.5 * size, 0.6, 0.4f * size, 8);
     }
 }

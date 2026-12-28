@@ -51,7 +51,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
         echo = LivingEcho.summon(caster, aimedPlace());
         adopt();
         SkillSound.play(caster, "shadow/echo", 1f, 1f);
-        SkillModel.flash(caster.getLocation().add(0, 1, 0), echo.location().toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
+        SkillModel.flash(look, caster.getLocation().add(0, 1, 0), echo.location().toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
         nextSwap = SWAP_PAUSE;
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         return true;
@@ -95,9 +95,9 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
         caster.setVelocity(speed);
         caster.setFallDistance(0);
         echo.moveTo(here);
-        LivingEcho.smoke(there, 1.5f);
-        SkillModel.flash(here.clone().add(0, 1, 0), there.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.8f, 9);
-        SkillModel.flash(here.clone().add(0, 1, 0), there.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
+        LivingEcho.smoke(look, there, 1.5f);
+        SkillModel.flash(look, here.clone().add(0, 1, 0), there.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.8f, 9);
+        SkillModel.flash(look, here.clone().add(0, 1, 0), there.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
         SkillSound.play(here, "shadow/swap", 0.9f, 0.95f);
         SkillSound.play(there, "shadow/swap", 1f, 1.05f);
         return true;
@@ -121,7 +121,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
             if (enemy != null) echo.face(enemy.getBoundingBox().getCenter());
         }
         if (currentTicks % 8 == 0) {
-            SkillModel.scatter(echo.location().add(0, 0.8, 0), new Vector(0, 1, 0), THEME, "shard", 2, 1.2, 0.7, 0.35f, 11);
+            SkillModel.scatter(look, echo.location().add(0, 0.8, 0), new Vector(0, 1, 0), THEME, "shard", 2, 1.2, 0.7, 0.35f, 11);
         }
     }
 
@@ -142,7 +142,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
         if (enemy == null) return;
         Location middle = echo.eye().add(0, -0.4, 0);
         Vector way = enemy.getBoundingBox().getCenter().subtract(middle.toVector());
-        SkillModel.cut(middle.clone().add(way.clone().multiply(0.4)), way, THEME, "crescent", 2.2f,
+        SkillModel.cut(look, middle.clone().add(way.clone().multiply(0.4)), way, THEME, "crescent", 2.2f,
                 nextStrike % 12 < 6 ? 0.6f : -0.6f, 5);
         if (hit(enemy, 1, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) {
             SkillSound.play(enemy, "shadow/hit", 0.7f, 1.2f);

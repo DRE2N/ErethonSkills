@@ -74,13 +74,13 @@ public class KineticLauncher extends SharpshooterBaseSpell implements MovementSk
         if (!super.onCast()) return false;
         Location muzzle = SharpshooterBasicAttack.muzzle(caster);
         Vector way = anchor.clone().subtract(muzzle.toVector());
-        claw = trackVfx(SkillModel.spawn(muzzle, SharpshooterBasicAttack.THEME, "claw", new Vector3f(0.75f),
+        claw = trackVfx(SkillModel.spawn(look, muzzle, SharpshooterBasicAttack.THEME, "claw", new Vector3f(0.75f),
                 SkillVfx.projectileRotation(way)));
-        tether = trackVfx(SkillModel.beam(muzzle, claw.getLocation().toVector().add(way.clone().normalize()),
+        tether = trackVfx(SkillModel.beam(look, muzzle, claw.getLocation().toVector().add(way.clone().normalize()),
                 SharpshooterBasicAttack.THEME, "beam", 0.12f));
-        twist = trackVfx(SkillModel.beam(muzzle, claw.getLocation().toVector().add(way.clone().normalize()),
+        twist = trackVfx(SkillModel.beam(look, muzzle, claw.getLocation().toVector().add(way.clone().normalize()),
                 SharpshooterBasicAttack.THEME, "beam_twist", 0.3f));
-        SkillModel.ring(muzzle, way, SharpshooterBasicAttack.THEME, 0.15f, 1.1f, 6);
+        SkillModel.ring(look, muzzle, way, SharpshooterBasicAttack.THEME, 0.15f, 1.1f, 6);
         SkillSound.play(caster, "sharpshooter/hook", 1f, 1f);
         return true;
     }
@@ -128,8 +128,8 @@ public class KineticLauncher extends SharpshooterBaseSpell implements MovementSk
         Location at = anchor.toLocation(caster.getWorld());
         SkillSound.play(at, "sharpshooter/latch", 1.2f, 1f);
         SkillSound.play(caster, "sharpshooter/fling", 0.8f, 1f);
-        SkillModel.ring(at, face, SharpshooterBasicAttack.THEME, 0.2f, 1.8f, 8);
-        SkillModel.scatter(at, face, SharpshooterBasicAttack.THEME, "shard", 8, 1.6, 0.8, 0.4f, 9);
+        SkillModel.ring(look, at, face, SharpshooterBasicAttack.THEME, 0.2f, 1.8f, 8);
+        SkillModel.scatter(look, at, face, SharpshooterBasicAttack.THEME, "shard", 8, 1.6, 0.8, 0.4f, 9);
         SafeLanding.grant(caster);
     }
 
@@ -151,7 +151,7 @@ public class KineticLauncher extends SharpshooterBaseSpell implements MovementSk
                 .add(caster.getEyeLocation().getDirection().multiply(steering * speed)).add(new Vector(0, 0.05, 0));
         caster.setVelocity(velocity);
         if (pullTicks % 4 == 0) {
-            SkillModel.ring(caster.getLocation().add(0, 1, 0), velocity, SharpshooterBasicAttack.THEME, 0.5f, 1.7f, 7);
+            SkillModel.ring(look, caster.getLocation().add(0, 1, 0), velocity, SharpshooterBasicAttack.THEME, 0.5f, 1.7f, 7);
         }
     }
 
@@ -160,7 +160,7 @@ public class KineticLauncher extends SharpshooterBaseSpell implements MovementSk
         caster.setVelocity(speed);
         SafeLanding.grant(caster);
         SkillSound.play(caster, "sharpshooter/fling", 1f, 1.25f);
-        SkillModel.ring(caster.getLocation().add(0, 0.6, 0), speed, SharpshooterBasicAttack.THEME, 0.4f, 2.4f, 9);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.6, 0), speed, SharpshooterBasicAttack.THEME, 0.4f, 2.4f, 9);
         endSpell();
     }
 }

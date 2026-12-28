@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.ranger;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
@@ -9,6 +10,7 @@ import org.bukkit.entity.LivingEntity;
 
 import java.util.List;
 
+@AllySupport
 public class FirstAid extends RangerBaseSpell {
 
     private final double baseHeal = data.getDouble("baseHeal", 20);

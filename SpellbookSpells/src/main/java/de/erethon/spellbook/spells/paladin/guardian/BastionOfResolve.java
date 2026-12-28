@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.guardian;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
@@ -39,6 +40,7 @@ import java.util.List;
  * it: the more it took, the harder.
  */
 @Controls(Control.KNOCKBACK)
+@AllySupport
 public class BastionOfResolve extends GuardianBaseSpell implements Listener, Recastable {
 
     /** The second press counts from here on, so that a double press does not waste the skill. */
@@ -83,7 +85,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         sanctuary.show();
         capacity = remainingAbsorb;
         light = carriesLight(radius, () -> center);
-        dome = trackVfx(SkillModel.spawn(center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
         SkillSound.play(center, "guardian/bastion", 1.2f, 1f);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         return true;
@@ -109,7 +111,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         Vector out = at.toVector().subtract(center.toVector());
         if (out.lengthSquared() < 0.01) out = new Vector(0, 1, 0);
         Location edge = center.clone().add(out.clone().normalize().multiply(radius));
-        SkillModel.ring(edge, out, THEME, 0.3f, 2.2f, 7);
+        SkillModel.ring(look, edge, out, THEME, 0.3f, 2.2f, 7);
         SkillSound.play(at, "guardian/block", 0.8f, 0.9f);
     }
 
@@ -172,9 +174,9 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         if (sanctuary != null) sanctuary.close();
         telegraphCircle(center, radius).volume(TelegraphVolume.WAVE).strike(14).show();
         if (dome != null) dome.remove();
-        SkillModel.pop(center.clone().add(0, 0.8, 0), THEME, "shell", (float) radius * 1.6f, (float) radius * 2.3f, 7);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius, (float) radius * 2.6f, 10);
-        SkillModel.scatter(center.clone().add(0, 1, 0), null, THEME, "shard", 22, radius, 1, 0.9f, 12);
+        SkillModel.pop(look, center.clone().add(0, 0.8, 0), THEME, "shell", (float) radius * 1.6f, (float) radius * 2.3f, 7);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, (float) radius, (float) radius * 2.6f, 10);
+        SkillModel.scatter(look, center.clone().add(0, 1, 0), null, THEME, "shard", 22, radius, 1, 0.9f, 12);
         SkillSound.play(center, "guardian/collapse", 1.4f, 1f);
         endSpell();
         for (LivingEntity target : center.getWorld().getNearbyLivingEntities(center, radius, 2.5, radius)) {

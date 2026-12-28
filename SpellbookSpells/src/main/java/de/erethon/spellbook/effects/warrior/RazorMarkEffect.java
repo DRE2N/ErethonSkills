@@ -1,5 +1,6 @@
 package de.erethon.spellbook.effects.warrior;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.Spellbook;
@@ -24,6 +25,8 @@ import java.util.List;
  * Each stack represents a vulnerability created by the Bladeweaver's spectral blades.
  */
 public class RazorMarkEffect extends SpellEffect {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
     private static final Color RAZOR_MARK_COLOR = Color.fromRGB(255, 165, 40);
     private static final String BLADE = "sig_warrior_bladeweaver_bladedash_lead_f4";
@@ -67,7 +70,7 @@ public class RazorMarkEffect extends SpellEffect {
             blades.clear();
             for (int i = 0; i < stacks; i++) {
                 float fan = (i - (stacks - 1) / 2f) * 26f;
-                blades.add(SkillVfx.plane(above, BLADE, BLADE_SIZE, Display.Billboard.CENTER,
+                blades.add(SkillVfx.plane(look, above, BLADE, BLADE_SIZE, Display.Billboard.CENTER,
                         new Quaternionf().rotateZ((float) Math.toRadians(-90 + fan)).mul(SkillVfx.artRotation(BLADE))));
             }
         }

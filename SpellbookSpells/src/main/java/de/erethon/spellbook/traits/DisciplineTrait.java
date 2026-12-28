@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import java.util.function.IntConsumer;
 import java.util.function.BooleanSupplier;
 import org.joml.Vector3f;
@@ -40,6 +41,8 @@ import java.util.function.Predicate;
 /** A trait the player picked for their discipline. It changes how a skill or the dodge works and always asks for something in return. */
 public abstract class DisciplineTrait extends SpellTrait {
 
+    /** How allies see what this trait shows. */
+    protected final SkillLook look = SkillLook.of(caster, getClass());
     private final Set<BukkitRunnable> tasks = new HashSet<>();
     private final Set<Telegraph> shown = new HashSet<>();
     private final Set<ItemDisplay> models = new HashSet<>();
@@ -145,7 +148,7 @@ public abstract class DisciplineTrait extends SpellTrait {
     protected Telegraph show(Telegraph telegraph) {
         shown.removeIf(Telegraph::isOver);
         shown.add(telegraph);
-        return telegraph.by(caster).style(TelegraphStyle.of(getClass())).show();
+        return telegraph.by(caster).style(TelegraphStyle.of(getClass())).shared(look.forAllies()).show();
     }
 
     /** A ring around a creature that tells everyone something is up with it. */
@@ -155,7 +158,7 @@ public abstract class DisciplineTrait extends SpellTrait {
 
     /** A model that turns above a creature for as long as the condition holds. */
     protected void carry(LivingEntity bearer, String theme, String shape, float size, int ticks, BooleanSupplier holds) {
-        ItemDisplay model = keep(SkillModel.spawn(above(bearer), theme, shape, 0.05f), ticks);
+        ItemDisplay model = keep(SkillModel.spawn(look, above(bearer), theme, shape, 0.05f), ticks);
         during(model, ticks, holds, age -> {
             if (!bearer.isValid() || bearer.isDead() || bearer.getWorld() != model.getWorld()) {
                 model.remove();
@@ -173,7 +176,7 @@ public abstract class DisciplineTrait extends SpellTrait {
 
     /** Light between the caster and someone else, seen while the condition holds. */
     protected void link(LivingEntity other, String theme, float width, int ticks, BooleanSupplier holds) {
-        ItemDisplay beam = keep(SkillModel.beam(chest(caster), chest(other).toVector(), theme, "beam_twist", width), ticks);
+        ItemDisplay beam = keep(SkillModel.beam(look, chest(caster), chest(other).toVector(), theme, "beam_twist", width), ticks);
         during(beam, ticks, () -> true, age -> {
             boolean seen = other.isValid() && other.getWorld() == beam.getWorld() && caster.getWorld() == beam.getWorld() && holds.getAsBoolean();
             if (seen) SkillModel.stretch(beam, chest(caster).toVector(), chest(other).toVector(), width);

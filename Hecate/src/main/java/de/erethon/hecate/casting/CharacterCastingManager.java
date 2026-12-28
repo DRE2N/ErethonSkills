@@ -282,7 +282,7 @@ public class CharacterCastingManager implements Listener {
             fire.run();
             return;
         }
-        ultimateWindup = UltimateWindup.start(plugin, player, config, () -> isInCastMode && !ultimateLocked, fire, () -> {
+        ultimateWindup = UltimateWindup.start(plugin, player, spell, config, () -> isInCastMode && !ultimateLocked, fire, () -> {
             ultimateWindup = null;
             if (!fired[0]) {
                 Telemetry.cast(player, spell, null, CastOutcome.CANCELLED);

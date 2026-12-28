@@ -61,10 +61,10 @@ public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
         direction.normalize();
         dashing = true;
         caster.setVelocity(direction.clone().multiply(dashSpeed).setY(0.08));
-        blade = trackVfx(SkillModel.spawn(front(), THEME, "greatsword", new Vector3f(2.6f), SkillVfx.projectileRotation(direction)));
-        wave = trackVfx(SkillModel.spawn(front(), THEME, "cone", new Vector3f(1.6f, 2.2f, 2.2f),
+        blade = trackVfx(SkillModel.spawn(look, front(), THEME, "greatsword", new Vector3f(2.6f), SkillVfx.projectileRotation(direction)));
+        wave = trackVfx(SkillModel.spawn(look, front(), THEME, "cone", new Vector3f(1.6f, 2.2f, 2.2f),
                 SkillVfx.projectileRotation(direction.clone().multiply(-1))));
-        SkillModel.ring(caster.getLocation().add(0, 1, 0), direction, THEME, 0.5f, 3f, 9);
+        SkillModel.ring(look, caster.getLocation().add(0, 1, 0), direction, THEME, 0.5f, 3f, 9);
         SkillSound.play(caster, "bladeweaver/dash", 1f, 1f);
         return true;
     }
@@ -80,7 +80,7 @@ public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
         Vector position = caster.getLocation().toVector();
         double gone = position.clone().subtract(start.toVector()).setY(0).length();
         boolean blocked = currentTicks > 3 && position.distanceSquared(last) < 0.01;
-        SkillModel.flash(last.toLocation(caster.getWorld()).add(0, 1, 0), position.clone().add(new Vector(0, 1, 0)),
+        SkillModel.flash(look, last.toLocation(caster.getWorld()).add(0, 1, 0), position.clone().add(new Vector(0, 1, 0)),
                 THEME, "beam_glow", 1.5f, 7);
         strikeAlong(position);
         last = position;
@@ -96,7 +96,7 @@ public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
         SkillVfx.move(wave, front());
         SkillModel.pose(wave, new Vector3f(), new Vector3f(1.6f, 2.2f, 2.2f),
                 SkillVfx.projectileRotation(direction.clone().multiply(-1)).rotateX(currentTicks * 0.8f), 1);
-        if (currentTicks % 2 == 0) SkillModel.ring(front(), direction, THEME, 0.5f, 2f, 6);
+        if (currentTicks % 2 == 0) SkillModel.ring(look, front(), direction, THEME, 0.5f, 2f, 6);
     }
 
     /** The whole way since the last tick counts, or fast dashes would jump over enemies. */
@@ -120,7 +120,7 @@ public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
     private void uppercut(LivingEntity target) {
         Location at = target.getLocation().add(0, 0.9, 0);
         Quaternionf upright = SkillVfx.projectileRotation(direction).rotateX((float) Math.PI / 2);
-        ItemDisplay cut = SkillModel.spawn(at, THEME, "crescent", new Vector3f(2.2f), upright);
+        ItemDisplay cut = SkillModel.spawn(look, at, THEME, "crescent", new Vector3f(2.2f), upright);
         var plugin = Spellbook.getInstance().getImplementer();
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> SkillModel.pose(cut, new Vector3f(0, 1.7f, 0),
                 new Vector3f(3.8f, 0.05f, 3.8f), new Quaternionf(upright).rotateY(1.5f), 7), 1);
@@ -133,6 +133,6 @@ public class BladeDash extends BladeweaverBaseSpell implements MovementSkill {
         caster.swingMainHand();
         blade.remove();
         wave.remove();
-        SkillModel.ring(front(), direction, THEME, 0.6f, 2.8f, 7);
+        SkillModel.ring(look, front(), direction, THEME, 0.6f, 2.8f, 7);
     }
 }

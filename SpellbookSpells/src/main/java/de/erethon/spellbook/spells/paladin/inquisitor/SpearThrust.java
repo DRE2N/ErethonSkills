@@ -32,8 +32,8 @@ public class SpearThrust extends InquisitorBaseSpell {
         LivingEntity enemy = caster instanceof Player ? null : aimed(range + 1, 60);
         Vector way = enemy == null ? from.getDirection() : middle(enemy).subtract(from).toVector().normalize();
         caster.swingMainHand();
-        SkillModel.thrust(from.clone().add(way.clone().multiply(range * 0.55)), way, THEME, "spear", (float) range * 0.8f, 6);
-        SkillModel.flash(from.clone().add(way), from.toVector().add(way.clone().multiply(range)), THEME, "beam_glow", 0.8f, 7);
+        SkillModel.thrust(look, from.clone().add(way.clone().multiply(range * 0.55)), way, THEME, "spear", (float) range * 0.8f, 6);
+        SkillModel.flash(look, from.clone().add(way), from.toVector().add(way.clone().multiply(range)), THEME, "beam_glow", 0.8f, 7);
         SkillSound.play(caster, "inquisitor/thrust", 1f, 1f);
         // The body goes into the thrust, but never over an edge by itself.
         if (caster.isOnGround() && !caster.isSneaking()) {
@@ -54,7 +54,7 @@ public class SpearThrust extends InquisitorBaseSpell {
             showHit(target, way, tip ? 1.6f : 1);
             if (tip && !tipped) {
                 tipped = true;
-                SkillModel.ring(middle(target), way, THEME, 0.3f, 2.8f, 8);
+                SkillModel.ring(look, middle(target), way, THEME, 0.3f, 2.8f, 8);
             }
         }
         if (!line.isEmpty()) SkillSound.play(line.getFirst(), tipped ? "inquisitor/tip" : "inquisitor/hit", 1f, 1f);

@@ -67,8 +67,8 @@ public class ShieldBreaker extends VanguardBaseSpell {
         Location from = caster.getLocation();
         Location front = from.clone().add(way.clone().multiply(range * 0.55));
         caster.swingMainHand();
-        SkillModel.cut(front.clone().add(0, 1.2, 0), way, THEME, "sweep", 4.6f, 90, 7);
-        SkillModel.thrust(front.clone().add(0, 1.6, 0), new Vector(0, -1, 0).add(way.clone().multiply(0.5)), THEME, "axe", 2.8f, 6);
+        SkillModel.cut(look, front.clone().add(0, 1.2, 0), way, THEME, "sweep", 4.6f, 90, 7);
+        SkillModel.thrust(look, front.clone().add(0, 1.6, 0), new Vector(0, -1, 0).add(way.clone().multiply(0.5)), THEME, "axe", 2.8f, 6);
         breakGround(front, 6, 1);
         SkillSound.play(front, "vanguard/slam", 1f, 1.15f);
         for (LivingEntity enemy : enemies(from.clone().add(way.clone().multiply(range / 2)), range / 2 + 1, 2.5)) {
@@ -87,8 +87,8 @@ public class ShieldBreaker extends VanguardBaseSpell {
                 continue;
             }
             if (!boss) enemy.addEffect(caster, stun, enemy instanceof Player ? playerStunTicks : stunTicks, 1);
-            SkillModel.scatter(middle(enemy), way, THEME, "shield", 3, 2.2, 1, 0.8f, 12);
-            SkillModel.ring(middle(enemy), way, THEME, 0.4f, 3.6f, 9);
+            SkillModel.scatter(look, middle(enemy), way, THEME, "shield", 3, 2.2, 1, 0.8f, 12);
+            SkillModel.ring(look, middle(enemy), way, THEME, 0.4f, 3.6f, 9);
             SkillSound.play(enemy, "vanguard/shatter", 1.2f, 1f);
         }
     }

@@ -74,14 +74,14 @@ public class BladeChains extends BladeweaverBaseSpell {
         }
         caster.swingMainHand();
         SkillSound.play(caster, "bladeweaver/chains", 1f, 1f);
-        SkillModel.ring(eye.clone().add(direction), direction, THEME, 0.4f, 2.4f, 7);
+        SkillModel.ring(look, eye.clone().add(direction), direction, THEME, 0.4f, 2.4f, 7);
 
         BladeweaverBasicAttack trait = BladeweaverBasicAttack.of(caster);
         boolean stepped = trait != null && trait.useFollowUp();
         blade = stepped || isInDemonForm();
         if (blade) {
             bladeArea = telegraphCircle(goal, bladeRadius).volume(TelegraphVolume.SPIKES).charge(FLIGHT_TICKS + bladeDelay).show();
-            DemonBlade.fall(goal, 5.5f, FLIGHT_TICKS + bladeDelay, Math.toRadians(caster.getLocation().getYaw()));
+            DemonBlade.fall(look, goal, 5.5f, FLIGHT_TICKS + bladeDelay, Math.toRadians(caster.getLocation().getYaw()));
             SkillSound.play(goal, "bladeweaver/call", 1.2f, 1f);
         }
         return true;
@@ -125,7 +125,7 @@ public class BladeChains extends BladeweaverBaseSpell {
     }
 
     private void bladeFalls() {
-        DemonBlade.impact(goal, (float) bladeRadius);
+        DemonBlade.impact(look, goal, (float) bladeRadius);
         for (LivingEntity target : enemies(goal, bladeRadius, 3)) {
             if (!hit(target, 1, "bladeDamage")) continue;
             showHit(target, new Vector(0, 1, 0), 1.4f);
@@ -137,7 +137,7 @@ public class BladeChains extends BladeweaverBaseSpell {
 
         private final LivingEntity target;
         private final Vector end;
-        private final SkillChain links = new SkillChain(caster.getWorld(), THEME, LINKS_LENGTH, BladeChains.this::trackVfx);
+        private final SkillChain links = new SkillChain(look, caster.getWorld(), THEME, LINKS_LENGTH, BladeChains.this::trackVfx);
         private boolean holds;
 
         Chain(LivingEntity target, Vector end) {

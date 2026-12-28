@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.AllySupport;
 import org.bukkit.util.Vector;
 import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -17,6 +18,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 /** Precise Stab hits less hard, but shows allies the prey. Their next hits on it hurt more and wound. */
+@AllySupport
 public class MarkedPrey extends DisciplineTrait implements Listener {
 
     private LivingEntity prey;
@@ -51,8 +53,8 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
         event.setDamage(event.getDamage() + (prey instanceof Player ? bonus * 0.6 : bonus));
         effect(prey, "Bleeding", data.getInt("woundTicks", 100), 1);
         Vector way = chest(prey).toVector().subtract(event.getDamager().getLocation().toVector()).setY(0.3);
-        SkillModel.cut(chest(prey), way, CutthroatBaseSpell.THEME, "rake", 2f, 0.6f, 7);
-        SkillModel.scatter(chest(prey), way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.7, 0.4f, 8);
+        SkillModel.cut(look, chest(prey), way, CutthroatBaseSpell.THEME, "rake", 2f, 0.6f, 7);
+        SkillModel.scatter(look, chest(prey), way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.7, 0.4f, 8);
         SkillSound.play(prey, "cutthroat/deep", 0.8f, 1.1f);
         if (--left == 0 && sign != null) sign.close();
     }

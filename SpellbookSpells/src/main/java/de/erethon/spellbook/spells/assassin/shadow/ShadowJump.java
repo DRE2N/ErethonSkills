@@ -47,7 +47,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
         way = direction();
         last = caster.getLocation().toVector();
         caster.setVelocity(way.clone().multiply(dashSpeed).setY(caster.isOnGround() ? 0.12 : Math.max(0.05, caster.getVelocity().getY())));
-        LivingEcho.smoke(caster.getLocation(), 1.4f);
+        LivingEcho.smoke(look, caster.getLocation(), 1.4f);
         SkillSound.play(caster, "shadow/jump", 0.9f, 1f);
         Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         triggerTraits(0);
@@ -75,7 +75,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
         super.onTick();
         if (currentTicks > DASH_TICKS + 4) return;
         Location now = caster.getLocation();
-        SkillModel.flash(last.toLocation(now.getWorld()).add(0, 1, 0), now.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.5f, 8);
+        SkillModel.flash(look, last.toLocation(now.getWorld()).add(0, 1, 0), now.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.5f, 8);
         last = now.toVector();
         if (currentTicks < DASH_TICKS) {
             caster.setVelocity(way.clone().multiply(dashSpeed).setY(caster.getVelocity().getY()));
@@ -87,7 +87,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
             if (entity == caster || !Spellbook.canAttack(caster, entity)
                     || !caster.getBoundingBox().expand(0.25).overlaps(entity.getBoundingBox())) continue;
             bufferUntil = currentTicks + bufferTicks;
-            SkillModel.pop(now.clone().add(0, 1, 0), THEME, "shell", 0.8f, 2.6f, 7);
+            SkillModel.pop(look, now.clone().add(0, 1, 0), THEME, "shell", 0.8f, 2.6f, 7);
             SkillSound.playTo(caster, "shadow/ready", 0.8f, 1.2f);
             triggerTraits(1);
             break;

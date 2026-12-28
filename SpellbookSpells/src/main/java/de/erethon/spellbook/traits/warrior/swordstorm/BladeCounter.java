@@ -36,8 +36,8 @@ public class BladeCounter extends DisciplineTrait implements Listener {
         int window = data.getInt("window", 40);
         readyUntil = now() + window;
         sign = sign(caster, 1.1, window);
-        SkillModel.ring(chest(caster), new Vector(0, 1, 0), SwordstormBaseSpell.THEME, 2.4f, 0.6f, 7);
-        SkillModel.pop(chest(caster), SwordstormBaseSpell.THEME, "star", 0.3f, 1.6f, 7);
+        SkillModel.ring(look, chest(caster), new Vector(0, 1, 0), SwordstormBaseSpell.THEME, 2.4f, 0.6f, 7);
+        SkillModel.pop(look, chest(caster), SwordstormBaseSpell.THEME, "star", 0.3f, 1.6f, 7);
         SkillSound.play(caster, "swordstorm/ready", 0.9f, 1.2f);
     }
 
@@ -50,9 +50,9 @@ public class BladeCounter extends DisciplineTrait implements Listener {
         caster.addEnergy(data.getInt("energy", 10));
         if (!BossControl.apply(caster, target, 35)) effect(target, "Slow", data.getInt("slowTicks", 30), 2);
         Vector way = chest(target).toVector().subtract(chest(caster).toVector());
-        SkillModel.cut(chest(target), way, SwordstormBaseSpell.THEME, "crescent", 3f, 0.7f, 7);
-        SkillModel.cut(chest(target), way, SwordstormBaseSpell.THEME, "crescent", 3f, -0.7f, 7);
-        SkillModel.scatter(chest(target), way, SwordstormBaseSpell.THEME, "shard", 9, 2, 0.7, 0.45f, 9);
+        SkillModel.cut(look, chest(target), way, SwordstormBaseSpell.THEME, "crescent", 3f, 0.7f, 7);
+        SkillModel.cut(look, chest(target), way, SwordstormBaseSpell.THEME, "crescent", 3f, -0.7f, 7);
+        SkillModel.scatter(look, chest(target), way, SwordstormBaseSpell.THEME, "shard", 9, 2, 0.7, 0.45f, 9);
         SkillSound.play(target, "swordstorm/third", 1f, 0.9f);
     }
 }

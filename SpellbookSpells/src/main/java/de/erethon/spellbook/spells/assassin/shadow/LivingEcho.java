@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.shadow;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -32,10 +33,12 @@ public final class LivingEcho implements Listener {
 
     private final LivingEntity owner;
     private final Mannequin body;
+    private final SkillLook look;
     private int hits;
 
     private LivingEcho(LivingEntity owner, Location at) {
         this.owner = owner;
+        look = SkillLook.of(owner, getClass());
         body = at.getWorld().spawn(at, Mannequin.class, echo -> {
             if (owner instanceof Player player) {
                 echo.setProfile(ResolvableProfile.resolvableProfile(player.getPlayerProfile()));
@@ -72,14 +75,14 @@ public final class LivingEcho implements Listener {
         if (old != null) old.vanish();
         LivingEcho echo = new LivingEcho(owner, at);
         BY_OWNER.put(owner.getUniqueId(), echo);
-        smoke(at, 1.6f);
+        smoke(echo.look, at, 1.6f);
         return echo;
     }
 
-    static void smoke(Location feet, float size) {
+    static void smoke(SkillLook look, Location feet, float size) {
         Location middle = feet.clone().add(0, 1, 0);
-        SkillModel.pop(middle, ShadowBaseSpell.THEME, "shell", size, 0.1f, 7);
-        SkillModel.scatter(middle, new Vector(0, 1, 0), ShadowBaseSpell.THEME, "shard", 9, 1.7, 1.2, 0.5f, 11);
+        SkillModel.pop(look, middle, ShadowBaseSpell.THEME, "shell", size, 0.1f, 7);
+        SkillModel.scatter(look, middle, new Vector(0, 1, 0), ShadowBaseSpell.THEME, "shard", 9, 1.7, 1.2, 0.5f, 11);
     }
 
     public boolean isAlive() {
@@ -99,9 +102,9 @@ public final class LivingEcho implements Listener {
     }
 
     public void moveTo(Location at) {
-        smoke(body.getLocation(), 1.2f);
+        smoke(look, body.getLocation(), 1.2f);
         body.teleport(at);
-        smoke(at, 1.2f);
+        smoke(look, at, 1.2f);
     }
 
     public void face(Vector point) {
@@ -127,7 +130,7 @@ public final class LivingEcho implements Listener {
         BY_OWNER.remove(owner.getUniqueId(), this);
         HandlerList.unregisterAll(this);
         if (!body.isValid()) return;
-        smoke(body.getLocation(), 1.8f);
+        smoke(look, body.getLocation(), 1.8f);
         SkillSound.play(body.getLocation(), "shadow/fade", 0.8f, 1f);
         body.remove();
     }
@@ -142,7 +145,7 @@ public final class LivingEcho implements Listener {
         if (attacker == null || attacker == owner || !Spellbook.canAttack(attacker, owner)) return;
         body.playHurtAnimation(0);
         SkillSound.play(body.getLocation(), "shadow/hit", 0.8f, 0.7f);
-        SkillModel.scatter(eye(), null, ShadowBaseSpell.THEME, "shard", 5, 1.1, 1, 0.4f, 8);
+        SkillModel.scatter(look, eye(), null, ShadowBaseSpell.THEME, "shard", 5, 1.1, 1, 0.4f, 8);
         // The body is gone only after the event, or other listeners would work with a removed creature.
         if (++hits >= HITS) Bukkit.getScheduler().runTask(Spellbook.getInstance().getImplementer(), this::vanish);
     }

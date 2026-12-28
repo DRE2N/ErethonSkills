@@ -89,14 +89,14 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         caster.getUsedSpells().keySet().removeIf(used -> !used.equals(data));
         floorY = caster.getLocation().getY();
         Location back = back();
-        leftWing = trackVfx(SkillModel.spawn(back, THEME, "wing_left", new Vector3f(0.4f), new Quaternionf()));
-        rightWing = trackVfx(SkillModel.spawn(back, THEME, "wing_right", new Vector3f(0.4f), new Quaternionf()));
-        halo = trackVfx(SkillModel.spawn(back, THEME, "halo", new Vector3f(0.2f), up()));
+        leftWing = trackVfx(SkillModel.spawn(look, back, THEME, "wing_left", new Vector3f(0.4f), new Quaternionf()));
+        rightWing = trackVfx(SkillModel.spawn(look, back, THEME, "wing_right", new Vector3f(0.4f), new Quaternionf()));
+        halo = trackVfx(SkillModel.spawn(look, back, THEME, "halo", new Vector3f(0.2f), up()));
         marker = telegraphCircle(aimedGround(), impactRadius).lasting(flightTicks + LONGEST_DIVE).show();
         SafeLanding.grant(caster);
-        SkillModel.flash(caster.getLocation(), caster.getLocation().toVector().add(new Vector(0, 14, 0)), THEME, "beam", 2.4f, 14);
-        SkillModel.ring(caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, 8f, 12);
-        SkillModel.scatter(caster.getLocation(), new Vector(0, 1, 0), THEME, "flame", 16, 4, 0.9, 1.6f, 13);
+        SkillModel.flash(look, caster.getLocation(), caster.getLocation().toVector().add(new Vector(0, 14, 0)), THEME, "beam", 2.4f, 14);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, 8f, 12);
+        SkillModel.scatter(look, caster.getLocation(), new Vector(0, 1, 0), THEME, "flame", 16, 4, 0.9, 1.6f, 13);
         SkillSound.play(caster, "hierophant/avatar", 1.8f, 1f);
         return true;
     }
@@ -147,7 +147,7 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
             case FLIGHT -> fly();
             case DIVE -> fall();
             case FORM -> {
-                if (currentTicks % 12 == 0) SkillModel.scatter(back(), new Vector(0, 1, 0), THEME, "flame", 1, 1, 0.9, 0.7f, 10);
+                if (currentTicks % 12 == 0) SkillModel.scatter(look, back(), new Vector(0, 1, 0), THEME, "flame", 1, 1, 0.9, 0.7f, 10);
                 if (currentTicks - since >= duration * 20) end();
             }
             default -> { }
@@ -172,7 +172,7 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         goal = aimedGround();
         marker.move(goal);
         SafeLanding.grant(caster);
-        SkillModel.ring(middle(caster), goal.toVector().subtract(caster.getLocation().toVector()), THEME, 0.6f, 5f, 9);
+        SkillModel.ring(look, middle(caster), goal.toVector().subtract(caster.getLocation().toVector()), THEME, 0.6f, 5f, 9);
         SkillSound.play(caster, "hierophant/dive", 1.6f, 1f);
     }
 
@@ -187,8 +187,8 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         Location before = middle(caster);
         caster.setFallDistance(0);
         caster.setVelocity(way.multiply(Math.min(diveSpeed, distance) / distance));
-        SkillModel.flash(before.clone().subtract(caster.getVelocity()), before.toVector(), THEME, "beam_glow", 2.6f, 10);
-        SkillModel.scatter(before, caster.getVelocity().multiply(-1), THEME, "flame", 2, 1.5, 0.5, 1.1f, 9);
+        SkillModel.flash(look, before.clone().subtract(caster.getVelocity()), before.toVector(), THEME, "beam_glow", 2.6f, 10);
+        SkillModel.scatter(look, before, caster.getVelocity().multiply(-1), THEME, "flame", 2, 1.5, 0.5, 1.1f, 9);
     }
 
     private void impact() {
@@ -200,10 +200,10 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         marker.close();
         Location center = level(caster.getLocation());
         float size = (float) impactRadius * 2;
-        SkillModel.pop(center.clone().add(0, 0.8, 0), THEME, "shell", 1f, size * 1.1f, 9);
-        SkillModel.ring(center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.4f, 13);
-        SkillModel.ring(center.clone().add(0, 1.6, 0), new Vector(0, 1, 0), THEME, 1f, size, 9);
-        SkillModel.scatter(center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", 22, 4.5, 1.4, 2f, 14);
+        SkillModel.pop(look, center.clone().add(0, 0.8, 0), THEME, "shell", 1f, size * 1.1f, 9);
+        SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.4f, 13);
+        SkillModel.ring(look, center.clone().add(0, 1.6, 0), new Vector(0, 1, 0), THEME, 1f, size, 9);
+        SkillModel.scatter(look, center.clone().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "flame", 22, 4.5, 1.4, 2f, 14);
         telegraphCircle(center, impactRadius).volume(TelegraphVolume.WAVE).strike(18).show();
         SkillSound.play(center, "hierophant/impact", 2f, 1f);
         Set<LivingEntity> struck = new HashSet<>();
@@ -264,7 +264,7 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
     private void cleave(LivingEntity target) {
         if (state != State.FORM || !caster.isValid()) return;
         Vector way = facing();
-        SkillModel.cut(middle(caster).add(way.clone().multiply(1.8)), way, THEME, "sweep", 5f, currentTicks % 2 == 0 ? 18 : -18, 7);
+        SkillModel.cut(look, middle(caster).add(way.clone().multiply(1.8)), way, THEME, "sweep", 5f, currentTicks % 2 == 0 ? 18 : -18, 7);
         SkillSound.play(caster, "hierophant/cleave", 0.45f, 1f);
         for (LivingEntity enemy : enemies(caster.getLocation(), cleaveRange, 2.5)) {
             Vector toward = enemy.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
@@ -276,7 +276,7 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
     private void end() {
         state = State.DONE;
         endSpell();
-        SkillModel.scatter(back(), null, THEME, "flame", 12, 2, 1, 1.1f, 12);
+        SkillModel.scatter(look, back(), null, THEME, "flame", 12, 2, 1, 1.1f, 12);
         SkillSound.play(caster, "hierophant/fade", 1f, 0.8f);
     }
 

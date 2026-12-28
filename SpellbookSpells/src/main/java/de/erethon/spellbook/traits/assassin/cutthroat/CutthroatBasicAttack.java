@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
@@ -23,6 +24,8 @@ import org.bukkit.util.Vector;
 
 /** Every third hit on the same enemy is stronger and wounds. Killing an enemy makes the next Blade Dash free. */
 public class CutthroatBasicAttack extends SpellTrait implements Listener {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
 
     private final int attacksForBonus = data.getInt("attacksForBonus", 3);
@@ -77,7 +80,7 @@ public class CutthroatBasicAttack extends SpellTrait implements Listener {
         if (event.getDamageSource().getCausingEntity() != caster || event.getEntity() == caster) return;
         freeDashUntil = Bukkit.getCurrentTick() + freeDashTicks;
         SkillSound.playTo(caster, "cutthroat/ready", 0.7f, 1.2f);
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), CutthroatBaseSpell.THEME, 2.4f, 0.8f, 8);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), CutthroatBaseSpell.THEME, 2.4f, 0.8f, 8);
     }
 
     private boolean isWeaponHit(EntityDamageByEntityEvent event) {
@@ -117,8 +120,8 @@ public class CutthroatBasicAttack extends SpellTrait implements Listener {
         Vector way = hit.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         if (way.lengthSquared() < 0.01) way = new Vector(1, 0, 0);
         Location at = hit.getLocation().add(0, hit.getHeight() * 0.6, 0);
-        SkillModel.cut(at, way, CutthroatBaseSpell.THEME, "crescent", 2.2f, -0.7f, 6);
-        SkillModel.scatter(at, way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.6, 0.4f, 8);
+        SkillModel.cut(look, at, way, CutthroatBaseSpell.THEME, "crescent", 2.2f, -0.7f, 6);
+        SkillModel.scatter(look, at, way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.6, 0.4f, 8);
         hit.addEffect(caster, bleedEffectData, (int) Spellbook.getGrowingValue(data, caster, hit,
                 Attribute.ADVANTAGE_MAGICAL, bleedMinDuration, bleedMaxDuration, "bleed") * 20, 1);
     }

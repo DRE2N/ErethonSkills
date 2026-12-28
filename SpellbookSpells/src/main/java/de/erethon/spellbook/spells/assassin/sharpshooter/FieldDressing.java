@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.sharpshooter;
 
+import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -27,6 +28,7 @@ import org.bukkit.util.RayTraceResult;
  * A deliberate self-or-ally treatment. Sneaking spends Focus for a stronger treatment.
  * The same base heal and cooldown apply to either target.
  */
+@AllySupport
 public class FieldDressing extends SharpshooterBaseSpell implements Listener {
 
     private static final NamespacedKey SLOW_KEY = new NamespacedKey("spellbook", "field_dressing_slow");
@@ -115,7 +117,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
         }
         pulsesDelivered++;
         CombatSourceContext.heal(this, treatmentTarget, amount);
-        SkillSignatureVfx.accent(treatmentTarget.getLocation().add(0, 1, 0), getClass(),
+        SkillSignatureVfx.accent(look, treatmentTarget.getLocation().add(0, 1, 0), getClass(),
                 "wake", 1.3f, 12);
         treatmentTarget.getWorld().playSound(treatmentTarget.getLocation(),
                 Sound.BLOCK_BREWING_STAND_BREW, 0.35f, 1.6f);

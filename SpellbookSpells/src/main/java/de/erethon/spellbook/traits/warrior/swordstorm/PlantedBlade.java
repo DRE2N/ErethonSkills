@@ -45,9 +45,9 @@ public class PlantedBlade extends DisciplineTrait {
         Vector way = chest(attacker).toVector().subtract(chest(caster).toVector());
         if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
         Location edge = chest(caster).add(way.clone().normalize().multiply(0.9));
-        SkillModel.pop(edge, SwordstormBaseSpell.THEME, "star", 0.4f, 2.2f, 6);
-        SkillModel.ring(edge, way, SwordstormBaseSpell.THEME, 0.3f, 3.4f, 8);
-        SkillModel.scatter(edge, way, SwordstormBaseSpell.THEME, "shard", 12, 2.4, 0.7, 0.5f, 9);
+        SkillModel.pop(look, edge, SwordstormBaseSpell.THEME, "star", 0.4f, 2.2f, 6);
+        SkillModel.ring(look, edge, way, SwordstormBaseSpell.THEME, 0.3f, 3.4f, 8);
+        SkillModel.scatter(look, edge, way, SwordstormBaseSpell.THEME, "shard", 12, 2.4, 0.7, 0.5f, 9);
         SkillSound.play(spot, "swordstorm/parry", 1.2f, 0.8f);
         SkillSound.playTo(caster, "swordstorm/ready", 0.8f, 1.3f);
     }

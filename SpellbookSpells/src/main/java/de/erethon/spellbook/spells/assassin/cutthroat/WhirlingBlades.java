@@ -114,14 +114,14 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     }
 
     private void splash(LivingEntity source) {
-        SkillModel.pop(middle(source), THEME, "shell", 0.4f, 2f, 7);
+        SkillModel.pop(look, middle(source), THEME, "shell", 0.4f, 2f, 7);
         int ticks = (int) Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL, minimumWound, maximumWound, "bleedingDuration");
         for (LivingEntity enemy : enemies(source.getLocation(), spreadRadius, 2.5)) {
             if (spreadLeft <= 0) return;
             if (enemy == source || torn.contains(enemy) || wounds(enemy) > 0) continue;
             spreadLeft--;
             splashed.add(enemy);
-            SkillModel.flash(middle(source), middle(enemy).toVector(), THEME, "beam", 0.3f, 8);
+            SkillModel.flash(look, middle(source), middle(enemy).toVector(), THEME, "beam", 0.3f, 8);
             wound(enemy, ticks, 1);
         }
     }
@@ -131,7 +131,7 @@ public class WhirlingBlades extends CutthroatBaseSpell {
         float size = (float) radius * 2.1f;
         float start = (float) Math.toRadians(-caster.getLocation().getYaw()) + turn * 2.1f;
         Quaternionf tilt = new Quaternionf().rotateZ(turn % 2 == 0 ? 0.12f : -0.12f);
-        ItemDisplay display = trackVfx(SkillModel.spawn(waist(), THEME, "sweep", new Vector3f(size * 0.8f),
+        ItemDisplay display = trackVfx(SkillModel.spawn(look, waist(), THEME, "sweep", new Vector3f(size * 0.8f),
                 new Quaternionf(tilt).rotateY(start)));
         sweep = display;
         var plugin = Spellbook.getInstance().getImplementer();

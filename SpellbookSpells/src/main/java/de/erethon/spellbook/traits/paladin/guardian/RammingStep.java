@@ -49,9 +49,9 @@ public class RammingStep extends DisciplineTrait {
                 effect(target, "Slow", 30, 1);
             }
             show(Telegraph.circle(target.getLocation(), 1.5).volume(TelegraphVolume.WAVE).strike(8));
-            SkillModel.thrust(chest(target), direction, GuardianBaseSpell.THEME, "shield", 2.4f, 7);
-            SkillModel.ring(chest(target), direction, GuardianBaseSpell.THEME, 0.4f, 3.2f, 8);
-            SkillModel.scatter(chest(target), direction, GuardianBaseSpell.THEME, "shard", 8, 2, 0.6, 0.45f, 9);
+            SkillModel.thrust(look, chest(target), direction, GuardianBaseSpell.THEME, "shield", 2.4f, 7);
+            SkillModel.ring(look, chest(target), direction, GuardianBaseSpell.THEME, 0.4f, 3.2f, 8);
+            SkillModel.scatter(look, chest(target), direction, GuardianBaseSpell.THEME, "shard", 8, 2, 0.6, 0.45f, 9);
             SkillSound.play(target, "guardian/bash", 1f, 0.9f);
         });
     }

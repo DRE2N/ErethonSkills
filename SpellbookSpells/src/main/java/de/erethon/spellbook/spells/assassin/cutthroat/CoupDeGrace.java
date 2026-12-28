@@ -91,7 +91,7 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
         if (mark != null) mark.close();
         mark = telegraphCircle(target.getLocation(), target.getWidth() / 2 + 1).volume(TelegraphVolume.MAW).gather()
                 .charge(longestLeap).follow(target).show();
-        SkillModel.ring(caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.4f, 3f, 8);
+        SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), THEME, 0.4f, 3f, 8);
         SkillSound.play(caster, "cutthroat/leap", 1.1f, 1f);
         SafeLanding.grant(caster);
         steer(0);
@@ -115,7 +115,7 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
             return;
         }
         Location chest = middle(caster);
-        SkillModel.flash(chest.clone().subtract(caster.getVelocity()), chest.toVector(), THEME, "beam_glow", 1.3f, 7);
+        SkillModel.flash(look, chest.clone().subtract(caster.getVelocity()), chest.toVector(), THEME, "beam_glow", 1.3f, 7);
         double distance = caster.getLocation().distance(target.getLocation()) - target.getWidth() / 2;
         if (distance <= STRIKE_REACH) {
             finish();
@@ -146,8 +146,8 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
         Location at = middle(target);
         Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
         if (way.lengthSquared() < 0.01) way = caster.getLocation().getDirection();
-        SkillModel.cut(at, way, THEME, "crescent", 5f, 0.8f, 8);
-        SkillModel.cut(at, way, THEME, "crescent", 5f, -0.8f, 8);
+        SkillModel.cut(look, at, way, THEME, "crescent", 5f, 0.8f, 8);
+        SkillModel.cut(look, at, way, THEME, "crescent", 5f, -0.8f, 8);
         CombatSourceContext.runSpell(this, () -> target.damage(whole, caster, PDamageType.PHYSICAL));
         if (!target.isDead() && target.getHealth() + target.getAbsorptionAmount() >= before) return;
         showHit(target, way, 2);
@@ -157,9 +157,9 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
             BossControl.apply(caster, target, 30);
             return;
         }
-        SkillModel.pop(at, THEME, "shell", 0.6f, 5f, 9);
-        SkillModel.ring(at, new Vector(0, 1, 0), THEME, 0.5f, 7f, 11);
-        SkillModel.scatter(at, new Vector(0, 1, 0), THEME, "shard", 22, 3.4, 1.2, 0.8f, 13);
+        SkillModel.pop(look, at, THEME, "shell", 0.6f, 5f, 9);
+        SkillModel.ring(look, at, new Vector(0, 1, 0), THEME, 0.5f, 7f, 11);
+        SkillModel.scatter(look, at, new Vector(0, 1, 0), THEME, "shard", 22, 3.4, 1.2, 0.8f, 13);
         if (leapsLeft <= 0) return;
         waitUntil = currentTicks + again;
         keepAliveTicks = waitUntil;

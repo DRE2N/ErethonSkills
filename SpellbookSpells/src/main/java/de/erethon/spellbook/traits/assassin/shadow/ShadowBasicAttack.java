@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.assassin.shadow;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatSource;
 import de.erethon.spellbook.Spellbook;
@@ -27,6 +28,8 @@ import org.bukkit.util.Vector;
 
 /** Confirmed weapon-hit rewards, real rear-angle check, and one manual air jump. */
 public class ShadowBasicAttack extends SpellTrait implements Listener {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
     private final double rearConeDegrees = data.getDouble("backAngleForBonus", 40);
     private final int normalEnergy = data.getInt("normalEnergy", 10);
@@ -92,7 +95,7 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
         BossControl.apply(caster, target, marked ? 20 : flank ? 15 : 10);
         if (flank) {
             SkillSound.play(target, "shadow/hit", 0.5f, 1.3f);
-            SkillModel.scatter(target.getEyeLocation(), caster.getEyeLocation().getDirection(), ShadowBaseSpell.THEME,
+            SkillModel.scatter(look, target.getEyeLocation(), caster.getEyeLocation().getDirection(), ShadowBaseSpell.THEME,
                     "shard", 6, 1.5, 0.6, 0.4f, 8);
         }
     }
@@ -118,6 +121,6 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
         velocity.setY(Math.max(0, velocity.getY()));
         caster.setVelocity(velocity.add(boost));
         usedAirJump = true;
-        SkillModel.ring(caster.getLocation(), new Vector(0, 1, 0), ShadowBaseSpell.THEME, 0.4f, 2.2f, 8);
+        SkillModel.ring(look, caster.getLocation(), new Vector(0, 1, 0), ShadowBaseSpell.THEME, 0.4f, 2.2f, 8);
     }
 }

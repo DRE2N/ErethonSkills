@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.assassin.sharpshooter;
 
+import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatContext;
@@ -54,6 +55,8 @@ import org.joml.Vector3f;
  * It never fires on its own. Aiming in the air slows the fall for a moment. Hits give Focus, headshots also heal.
  */
 public class SharpshooterBasicAttack extends SpellTrait implements Listener {
+
+    private final SkillLook look = SkillLook.of(caster, getClass());
 
     public static final String THEME = "sharpshooter";
     private static final NamespacedKey GLIDE_KEY = new NamespacedKey("spellbook", "sharpshooter_glide");
@@ -251,10 +254,10 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         float size = (float) ((0.045 + 0.07 * (1 - charge.share(aimTicks))) * Math.max(3, distance));
         Quaternionf rotation = SkillVfx.projectileRotation(direction).rotateX((float) Math.toRadians(90 * charge.share(aimTicks)));
         if (reticle == null) {
-            reticle = SkillModel.spawn(end.toLocation(eye.getWorld()), THEME, "reticle", new Vector3f(size), rotation);
+            reticle = SkillModel.spawn(look, end.toLocation(eye.getWorld()), THEME, "reticle", new Vector3f(size), rotation);
             reticle.setVisibleByDefault(false);
             player.showEntity(Spellbook.getInstance().getImplementer(), reticle);
-            laser = SkillModel.beam(muzzle(), end, THEME, "beam", 0.03f);
+            laser = SkillModel.beam(look, muzzle(), end, THEME, "beam", 0.03f);
             player.hideEntity(Spellbook.getInstance().getImplementer(), laser);
         }
         if (aimTicks == charge.fullTicks()) reticle.setItemStack(SkillModel.item(THEME, "reticle_full"));
@@ -336,7 +339,7 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     /** The shot went through the fire of an ally. */
     public static void setAlight(LivingEntity shooter, LivingEntity target, SkillField.Crossing fire, Location end) {
-        SkillModel.flash(fire.place(), end.toVector(), "hierophant", "beam_twist", 0.6f, 8);
+        SkillModel.flash(SkillLook.EVERYONE, fire.place(), end.toVector(), "hierophant", "beam_twist", 0.6f, 8);
         SkillSound.play(target, "hierophant/hit", 0.8f, 1.2f);
         fire.field().combine(shooter, target);
     }
@@ -362,7 +365,7 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
             showHeadshot(caster, target, end, direction, 1 + (float) share);
         } else {
             SkillSound.playTo(caster, "sharpshooter/hit", 0.5f, 0.95f + 0.2f * (float) share);
-            SkillModel.scatter(end, direction.clone().multiply(-1), THEME, "shard", 3 + (int) (4 * share), 1.1, 0.9, 0.35f, 7);
+            SkillModel.scatter(look, end, direction.clone().multiply(-1), THEME, "shard", 3 + (int) (4 * share), 1.1, 0.9, 0.35f, 7);
         }
         return true;
     }
@@ -380,30 +383,31 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     public static void showHeadshot(LivingEntity shooter, LivingEntity target, Location at, Vector direction, float scale) {
         SkillSound.playTo(shooter, "sharpshooter/headshot", 1f, 1f);
-        ItemDisplay star = SkillModel.spawn(at, THEME, "star", 0.4f);
+        SkillLook look = SkillLook.of(shooter, SharpshooterBasicAttack.class);
+        ItemDisplay star = SkillModel.spawn(look, at, THEME, "star", 0.4f);
         star.setBillboard(Display.Billboard.CENTER);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> SkillModel.pose(star,
                 new Vector3f(), new Vector3f(2.6f * scale), new Quaternionf().rotateZ(0.8f), 3), 1);
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), star::remove, 6);
-        SkillModel.ring(at, direction, THEME, 0.2f, 1.7f * scale, 8);
-        SkillModel.scatter(at, direction, THEME, "shard", 9, 2.2 * scale, 0.6, 0.5f, 10);
+        SkillModel.ring(look, at, direction, THEME, 0.2f, 1.7f * scale, 8);
+        SkillModel.scatter(look, at, direction, THEME, "shard", 9, 2.2 * scale, 0.6, 0.5f, 10);
     }
 
     private void showShot(Location end, Vector direction, double share, boolean full) {
         Location muzzle = muzzle();
         float width = 0.12f + 0.3f * (float) share;
-        SkillModel.flash(muzzle, end.toVector(), THEME, "beam", width, full ? 7 : 4);
-        SkillModel.ring(muzzle, direction, THEME, 0.1f, 0.5f + 0.9f * (float) share, 5);
+        SkillModel.flash(look, muzzle, end.toVector(), THEME, "beam", width, full ? 7 : 4);
+        SkillModel.ring(look, muzzle, direction, THEME, 0.1f, 0.5f + 0.9f * (float) share, 5);
         SkillSound.play(caster.getEyeLocation(), full ? "sharpshooter/full" : "sharpshooter/light",
                 full ? 1.6f : 0.9f, full ? 1f : 1.04f - 0.1f * (float) share);
         if (!full) return;
         // Air that the shot pushes aside on its way.
         double length = end.distance(muzzle);
         for (double distance = 3; distance < length - 1; distance += 6) {
-            SkillModel.ring(muzzle.clone().add(end.toVector().subtract(muzzle.toVector()).multiply(distance / length)),
+            SkillModel.ring(look, muzzle.clone().add(end.toVector().subtract(muzzle.toVector()).multiply(distance / length)),
                     direction, THEME, 0.2f, 1.3f, 8);
         }
-        SkillModel.ring(end, direction, THEME, 0.2f, 1.6f, 7);
+        SkillModel.ring(look, end, direction, THEME, 0.2f, 1.6f, 7);
         caster.swingMainHand();
     }
 
