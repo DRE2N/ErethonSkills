@@ -1,6 +1,7 @@
 package de.erethon.hecate.ui;
 
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
@@ -14,6 +15,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 /** Keeps the action bar for the combat HUD: while connected, messages from anyone else never reach the client. */
+@ChannelHandler.Sharable // Netty otherwise refuses it from the second time on
 public final class CombatActionBar extends ChannelOutboundHandlerAdapter {
 
     private static final String NAME = "hecate_action_bar";
