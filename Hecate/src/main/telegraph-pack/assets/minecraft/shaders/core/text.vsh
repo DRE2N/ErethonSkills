@@ -45,6 +45,7 @@ layout(location = 12) flat out float guiText;
 layout(location = 13) out vec2 glyphCorner;
 #include <hecate:combat_hud.glsl>
 #include <hecate:screen_edge.glsl>
+#include <hecate:subtitle.glsl>
 #endif
 
 layout(location = 0) in vec3 Position;
@@ -84,7 +85,8 @@ void main() {
     hudLocal = vec2(0.0);
     if (gui) {
         hudVertex(UV0, Color, hudData, hudLocal, vertexColor);
-        gl_Position.xy += edgeShift(Color, ProjMat) * vec2(ProjMat[0][0], ProjMat[1][1]);
+        vec2 shift = edgeShift(Color, ProjMat) + subtitleShift(Color, Position.xy, ProjMat);
+        gl_Position.xy += shift * vec2(ProjMat[0][0], ProjMat[1][1]);
     }
 #endif
 
