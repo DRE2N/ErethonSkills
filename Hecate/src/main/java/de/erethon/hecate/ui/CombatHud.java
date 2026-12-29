@@ -10,6 +10,7 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.util.HSVLike;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.entity.Player;
@@ -45,6 +46,7 @@ public final class CombatHud {
     private static final String HEALTH_CHANGE = "\ue322";
     private static final String ENERGY_CHANGE = "\ue323";
     private static final String COOLDOWN = "\ue324";
+    private static final String CHARGE = "\ue325";
 
     /** The console plate, cut into tiles because the client drops glyphs wider than its atlas. */
     private static final Key FRAME_FONT = Key.key("hecate:combat_frame");
@@ -142,6 +144,8 @@ public final class CombatHud {
         TextColor energyColor = traitline.getEnergyColor() == null ? NamedTextColor.AQUA : traitline.getEnergyColor();
 
         if (!painted(player)) {
+            double charged = live.charged(player.getWorld().getGameTime());
+            if (charged >= 0) return textBar((int) Math.round(charged * STEPS), energyColor);
             return Component.empty()
                     .append(textBar(healthStep, NamedTextColor.RED))
                     .append(Component.text(" " + amount(health) + "/" + amount(maxHealth), NamedTextColor.WHITE)
@@ -155,6 +159,7 @@ public final class CombatHud {
         Component line = Component.empty().append(plate(frame)).append(sockets);
         if (frame >= FRAME_FULL) {
             long now = player.getWorld().getGameTime();
+            line = line.append(live.charge(now, energyColor));
             live.health.update(share(health, maxHealth), now);
             live.energy.update(share(energy, maxEnergy), now);
             int total = 2 * BAR_ADVANCE + middleWidth;
@@ -300,6 +305,10 @@ public final class CombatHud {
         /** The shader's ready flash after a cooldown ends. */
         private static final int READY_TICKS = 16;
         private static final int MAX_COOLDOWN_STEPS = 511;
+        /** The shader's burst, or its fading pieces, after a charge ends. */
+        private static final int CHARGE_END_TICKS = 16;
+        private static final int CHARGE_MAX = 63;
+        private static final int CHARGE_ADVANCE = 2 * FRAME_HALF + 1;
 
         private final Track health = new Track();
         private final Track energy = new Track();
@@ -309,10 +318,50 @@ public final class CombatHud {
         private long sentAt;
         private Component castName;
         private long castUntil;
+        /** The tick the ultimate is charged, or the one its charge broke off. */
+        private long chargeTick;
+        private int chargeTicks;
+        /** How far the charge got before it broke off, or -1. */
+        private double chargeBroken = -1;
 
         public void showCast(Player player, Component name, long untilTick) {
             castName = name == null ? null : centeredMessage(player, name, CAST_FONT);
             castUntil = untilTick;
+        }
+
+        /** The windup of an ultimate begins. The shader shows it until it bursts on its own. */
+        public void startCharge(long now, int ticks) {
+            chargeTick = now + ticks;
+            chargeTicks = ticks;
+            chargeBroken = -1;
+        }
+
+        /** The ultimate did not fire. */
+        public void breakCharge(long now) {
+            if (chargeTicks == 0) return;
+            chargeBroken = Math.clamp(1 - (chargeTick - now) / (double) chargeTicks, 0, 1);
+            chargeTick = now;
+        }
+
+        public void clearCharge() {
+            chargeTicks = 0;
+        }
+
+        /** Share of a running charge, or -1. */
+        private double charged(long now) {
+            if (chargeTicks == 0 || chargeBroken >= 0 || now >= chargeTick) return -1;
+            return Math.clamp(1 - (chargeTick - now) / (double) chargeTicks, 0, 1);
+        }
+
+        private Component charge(long now, TextColor color) {
+            if (chargeTicks == 0 || now > chargeTick + CHARGE_END_TICKS) return Component.empty();
+            boolean broken = chargeBroken >= 0;
+            int amount = broken ? (int) Math.round(chargeBroken * CHARGE_MAX) : Math.min(chargeTicks, CHARGE_MAX);
+            HSVLike hsv = color.asHSV();
+            int hue = (int) (hsv.h() * 64) & 63;
+            int saturation = broken ? 0 : Math.clamp(Math.round(hsv.s() * 7), 1, 7);
+            int data = (dayTick(chargeTick) & 127) << 17 | amount << 11 | hue << 5 | saturation << 2;
+            return Component.empty().append(space(-FRAME_HALF)).append(live(CHARGE, data)).append(space(FRAME_HALF - CHARGE_ADVANCE));
         }
 
         /**

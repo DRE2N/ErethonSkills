@@ -12,7 +12,9 @@ import de.erethon.hecate.events.CombatModeEnterEvent;
 import de.erethon.hecate.events.CombatModeLeaveEvent;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.events.PlayerCastSkillEvent;
+import de.erethon.hecate.ui.CombatActionBar;
 import de.erethon.hecate.ui.CombatHud;
+import de.erethon.hecate.ui.EffectCards;
 import de.erethon.hecate.ui.SkillTooltip;
 import de.erethon.hecate.ui.SpellTooltip;
 import de.erethon.papyrus.telemetry.CastOutcome;
@@ -83,6 +85,8 @@ public class CharacterCastingManager implements Listener {
     /** Unfold stage of the painted console; it opens one stage per tick after entering combat mode. */
     private int hudFrame;
     private final CombatHud.Live hudLive = new CombatHud.Live();
+    private final CombatActionBar actionBar;
+    private final EffectCards effectCards;
     private BukkitRunnable closeHudTask;
     /** Innate and chosen traits this manager put on the player, so exactly those come off again. */
     private final List<TraitData> appliedTraits = new ArrayList<>();
@@ -121,6 +125,8 @@ public class CharacterCastingManager implements Listener {
         this.character = character;
         this.dodgeState = character.getEnduranceState();
         this.player = character.getHPlayer().getPlayer();
+        this.actionBar = new CombatActionBar(player);
+        this.effectCards = new EffectCards(player);
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -282,9 +288,11 @@ public class CharacterCastingManager implements Listener {
             fire.run();
             return;
         }
+        hudLive.startCharge(player.getWorld().getGameTime(), config.getWindupTicks());
         ultimateWindup = UltimateWindup.start(plugin, player, spell, config, () -> isInCastMode && !ultimateLocked, fire, () -> {
             ultimateWindup = null;
             if (!fired[0]) {
+                hudLive.breakCharge(player.getWorld().getGameTime());
                 Telemetry.cast(player, spell, null, CastOutcome.CANCELLED);
             }
         });
@@ -322,6 +330,7 @@ public class CharacterCastingManager implements Listener {
     public void setHudHidden(boolean hidden) {
         if (hudHidden == hidden) return;
         hudHidden = hidden;
+        actionBar.setShared(hidden);
         hudFrame = 0;
         hudLive.forget();
     }
@@ -449,6 +458,7 @@ public class CharacterCastingManager implements Listener {
                 dodgeState.tick(plugin.getDodgeConfig());
                 inputBuffer.tick(System.currentTimeMillis());
                 updateHud();
+                effectCards.tick();
                 periodicUiTicks++;
                 if (periodicUiTicks >= 20) {
                     periodicUiTicks = 0;
@@ -462,6 +472,7 @@ public class CharacterCastingManager implements Listener {
             closeHudTask.cancel();
             closeHudTask = null;
         }
+        actionBar.connect();
         dodgeState.clearInput();
         inputBuffer.clear();
         updateTask.runTaskTimer(plugin, 0, 1);
@@ -488,9 +499,12 @@ public class CharacterCastingManager implements Listener {
 
     private void stopCastMode() {
         hudLive.showCast(player, null, 0);
+        hudLive.clearCharge();
         castingItemNameSetTick = -1;
         endActiveSpells();
         updateTask.cancel();
+        actionBar.disconnect();
+        effectCards.hide();
         setFullSneakSpeed(false);
         removeTraits();
         player.getInventory().setHeldItemSlot(previousSlot);
@@ -695,10 +709,13 @@ public class CharacterCastingManager implements Listener {
         if (hudHidden) return;
         Traitline traitline = character.getTraitline();
         if (traitline == null) {
-            player.sendParsedActionBar("<red>Internal error: No traitline found.");
+            actionBar.send(Component.text("Internal error: No traitline found.", NamedTextColor.RED));
             return;
         }
-        if (!SpellbookFeedback.isVisible(player)) {
+        Component notice = SpellbookFeedback.notice(player);
+        if (notice != null && !CombatHud.painted(player)) {
+            actionBar.send(notice); // The plain bars have no room for it
+        } else if (!SpellbookFeedback.isVisible(player)) {
             int slots = 0;
             for (int i = 0; i < 8; i++) {
                 if (slotSpells[i] != null) slots |= 1 << i;
@@ -717,10 +734,10 @@ public class CharacterCastingManager implements Listener {
                 reportCooldowns(traitline);
             }
             Component line = CombatHud.render(player, traitline, dodgeState, plugin.getDodgeConfig(),
-                    hudFrame, slots, slots | planned, ultimateSlot, SpellbookFeedback.notice(player), hudLive);
+                    hudFrame, slots, slots | planned, ultimateSlot, notice, hudLive);
             // The painted bars animate on the client, so the line only goes out when it changes.
             if (!CombatHud.painted(player) || hudLive.shouldSend(line, player.getWorld().getGameTime())) {
-                player.sendActionBar(line);
+                actionBar.send(line);
             }
         } else {
             hudLive.forget();

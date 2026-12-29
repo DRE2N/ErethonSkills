@@ -13,20 +13,22 @@ import java.util.Locale;
 
 final class EffectStrip {
     private static final Key FONT = Key.key("hecate:combat_effects");
-    private static final int WIDTH = 224;
+    /** The same icons, placed to sit between the name and the health bar. */
+    private static final Key NAMEPLATE_FONT = Key.key("hecate:nameplate_effects");
+    static final int WIDTH = 224;
     private static final int ICON_ADVANCE = 14;
     // Each atlas row ends in generic plus and minus icons.
     private static final List<String> ICONS = List.of("bleeding", "blindness", "break", "burning",
             "confusion", "fear", "fury", "poison", "power", "regeneration", "resistance", "silence",
             "slow", "speed", "stability", "stun", "weakness", "judgement", "razormark");
 
-    private static List<SpellEffect> active(Collection<SpellEffect> effects) {
+    static List<SpellEffect> active(Collection<SpellEffect> effects) {
         return effects.stream().filter(effect -> effect.getTicksLeft() > 0)
                 .sorted(Comparator.comparing((SpellEffect effect) -> effect.data.isPositive())
                         .thenComparing(effect -> effect.data.getId())).toList();
     }
 
-    private static String duration(SpellEffect effect) {
+    static String duration(SpellEffect effect) {
         long seconds = (effect.getTicksLeft() + 19L) / 20;
         if (seconds < 100) return seconds + "s";
         long minutes = (seconds + 59) / 60;
@@ -35,6 +37,14 @@ final class EffectStrip {
         if (hours < 100) return hours + "h";
         long days = (hours + 23) / 24;
         return days < 100 ? days + "d" : "99+";
+    }
+
+    /** Where the symbol is in a row of the art. */
+    static int icon(SpellEffect effect) {
+        String name = effect.data.getId().toLowerCase(Locale.ROOT);
+        // Venom is the poison of bosses.
+        int icon = ICONS.indexOf(name.equals("venom") ? "poison" : name);
+        return icon >= 0 ? icon : ICONS.size() + (effect.data.isPositive() ? 0 : 1);
     }
 
     private static String label(SpellEffect effect) {
@@ -54,10 +64,25 @@ final class EffectStrip {
         return visible.size() > 2 ? result.append(Component.text(" +" + (visible.size() - 2))) : result;
     }
 
+    private record Strip(Component line, int width) {
+    }
+
+    /** Has no width of its own and is centered on the origin of the line. */
     static Component render(Collection<SpellEffect> effects) {
         if (effects.isEmpty()) return Component.empty();
+        Strip strip = strip(effects, FONT);
+        return Component.empty().append(CombatHud.space(-strip.width() / 2)).append(strip.line())
+                .append(CombatHud.space(strip.width() / 2 - strip.width()));
+    }
+
+    /** For players with the resource pack. */
+    static Component nameplate(Collection<SpellEffect> effects) {
+        return strip(effects, NAMEPLATE_FONT).line();
+    }
+
+    private static Strip strip(Collection<SpellEffect> effects, Key font) {
         List<SpellEffect> visible = active(effects);
-        Component strip = Component.empty().font(FONT);
+        Component strip = Component.empty().font(font);
         int width = 0;
         for (int i = 0; i < visible.size(); i++) {
             SpellEffect effect = visible.get(i);
@@ -76,11 +101,7 @@ final class EffectStrip {
                 break;
             }
             boolean buff = effect.data.isPositive();
-            String name = effect.data.getId().toLowerCase(Locale.ROOT);
-            // Venom is the poison of bosses.
-            int icon = ICONS.indexOf(name.equals("venom") ? "poison" : name);
-            if (icon < 0) icon = ICONS.size() + (buff ? 0 : 1);
-            char glyph = (char) (0xE600 + icon + (buff ? 0 : ICONS.size() + 2));
+            char glyph = (char) (0xE600 + icon(effect) + (buff ? 0 : ICONS.size() + 2));
             TextColor color = TextColor.color(buff ? 0x86F5C2 : 0xFF9078);
             strip = strip.append(CombatHud.space(gap))
                     .append(Component.text(String.valueOf(glyph)).shadowColor(ShadowColor.none()))
@@ -89,7 +110,6 @@ final class EffectStrip {
                     .append(Component.text(timer, color));
             width += gap + advance;
         }
-        return Component.empty().append(CombatHud.space(-width / 2)).append(strip)
-                .append(CombatHud.space(width / 2 - width));
+        return new Strip(strip, width);
     }
 }

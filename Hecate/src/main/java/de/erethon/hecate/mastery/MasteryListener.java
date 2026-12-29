@@ -273,11 +273,7 @@ public class MasteryListener implements Listener {
         if (!manager.hasEffect(player, MasteryConfig.Effect.GLIDER)) {
             return;
         }
-        Component refusal = glideRefusal(player);
-        if (refusal != null) {
-            player.sendActionBar(refusal.color(NamedTextColor.RED));
-            return;
-        }
+        if (!canGlide(player)) return;
         HCharacter character = plugin.getDatabaseManager().getCurrentCharacter(player);
         if (character == null || (!manager.hasEffect(player, Effect.FREE_FLIGHT)
                 && character.getEnduranceState().getEndurance() < plugin.getDodgeConfig().getMaxEndurance() / 20.0)) return;
@@ -286,22 +282,11 @@ public class MasteryListener implements Listener {
         player.getWorld().playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_ELYTRA, 0.6f, 1.2f);
     }
 
-    /** @return why a player with the glider mastery cannot glide here, or null */
-    private @Nullable Component glideRefusal(@NotNull Player player) {
-        boolean german = player.locale().getLanguage().equals("de");
-        MasteryConfig.Glider config = manager.getConfig().glider();
-        if (inCombat(player)) {
-            return Component.text(german ? "Im Kampf kannst du nicht gleiten." : "You cannot glide in combat.");
-        }
-        Component blocked = manager.blockReason(player, MasteryConfig.Effect.GLIDER);
-        if (blocked != null) {
-            return blocked;
-        }
-        if (config.minHeight() > 0 && player.getWorld().rayTraceBlocks(player.getLocation(),
-                new Vector(0, -1, 0), config.minHeight()) != null) {
-            return Component.text(german ? "Zum Gleiten brauchst du mehr Höhe." : "You need more height to glide.");
-        }
-        return null;
+    /** Whether a player with the glider mastery can glide here. Never says why not: players jump all the time. */
+    private boolean canGlide(@NotNull Player player) {
+        if (inCombat(player) || manager.blockReason(player, MasteryConfig.Effect.GLIDER) != null) return false;
+        double minHeight = manager.getConfig().glider().minHeight();
+        return minHeight <= 0 || player.getWorld().rayTraceBlocks(player.getLocation(), new Vector(0, -1, 0), minHeight) == null;
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
@@ -564,11 +549,8 @@ public class MasteryListener implements Listener {
                 travel(player, character, true);
                 continue;
             }
-            Component reason = inCombat(player) ? Component.text(player.locale().getLanguage().equals("de") ? "Im Kampf kannst du nicht gleiten." : "You cannot glide in combat.")
-                    : manager.blockReason(player, MasteryConfig.Effect.GLIDER);
-            if (reason != null) {
+            if (inCombat(player) || manager.blockReason(player, MasteryConfig.Effect.GLIDER) != null) {
                 endGlide(player);
-                player.sendActionBar(reason.color(NamedTextColor.RED));
             } else {
                 travel(player, character, true);
             }
@@ -585,7 +567,6 @@ public class MasteryListener implements Listener {
         player.setVelocity(out.normalize().multiply(0.9));
         if (player.getTicksLived() % 10 == 0) {
             player.playSound(player.getLocation(), Sound.ENTITY_BREEZE_SLIDE, 0.6f, 0.8f);
-            player.sendActionBar(Component.text(player.locale().getLanguage().equals("de") ? "Der Wind drängt dich zurück." : "The wind pushes you back.", NamedTextColor.RED));
         }
     }
 

@@ -74,7 +74,10 @@ tasks {
         filteringCharset = Charsets.UTF_8.name()
         dependsOn("verifyDisciplineRhea")
         from(layout.buildDirectory.dir("rhea-discipline/templates")) { into("rhea/discipline") }
-        from(layout.projectDirectory.file("src/main/rhea/assets/AlegreyaSans-Regular.ttf")) { into("rhea/discipline") }
+        from(layout.projectDirectory.dir("src/main/rhea/assets")) {
+            include("AlegreyaSans-Regular.ttf", "AlegreyaSans-Bold.ttf")
+            into("rhea/discipline")
+        }
     }
 
     shadowJar {

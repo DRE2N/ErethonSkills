@@ -1,0 +1,58 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue600": 1,
+        "\ue601": 2,
+        "\ue602": 4,
+        "\ue603": 8,
+        "\ue604": 16,
+        "\ue605": 32,
+        "\ue606": 64,
+        "\ue607": 128,
+        "\ue608": 256,
+        "\ue610": -1,
+        "\ue611": -2,
+        "\ue612": -4,
+        "\ue613": -8,
+        "\ue614": -16,
+        "\ue615": -32,
+        "\ue616": -64,
+        "\ue617": -128,
+        "\ue618": -256,
+        "\ue620": 0.25,
+        "\ue621": 0.5
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/effect_cards.png",
+      "ascent": 7,
+      "height": 25,
+      "chars": [
+        "\ue700\ue701\ue702",
+        "\ue703\ue704\ue705"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/effect_symbols.png",
+      "ascent": 3,
+      "height": 18,
+      "chars": [
+        "\ue710\ue711\ue712\ue713\ue714\ue715\ue716\ue717\ue718\ue719\ue71a\ue71b\ue71c\ue71d\ue71e\ue71f\ue720\ue721\ue722\ue723\ue724"
+      ]
+    },
+    {
+      "type": "ttf",
+      "file": "hecate:effect_name.ttf",
+      "shift": [
+        0,
+        -3.5
+      ],
+      "size": 10.5,
+      "oversample": 4
+    }
+  ]
+}

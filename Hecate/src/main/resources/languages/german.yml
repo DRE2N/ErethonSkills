@@ -276,3 +276,93 @@ bank:
   slots: "<arg:0> Plätze insgesamt"
   locked: "<arg:0> weitere Seiten können freigeschaltet werden"
   complete: "Alle Seiten freigeschaltet"
+
+# Karten unter der Spielerliste im Kampfmodus. Name und Beschreibung in der Datei des Effekts haben Vorrang.
+effects:
+  bleeding:
+    name: "Blutung"
+    description: "Physischer Dauerschaden"
+  blindness:
+    name: "Blindheit"
+    description: "Angriffe können verfehlen"
+  break:
+    name: "Bruch"
+    description: "Deine Traits wirken nicht"
+  burning:
+    name: "Brennen"
+    description: "Physischer Dauerschaden"
+  confusion:
+    name: "Verwirrung"
+    description: "Angriffe und Skills schaden dir"
+  fear:
+    name: "Furcht"
+    description: "Du läufst davon"
+  fury:
+    name: "Zorn"
+    description: "Du greifst schneller an"
+  poison:
+    name: "Gift"
+    description: "Magischer Dauerschaden"
+  power:
+    name: "Macht"
+    description: "Du verursachst mehr Schaden"
+  regeneration:
+    name: "Regeneration"
+    description: "Heilt dich jede Sekunde"
+  resistance:
+    name: "Resistenz"
+    description: "Zäh und ohne Debuffs"
+  silence:
+    name: "Stille"
+    description: "Du kannst keine Skills nutzen"
+  slow:
+    name: "Verlangsamung"
+    description: "Du bewegst dich langsamer"
+  speed:
+    name: "Tempo"
+    description: "Du bewegst dich schneller"
+  stability:
+    name: "Stabilität"
+    description: "Stacks wehren Kontrolle ab"
+  stun:
+    name: "Betäubung"
+    description: "Du kannst nicht handeln"
+  venom:
+    name: "Toxin"
+    description: "Schaden nach max. Leben"
+  weakness:
+    name: "Schwäche"
+    description: "Schwächer und verwundbarer"
+  judgement:
+    name: "Urteil"
+    description: "Anfälliger für Magie"
+  judgementofgodeffect:
+    name: "Gottesurteil"
+    description: "Keine guten Effekte möglich"
+  thickshieldeffect:
+    name: "Dicker Schild"
+    description: "Du erleidest weniger Schaden"
+  dontmovebackeffect:
+    name: "Standhaft"
+    description: "Mehr Widerstand"
+  damagingrevelationeffect:
+    name: "Enthüllt"
+    description: "Verursacher trifft härter"
+  markofthehuntedeffect:
+    name: "Gejagt"
+    description: "Mehr Schaden vom Jäger"
+  stackingarrowdebuff:
+    name: "Frostpfeile"
+    description: "Du erleidest mehr Schaden"
+  bufflaststand:
+    name: "Letztes Gefecht"
+    description: "Mehr Widerstand"
+  frenzybuff:
+    name: "Raserei"
+    description: "Mehr physischer Schaden"
+  roardebuff:
+    name: "Eingeschüchtert"
+    description: "Weniger physischer Schaden"
+  razormark:
+    name: "Klingenmal"
+    description: "Vom Bladeweaver markiert"

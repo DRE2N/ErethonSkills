@@ -31,6 +31,7 @@ public class EntityStatusDisplay {
     private static final float BOSS_VIEW_RANGE = 0.75f;
     /** Name, health, effects, the bar of a boss that control skills break, and what the holder shouts. */
     static final int ROWS = 5;
+    private static final int STATUS_ROW = 2;
     private static final int BREAKBAR_ROW = 3;
     private static final int SHOUT_ROW = 4;
     private static final float SHOUT_VIEW_RANGE = 0.5f;
@@ -54,6 +55,7 @@ public class EntityStatusDisplay {
     private float healthBarOffset = Float.NaN;
     private Component lastHealthBar;
     private Component status = Component.empty();
+    private Component paintedStatus = Component.empty();
     private Component name;
     private Component breakbar = Component.empty();
     private Component shout = Component.empty();
@@ -109,6 +111,7 @@ public class EntityStatusDisplay {
         display.setDisplayWidth(0.1f);
         if (detached()) display.setTeleportDuration(1);
         display.setShadowed(row == SHOUT_ROW);
+        if (row == STATUS_ROW) display.setLineWidth(2 * EffectStrip.WIDTH); // Never in two lines
         return display;
     }
 
@@ -118,7 +121,8 @@ public class EntityStatusDisplay {
 
     /** Without the resource pack, the letters of its font would be boxes. */
     Component text(int row, Player viewer) {
-        return row == SHOUT_ROW && CombatHud.painted(viewer) ? paintedShout : text(row);
+        if ((row != SHOUT_ROW && row != STATUS_ROW) || !CombatHud.painted(viewer)) return text(row);
+        return row == SHOUT_ROW ? paintedShout : paintedStatus;
     }
 
     /** Shows a few words right above the name for a moment. */
@@ -218,7 +222,7 @@ public class EntityStatusDisplay {
             return;
         }
         Component[] formatted = EffectDisplayFormatter.formatEffects(holder.getEffects());
-        setStatus(EffectDisplayFormatter.combineEffects(formatted[0], formatted[1]));
+        setStatus(EffectDisplayFormatter.combineEffects(formatted[0], formatted[1]), EffectStrip.nameplate(holder.getEffects()));
         manager.markForTicking(this);
     }
 
@@ -233,9 +237,15 @@ public class EntityStatusDisplay {
     }
 
     private void setStatus(Component next) {
-        if (!status.equals(next)) {
+        setStatus(next, next);
+    }
+
+    /** @param painted the same for players with the resource pack */
+    private void setStatus(Component next, Component painted) {
+        if (!status.equals(next) || !paintedStatus.equals(painted)) {
             status = next;
-            plates.changed(2);
+            paintedStatus = painted;
+            plates.changed(STATUS_ROW);
         }
     }
 

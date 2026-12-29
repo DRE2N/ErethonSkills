@@ -276,3 +276,93 @@ bank:
   slots: "<arg:0> slots in total"
   locked: "<arg:0> more pages can be unlocked"
   complete: "All pages unlocked"
+
+# Cards below the player list in combat mode. A name or description in the file of the effect goes first.
+effects:
+  bleeding:
+    name: "Bleeding"
+    description: "Physical damage every second"
+  blindness:
+    name: "Blindness"
+    description: "Your attacks can miss"
+  break:
+    name: "Break"
+    description: "Your traits have no effect"
+  burning:
+    name: "Burning"
+    description: "Physical damage every second"
+  confusion:
+    name: "Confusion"
+    description: "Attacking and casting hurts you"
+  fear:
+    name: "Fear"
+    description: "You run away"
+  fury:
+    name: "Fury"
+    description: "You attack faster"
+  poison:
+    name: "Poison"
+    description: "Magical damage every second"
+  power:
+    name: "Power"
+    description: "You deal more damage"
+  regeneration:
+    name: "Regeneration"
+    description: "Heals you every second"
+  resistance:
+    name: "Resistance"
+    description: "Less damage, no bad effects"
+  silence:
+    name: "Silence"
+    description: "You cannot use skills"
+  slow:
+    name: "Slow"
+    description: "You move slower"
+  speed:
+    name: "Speed"
+    description: "You move faster"
+  stability:
+    name: "Stability"
+    description: "Stacks block control effects"
+  stun:
+    name: "Stun"
+    description: "You cannot act"
+  venom:
+    name: "Venom"
+    description: "Scales with your max health"
+  weakness:
+    name: "Weakness"
+    description: "Weaker and more vulnerable"
+  judgement:
+    name: "Judgement"
+    description: "Weaker against magic"
+  judgementofgodeffect:
+    name: "Judgement of God"
+    description: "You cannot gain good effects"
+  thickshieldeffect:
+    name: "Thick Shield"
+    description: "You take less damage"
+  dontmovebackeffect:
+    name: "Hold the Line"
+    description: "More resistance"
+  damagingrevelationeffect:
+    name: "Revealed"
+    description: "The caster hurts you more"
+  markofthehuntedeffect:
+    name: "Hunted"
+    description: "The hunter hurts you more"
+  stackingarrowdebuff:
+    name: "Frost Arrows"
+    description: "You take more damage"
+  bufflaststand:
+    name: "Last Stand"
+    description: "More resistance"
+  frenzybuff:
+    name: "Frenzy"
+    description: "More physical damage"
+  roardebuff:
+    name: "Intimidated"
+    description: "You deal less physical damage"
+  razormark:
+    name: "Razor Mark"
+    description: "Marked by a bladeweaver"

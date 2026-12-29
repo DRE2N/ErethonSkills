@@ -30,7 +30,6 @@ import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.hecate.ui.EntityStatusDisplayManager;
 import de.erethon.hecate.ui.ClassDialog;
 import de.erethon.hecate.ui.DisciplineDialog;
-import de.erethon.hecate.ui.CombatHud;
 import de.erethon.hecate.util.ResourcePackServer;
 import de.erethon.hecate.web.WebAccountService;
 import de.erethon.hecate.web.WebInventoryService;
@@ -156,9 +155,9 @@ public final class Hecate extends EPlugin {
         registerCommands();
         getServer().getPluginManager().registerEvents(combatLogManager, this);
         getServer().getPluginManager().registerEvents(new HPlayerListener(), this);
-        // Spell messages for players with the painted console show inside it instead of replacing it.
+        // In combat mode the HUD shows the spell messages, nothing else gets into the action bar.
         SpellbookFeedback.setHudOwner(entity -> {
-            if (!(entity instanceof org.bukkit.entity.Player player) || !CombatHud.painted(player)) return false;
+            if (!(entity instanceof org.bukkit.entity.Player player)) return false;
             var character = databaseManager.getCurrentCharacter(player);
             return character != null && character.isInCastMode();
         });

@@ -10,6 +10,9 @@
 //   3 health change  red: fill, green: fill before the change, blue: tick of the change modulo 256
 //   4 energy change  as 3
 //   5 cooldown       24 bits: tick it ends modulo 24000 (15 bits), then its length in 10 tick steps
+//   6 ultimate charge 7 bits: tick it is full, or broke off, modulo 128, then 6 bits: its length in ticks, or the
+//                    share reached out of 63, 6 bits: hue, 3 bits: saturation, 0 if it broke off, and 2 bits that stay 0.
+//                    The marks of hecate:subtitle.glsl and hecate:dialogue.glsl need other last bits.
 // Needs Sampler0 and minecraft:globals.glsl.
 
 const int HUD_HEALTH = 1;
@@ -17,6 +20,7 @@ const int HUD_ENERGY = 2;
 const int HUD_HEALTH_CHANGE = 3;
 const int HUD_ENERGY_CHANGE = 4;
 const int HUD_COOLDOWN = 5;
+const int HUD_CHARGE = 6;
 
 const vec2 HUD_BAR_SIZE = vec2(252.0, 45.0);
 // Fill area of the bar glyphs in texels: x from, x to, y from, y to.
@@ -24,6 +28,11 @@ const vec4 HUD_BAR_AREA = vec4(34.0, 247.0, 10.0, 35.0);
 const vec2 HUD_SOCKET_SIZE = vec2(72.0, 88.0);
 const vec2 HUD_WELL_CENTER = vec2(36.0, 52.0);
 const float HUD_WELL_RADIUS = 32.0;
+// The charge glyph covers the console plate and a strip above it, in texels of the plate.
+const vec2 HUD_CHARGE_SIZE = vec2(912.0, 240.0);
+const float HUD_PLATE_TOP = 40.0;
+// The gold rim of the plate: up the side, over the corner and along the top to the gem in the middle.
+const vec2 HUD_RIM[4] = vec2[4](vec2(2.0, 200.0), vec2(2.0, 36.0), vec2(29.0, 10.5), vec2(456.0, 10.5));
 const vec3 HUD_INK = vec3(14.0, 17.0, 23.0) / 255.0;
 
 void hudVertex(vec2 uv, vec4 color, out vec4 data, out vec2 local, inout vec4 tint) {
@@ -31,7 +40,7 @@ void hudVertex(vec2 uv, vec4 color, out vec4 data, out vec2 local, inout vec4 ti
     local = vec2(0.0);
     vec2 texel = uv * vec2(textureSize(Sampler0, 0));
     ivec4 marker = ivec4(texelFetch(Sampler0, ivec2(floor(texel)), 0) * 255.0 + 0.5);
-    if (marker.r == 215 && marker.b == 8 && marker.a == 253 && marker.g >= HUD_HEALTH && marker.g <= HUD_COOLDOWN) {
+    if (marker.r == 215 && marker.b == 8 && marker.a == 253 && marker.g >= HUD_HEALTH && marker.g <= HUD_CHARGE) {
         data = vec4(color.rgb, float(marker.g));
         // Glyph UVs sit a hair inside the glyph's texels, which tells the corners apart.
         local = step(0.5, fract(texel));
@@ -154,6 +163,105 @@ vec4 hudCooldown(vec4 data, vec2 p) {
     return vec4(0.03, 0.035, 0.05, 0.58);
 }
 
+// Distance to the rim, and how far along it the nearest point is from 0 at the bottom to 1 at the gem.
+vec2 hudRim(vec2 p) {
+    float total = 0.0;
+    float along = 0.0;
+    float nearest = 1e6;
+    for (int i = 0; i < 3; i++) {
+        vec2 line = HUD_RIM[i + 1] - HUD_RIM[i];
+        float size = length(line);
+        float share = clamp(dot(p - HUD_RIM[i], line) / (size * size), 0.0, 1.0);
+        float away = length(p - HUD_RIM[i] - line * share);
+        if (away < nearest) {
+            nearest = away;
+            along = total + size * share;
+        }
+        total += size;
+    }
+    return vec2(nearest, along / total);
+}
+
+// Light runs up both sides of the rim and meets in the gem, which bursts when the ultimate fires.
+vec4 hudCharge(vec4 data, vec2 p) {
+    ivec3 bytes = ivec3(data.rgb * 255.0 + 0.5);
+    int bits = (bytes.r << 16) | (bytes.g << 8) | bytes.b;
+    float amount = float((bits >> 11) & 63);
+    float saturation = float((bits >> 2) & 7) / 7.0;
+    bool broken = saturation == 0.0;
+    float now = hudNow();
+    // A charge takes 40 ticks at most.
+    float since = mod(now - float(bits >> 17) + 64.0, 128.0) - 64.0;
+    // The light has the color of the discipline and only its hottest parts are paler.
+    vec3 hue = clamp(abs(fract(float((bits >> 5) & 63) / 64.0 + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+    vec3 tint = mix(vec3(1.0), hue, saturation * 0.88);
+    // Grey disciplines glow like ash, not white.
+    if (saturation < 0.2) tint *= 0.62;
+    vec3 hot = mix(tint, vec3(1.0), saturation < 0.2 ? 0.35 : 0.6);
+
+    vec2 q = vec2(min(p.x, HUD_CHARGE_SIZE.x - p.x), p.y - HUD_PLATE_TOP);
+    vec2 rim = hudRim(q);
+    vec2 toGem = q - HUD_RIM[3];
+    // The gem is a diamond.
+    float gem = abs(toGem.x) + abs(toGem.y);
+
+    if (broken) {
+        // The light turns red and falls apart from where it was.
+        float age = since / 14.0;
+        if (age < 0.0 || age > 1.0 || rim.y > amount / 63.0) return vec4(0.0);
+        float piece = hudHash(floor(rim.y * 70.0) + (p.x > HUD_CHARGE_SIZE.x * 0.5 ? 100.0 : 0.0));
+        float left = 1.0 - smoothstep(piece * 0.6, piece * 0.6 + 0.4, age);
+        float light = exp(-rim.x * rim.x / 7.0) + 0.35 * exp(-rim.x / 9.0);
+        return vec4(mix(vec3(0.86, 0.20, 0.15), vec3(1.0, 0.75, 0.62), 1.0 - smoothstep(0.0, 0.25, age)), min(1.0, light) * left);
+    }
+
+    if (since >= 0.0) {
+        float age = since / 14.0;
+        if (age > 1.0) return vec4(0.0);
+        float fade = (1.0 - age) * (1.0 - age);
+        // The rim cools down from the gem outwards while a wave runs back along it.
+        float wave = exp(-pow((1.0 - rim.y - age * 1.3) * 9.0, 2.0));
+        float light = (exp(-rim.x * rim.x / 9.0) + 0.45 * exp(-rim.x / 12.0)) * (fade + 0.8 * wave * (1.0 - age));
+        float away = length(toGem);
+        float ring = exp(-pow((away - 12.0 - 62.0 * sqrt(age)) / 5.0, 2.0)) * fade * 0.8;
+        // Four rays, the long ones along the rim.
+        float rays = exp(-abs(toGem.y) / 2.5 - abs(toGem.x) / 90.0) + exp(-abs(toGem.x) / 2.5 - abs(toGem.y) / 22.0);
+        float core = exp(-gem / 16.0) * 1.4;
+        float burst = (rays + core) * fade;
+        float heat = clamp(burst + wave * 0.5 + fade * 0.4, 0.0, 1.0);
+        return vec4(mix(tint, hot, heat), min(1.0, light + ring + burst));
+    }
+
+    float share = clamp(1.0 + since / max(amount, 1.0), 0.0, 1.0);
+    // Slow at first, then it rushes to the gem.
+    float head = pow(share, 1.35);
+    float behind = head - rim.y;
+    float light = 0.0;
+    float heat = 0.0;
+    if (behind > 0.0) {
+        float shimmer = 0.85 + 0.15 * hudNoise(rim.y * 60.0 - now * 1.6);
+        float tail = exp(-behind * 7.0);
+        light = (exp(-rim.x * rim.x / 6.0) + (0.22 + 0.3 * tail) * smoothstep(0.0, 0.03, behind) * exp(-rim.x / 9.0)) * shimmer;
+        heat = tail * exp(-rim.x * rim.x / 8.0);
+        // Sparks rise from the hot part.
+        float column = floor(p.x / 5.0);
+        float seed = hudHash(column + 3.0);
+        float rise = fract(now * (0.05 + 0.05 * seed) + hudHash(column * 1.7)) * 34.0;
+        vec2 spark = vec2(p.x - (column + 0.5) * 5.0, HUD_RIM[3].y - q.y - rise);
+        if (seed > 0.45 && q.x > HUD_RIM[2].x) {
+            light += exp(-dot(spark, spark) / 1.6) * (1.0 - rise / 34.0) * (0.35 + tail);
+        }
+    }
+    // The bright tip.
+    vec2 tip = vec2(rim.x, behind * 660.0);
+    float glow = exp(-length(tip) / 7.0) * 1.2;
+    // The gem heats up as the light gets closer.
+    float gemGlow = exp(-max(0.0, gem - 9.0) / 9.0) * share * share * 0.85;
+    light += glow + gemGlow;
+    heat = clamp(heat + glow + gemGlow * share, 0.0, 1.0);
+    return vec4(mix(tint, hot, heat), min(1.0, light));
+}
+
 vec4 hudFragment(vec4 data, vec2 local, vec2 uv) {
     int kind = int(data.a + 0.5);
     vec4 art = texture(Sampler0, uv);
@@ -164,6 +272,7 @@ vec4 hudFragment(vec4 data, vec2 local, vec2 uv) {
         return area ? hudBar(kind, data, local * HUD_BAR_SIZE, art) : art;
     }
     if (!area) return vec4(0.0);
+    if (kind == HUD_CHARGE) return hudCharge(data, local * HUD_CHARGE_SIZE);
     if (kind == HUD_COOLDOWN) return hudCooldown(data, local * HUD_SOCKET_SIZE);
     return hudChange(kind, data, local * HUD_BAR_SIZE);
 }

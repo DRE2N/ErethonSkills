@@ -6,8 +6,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.spells.vfx.SkillLook;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -20,8 +19,8 @@ import java.util.Collection;
 import java.util.function.BooleanSupplier;
 
 /**
- * The windup every ultimate goes through: a sound everyone nearby hears, a ring that closes in
- * around the caster with sparks rising from it, and a charge bar for the caster. Hard crowd control during the windup cancels the ultimate.
+ * The windup every ultimate goes through: a sound everyone nearby hears and a ring that closes in
+ * around the caster with sparks rising from it. Hard crowd control during the windup cancels the ultimate.
  */
 public final class UltimateWindup extends BukkitRunnable {
 
@@ -75,7 +74,7 @@ public final class UltimateWindup extends BukkitRunnable {
         }
         if (config.isInterruptOnHardCC() && HardCC.isAffected(player)) {
             player.getWorld().playSound(player.getLocation(), Sound.ITEM_SHIELD_BREAK, SoundCategory.PLAYERS, 1f, 0.7f);
-            player.sendActionBar(Component.text("Ultimate interrupted", NamedTextColor.RED));
+            SpellbookFeedback.send(player, "<red>Ultimate interrupted");
             finish();
             return;
         }
@@ -94,9 +93,6 @@ public final class UltimateWindup extends BukkitRunnable {
             Location point = center.clone().add(Math.cos(angle) * radius, 0.1 + progress * 1.8, Math.sin(angle) * radius);
             new ParticleBuilder(Particle.ELECTRIC_SPARK).location(point).count(1).extra(0).receivers(viewers).spawn();
         }
-        int filled = (int) Math.round(progress * 10);
-        player.sendActionBar(Component.text("■".repeat(filled), NamedTextColor.GOLD)
-                .append(Component.text("■".repeat(10 - filled), NamedTextColor.DARK_GRAY)));
         tick++;
     }
 
