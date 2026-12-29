@@ -21,6 +21,8 @@ import java.util.UUID;
 public final class OmenBar {
 
     public enum Mood {
+        /** Whoever does nothing about it dies. Goes with ground full of skulls. */
+        DEADLY(0xD9A8FF, '\ue380', '\ue367', BossBar.Color.PURPLE),
         /** Something bad comes. */
         DANGER(0xF59A8E, '\ue368', '\ue364', BossBar.Color.RED),
         /** The players can do something about it right now. */

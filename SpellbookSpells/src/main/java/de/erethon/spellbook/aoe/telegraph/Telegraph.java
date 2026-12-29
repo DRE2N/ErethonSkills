@@ -107,6 +107,7 @@ public final class Telegraph implements AutoCloseable {
     }
 
     public Telegraph style(@NotNull TelegraphStyle style) {
+        if (style == TelegraphStyle.DOOM && shape != TelegraphData.CIRCLE) throw new IllegalArgumentException("Only circles can be drawn as " + style);
         this.style = style;
         return this;
     }
@@ -358,11 +359,11 @@ public final class Telegraph implements AutoCloseable {
     }
 
     int primary(boolean danger, WarningColor warning) {
-        return danger ? warning.primary() : color != null ? color.asRGB() : style.primary();
+        return danger && !style.isUnmistakable() ? warning.primary() : color != null ? color.asRGB() : style.primary();
     }
 
     private int secondary(boolean danger, WarningColor warning) {
-        return danger ? warning.secondary() : color != null ? color.mixColors(Color.WHITE).asRGB() : style.secondary();
+        return danger && !style.isUnmistakable() ? warning.secondary() : color != null ? color.mixColors(Color.WHITE).asRGB() : style.secondary();
     }
 
     /** Points of the outline around the centre, for players the shader cannot reach. */

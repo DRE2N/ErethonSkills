@@ -38,6 +38,7 @@ const int STYLE_BRAND = 12;
 const int STYLE_STORM = 13;
 const int STYLE_WEAVE = 14;
 const int STYLE_QUAKE = 15;
+const int STYLE_DOOM = 16;
 
 const int FLAG_DANGER = 1;
 const int FLAG_STRIKE = 2;
@@ -97,6 +98,8 @@ void readPlace(int index, out Telegraph t) {
     }
     int size = pixelValue(x + 9, row);
     t.size = vec2(float(size >> 12), float(size & 4095)) / 32.0;
+    // Styles that did not fit into their four bits. Circles have no second size.
+    t.style += t.shape == SHAPE_CIRCLE ? 16 * int(t.size.y + 0.5) : 0;
 }
 
 // Since when it is there, and how much of it is left.

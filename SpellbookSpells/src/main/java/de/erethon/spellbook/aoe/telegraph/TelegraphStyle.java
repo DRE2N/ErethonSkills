@@ -1,6 +1,6 @@
 package de.erethon.spellbook.aoe.telegraph;
 
-/** Pattern and colours an area has for its caster and their allies. Enemies see the same pattern in warning red. */
+/** Pattern and colours an area has for its caster and their allies. Enemies see the same pattern in their warning colour. */
 public enum TelegraphStyle {
 
     // The order is the number the shader knows the pattern by.
@@ -19,7 +19,12 @@ public enum TelegraphStyle {
     BRAND(0xF4DCC0, 0xD8261C),
     STORM(0x86E8CC, 0xF4FFFC),
     WEAVE(0xE06A08, 0xFFDC96),
-    QUAKE(0x96694A, 0xFF7A28);
+    QUAKE(0x96694A, 0xFF7A28),
+    /**
+     * Black ground with skulls, a single one if the area is small: this kills. It looks the same for everybody, whatever
+     * their warning colour, so it has to stay rare. Only for circles.
+     */
+    DOOM(0x9A2CFF, 0xF6EEDC);
 
     private final int primary;
     private final int secondary;
@@ -27,6 +32,11 @@ public enum TelegraphStyle {
     TelegraphStyle(int primary, int secondary) {
         this.primary = primary;
         this.secondary = secondary;
+    }
+
+    /** Enemies see its own colours instead of their warning colour. */
+    boolean isUnmistakable() {
+        return this == DOOM;
     }
 
     public int primary() {

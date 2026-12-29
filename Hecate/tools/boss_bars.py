@@ -90,7 +90,9 @@ def fill(top_end, bottom_end, colors):
 
 # The bar for what is about to happen: a needle with an eye in the middle, towards which the fill draws together.
 OMEN_TILES, OMEN_TILE, OMEN_LEFT, OMEN_RIGHT, OMEN_TOP, OMEN_BOTTOM = 4, 40, 14, 146, 6, 10
-OMEN_EYES = ((96, 10, 22), (226, 40, 52), (255, 176, 150)), ((14, 56, 100), (82, 176, 236), (224, 248, 255)), ((120, 74, 16), (246, 190, 82), (255, 250, 220))
+OMEN_EYES = ((96, 10, 22), (226, 40, 52), (255, 176, 150)), ((14, 56, 100), (82, 176, 236), (224, 248, 255)), ((120, 74, 16), (246, 190, 82), (255, 250, 220)), ((40, 8, 74), (246, 238, 220), (176, 84, 255))
+
+DEADLY = 3
 
 
 def omen_frame():
@@ -127,6 +129,16 @@ def omen_eyes():
         x, y = (eye + .5) * HEIGHT, HEIGHT / 2
         for wide, high, tone in ((7.6, 6.4, (10, 8, 14, 170)), (7, 5.8, (78, 66, 80, 255)), (6.4, 5.2, (206, 198, 210, 255)), (5.5, 4.3, (20, 10, 18, 255)), (4.8, 3.6, dark + (255,)), (3.3, 3, color + (255,))):
             pen.polygon([((x - wide) * u, y * u), (x * u, (y - high) * u), ((x + wide) * u, y * u), (x * u, (y + high) * u)], tone)
+        if eye == DEADLY:
+            # A skull with glowing holes instead of the eye.
+            pen.polygon([(x * u - 3.3 * u, y * u), (x * u, (y - 3) * u), (x * u + 3.3 * u, y * u), (x * u, (y + 3) * u)], dark + (255,))
+            pen.ellipse(((x - 2.6) * u, (y - 3.1) * u, (x + 2.6) * u, (y + 1.5) * u), color + (255,))
+            pen.rounded_rectangle(((x - 1.4) * u, (y + .4) * u, (x + 1.4) * u, (y + 2.9) * u), round(.4 * u), color + (255,))
+            for side in (-1, 1):
+                pen.ellipse(((x + side * 1.15 - .75) * u, (y - 1.2) * u, (x + side * 1.15 + .75) * u, (y + .5) * u), (22, 4, 40, 255))
+                pen.ellipse(((x + side * 1.15 - .3) * u, (y - .7) * u, (x + side * 1.15 + .3) * u, (y - .1) * u), light + (255,))
+                pen.line(((x + side * .5) * u, (y + 1.7) * u, (x + side * .5) * u, (y + 2.9) * u), (22, 4, 40, 255), round(.3 * u))
+            continue
         pen.ellipse(((x - .7) * u, (y - 2.2) * u, (x + .7) * u, (y + 2.2) * u), (16, 6, 14, 255))
         pen.ellipse(((x - 1.9) * u, (y - 1.5) * u, (x - .8) * u, (y - .4) * u), light + (255,))
     art = big.resize((big.width // 4, big.height // 4), Image.LANCZOS)
@@ -143,4 +155,4 @@ frame("boss_break_frame", BREAK_TILES, BREAK_TILE, BREAK_LEFT, BREAK_RIGHT, BREA
 fill(BREAK_TOP, BREAK_BOTTOM, (("boss_break_fill", ((190, 236, 255), (82, 176, 236), (34, 104, 168))), ("boss_break_fill_broken", GOLD)))
 omen_frame()
 omen_eyes()
-fill(OMEN_TOP, OMEN_BOTTOM, (("omen_fill_danger", ((255, 150, 130), (222, 38, 52), (120, 12, 34))), ("omen_fill_chance", ((214, 244, 255), (82, 176, 236), (30, 96, 160))), ("omen_fill_done", GOLD)))
+fill(OMEN_TOP, OMEN_BOTTOM, (("omen_fill_danger", ((255, 150, 130), (222, 38, 52), (120, 12, 34))), ("omen_fill_chance", ((214, 244, 255), (82, 176, 236), (30, 96, 160))), ("omen_fill_done", GOLD), ("omen_fill_deadly", ((232, 196, 255), (154, 44, 255), (66, 10, 124)))))

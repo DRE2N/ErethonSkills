@@ -37,6 +37,13 @@ final class TelegraphData {
         return volume.ordinal() >> 3 << 2;
     }
 
+    /**
+     * The style only has four bits. Circles do not need a second size, so for them its whole blocks carry the rest.
+     */
+    private static double secondSize(int shape, int style, double sizeB) {
+        return (shape & 3) == CIRCLE ? style >> 4 : sizeB;
+    }
+
     /** Pairs of slot and value. Start and end are game times, negative for none. Angles are in radians, sizes in blocks. */
     static int[] encode(int block, int shape, int style, int flags, long start, int charge, int total,
                         double sizeA, double sizeB, double height, double inner, double yaw, double halfAngle,
@@ -46,10 +53,10 @@ final class TelegraphData {
         int opening = (int) Math.round(Math.clamp(halfAngle / Math.PI, 0.0, 1.0) * 4095);
         return new int[]{
                 first, NONE, // Its pixels carry the position, not the colour.
-                first + 6, HEADER_MARK << 16 | shape << 12 | style << 8 | flags,
+                first + 6, HEADER_MARK << 16 | shape << 12 | (style & 15) << 8 | flags,
                 first + 7, start < 0 ? NONE : clock(start),
                 first + 8, Math.clamp(charge, 0, MAX_TICKS) << 12 | (total < 0 || total > MAX_TICKS ? 4095 : total),
-                first + 9, fixed(sizeA) << 12 | fixed(sizeB),
+                first + 9, fixed(sizeA) << 12 | fixed(secondSize(shape, style, sizeB)),
                 first + 10, fixed(height) << 12 | fixed(inner),
                 first + 11, turn << 12 | opening,
                 first + 12, primary & 0xFFFFFF,

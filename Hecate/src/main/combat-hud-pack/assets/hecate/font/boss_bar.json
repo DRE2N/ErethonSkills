@@ -249,7 +249,7 @@
       "ascent": 14,
       "height": 16,
       "chars": [
-        "\ue364\ue365\ue366"
+        "\ue364\ue365\ue366\ue367"
       ]
     },
     {
@@ -412,6 +412,60 @@
       "height": 16,
       "chars": [
         "\ue37d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_deadly_1.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue380"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_deadly_2.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue381"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_deadly_4.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue382"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_deadly_8.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue383"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_deadly_16.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue384"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/omen_fill_deadly_32.png",
+      "ascent": 14,
+      "height": 16,
+      "chars": [
+        "\ue385"
       ]
     }
   ]

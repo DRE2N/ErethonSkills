@@ -53,7 +53,20 @@ class TelegraphDataTest {
 
     @Test
     void everyStyleFitsIntoItsBits() {
-        assertTrue(TelegraphStyle.values().length <= 16);
+        for (TelegraphStyle style : TelegraphStyle.values()) {
+            Map<Integer, Integer> slots = slots(TelegraphData.encode(0, TelegraphData.CIRCLE, style.ordinal(), TelegraphData.DANGER, 0, 0, 0,
+                    23, 0, 5, 0, 0, 0, 0, 0, -1, 0));
+            int header = slots.get(512 + 6), size = slots.get(512 + 9);
+            assertEquals(TelegraphData.CIRCLE, header >> 12 & 15);
+            assertEquals(23 * 32, size >> 12);
+            // The way the shader puts them back together.
+            assertEquals(style.ordinal(), (header >> 8 & 15) + 16 * Math.round((size & 4095) / 32f));
+        }
+    }
+
+    @Test
+    void onlyDoomLooksTheSameWithEveryWarningColour() {
+        for (TelegraphStyle style : TelegraphStyle.values()) assertEquals(style.ordinal() > 15, style.isUnmistakable());
     }
 
     @Test

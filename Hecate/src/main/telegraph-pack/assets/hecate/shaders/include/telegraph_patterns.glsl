@@ -559,6 +559,43 @@ float outlineNoise(Telegraph t, vec2 q, float scale, float shift, float salt) {
     return noise(vec2(repeats(t, q, scale) - shift * scale, salt));
 }
 
+// A flat skull of about one unit in radius, y points to its crown. x: outside of the bone, y: outside of its holes.
+vec2 skullFace(vec2 p) {
+    p.x = abs(p.x);
+    float crown = (length((p - vec2(0.0, 0.24)) / vec2(0.80, 0.72)) - 1.0) * 0.72;
+    float jaw = rectangleDistance(p - vec2(0.0, -0.58), vec2(0.36, 0.30)) - 0.08;
+    float bone = min(crown, jaw);
+    float eye = (length((p - vec2(0.33, 0.10)) / vec2(0.25, 0.27)) - 1.0) * 0.25;
+    float nose = max(abs(p.x) * 1.7 + (p.y + 0.10) * 0.9, -p.y - 0.36);
+    float teeth = max(rectangleDistance(vec2(abs(p.x - 0.15), p.y + 0.76), vec2(0.02, 0.17)), -p.y - 0.95);
+    teeth = min(teeth, rectangleDistance(p - vec2(0.0, -0.76), vec2(0.02, 0.17)));
+    return vec2(bone, min(min(eye, nose), teeth));
+}
+
+// Black ground full of skulls that stand upright for everybody who looks at them.
+vec3 doomPattern(Telegraph t, vec2 p, float seconds, float footprint) {
+    // Small areas have a single one that fills them.
+    float cell = t.size.x < 7.0 ? t.size.x * 1.6 : clamp(t.size.x * 0.46, 3.2, 4.4);
+    float row = floor(p.y / cell + 0.5);
+    float shift = 0.5 * mod(row, 2.0);
+    vec2 id = vec2(floor(p.x / cell + 0.5 - shift), row);
+    vec2 middle = vec2(id.x + shift, id.y) * cell;
+    vec2 up = normalize(middle - toLocal(-t.center.xz, t.yaw) + 0.0001);
+    vec2 q = p - middle;
+    float scale = cell * 0.40;
+    // A little taller, because the ground is seen from the side.
+    q = vec2(dot(q, vec2(up.y, -up.x)), dot(q, up) / 1.25) / scale;
+    float soft = max(footprint / scale, 0.02);
+    vec2 face = skullFace(q);
+    // Only whole ones.
+    float whole = step(length(middle) + scale, t.size.x);
+    float bone = (1.0 - smoothstep(-soft, soft, face.x)) * smoothstep(-soft, soft, face.y) * whole;
+    float throb = 0.80 + 0.20 * sin(seconds * 5.0 + hash(id + t.seed) * 6.28);
+    float halo = exp(-max(face.x, 0.0) * 5.0) * (1.0 - bone) * whole;
+    float smoke = fbm(p * 0.55 + vec2(seconds * 0.25, -seconds * 0.40) + t.seed);
+    return vec3(halo * 0.30 * throb + smoke * smoke * 0.30, bone * 1.15 * throb, 1.12);
+}
+
 // How strongly the outline glows at a point beside it. The thin line on the exact border stays the same for all.
 float outline(Telegraph t, vec2 q, float d, float seconds, float footprint) {
     float full = stroke(d + 0.05, 0.055, footprint) * 1.2 + exp(min(d, 0.0) * 4.5) * step(d, 0.0) * 0.42;
@@ -626,6 +663,8 @@ vec3 pattern(Telegraph t, vec2 p, float d, float seconds, float footprint) {
         paint = weavePattern(t, p, seconds, footprint);
     } else if (t.style == STYLE_QUAKE) {
         paint = quakePattern(t, p, d, seconds, footprint);
+    } else if (t.style == STYLE_DOOM) {
+        paint = doomPattern(t, p, seconds, footprint);
     } else if (t.style == STYLE_ARCANE) {
         paint = arcanePattern(p, radius, seconds, t.seed, footprint);
     } else if (t.style == STYLE_HOLY) {
