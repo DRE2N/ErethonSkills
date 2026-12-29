@@ -76,7 +76,9 @@ final class EffectStrip {
                 break;
             }
             boolean buff = effect.data.isPositive();
-            int icon = ICONS.indexOf(effect.data.getId().toLowerCase(Locale.ROOT));
+            String name = effect.data.getId().toLowerCase(Locale.ROOT);
+            // Venom is the poison of bosses.
+            int icon = ICONS.indexOf(name.equals("venom") ? "poison" : name);
             if (icon < 0) icon = ICONS.size() + (buff ? 0 : 1);
             char glyph = (char) (0xE600 + icon + (buff ? 0 : ICONS.size() + 2));
             TextColor color = TextColor.color(buff ? 0x86F5C2 : 0xFF9078);

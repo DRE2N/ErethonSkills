@@ -1,0 +1,5 @@
+class: VenomEffect
+maxStacks: 5
+maxDuration: 600
+positive: false
+stackMode: intensify
