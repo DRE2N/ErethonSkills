@@ -456,7 +456,6 @@ public class MasteryListener implements Listener {
             state.adjust(config.getRegenPerSecond() / 20.0 * recovery.applyAsDouble(player), config);
         }
         if (gliding || mounts.containsKey(id)) plugin.getTravelLooks().trail(player, gliding);
-        boolean german = player.locale().getLanguage().equals("de");
         if (mounts.containsKey(id) && player.getVehicle() instanceof AbstractHorse horse && isMount(horse)) {
             int energy = stamina.getOrDefault(id, 200);
             Steed steed = Steed.of(horse);
@@ -487,13 +486,12 @@ public class MasteryListener implements Listener {
             AttributeInstance attribute = horse.getAttribute(Attribute.MOVEMENT_SPEED);
             if (attribute != null && attribute.getBaseValue() != speed) attribute.setBaseValue(speed);
             if (player.getTicksLived() % 5 == 0 && (fast || energy < 200 || road)) {
+                boolean german = player.locale().getLanguage().equals("de");
                 String name = german ? steed.de : steed.en;
                 if (road) name += german ? " · Straße" : " · Road";
                 if (steed == Steed.STRIDER) name += " · " + energy / (rank >= 1 ? 60 : 70) + (rank >= 1 ? "/3" : "/2");
                 bar(player, name, energy / 200.0);
             }
-        } else if (player.getTicksLived() % 5 == 0 && (gliding || state.getEndurance() < max)) {
-            bar(player, german ? "Ausdauer" : "Endurance", state.getEndurance() / max);
         }
     }
 
