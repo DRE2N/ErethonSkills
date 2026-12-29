@@ -121,7 +121,7 @@ public final class Hecate extends EPlugin {
 
     public void loadCore() {
         spellbook = new Spellbook(this);
-        spellbook.getTeamManager().setGroupCheck(Hecate::isInSameGroup);
+        spellbook.getTeamManager().addGroupCheck(Hecate::isInSameGroup);
         reg = spellbook.getTranslator();
 
         // Initialize translation manager early

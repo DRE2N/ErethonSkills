@@ -20,7 +20,8 @@ class TeamManagerTest {
         Player first = entity(Player.class), friend = entity(Player.class), stranger = entity(Player.class);
         TeamManager manager = new TeamManager();
         assertFalse(manager.isInSameGroup(first, friend));
-        manager.setGroupCheck((one, other) -> one == first && other == friend);
+        manager.addGroupCheck((one, other) -> false);
+        manager.addGroupCheck((one, other) -> one == first && other == friend);
         assertTrue(manager.isInSameGroup(first, friend));
         assertFalse(manager.isInSameGroup(first, stranger));
         assertFalse(manager.isInSameGroup(first, entity(LivingEntity.class)));

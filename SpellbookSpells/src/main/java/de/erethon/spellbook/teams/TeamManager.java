@@ -10,9 +10,11 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -24,7 +26,7 @@ public class TeamManager {
 
     private final Set<SpellbookTeam> existingTeams = new HashSet<>();
     private final HashMap<UUID, SpellbookTeam> teams = new HashMap<>();
-    private BiPredicate<Player, Player> groupCheck = (first, second) -> false;
+    private final List<BiPredicate<Player, Player>> groupChecks = new ArrayList<>();
 
     public void createTeam(String id, String name, Color color) {
         existingTeams.add(new SpellbookTeam(id, name, color));
@@ -98,12 +100,18 @@ public class TeamManager {
     }
 
     /** @param groupCheck whether two players are in the same group. Groups can have members of different teams. */
-    public void setGroupCheck(BiPredicate<Player, Player> groupCheck) {
-        this.groupCheck = groupCheck;
+    public void addGroupCheck(BiPredicate<Player, Player> groupCheck) {
+        groupChecks.add(groupCheck);
     }
 
     public boolean isInSameGroup(LivingEntity entity1, LivingEntity entity2) {
-        return entity1 instanceof Player first && entity2 instanceof Player second && groupCheck.test(first, second);
+        return entity1 instanceof Player first && entity2 instanceof Player second
+                && groupChecks.stream().anyMatch(check -> check.test(first, second));
+    }
+
+    /** Members of a group fight side by side, whatever their teams are. */
+    public boolean isOnSameSide(LivingEntity entity1, LivingEntity entity2) {
+        return isInSameTeam(entity1, entity2) || isInSameGroup(entity1, entity2);
     }
 
 }
