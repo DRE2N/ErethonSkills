@@ -190,7 +190,7 @@ def main():
     advances = {chr(0xE600 + bit): 1 << bit for bit in range(9)} | {chr(0xE610 + bit): -(1 << bit) for bit in range(9)}
     space = {"type": "space", "advances": advances | {"\ue620": .25, "\ue621": .5}}
 
-    def text(file, size, shift):
+    def text(file, size, shift):  # A positive shift is down
         return {"type": "ttf", "file": file, "shift": [0, shift], "size": size, "oversample": 4}
 
     def bitmap(file, ascent, height, chars):
@@ -200,8 +200,8 @@ def main():
     fonts = {
         "effect_card": [space, bitmap("effect_cards", 7, HEIGHT, ["\ue700\ue701\ue702", "\ue703\ue704\ue705"]),
                         bitmap("effect_symbols", 3, ICON, ["".join(chr(0xE710 + i) for i in range(count))]),
-                        text("hecate:effect_name.ttf", 10.5, -3.5)],
-        "effect_text": [space, text("hecate_ui:body.ttf", 9.5, -4)],
+                        text("hecate:effect_name.ttf", 10.5, 3.5)],
+        "effect_text": [space, text("hecate_ui:body.ttf", 9.5, 4)],
     }
     # On nameplates the icons are smaller and stay clear of the health bar below them.
     row = "".join(chr(0xE600 + i) for i in range(count))

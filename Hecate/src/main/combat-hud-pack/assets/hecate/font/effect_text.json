@@ -30,7 +30,7 @@
       "file": "hecate_ui:body.ttf",
       "shift": [
         0,
-        -4
+        4
       ],
       "size": 9.5,
       "oversample": 4
