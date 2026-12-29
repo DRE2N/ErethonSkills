@@ -133,7 +133,7 @@ public final class DisciplineDialog {
         boolean active = preview == equipped;
         boolean unlocked = level >= required(preview);
         boolean traits = active && !preview.getTraitSlots().isEmpty();
-        String equipLabel = traits ? (german ? "Merkmale" : "Traits")
+        String equipLabel = traits ? "Traits"
                 : active ? (german ? "Ausgerüstet" : "Equipped")
                 : unlocked ? (german ? "Auswählen" : "Equip discipline")
                 : (german ? "Gesperrt" : "Locked");

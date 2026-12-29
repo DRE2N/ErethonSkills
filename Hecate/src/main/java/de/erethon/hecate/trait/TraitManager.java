@@ -149,7 +149,7 @@ public final class TraitManager implements Listener {
         player.sendMessage(Component.text(german ? "Prüfung bestanden: " : "Trial passed: ", NamedTextColor.GOLD)
                 .append(Component.text(trial.name(german), NamedTextColor.WHITE)));
         Hecate.getInstance().getMasteryManager().awardPoint(player, "trial:" + id);
-        player.sendMessage(Component.text(german ? "Du kannst jetzt ein Merkmal freischalten: /traits"
+        player.sendMessage(Component.text(german ? "Du kannst jetzt einen Trait freischalten: /traits"
                 : "You can now unlock a trait: /traits", NamedTextColor.GRAY));
         Hints.show(player, Hint.TRAITS);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.1f);

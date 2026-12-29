@@ -64,7 +64,7 @@ public final class TraitDialog {
             player.closeDialog();
             player.sendMessage(Component.text(discipline == null
                     ? (german ? "Wähle zuerst eine Disziplin." : "Choose a discipline first.")
-                    : (german ? "Diese Disziplin hat noch keine Merkmale." : "This discipline has no traits yet."), NamedTextColor.RED));
+                    : (german ? "Diese Disziplin hat noch keine Traits." : "This discipline has no traits yet."), NamedTextColor.RED));
             return;
         }
         LevelUtil.getCharacterLevel(character).whenComplete((level, failure) ->
@@ -87,7 +87,7 @@ public final class TraitDialog {
         TraitProfile profile = manager.profile(player.getUniqueId());
         int available = profile.available(discipline.getId());
         Rhea.DialogBuilder dialog = rhea.dialog(templates.get("trait-" + (german ? "de" : "en") + "-" + slot.ordinal()),
-                Component.text(german ? "Merkmale" : "Traits"), Component.text(german ? "Schließen" : "Close"));
+                Component.text("Traits"), Component.text(german ? "Schließen" : "Close"));
 
         dialog.slot("summary", notice != null ? notice : summary(disciplineName(discipline, german), available, scaledPvP, german));
         for (TraitSlot tab : TraitSlot.values()) {
@@ -177,20 +177,20 @@ public final class TraitDialog {
         TraitManager.Result result = manager.choose(player, character, character.getTraitline(), slot, trait.getId(), character.getLevel());
         open(player, slot, switch (result) {
             case DONE -> null;
-            case IN_COMBAT -> Component.text(german ? "Verlasse den Kampfmodus, um Merkmale zu wechseln."
+            case IN_COMBAT -> Component.text(german ? "Verlasse den Kampfmodus, um Traits zu wechseln."
                     : "Leave combat mode to change traits.", COST);
-            case SLOT_CLOSED, LOCKED -> Component.text(german ? "Dieses Merkmal ist noch gesperrt."
+            case SLOT_CLOSED, LOCKED -> Component.text(german ? "Dieser Trait ist noch gesperrt."
                     : "This trait is still locked.", COST);
         });
     }
 
     private void confirm(Player player, Traitline discipline, TraitSlot slot, TraitData trait) {
         boolean german = german(player);
-        prompt.confirm(player, new RheaPrompt.Labels(Component.text(german ? "Merkmale" : "Traits"),
+        prompt.confirm(player, new RheaPrompt.Labels(Component.text("Traits"),
                         Component.text(german ? "Schließen" : "Close"), Component.text(german ? "Mehr…" : "More…")),
                 Component.text(name(trait, german), NamedTextColor.WHITE),
                 List.of(description(trait, german), Component.text(" "), Component.text(german
-                        ? "Eine bestandene Prüfung einsetzen? Das Merkmal bleibt für alle deine Charaktere mit dieser Disziplin frei."
+                        ? "Eine bestandene Prüfung einsetzen? Der Trait bleibt für alle deine Charaktere mit dieser Disziplin frei."
                         : "Spend one passed trial? The trait stays unlocked for all your characters with this discipline.", NamedTextColor.GRAY)),
                 new RheaPrompt.Choice(Component.text(german ? "Freischalten" : "Unlock", NamedTextColor.GOLD), null, clicked -> {
                     if (manager.unlock(clicked, discipline, slot, trait.getId())) {
@@ -205,12 +205,12 @@ public final class TraitDialog {
     private static Component summary(String discipline, int available, boolean scaledPvP, boolean german) {
         String text;
         if (scaledPvP) {
-            text = german ? "Hier kämpfen alle gleich: Alle Merkmale sind frei." : "Everyone fights as equals here: all traits are open.";
+            text = german ? "Hier kämpfen alle gleich: Alle Traits sind frei." : "Everyone fights as equals here: all traits are open.";
         } else if (available > 0) {
-            text = german ? (available == 1 ? "Du kannst 1 Merkmal freischalten." : "Du kannst " + available + " Merkmale freischalten.")
+            text = german ? (available == 1 ? "Du kannst 1 Trait freischalten." : "Du kannst " + available + " Traits freischalten.")
                     : (available == 1 ? "You can unlock 1 trait." : "You can unlock " + available + " traits.");
         } else {
-            text = german ? "Prüfungen schalten weitere Merkmale frei." : "Pass trials to unlock more traits.";
+            text = german ? "Prüfungen schalten weitere Traits frei." : "Pass trials to unlock more traits.";
         }
         return Component.text(discipline, DisciplineText.GOLD).append(Component.newline())
                 .append(Component.text(text, DisciplineText.MUTED));
