@@ -24,7 +24,6 @@ public class PaladinBaseSpell extends SpellbookBaseSpell {
 
     protected final int duration = data.getInt("duration", 10);
     protected final int energyCost = data.getInt("energyCost", 0);
-    protected final int cooldown = data.getInt("cooldown", 5) * 1000;
 
     public PaladinBaseSpell(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -60,12 +59,10 @@ public class PaladinBaseSpell extends SpellbookBaseSpell {
 
     @Override
     protected boolean onPrecast() {
-        if (caster.getUsedSpells().containsKey(data)) {
-            long lastCast = caster.getUsedSpells().get(data);
-            if (System.currentTimeMillis() - lastCast < cooldown) {
-                SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
-                return false;
-            }
+        Long lastCast = caster.getUsedSpells().get(data);
+        if (lastCast != null && System.currentTimeMillis() - lastCast < caster.getCooldownMillis(data)) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
+            return false;
         }
         return super.onPrecast();
     }
