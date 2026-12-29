@@ -63,6 +63,7 @@ public class Traitline extends YamlConfiguration {
     private final HashSet<String> weaponTags = new HashSet<>();
     private Map<Integer, LevelInfo> levelInfo = new HashMap<>();
     private final Map<Attribute, LevelBonus> levelBonuses = new HashMap<>();
+    private double healthMultiplier = 1;
     private final Set<Integer> levelsWithMessage = new HashSet<>();
 
     public Traitline(File file) throws IOException, InvalidConfigurationException {
@@ -448,6 +449,11 @@ public class Traitline extends YamlConfiguration {
     private void loadLevels(SpellbookTranslator translator) {
         levelInfo.clear();
         levelBonuses.clear();
+        healthMultiplier = getDouble("healthMultiplier", 1);
+        if (!Double.isFinite(healthMultiplier) || healthMultiplier <= 0) {
+            Hecate.log("Discipline " + id + ": healthMultiplier must be greater than 0");
+            healthMultiplier = 1;
+        }
         levelsWithMessage.clear();
         // Older files have a table with one entry per level.
         ConfigurationSection table = getConfigurationSection("characterLevels");
@@ -519,7 +525,12 @@ public class Traitline extends YamlConfiguration {
     }
 
     public boolean hasBonuses() {
-        return !levelInfo.isEmpty() || !levelBonuses.isEmpty();
+        return !levelInfo.isEmpty() || !levelBonuses.isEmpty() || healthMultiplier != 1;
+    }
+
+    /** @return what the maximum health of the class is multiplied with */
+    public double getHealthMultiplier() {
+        return healthMultiplier;
     }
 
     /** Loads the file again if it was edited or Spellbook replaced one of its entries. */

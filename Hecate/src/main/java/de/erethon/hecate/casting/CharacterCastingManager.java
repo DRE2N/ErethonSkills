@@ -974,6 +974,7 @@ public class CharacterCastingManager implements Listener {
 
         // A configured curve replaces the default base plus the discipline's level bonuses.
         attributeCurves.keySet().forEach(attribute -> bonuses.putIfAbsent(attribute, 0.0));
+        if (traitline.getHealthMultiplier() != 1) bonuses.putIfAbsent(Attribute.MAX_HEALTH, 0.0);
         applyMovementSpeed(movementSpeedLevel, traitline.getBonuses(movementSpeedLevel).get(Attribute.MOVEMENT_SPEED),
                 attributeCurves.get(Attribute.MOVEMENT_SPEED));
         bonuses.remove(Attribute.MOVEMENT_SPEED);
@@ -984,6 +985,7 @@ public class CharacterCastingManager implements Listener {
                 double finalBaseValue = curve == null
                         ? getPlayerDefaultBaseValue(defaultAttributeInstance, attribute) + entry.getValue()
                         : curve.valueAt(characterLevel);
+                if (attribute == Attribute.MAX_HEALTH) finalBaseValue *= traitline.getHealthMultiplier();
                 player.getAttribute(attribute).setBaseValue(finalBaseValue);
                 if (attribute == Attribute.STAT_ENERGY) {
                     int maxEnergy = Math.max(0, (int) Math.round(finalBaseValue));
