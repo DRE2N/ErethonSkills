@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
+import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
@@ -14,16 +16,19 @@ import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-/** Tears all Wounds of an enemy open. Each makes the blow stronger, and any of them interrupts what the enemy casts. */
+/** Tears Wounds of an enemy open: what they would still bleed comes at once. Any of them interrupts what the enemy casts. */
 @Controls(Control.INTERRUPT)
 public class Mangle extends CutthroatBaseSpell {
 
     private final int reach = data.getInt("range", 4);
     private final int delay = Math.max(1, data.getInt("strikeDelay", 8));
     private final int maximumWounds = data.getInt("maximumWounds", 4);
-    private final double bonusDamagePerStack = data.getDouble("bonusDamagePerStack", 0.35);
+    private final double bonusDamagePerStack = data.getDouble("bonusDamagePerStack", 0.2);
+    private final double bleedingShare = data.getDouble("bleedingShare", 1);
+    private final double playerBleedingShare = data.getDouble("playerBleedingShare", 0.5);
     private Telegraph warning;
 
     public Mangle(LivingEntity caster, SpellData spellData) {
@@ -68,7 +73,7 @@ public class Mangle extends CutthroatBaseSpell {
         int wounds = Math.min(maximumWounds, wounds(target));
         float size = 2.6f + 0.5f * wounds;
         SkillModel.cut(look, middle(target), way, THEME, "rake", size, 0.9f, 7);
-        if (!hit(target, 1 + wounds * bonusDamagePerStack, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) return;
+        if (!strike(wounds)) return;
         showHit(target, way, 1 + 0.25f * wounds);
         if (wounds == 0) {
             BossControl.apply(caster, target, 25);
@@ -78,10 +83,19 @@ public class Mangle extends CutthroatBaseSpell {
         SkillModel.pop(look, middle(target), THEME, "shell", 0.4f, size, 7);
         SkillModel.scatter(look, middle(target), null, THEME, "shard", 6 * wounds, 2.6, 1, 0.6f, 11);
         SkillSound.play(target, "cutthroat/deep", 1.1f, 1.1f - 0.08f * wounds);
-        closeWounds(target);
+        closeWounds(target, wounds);
         if (!BossControl.apply(caster, target, 40 + 10 * wounds)) breakCasts(target);
         SharedHunt hunt = DisciplineTrait.find(caster, SharedHunt.class);
         if (hunt != null) hunt.share(target);
+    }
+
+    /** One hit for everything, because a second one right after it would not count. */
+    private boolean strike(int wounds) {
+        double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_PHYSICAL) * (1 + wounds * bonusDamagePerStack)
+                + woundDamage(target, wounds) * (target instanceof Player ? playerBleedingShare : bleedingShare);
+        double before = target.getHealth() + target.getAbsorptionAmount();
+        CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
+        return target.getHealth() + target.getAbsorptionAmount() < before;
     }
 
     @Override

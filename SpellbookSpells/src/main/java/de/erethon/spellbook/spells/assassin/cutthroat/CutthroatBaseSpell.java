@@ -4,6 +4,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
+import de.erethon.spellbook.effects.BleedingEffect;
 import de.erethon.spellbook.spells.assassin.AssassinBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -34,6 +35,29 @@ public class CutthroatBaseSpell extends AssassinBaseSpell {
     protected void wound(LivingEntity target, int ticks, int count) {
         target.addEffect(caster, wound, ticks, count);
         SkillModel.scatter(look, middle(target), null, THEME, "shard", 3 + 2 * count, 1.1, 1, 0.4f, 9);
+    }
+
+    /** @return the damage that the oldest wounds would still do, at most this many of them */
+    protected double woundDamage(LivingEntity target, int most) {
+        double damage = 0;
+        for (SpellEffect effect : target.getEffects()) {
+            if (most <= 0) break;
+            if (!(effect instanceof BleedingEffect bleeding) || effect.data != wound) continue;
+            damage += bleeding.remainingDamage(most);
+            most -= effect.getStacks();
+        }
+        return damage;
+    }
+
+    protected void closeWounds(LivingEntity target, int most) {
+        for (SpellEffect effect : target.getEffects()) {
+            if (most <= 0) break;
+            if (!(effect instanceof BleedingEffect bleeding) || effect.data != wound) continue;
+            int open = effect.getStacks();
+            bleeding.close(most);
+            most -= open;
+        }
+        if (wounds(target) == 0) closeWounds(target);
     }
 
     protected void closeWounds(LivingEntity target) {

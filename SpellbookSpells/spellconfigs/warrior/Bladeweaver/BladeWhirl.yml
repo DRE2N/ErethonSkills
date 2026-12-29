@@ -9,15 +9,15 @@ whirlHeight: 2.5
 hitInterval: 5
 finisherMultiplier: 1.6
 demonRadiusMultiplier: 1.35
-baseHealing: 16
-healingPowerCoefficient: 0.3
+baseHealing: 12
+healingPowerCoefficient: 0.25
 coefficients:
   players:
     damage:
       minecraft:advantage_physical: 3.6
   entities:
     damage:
-      minecraft:advantage_physical: 7.0
+      minecraft:advantage_physical: 5.5
 description:
   en:
   - '<!i><#757575>Bladeweaver'
@@ -26,7 +26,7 @@ description:
   - '<!i><#C8C8BF>turn hits hardest and throws enemies up.'
   - ' '
   - '<!i><#C8C8BF>Whole Whirl: mobs <arg:9> / players <arg:10>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×7 mobs / ×3.6 players'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5.5 mobs / ×3.6 players'
   - '<!i><#C8C8BF>Radius: <arg:2> blocks'
   - '<!i><#C8C8BF>Heal: <arg:13> if you hit someone'
   - '<!i><#C8C8BF>Demon form: larger'
@@ -37,7 +37,7 @@ description:
   - '<!i><#C8C8BF>Die letzte Drehung trifft am härtesten und wirft Feinde hoch.'
   - ' '
   - '<!i><#C8C8BF>Ganzer Wirbel: Kreaturen <arg:9> / Spieler <arg:10>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×7 Kreaturen / ×3.6 Spieler'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5.5 Kreaturen / ×3.6 Spieler'
   - '<!i><#C8C8BF>Radius: <arg:2> Blöcke'
   - '<!i><#C8C8BF>Heilung: <arg:13>, wenn du jemanden triffst'
   - '<!i><#C8C8BF>Dämonenform: größer'

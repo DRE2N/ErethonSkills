@@ -23,13 +23,13 @@ public class HealingGround extends DisciplineTrait {
     }
 
     public double instant() {
-        return data.getDouble("instant", 0.35);
+        return data.getDouble("instant", 0.6);
     }
 
     public void spread(Location center, double healing) {
         double radius = data.getDouble("radius", 3.5);
         int pulses = data.getInt("pulses", 5);
-        double each = healing * data.getDouble("ground", 0.95) / pulses;
+        double each = healing * data.getDouble("ground", 0.6) / pulses;
         repeat(1, 20, pulses, () -> {
             SkillModel.ring(look, center.clone().add(0, 0.25, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, 0.6f, (float) radius * 2, 14);
             SkillSound.play(center, "guardian/heal", 0.5f, 0.9f);

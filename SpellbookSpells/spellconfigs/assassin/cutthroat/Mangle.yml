@@ -7,7 +7,9 @@ energyCost: 40
 range: 4
 strikeDelay: 8
 maximumWounds: 4
-bonusDamagePerStack: 0.35
+bonusDamagePerStack: 0.2
+bleedingShare: 1.0
+playerBleedingShare: 0.5
 coefficients:
   players:
     damage:
@@ -20,7 +22,7 @@ description:
   - '<!i><#757575>Cutthroat'
   - ' '
   - '<!i><#C8C8BF>Wind up and tear an enemy apart.'
-  - '<!i><#C8C8BF>Uses up all Wounds: +35% damage for each, up to <arg:4>.'
+  - '<!i><#C8C8BF>Tears open Wounds, their remaining damage comes at once: +20% damage for each, up to <arg:4>.'
   - '<!i><#C8C8BF>Interrupts a Wounded enemy.'
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
@@ -31,7 +33,7 @@ description:
   - '<!i><#757575>Halsabschneider'
   - ' '
   - '<!i><#C8C8BF>Hole aus und zerfetze einen Feind.'
-  - '<!i><#C8C8BF>Verbraucht alle Wunden: je +35% Schaden, bis zu <arg:4>.'
+  - '<!i><#C8C8BF>Reißt Wunden auf, ihr Restschaden kommt sofort: je +20% Schaden, bis zu <arg:4>.'
   - '<!i><#C8C8BF>Unterbricht einen verwundeten Feind.'
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'

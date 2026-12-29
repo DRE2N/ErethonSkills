@@ -2,7 +2,7 @@ class: paladin.hierophant.CelestialBarrier
 name:
   en: Celestial Barrier
   de: Himmlische Barriere
-cooldown: 26
+cooldown: 20
 range: 14
 radius: 4.5
 duration: 6

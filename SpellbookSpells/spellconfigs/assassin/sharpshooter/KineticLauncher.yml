@@ -2,7 +2,7 @@ class: assassin.sharpshooter.KineticLauncher
 name:
   en: Kinetic Launcher
   de: Kinetischer Werfer
-cooldown: 8
+cooldown: 12
 range: 28
 pullSpeed: 1.5
 steering: 0.3
