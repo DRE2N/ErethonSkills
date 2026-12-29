@@ -3,6 +3,7 @@ package de.erethon.hecate.ui;
 import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import org.bukkit.Bukkit;
+import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
@@ -14,6 +15,7 @@ import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -47,6 +49,10 @@ public final class BossHealthBar {
     private final BossBar health;
     private final BossBar plain;
     private final BossBar plainBreak = BossBar.bossBar(Component.empty(), 1, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
+    /** The effects on the boss, right below the bars. */
+    private final BossBar effects = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
+    private final Component plainName;
+    private boolean affected;
     /** One line of text below the bars. Its strip is hidden like that of the others. */
     private final BossBar hint = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
     private @Nullable Component shownHint;
@@ -60,7 +66,8 @@ public final class BossHealthBar {
         // The pack hides the strip of purple bars.
         this.name = BossBar.bossBar(name.colorIfAbsent(NAME_COLOR).font(NAME_FONT), 0, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
         health = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
-        plain = BossBar.bossBar(name.colorIfAbsent(NamedTextColor.WHITE), 1, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+        plainName = name.colorIfAbsent(NamedTextColor.WHITE);
+        plain = BossBar.bossBar(plainName, 1, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
         update(1, false, NOTHING_TO_BREAK);
     }
 
@@ -73,6 +80,7 @@ public final class BossHealthBar {
         if (painted) {
             player.showBossBar(name);
             player.showBossBar(health);
+            if (affected) player.showBossBar(effects);
             if (shownHint != null) player.showBossBar(hint);
         } else {
             player.showBossBar(plain);
@@ -87,6 +95,7 @@ public final class BossHealthBar {
     private void remove(Player player) {
         player.hideBossBar(name);
         player.hideBossBar(health);
+        player.hideBossBar(effects);
         player.hideBossBar(hint);
         player.hideBossBar(plain);
         player.hideBossBar(plainBreak);
@@ -116,6 +125,27 @@ public final class BossHealthBar {
         });
         plain.progress((float) pixels / FILL_WIDTH);
         plain.color(broken ? BossBar.Color.YELLOW : BossBar.Color.RED);
+    }
+
+    /** Shows the effects on the boss below the bars. Without the pack they stand next to its name. */
+    public void effects(@NotNull Collection<SpellEffect> current) {
+        boolean any = !EffectStrip.active(current).isEmpty();
+        boolean changed = any != affected;
+        affected = any;
+        effects.name(any ? EffectStrip.centered(current) : Component.empty());
+        plain.name(any ? Component.empty().append(plainName).append(EffectStrip.fallback(current)) : plainName);
+        if (changed) viewers.forEach((id, painted) -> {
+            Player player = painted ? Bukkit.getPlayer(id) : null;
+            if (player == null) return;
+            if (!any) {
+                player.hideBossBar(effects);
+                return;
+            }
+            // The client lists them in the order they came
+            player.hideBossBar(hint);
+            player.showBossBar(effects);
+            if (shownHint != null) player.showBossBar(hint);
+        });
     }
 
     /** Says below the bars what to do right now. Without the pack it only shows while there is something to break.

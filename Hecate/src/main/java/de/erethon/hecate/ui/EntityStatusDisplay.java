@@ -61,6 +61,8 @@ public class EntityStatusDisplay {
     private Component shout = Component.empty();
     private Component paintedShout = Component.empty();
     private boolean boss;
+    /** Has had a breakbar, which takes the place below the health. */
+    private boolean breakable;
     private java.util.function.Supplier<Set<UUID>> modelViewers;
     private double modelHeight;
 
@@ -151,7 +153,7 @@ public class EntityStatusDisplay {
             double ridingY = entity.getPassengerRidingPosition(rider).y - rider.getVehicleAttachmentPoint(entity).y;
             offset = (float)(entity.getBoundingBox().maxY - ridingY) + HEALTH_BAR_CLEARANCE;
         }
-        position(display, offset + (row == 0 ? 0.31f : row == 2 ? 0.17f : row == BREAKBAR_ROW ? -0.11f : row == SHOUT_ROW ? 0.46f : 0),
+        position(display, offset + (row == 0 ? 0.31f : row == STATUS_ROW ? (breakable ? -0.23f : 0.17f) : row == BREAKBAR_ROW ? -0.11f : row == SHOUT_ROW ? 0.46f : 0),
                 row == 0 ? 0.5f : row == 1 || row == BREAKBAR_ROW ? 0.65f : 0.4f);
     }
 
@@ -177,6 +179,10 @@ public class EntityStatusDisplay {
         if (!boss) {
             boss = true;
             plates.viewRange(BOSS_VIEW_RANGE);
+        }
+        if (!breakable) {
+            breakable = true;
+            plates.layoutChanged();
         }
         setBreakbar(PrecomputedHealthDisplay.breakbar(share, broken));
     }

@@ -75,6 +75,11 @@ final class EffectStrip {
                 .append(CombatHud.space(strip.width() / 2 - strip.width()));
     }
 
+    /** For a line that the client centers, such as the one of a boss bar. */
+    static Component centered(Collection<SpellEffect> effects) {
+        return strip(effects, FONT).line();
+    }
+
     /** For players with the resource pack. */
     static Component nameplate(Collection<SpellEffect> effects) {
         return strip(effects, NAMEPLATE_FONT).line();
