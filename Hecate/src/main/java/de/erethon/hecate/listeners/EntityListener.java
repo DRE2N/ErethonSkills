@@ -49,11 +49,12 @@ public class EntityListener implements Listener {
                 || entity.getPersistentDataContainer().has(MARKER_KEY, PersistentDataType.BOOLEAN);
     }
 
-    /** Falls, fire, hunger and natural healing are made for 100 health. They keep their share at every level. */
+    /** Fire, hunger and natural healing are made for 100 health, falls for the 20 of vanilla. They keep their share at every level. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onEnvironmentalDamage(EntityDamageEvent event) {
         if (!(event instanceof EntityDamageByEntityEvent) && event.getEntity() instanceof Player player && isEnvironment(event.getCause())) {
-            event.setDamage(event.getDamage() * environmentFactor(player.getMaxHealth()));
+            double factor = event.getCause() == EntityDamageEvent.DamageCause.FALL ? fallFactor(player.getMaxHealth()) : environmentFactor(player.getMaxHealth());
+            event.setDamage(event.getDamage() * factor);
         }
     }
 
@@ -62,6 +63,10 @@ public class EntityListener implements Listener {
         if (event.getEntity() instanceof Player player && event.getRegainReason() != EntityRegainHealthEvent.RegainReason.CUSTOM) {
             event.setAmount(event.getAmount() * environmentFactor(player.getMaxHealth()));
         }
+    }
+
+    static double fallFactor(double maxHealth) {
+        return Math.max(1, maxHealth / 20);
     }
 
     static double environmentFactor(double maxHealth) {
