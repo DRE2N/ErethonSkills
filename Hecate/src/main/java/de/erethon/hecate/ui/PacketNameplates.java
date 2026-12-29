@@ -63,6 +63,7 @@ final class PacketNameplates {
     }
 
     private void metadata(Player viewer, int row) {
+        lines[row].text(owner.text(row, viewer));
         var entity = ((CraftEntity) lines[row]).getHandle();
         send(viewer, new ClientboundSetEntityDataPacket(entity.getId(), entity.getEntityData().packAll()));
     }

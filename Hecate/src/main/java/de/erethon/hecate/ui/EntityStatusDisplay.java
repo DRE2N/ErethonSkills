@@ -1,6 +1,7 @@
 package de.erethon.hecate.ui;
 
 import de.erethon.hecate.Hecate;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.TextColor;
@@ -28,9 +29,13 @@ public class EntityStatusDisplay {
     private static final org.bukkit.NamespacedKey NAME_FROM_AFAR = new org.bukkit.NamespacedKey("hecate", "name_from_afar");
     /** Bosses are fought from further away. */
     private static final float BOSS_VIEW_RANGE = 0.75f;
-    /** Name, health, effects and the bar of a boss that control skills break. */
-    static final int ROWS = 4;
+    /** Name, health, effects, the bar of a boss that control skills break, and what the holder shouts. */
+    static final int ROWS = 5;
     private static final int BREAKBAR_ROW = 3;
+    private static final int SHOUT_ROW = 4;
+    private static final float SHOUT_VIEW_RANGE = 0.5f;
+    private static final Key SHOUT_FONT = Key.key("hecate", "tooltip");
+    private static final TextColor SHOUT_COLOR = TextColor.color(0xE4C58D);
     private static final Color NAMEPLATE_BACKGROUND = Color.fromARGB(155, 18, 17, 23);
     private static final float HEALTH_BAR_CLEARANCE = 0.18f;
     private static final TextReplacementConfig MOB_LEVEL = TextReplacementConfig.builder()
@@ -51,6 +56,8 @@ public class EntityStatusDisplay {
     private Component status = Component.empty();
     private Component name;
     private Component breakbar = Component.empty();
+    private Component shout = Component.empty();
+    private Component paintedShout = Component.empty();
     private boolean boss;
     private java.util.function.Supplier<Set<UUID>> modelViewers;
     private double modelHeight;
@@ -97,16 +104,39 @@ public class EntityStatusDisplay {
         display.setBillboard(Display.Billboard.VERTICAL);
         display.setDefaultBackground(false);
         display.setBackgroundColor(row == 0 ? NAMEPLATE_BACKGROUND : Color.fromARGB(0, 1, 1, 1));
-        display.setViewRange(boss ? BOSS_VIEW_RANGE : NAMEPLATE_VIEW_RANGE);
+        display.setViewRange(boss ? BOSS_VIEW_RANGE : row == SHOUT_ROW ? SHOUT_VIEW_RANGE : NAMEPLATE_VIEW_RANGE);
         display.setDisplayHeight(0.1f);
         display.setDisplayWidth(0.1f);
         if (detached()) display.setTeleportDuration(1);
-        display.setShadowed(false);
+        display.setShadowed(row == SHOUT_ROW);
         return display;
     }
 
     Component text(int row) {
-        return switch (row) { case 0 -> name; case 1 -> lastHealthBar; case BREAKBAR_ROW -> breakbar; default -> status; };
+        return switch (row) { case 0 -> name; case 1 -> lastHealthBar; case BREAKBAR_ROW -> breakbar; case SHOUT_ROW -> shout; default -> status; };
+    }
+
+    /** Without the resource pack, the letters of its font would be boxes. */
+    Component text(int row, Player viewer) {
+        return row == SHOUT_ROW && CombatHud.painted(viewer) ? paintedShout : text(row);
+    }
+
+    /** Shows a few words right above the name for a moment. */
+    public void shout(Component words, int ticks) {
+        if (removed) return;
+        Component next = words.colorIfAbsent(SHOUT_COLOR);
+        shout = next;
+        paintedShout = next.font(SHOUT_FONT);
+        plates.changed(SHOUT_ROW);
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (removed || shout != next) return;
+                shout = Component.empty();
+                paintedShout = Component.empty();
+                plates.changed(SHOUT_ROW);
+            }
+        }.runTaskLater(Hecate.getInstance(), ticks);
     }
 
     void layout(TextDisplay display, int row) {
@@ -117,7 +147,7 @@ public class EntityStatusDisplay {
             double ridingY = entity.getPassengerRidingPosition(rider).y - rider.getVehicleAttachmentPoint(entity).y;
             offset = (float)(entity.getBoundingBox().maxY - ridingY) + HEALTH_BAR_CLEARANCE;
         }
-        position(display, offset + (row == 0 ? 0.31f : row == 2 ? 0.17f : row == BREAKBAR_ROW ? -0.11f : 0),
+        position(display, offset + (row == 0 ? 0.31f : row == 2 ? 0.17f : row == BREAKBAR_ROW ? -0.11f : row == SHOUT_ROW ? 0.46f : 0),
                 row == 0 ? 0.5f : row == 1 || row == BREAKBAR_ROW ? 0.65f : 0.4f);
     }
 
