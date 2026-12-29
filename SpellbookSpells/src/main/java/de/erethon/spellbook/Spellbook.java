@@ -418,7 +418,7 @@ public class Spellbook {
         if (target.isInvulnerable()) {
             return false;
         }
-        return !getInstance().getTeamManager().isInSameTeam(attacker, target);
+        return !getInstance().getTeamManager().isOnSameSide(attacker, target);
     }
 
     /**
@@ -430,7 +430,8 @@ public class Spellbook {
             return false;
         }
         TeamManager teams = getInstance().getTeamManager();
-        return teams.isInSameTeam(caster, viewer) && (caster instanceof Player || teams.getTeam(caster) != null);
+        return teams.isInSameGroup(caster, viewer)
+                || teams.isInSameTeam(caster, viewer) && (caster instanceof Player || teams.getTeam(caster) != null);
     }
 
     public static Color parseColor(String input) {

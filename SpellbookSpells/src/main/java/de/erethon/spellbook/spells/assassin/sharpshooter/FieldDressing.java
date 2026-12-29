@@ -61,8 +61,9 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
         Location eye = caster.getEyeLocation();
         RayTraceResult allyRay = caster.getWorld().rayTraceEntities(eye, eye.getDirection(), allyRange,
                 0.45, entity -> entity instanceof LivingEntity living && living != caster
-                        && Spellbook.getInstance().getTeamManager().getTeam(caster) != null
-                        && Spellbook.getInstance().getTeamManager().isInSameTeam(caster, living));
+                        && (Spellbook.getInstance().getTeamManager().isInSameGroup(caster, living)
+                        || Spellbook.getInstance().getTeamManager().getTeam(caster) != null
+                        && Spellbook.getInstance().getTeamManager().isInSameTeam(caster, living)));
         RayTraceResult blockRay = caster.getWorld().rayTraceBlocks(eye, eye.getDirection(), allyRange,
                 FluidCollisionMode.NEVER, true);
         if (allyRay != null && allyRay.getHitEntity() instanceof LivingEntity ally

@@ -587,6 +587,11 @@ public final class Hecate extends EPlugin {
     /* getter */
 
     private static boolean isInSameGroup(Player first, Player second) {
+        // In an arena only its teams count, because a group can be split between them.
+        ArenaManager arenas = getInstance().getArenaManager();
+        if (arenas != null && (arenas.isInMatch(first.getUniqueId()) || arenas.isInMatch(second.getUniqueId()))) {
+            return false;
+        }
         if (!Bukkit.getPluginManager().isPluginEnabled("Aergia")) {
             return false;
         }
