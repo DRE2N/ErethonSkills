@@ -1,19 +1,18 @@
 package de.erethon.spellbook;
 
 import de.erethon.spellbook.aoe.AoE;
-import io.papermc.paper.event.entity.EntityMoveEvent;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class AoEManager implements Listener {
+/**
+ * Every area looks for who is inside of it once per tick, so this does not listen to movement. The server creates an
+ * event for every moving mob as soon as anyone does.
+ */
+public class AoEManager {
 
     // Chunk-based AoE lookup - using long as chunk key (x << 32 | z)
     private final Map<Long, Set<AoE>> aoEsByChunk = new ConcurrentHashMap<>();
@@ -23,9 +22,6 @@ public class AoEManager implements Listener {
     private BukkitRunnable updateTask;
 
     public AoEManager() {
-        // Register event listener
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
-
         // Start update tasks
         startUpdateTask();
     }
@@ -100,63 +96,6 @@ public class AoEManager implements Listener {
         }
 
         return nearby;
-    }
-
-    /**
-     * Handles player movement for AoE checking
-     */
-    @EventHandler
-    public void onPlayerMove(PlayerMoveEvent event) {
-        Location from = event.getFrom();
-        Location to = event.getTo();
-
-        // Only check if player actually moved to a different block
-        if (to == null || (from.getBlockX() == to.getBlockX() &&
-                          from.getBlockY() == to.getBlockY() &&
-                          from.getBlockZ() == to.getBlockZ())) {
-            return;
-        }
-
-        checkEntityMovement(event.getPlayer(), from, to);
-    }
-
-    /**
-     * Handles entity movement for AoE checking
-     */
-    @EventHandler public void onEntityMove(EntityMoveEvent event) {
-
-        if (!event.hasExplicitlyChangedBlock()) {
-            return;
-        }
-        checkEntityMovement(event.getEntity(), event.getFrom(), event.getTo());
-    }
-
-    /**
-     * Common logic for checking entity movement between AoEs
-     */
-    private void checkEntityMovement(LivingEntity entity, Location from, Location to) {
-        Set<AoE> oldAoEs = getNearbyAoEs(from);
-        Set<AoE> newAoEs = getNearbyAoEs(to);
-
-        Set<AoE> allRelevantAoEs = new HashSet<>(oldAoEs);
-        allRelevantAoEs.addAll(newAoEs);
-
-        Set<AoE> currentlyInside = new HashSet<>();
-        Set<AoE> wasInside = new HashSet<>();
-
-        for (AoE aoe : allRelevantAoEs) {
-            boolean nowInside = aoe.contains(entity);
-            boolean wasInsideBefore = aoe.getEntitiesInside().contains(entity);
-
-            if (nowInside) {
-                currentlyInside.add(aoe);
-                if (!wasInsideBefore) {
-                    aoe.onEntityEnter(entity);
-                }
-            } else if (wasInsideBefore) {
-                aoe.onEntityLeave(entity);
-            }
-        }
     }
 
     /**
