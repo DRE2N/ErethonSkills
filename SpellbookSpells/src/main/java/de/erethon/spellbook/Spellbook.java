@@ -11,6 +11,7 @@ import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.teams.TeamManager;
 import de.erethon.spellbook.utils.PacketRiders;
 import de.erethon.spellbook.utils.PetLookup;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookTranslator;
 import de.slikey.effectlib.EffectManager;
@@ -42,6 +43,7 @@ public class Spellbook {
     private final SpellbookTranslator reg = new SpellbookTranslator();
     private final SpellbookAPI api;
     private final Plugin implementer;
+    private final SpellListeners spellListeners;
     private final EffectManager effectManager;
     private final TeamManager teamManager;
     private final AoEManager aoeManager;
@@ -79,6 +81,7 @@ public class Spellbook {
         new SpellbookCommonMessages();
         this.implementer = implementer;
         this.api = Bukkit.getServer().getSpellbookAPI();
+        spellListeners = new SpellListeners(implementer);
         effectManager = new EffectManager(implementer);
         teamManager = new TeamManager();
         petLookup = new PetLookup();
@@ -101,6 +104,10 @@ public class Spellbook {
 
     public static Spellbook getInstance() {
         return instance;
+    }
+
+    public SpellListeners getSpellListeners() {
+        return spellListeners;
     }
 
     public EffectManager getEffectManager() {

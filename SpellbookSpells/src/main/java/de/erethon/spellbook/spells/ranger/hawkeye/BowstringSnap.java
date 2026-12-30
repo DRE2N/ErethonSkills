@@ -4,7 +4,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.ranger.RangerBaseSpell;
 import de.erethon.spellbook.utils.RangerUtils;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -34,9 +34,15 @@ public class BowstringSnap extends RangerBaseSpell implements Listener {
 
     @Override
     public boolean onCast() {
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         arrow = caster.launchProjectile(Arrow.class, caster.getLocation().getDirection().multiply(projectileSpeed));
         return super.onCast();
+    }
+
+    @Override
+    protected void cleanup() {
+        super.cleanup();
+        SpellListeners.unregister(this);
     }
 
     @EventHandler

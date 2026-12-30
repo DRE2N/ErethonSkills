@@ -3,15 +3,14 @@ package de.erethon.spellbook.spells.paladin;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.slikey.effectlib.effect.LineEffect;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -28,8 +27,12 @@ public class SoulLink extends PaladinBaseSpell implements Listener {
 
     public SoulLink(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         keepAliveTicks = duration * 20;
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -87,7 +90,7 @@ public class SoulLink extends PaladinBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (effect == null) return;
         effect.cancel();
     }

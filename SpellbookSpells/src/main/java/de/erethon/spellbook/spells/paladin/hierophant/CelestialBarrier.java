@@ -12,7 +12,7 @@ import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -20,7 +20,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.util.RayTraceResult;
@@ -70,7 +69,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
     public boolean onCast() {
         if (!super.onCast()) return false;
         useKindled();
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         LivingEntity ally = aimedAlly(range, 12);
         if (kindled) bearer = ally == null ? caster : ally;
         center = bearer != null ? bearer.getLocation() : ally != null ? ally.getLocation() : place();
@@ -179,7 +178,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
     @Override
     protected void cleanup() {
         if (ground != null) ground.close();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 }

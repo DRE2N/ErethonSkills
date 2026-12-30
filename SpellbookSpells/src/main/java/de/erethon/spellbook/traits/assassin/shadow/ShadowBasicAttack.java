@@ -12,14 +12,13 @@ import de.erethon.spellbook.spells.assassin.shadow.ShadowBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.utils.Facing;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInputEvent;
@@ -54,12 +53,12 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
         if (safeFall != null && safeFall.getModifier(noFallDamageModifier.getKey()) == null) {
             safeFall.addTransientModifier(noFallDamageModifier);
         }
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     @Override
     protected void onRemove() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         var safeFall = caster.getAttribute(Attribute.SAFE_FALL_DISTANCE);
         if (safeFall != null && safeFall.getModifier(noFallDamageModifier.getKey()) != null) {
             safeFall.removeModifier(noFallDamageModifier.getKey());

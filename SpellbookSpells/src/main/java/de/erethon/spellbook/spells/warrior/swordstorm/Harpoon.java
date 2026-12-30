@@ -13,7 +13,7 @@ import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.warrior.swordstorm.DragChain;
 import de.erethon.spellbook.traits.warrior.swordstorm.HookedPull;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
@@ -21,7 +21,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.util.Vector;
@@ -54,7 +53,7 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
         line = trackVfx(SkillModel.beam(look, hand(), hook.getLocation().toVector(), THEME, "beam", 0.12f));
         barb = trackVfx(SkillModel.spawn(look, hook.getLocation(), THEME, "shard", new Vector3f(0.7f), SkillVfx.projectileRotation(hook.getVelocity())));
         caster.swingMainHand();
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         SkillSound.play(caster, "swordstorm/cast", 0.9f, 1f);
         return true;
     }
@@ -119,7 +118,7 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (hook != null && hook.isValid()) hook.remove();
         super.cleanup();
     }

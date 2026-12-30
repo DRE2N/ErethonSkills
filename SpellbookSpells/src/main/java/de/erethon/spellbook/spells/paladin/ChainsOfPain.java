@@ -8,16 +8,15 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.spells.paladin.inquisitor.InquisitorBaseSpell;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.slikey.effectlib.effect.LineEffect;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -44,7 +43,11 @@ public class ChainsOfPain extends InquisitorBaseSpell implements Listener {
     public ChainsOfPain(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = duration * 20;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -100,6 +103,7 @@ public class ChainsOfPain extends InquisitorBaseSpell implements Listener {
                             } else if (spell.getTarget() == secondTarget) {
                                 newSpell.setTarget(target);
                             }
+                            newSpell.onReady();
                             newSpell.onCast(); // let's hope no spell _requires_ onPrecast to work. We don't want cooldown or mana costs to be applied here.
                             alreadyCasted.add(newSpell);
                         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
@@ -156,7 +160,7 @@ public class ChainsOfPain extends InquisitorBaseSpell implements Listener {
         target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PHANTOM_SWOOP, SoundCategory.RECORDS, 1, 1.5f);
         secondTarget.getWorld().playSound(secondTarget.getLocation(), Sound.ENTITY_PHANTOM_SWOOP, SoundCategory.RECORDS, 1, 1.5f);
         effect.cancel();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
     }
 
     @Override

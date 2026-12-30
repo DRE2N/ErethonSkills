@@ -10,13 +10,13 @@ import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -50,12 +50,12 @@ public class CutthroatBasicAttack extends SpellTrait implements Listener {
     protected void onAdd() {
         super.onAdd();
         caster.setMaxEnergy(100);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     @Override
     protected void onRemove() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.onRemove();
     }
 

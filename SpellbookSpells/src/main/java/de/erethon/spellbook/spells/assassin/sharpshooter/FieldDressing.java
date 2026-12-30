@@ -7,7 +7,7 @@ import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -19,7 +19,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.util.RayTraceResult;
@@ -98,7 +97,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
                 speed.addTransientModifier(slow);
             }
         }
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         caster.getWorld().playSound(caster.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.8f, 1.1f);
         treatmentArea = telegraphCircle(treatmentTarget.getLocation(), 1.4).aura().follow(treatmentTarget)
                 .lasting(keepAliveTicks).timer().show();
@@ -133,7 +132,7 @@ public class FieldDressing extends SharpshooterBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (treatmentArea != null) treatmentArea.close();
         if (treatmentTarget == caster) {
             var speed = caster.getAttribute(Attribute.MOVEMENT_SPEED);

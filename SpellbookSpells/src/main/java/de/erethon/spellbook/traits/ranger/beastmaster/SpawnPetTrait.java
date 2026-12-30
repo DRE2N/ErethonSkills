@@ -9,6 +9,7 @@ import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.events.PetDeathEvent;
 import de.erethon.spellbook.events.PetSpawnEvent;
 import de.erethon.spellbook.spells.ranger.beastmaster.pet.RangerPet;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -29,7 +30,7 @@ public class SpawnPetTrait extends SpellTrait implements Listener {
     @Override
     protected void onAdd() {
         spawn();
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     public void spawn() {
@@ -44,6 +45,7 @@ public class SpawnPetTrait extends SpellTrait implements Listener {
 
     @Override
     protected void onRemove() {
+        SpellListeners.unregister(this);
         pet.remove();
         Spellbook.getInstance().getPetLookup().remove(caster);
     }

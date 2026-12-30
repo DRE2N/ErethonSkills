@@ -11,17 +11,16 @@ import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.util.Vector;
@@ -79,7 +78,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
         for (int i = 0; i < BLADES; i++) {
             blades.add(trackVfx(SkillModel.spawn(look, place(i, 3), THEME, "dagger", new Vector3f(0.05f), inwards(i))));
         }
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         return true;
     }
 
@@ -205,7 +204,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
     @Override
     protected void cleanup() {
         if (seal != null) seal.close();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 }

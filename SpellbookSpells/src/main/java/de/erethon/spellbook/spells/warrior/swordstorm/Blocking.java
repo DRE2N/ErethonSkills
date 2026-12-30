@@ -1,13 +1,13 @@
 package de.erethon.spellbook.spells.warrior.swordstorm;
 
 import de.erethon.papyrus.PDamageType;
-import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.warrior.swordstorm.PlantedBlade;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
@@ -21,7 +21,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -112,7 +111,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
         if (caster instanceof Player player) {
             player.getInventory().setItemInMainHand(mainHand);
         }
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         startBlocking();
         return true;
     }
@@ -246,7 +245,7 @@ public class Blocking extends SwordstormBaseSpell implements Listener {
                 player.getInventory().setItem(blockingSlot, item);
             }
         }
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 }

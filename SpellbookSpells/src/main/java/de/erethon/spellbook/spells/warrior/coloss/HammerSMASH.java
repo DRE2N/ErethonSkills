@@ -7,13 +7,13 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.warrior.WarriorBaseSpell;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.slikey.effectlib.EffectManager;
 import de.slikey.effectlib.EffectType;
 import de.slikey.effectlib.effect.CylinderEffect;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -22,7 +22,6 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.util.Vector;
@@ -49,7 +48,11 @@ public class HammerSMASH extends WarriorBaseSpell implements Listener {
     public HammerSMASH(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = 120;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -123,7 +126,7 @@ public class HammerSMASH extends WarriorBaseSpell implements Listener {
     @Override
     protected void onTickFinish() {
         blocks.forEach(FallingBlock::remove);
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
     }
 
     @Override

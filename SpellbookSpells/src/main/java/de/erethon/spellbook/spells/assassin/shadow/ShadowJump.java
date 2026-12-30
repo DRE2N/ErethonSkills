@@ -5,7 +5,7 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.MovementSkill;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -13,7 +13,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.util.Vector;
@@ -49,7 +48,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
         caster.setVelocity(way.clone().multiply(dashSpeed).setY(caster.isOnGround() ? 0.12 : Math.max(0.05, caster.getVelocity().getY())));
         LivingEcho.smoke(look, caster.getLocation(), 1.4f);
         SkillSound.play(caster, "shadow/jump", 0.9f, 1f);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         triggerTraits(0);
         return true;
     }
@@ -108,7 +107,7 @@ public class ShadowJump extends ShadowBaseSpell implements Listener, MovementSki
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 }

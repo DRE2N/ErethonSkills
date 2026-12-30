@@ -4,6 +4,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.assassin.AssassinBaseSpell;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -12,7 +13,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -37,7 +37,7 @@ public class SerratedBolt extends AssassinBaseSpell implements Listener {
         if (!super.onCast()) {
             return false;
         }
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
 
         Location eyeLocation = caster.getEyeLocation();
         Vector direction = eyeLocation.getDirection();
@@ -69,6 +69,6 @@ public class SerratedBolt extends AssassinBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
     }
 }

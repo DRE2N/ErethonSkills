@@ -8,6 +8,7 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Bukkit;
@@ -17,7 +18,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -53,7 +53,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
         SkillSound.play(caster, "shadow/echo", 1f, 1f);
         SkillModel.flash(look, caster.getLocation().add(0, 1, 0), echo.location().toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.4f, 8);
         nextSwap = SWAP_PAUSE;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         return true;
     }
 
@@ -151,7 +151,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (ring != null) ring.close();
         // The cloak may have left a new one.
         if (echo != null && LivingEcho.of(caster) == echo) echo.vanish();

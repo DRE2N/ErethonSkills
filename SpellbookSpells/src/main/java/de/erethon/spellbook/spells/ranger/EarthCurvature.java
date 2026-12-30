@@ -6,8 +6,8 @@ import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCastEvent;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.utils.SpellListeners;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -16,7 +16,6 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -34,7 +33,11 @@ public class EarthCurvature extends RangerBaseSpell implements Listener {
     public EarthCurvature(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = duration * 20;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -61,7 +64,7 @@ public class EarthCurvature extends RangerBaseSpell implements Listener {
     @Override
     protected void cleanup() {
         if (area != null) area.close();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 

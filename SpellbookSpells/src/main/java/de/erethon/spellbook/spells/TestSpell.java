@@ -1,9 +1,8 @@
 package de.erethon.spellbook.spells;
 
-import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.AoE;
 import de.erethon.spellbook.api.SpellData;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.Listener;
@@ -14,8 +13,12 @@ public class TestSpell extends SpellbookBaseSpell implements Listener {
     public TestSpell(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         keepAliveTicks = 2000;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
 
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override

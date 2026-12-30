@@ -7,6 +7,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
@@ -14,7 +15,6 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -87,7 +87,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
         laterPulseMultiplier = 1.0;
         pulses = 1;
         caster.heal(pulseHealing);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         caster.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, keepAliveTicks, speedLevel, true, false, false));
         // One puff where the caster vanished. Anything that stays with them would give them away.
         SkillSound.play(caster.getLocation(), "shadow/cloak", 0.9f, 1f);
@@ -182,7 +182,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         endCloak();
         super.cleanup();
     }

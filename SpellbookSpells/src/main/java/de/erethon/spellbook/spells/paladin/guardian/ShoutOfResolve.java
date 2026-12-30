@@ -12,6 +12,7 @@ import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.utils.SafeLanding;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -20,7 +21,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.util.Vector;
@@ -71,7 +71,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         ally = aimedAlly(leapRange, 14);
         if (ally == null || ally.getLocation().distance(caster.getLocation()) < 3) {
             shout();
@@ -169,7 +169,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 }

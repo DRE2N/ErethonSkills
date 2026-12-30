@@ -6,8 +6,8 @@ import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.events.ItemProjectileHitEvent;
 import de.erethon.spellbook.utils.ItemProjectile;
+import de.erethon.spellbook.utils.SpellListeners;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
@@ -30,7 +30,11 @@ public class DaggerStorm extends AssassinBaseSpell implements Listener {
         super(caster, spellData);
         tickInterval = 2;
         keepAliveTicks = duration * 20;
-        Bukkit.getServer().getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
 
@@ -41,6 +45,12 @@ public class DaggerStorm extends AssassinBaseSpell implements Listener {
             ItemProjectile projectile = new ItemProjectile(new ItemStack(Material.IRON_SWORD), caster.getEyeLocation().getX(), caster.getEyeLocation().getY(), caster.getEyeLocation().getZ(), caster.getWorld(), this);
             projectile.shoot(dir.getX(), dir.getY(), dir.getZ(), speed, divergence);
         }
+    }
+
+    @Override
+    protected void cleanup() {
+        super.cleanup();
+        SpellListeners.unregisterLater(this, 200); // The last daggers still fly
     }
 
     @EventHandler

@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells;
 
+import de.erethon.spellbook.utils.SpellListeners;
+import org.bukkit.event.Listener;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
@@ -142,6 +144,22 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         keepAliveTicks = ticking ? currentTicks : currentTicks + 1;
     }
 
+    /**
+     * Called right before the skill starts. Skills that need events before their cast start to listen here. The
+     * constructor is too early, because tooltips create skills that never start and so never end.
+     */
+    public void onReady() {
+    }
+
+    @Override
+    public void ready() {
+        onReady();
+        super.ready();
+        if (failed && this instanceof Listener listener) {
+            SpellListeners.unregister(listener); // It never runs, so nothing would clean it up
+        }
+    }
+
     @Override
     public void tick() {
         boolean stopped = interrupted;
@@ -152,6 +170,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             ticking = false;
         }
         if (!stopped) return;
+        if (this instanceof Listener listener) SpellListeners.unregister(listener); // Some only do it when they end on their own
         // An interrupted spell is cleaned up now, but the queue would keep it forever.
         cancel();
         caster.getActiveSpells().remove(this);

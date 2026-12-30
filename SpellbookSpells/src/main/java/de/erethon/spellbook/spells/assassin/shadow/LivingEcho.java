@@ -4,6 +4,7 @@ import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -12,7 +13,6 @@ import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -57,7 +57,7 @@ public final class LivingEcho implements Listener {
                 }
             }
         });
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     /** @return the echo of this caster, or null if there is none */
@@ -128,7 +128,7 @@ public final class LivingEcho implements Listener {
 
     public void vanish() {
         BY_OWNER.remove(owner.getUniqueId(), this);
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (!body.isValid()) return;
         smoke(look, body.getLocation(), 1.8f);
         SkillSound.play(body.getLocation(), "shadow/fade", 0.8f, 1f);

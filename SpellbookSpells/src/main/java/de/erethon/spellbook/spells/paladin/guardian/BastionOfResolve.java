@@ -17,7 +17,7 @@ import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
@@ -29,7 +29,6 @@ import org.joml.Vector3f;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 
@@ -87,7 +86,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         light = carriesLight(radius, () -> center);
         dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
         SkillSound.play(center, "guardian/bastion", 1.2f, 1f);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         return true;
     }
 
@@ -170,7 +169,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         if (collapsed || center == null) return;
         collapsed = true;
         light.close();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (sanctuary != null) sanctuary.close();
         telegraphCircle(center, radius).volume(TelegraphVolume.WAVE).strike(14).show();
         if (dome != null) dome.remove();
@@ -206,7 +205,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
     @Override
     protected void cleanup() {
         if (light != null) light.close();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (sanctuary != null) sanctuary.close();
         super.cleanup();
     }

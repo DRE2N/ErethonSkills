@@ -15,6 +15,7 @@ import de.erethon.spellbook.spells.assassin.sharpshooter.ShotCharge;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.UseEffects;
@@ -37,7 +38,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -414,14 +414,14 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
     @Override
     protected void onAdd() {
         super.onAdd();
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         if (caster instanceof Player player) player.setMaxEnergy(100);
     }
 
     @Override
     protected void onRemove() {
         super.onRemove();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         stopAiming();
     }
 }

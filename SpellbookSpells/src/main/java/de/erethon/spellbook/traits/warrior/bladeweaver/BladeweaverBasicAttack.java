@@ -11,6 +11,7 @@ import de.erethon.spellbook.api.TraitData;
 import org.bukkit.NamespacedKey;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.warrior.bladeweaver.BladeStep;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
@@ -18,7 +19,6 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -203,12 +203,12 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
     protected void onAdd() {
         super.onAdd();
         caster.setMaxEnergy(100);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     @Override
     protected void onRemove() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         closeFollowUp();
         removeBonusHealth();
         if (decayTask != null) {

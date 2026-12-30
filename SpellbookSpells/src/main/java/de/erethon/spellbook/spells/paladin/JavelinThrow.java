@@ -3,14 +3,13 @@ package de.erethon.spellbook.spells.paladin;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.utils.SpellListeners;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Trident;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 
@@ -24,8 +23,12 @@ public class JavelinThrow extends PaladinSpearSpell implements Listener {
 
     public JavelinThrow(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         keepAliveTicks = 600;
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -51,7 +54,7 @@ public class JavelinThrow extends PaladinSpearSpell implements Listener {
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         trident.remove();
     }
 

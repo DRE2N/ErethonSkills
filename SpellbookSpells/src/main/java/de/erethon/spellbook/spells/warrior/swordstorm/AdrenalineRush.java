@@ -12,6 +12,7 @@ import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.warrior.swordstorm.SharedRush;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -19,7 +20,6 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.util.Vector;
@@ -68,7 +68,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
                 ? castHeal * playerCombatMultiplier : castHeal);
         remainingHitHealing = Math.min(caster.getMaxHealth() * 0.25,
                 Spellbook.byHealth(caster, 12 + 0.4 * healingPower));
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(haste);
         caster.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(haste);
         SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 5f, 11);
@@ -133,7 +133,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
     @Override
     protected void cleanup() {
         caster.getAttribute(Attribute.MOVEMENT_SPEED).removeModifier(haste);
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         if (rushArea != null) rushArea.close();
         super.cleanup();
     }

@@ -17,8 +17,8 @@ import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.utils.SpellListeners;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
@@ -27,7 +27,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.util.Vector;
@@ -85,7 +84,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         center = caster.getLocation();
         innerArea = telegraphCircle(center, innerRadius).volume(TelegraphVolume.SANCTUM).aura().lasting(sanctuaryDuration).show();
         outerArea = telegraphCircle(center, outerRadius).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
@@ -241,7 +240,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         if (light != null) light.close();
         if (innerArea != null) innerArea.close();
         if (outerArea != null) outerArea.close();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 

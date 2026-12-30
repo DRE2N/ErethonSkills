@@ -5,8 +5,8 @@ import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.ranger.RangerBaseSpell;
+import de.erethon.spellbook.utils.SpellListeners;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
@@ -51,8 +51,14 @@ public class ArrowRain extends RangerBaseSpell implements Listener {
         random = new Random();
         tickInterval = 5;
         keepAliveTicks = 20;
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         return true;
+    }
+
+    @Override
+    protected void cleanup() {
+        super.cleanup();
+        SpellListeners.unregisterLater(this, 100); // The last arrows still fall
     }
 
     @EventHandler

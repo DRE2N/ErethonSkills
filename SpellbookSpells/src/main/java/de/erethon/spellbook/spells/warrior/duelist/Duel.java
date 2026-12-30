@@ -4,6 +4,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
@@ -15,7 +16,6 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -41,8 +41,12 @@ public class Duel extends DuelistBaseSpell implements Listener {
 
     public Duel(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        org.bukkit.Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         keepAliveTicks = duration * 20;
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -149,7 +153,7 @@ public class Duel extends DuelistBaseSpell implements Listener {
                 sword.remove();
             }
         }
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
     }
 
     @Override

@@ -1,9 +1,8 @@
 package de.erethon.spellbook.traits.warrior;
 
-import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -17,7 +16,16 @@ public class ExtendedRange extends SpellTrait implements Listener {
 
     public ExtendedRange(TraitData data, LivingEntity caster) {
         super(data, caster);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    protected void onAdd() {
+        SpellListeners.register(this);
+    }
+
+    @Override
+    protected void onRemove() {
+        SpellListeners.unregister(this);
     }
 
     @EventHandler

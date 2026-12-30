@@ -15,6 +15,7 @@ import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.paladin.guardian.Retribution;
 import de.erethon.spellbook.traits.paladin.guardian.ShieldWave;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
@@ -28,7 +29,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -105,7 +105,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
             player.getInventory().setItemInMainHand(mainHand);
         }
 
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
         startBlocking();
         Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
             if (!ended) endNow(true);
@@ -327,7 +327,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
                 }
             }
         }
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.cleanup();
     }
 }

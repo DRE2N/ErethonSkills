@@ -17,13 +17,13 @@ import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -87,14 +87,14 @@ public abstract class DisciplineTrait extends SpellTrait {
         super.onAdd();
         attached = true;
         if (this instanceof Listener listener) {
-            Bukkit.getPluginManager().registerEvents(listener, Spellbook.getInstance().getImplementer());
+            SpellListeners.register(listener);
         }
     }
 
     @Override
     protected void onRemove() {
         attached = false;
-        if (this instanceof Listener listener) HandlerList.unregisterAll(listener);
+        if (this instanceof Listener listener) SpellListeners.unregister(listener);
         for (BukkitRunnable task : List.copyOf(tasks)) task.cancel();
         tasks.clear();
         shown.forEach(Telegraph::close);

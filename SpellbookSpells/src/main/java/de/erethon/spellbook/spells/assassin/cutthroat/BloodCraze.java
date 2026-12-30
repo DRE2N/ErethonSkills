@@ -12,9 +12,9 @@ import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.assassin.cutthroat.PackFrenzy;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.erethon.spellbook.utils.TargetedParticles;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
@@ -23,7 +23,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.util.Vector;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -87,7 +86,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
         playBloodCrazeActivation();
         createBloodAura();
         caster.getTags().add("assassin.blood_craze");
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
 
         return true;
     }
@@ -114,7 +113,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
     protected void cleanup() {
         if (bloodAura != null) bloodAura.close();
         super.cleanup();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         caster.getTags().remove("assassin.blood_craze");
     }
 

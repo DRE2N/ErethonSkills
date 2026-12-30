@@ -2,14 +2,13 @@ package de.erethon.spellbook.spells.ranger;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.utils.SpellListeners;
 import de.slikey.effectlib.effect.ParticleEffect;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
@@ -27,8 +26,12 @@ public class ProjectileRelatedSkill extends RangerBaseSpell implements Listener 
 
     public ProjectileRelatedSkill(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
         keepAliveTicks = 200; // 10 Seconds should be enough to shoot an arrow
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @EventHandler
@@ -80,7 +83,7 @@ public class ProjectileRelatedSkill extends RangerBaseSpell implements Listener 
 
     @Override
     protected void cleanup() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         effect.cancel();
     }
 

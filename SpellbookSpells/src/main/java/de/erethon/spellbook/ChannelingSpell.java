@@ -5,10 +5,9 @@ import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 
@@ -21,7 +20,11 @@ public class ChannelingSpell extends SpellbookBaseSpell implements Listener {
     public ChannelingSpell(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
         channelTime = spellData.getInt("channelTime", 60);
-        Bukkit.getServer().getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @Override
@@ -55,7 +58,7 @@ public class ChannelingSpell extends SpellbookBaseSpell implements Listener {
     @Override
     protected void onTickFinish() {
         super.onTickFinish();
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
     }
 
     @Override

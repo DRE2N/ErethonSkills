@@ -1,16 +1,14 @@
 package de.erethon.spellbook.traits.ranger.hawkeye;
 
 import de.erethon.papyrus.PDamageType;
-import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -93,11 +91,11 @@ public class HawkeyeBasicAttack extends SpellTrait implements Listener {
 
     @Override
     protected void onAdd() {
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     @Override
     protected void onRemove() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
     }
 }

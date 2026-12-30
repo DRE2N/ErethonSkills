@@ -10,12 +10,11 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
-import org.bukkit.Bukkit;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.util.Vector;
@@ -36,12 +35,12 @@ public class GuardianBasicAttack extends SpellTrait implements Listener {
     protected void onAdd() {
         super.onAdd();
         caster.setMaxEnergy(100);
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+        SpellListeners.register(this);
     }
 
     @Override
     protected void onRemove() {
-        HandlerList.unregisterAll(this);
+        SpellListeners.unregister(this);
         super.onRemove();
     }
 

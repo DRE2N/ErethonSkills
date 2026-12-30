@@ -1,10 +1,10 @@
 package de.erethon.spellbook.spells.warrior.classmechanic;
 
-import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCastEvent;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.warrior.WarriorBaseSpell;
+import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -21,7 +21,11 @@ public class RageSpell extends WarriorBaseSpell implements Listener {
             Bukkit.getLogger().warning("Spell overload" + data.getString("spellToOverload") + " not found.");
             this.failed = true;
         }
-        Bukkit.getPluginManager().registerEvents(this, Spellbook.getInstance().getImplementer());
+    }
+
+    @Override
+    public void onReady() {
+        SpellListeners.register(this);
     }
 
     @EventHandler
