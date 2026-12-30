@@ -46,9 +46,17 @@ public class CharacterSelection extends BaseSelection {
                 if (playerIsDone || !player.isOnline()) return;
                 if (error != null) {
                     failToOpen(error);
-                } else {
-                    enter();
+                    return;
                 }
+                if (hPlayer.getSelectedCharacter() != selected || hPlayer.isSelectingCharacter() || selected.isInCastMode()
+                        || !selected.shouldSaveInventory()) {
+                    failToOpen(new IllegalStateException("The player went on with something else"));
+                    return;
+                }
+                // What the player dropped or picked up in the meantime. In the lobby nothing can change anymore.
+                selected.setGamemode(player.getGameMode().name());
+                selected.saveToDatabase();
+                enter();
             }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
         }
     }

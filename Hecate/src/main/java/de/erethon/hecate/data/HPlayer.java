@@ -147,7 +147,9 @@ public class HPlayer {
             saved = previous.saveToDatabase();
         }
         return saved.thenCompose(ignored -> character.loadLevel())
-                .thenCompose(ignored -> character.loadCharacterPlayerData(preloadedData))
+                .thenCompose(ignored -> character.loadCharacterPlayerData(preloadedData, () -> {
+                    if (previous != null && !previousCharacterSaved && !inCharacterLobby) saveBeforeSwitch(session, previous);
+                }))
                 .handleAsync((ignored, error) -> {
                     selectingCharacter = false;
                     if (player != session || !session.isOnline()) return false;
@@ -183,6 +185,18 @@ public class HPlayer {
 
     public CompletableFuture<Void> getPendingCreation() {
         return pendingCreation;
+    /** The first save was a few database round trips ago. Since then the player may have dropped or picked up something. */
+    private static void saveBeforeSwitch(Player session, HCharacter previous) {
+        if (previous.isInCastMode() || !previous.shouldSaveInventory()) {
+            throw new IllegalStateException("Character " + previous.getCharacterID() + " started to fight during the switch");
+        }
+        previous.setGamemode(session.getGameMode().name());
+        previous.saveToDatabase().exceptionally(error -> {
+            Hecate.log("Could not save character " + previous.getCharacterID() + " on a switch: " + error);
+            return null;
+        });
+    }
+
     }
 
     public boolean isInCharacterLobby() {

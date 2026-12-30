@@ -87,7 +87,6 @@ public class HCharacter {
         return endurance;
     }
     private boolean isInCastMode = false;
-    private int castModeRequest; // Counts the requested switches, so an entry that still waits for its save can be outdated
     private final ItemStack[] hotbar = new ItemStack[9];
     private ItemStack offhandItem;
     private ItemStack castingItem; // Store the original casting item for restoration
@@ -222,10 +221,11 @@ public class HCharacter {
      * @return CompletableFuture indicating completion.
      */
     public CompletableFuture<Void> loadCharacterPlayerData() {
-        return loadCharacterPlayerData(null);
+        return loadCharacterPlayerData(null, () -> { });
     }
 
-    CompletableFuture<Void> loadCharacterPlayerData(CompoundTag preloadedData) {
+    /** @param beforeApply runs on the main thread, right before the data replaces what the player carries */
+    CompletableFuture<Void> loadCharacterPlayerData(CompoundTag preloadedData, Runnable beforeApply) {
         Player session = hPlayer.getPlayer();
         CompletableFuture<CompoundTag> data = preloadedData != null
                 ? CompletableFuture.completedFuture(preloadedData)
@@ -237,6 +237,7 @@ public class HCharacter {
                 throw new IllegalStateException("Player disconnected while loading " + characterID);
             }
             Location destination = getStoredLocation(tag, session.getWorld());
+            beforeApply.run();
             if (!destination.equals(session.getLocation())
                     && !session.teleport(destination, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
                 throw new IllegalStateException("Could not restore location for " + characterID);
@@ -626,14 +627,9 @@ public class HCharacter {
             player.sendMessage(net.kyori.adventure.text.Component.translatable("hecate.arena.match.combat_locked"));
             return;
         }
-        int request = ++castModeRequest;
-        if (newMode == isInCastMode) {
-            if (!newMode) { // An entry may still have been waiting. The real hotbar is in the inventory until it goes through.
-                forgetStoredHands();
-            }
-            return;
-        }
+        if (newMode == isInCastMode) return;
         if (newMode) {
+            if (player.isDead() || hPlayer.isSelectingCharacter()) return; // The hotbar is about to drop or to be replaced
             refreshContentReferences();
             if (hClass == null || traitline == null) {
                 Hecate.log("Cannot enter combat mode for character " + characterID + ": archetype="
@@ -649,6 +645,8 @@ public class HCharacter {
         }
 
         if (newMode) {
+            // Everything up to the skills in the hotbar happens in one go. If the player could still move an item after
+            // it was stored, leaving combat mode would bring it back a second time.
             for (int i = 0; i < 9; i++) {
                 hotbar[i] = player.getInventory().getItem(i);
             }
@@ -658,36 +656,20 @@ public class HCharacter {
             castingItem = weapon != null ? weapon.clone() : null; // Store the casting item for restoration
             shouldSaveHotbarSeparately = true;
 
-            saveCharacterPlayerData(true)
-                    .thenRunAsync(() -> {
-                        Bukkit.getScheduler().runTask(plugin, () -> {
-                            if (request != castModeRequest) return; // Cancelled or replaced in the meantime
-                            try {
-                                if (player.isDead()) {
-                                    // The real hotbar is still in the inventory and drops or stays with it
-                                    forgetStoredHands();
-                                } else if (player.isOnline()) { // Double-check player online status
-                                    castingManager.switchCastMode(reason, true, weapon);
-                                    isInCastMode = true;
-                                } else {
-                                    Hecate.log("Player logged off before cast mode switch could complete for " + characterID);
-                                }
-                            } catch (Exception e) {
-                                Hecate.log("Error switching to cast mode for " + characterID);
-                                e.printStackTrace();
-                            }
-                        });
-                    }, runnable -> Bukkit.getScheduler().runTask(plugin, runnable)); // Ensure callback is on main thread
+            saveCharacterPlayerData(true);
+            try {
+                castingManager.switchCastMode(reason, true, weapon);
+                isInCastMode = true;
+            } catch (RuntimeException e) {
+                Hecate.log("Error switching to cast mode for " + characterID);
+                e.printStackTrace();
+                restoreStoredHands(player);
+            }
         } else {
             if (player.isOnline()) {
                 castingManager.switchCastMode(reason, false, null);
                 isInCastMode = false;
-                for (int i = 0; i < 9; i++) {
-                    player.getInventory().setItem(i, hotbar[i]);
-                }
-                // Restore the offhand item
-                player.getInventory().setItemInOffHand(offhandItem);
-                forgetStoredHands();
+                restoreStoredHands(player);
                 saveCharacterPlayerData(false);
             }
         }
@@ -747,7 +729,11 @@ public class HCharacter {
         return null;
     }
 
-    private void forgetStoredHands() {
+    private void restoreStoredHands(Player player) {
+        for (int i = 0; i < 9; i++) {
+            player.getInventory().setItem(i, hotbar[i]);
+        }
+        player.getInventory().setItemInOffHand(offhandItem);
         shouldSaveHotbarSeparately = false;
         offhandItem = null;
         castingItem = null;
