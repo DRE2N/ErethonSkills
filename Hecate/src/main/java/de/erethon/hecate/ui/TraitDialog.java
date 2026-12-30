@@ -83,13 +83,13 @@ public final class TraitDialog {
     private void show(Player player, HCharacter character, Traitline discipline, TraitSlot slot, int level,
                       @Nullable Component notice) {
         boolean german = german(player);
-        boolean scaledPvP = manager.isScaledPvP(character);
+        boolean allTraits = manager.hasAllTraits(character);
         TraitProfile profile = manager.profile(player.getUniqueId());
         int available = profile.available(discipline.getId());
         Rhea.DialogBuilder dialog = rhea.dialog(templates.get("trait-" + (german ? "de" : "en") + "-" + slot.ordinal()),
                 Component.text("Traits"), Component.text(german ? "Schließen" : "Close"));
 
-        dialog.slot("summary", notice != null ? notice : summary(disciplineName(discipline, german), available, scaledPvP, german));
+        dialog.slot("summary", notice != null ? notice : summary(disciplineName(discipline, german), available, allTraits, german));
         for (TraitSlot tab : TraitSlot.values()) {
             Traitline.SlotOptions options = discipline.getTraitSlots().get(tab);
             boolean open = manager.isOpen(character, discipline, tab, level);
@@ -122,7 +122,7 @@ public final class TraitDialog {
                         Traitline.SlotOptions options, TraitData trait, int index, int level, int available) {
         boolean german = german(player);
         boolean open = manager.isOpen(character, discipline, slot, level);
-        boolean usable = manager.isScaledPvP(character)
+        boolean usable = manager.hasAllTraits(character)
                 || manager.profile(player.getUniqueId()).isUnlocked(discipline.getId(), options.ids(), trait.getId());
         boolean used = open && trait.equals(manager.chosen(player.getUniqueId(), character, discipline, slot));
         String state = !open ? (german ? "Ab Stufe " : "From level ") + options.level()
@@ -202,9 +202,9 @@ public final class TraitDialog {
                 new RheaPrompt.Choice(Component.text(german ? "Zurück" : "Back"), null, clicked -> open(clicked, slot, null), false));
     }
 
-    private static Component summary(String discipline, int available, boolean scaledPvP, boolean german) {
+    private static Component summary(String discipline, int available, boolean allTraits, boolean german) {
         String text;
-        if (scaledPvP) {
+        if (allTraits) {
             text = german ? "Hier kämpfen alle gleich: Alle Traits sind frei." : "Everyone fights as equals here: all traits are open.";
         } else if (available > 0) {
             text = german ? (available == 1 ? "Du kannst 1 Trait freischalten." : "Du kannst " + available + " Traits freischalten.")

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="disciplines.css"></head>
+<body><main id="rhea-page">
+  <!-- One page per discipline. "other" is for disciplines without a picture, "free" for servers with only combat. -->
+  <i data-rhea-selected="free"></i>
+  <i data-rhea-selected="warrior"></i><i data-rhea-selected="paladin"></i><i data-rhea-selected="warlock"></i>
+  <i data-rhea-selected="vanguard"></i><i data-rhea-selected="swordstorm"></i><i data-rhea-selected="bladeweaver"></i>
+  <i data-rhea-selected="guardian"></i><i data-rhea-selected="inquisitor"></i><i data-rhea-selected="hierophant"></i>
+  <i data-rhea-selected="cutthroat"></i><i data-rhea-selected="sharpshooter"></i><i data-rhea-selected="shadow"></i>
+  <i data-rhea-selected="other"></i>
+  <div class="back" data-rhea-action="back"></div>
+  <div class="title" data-rhea-slot="title">Disziplinen</div>
+  <div class="state usual" data-rhea-slot="player-state">Krieger · Stufe 20</div>
+  <div class="tab t0 only-free" data-rhea-action="class:0"><span data-rhea-slot="class-name:0">Hexenmeister</span></div>
+  <div class="tab t1 only-free" data-rhea-action="class:1"><span data-rhea-slot="class-name:1">Paladin</span></div>
+  <div class="tab t2 only-free" data-rhea-action="class:2"><span data-rhea-slot="class-name:2">Krieger</span></div>
+  <div class="path only-free" data-rhea-action="path"><span data-rhea-slot="path-label">Dein Weg</span></div>
+
+  <div class="card c0" data-rhea-action="discipline:0"><span class="name" data-rhea-slot="name:0">Vorhut</span><span class="status" data-rhea-slot="status:0">Ausgerüstet</span></div>
+  <div class="card c1" data-rhea-action="discipline:1"><span class="name" data-rhea-slot="name:1">Schwertsturm</span><span class="status" data-rhea-slot="status:1">Ab Stufe 10</span></div>
+  <div class="card c2" data-rhea-action="discipline:2"><span class="name" data-rhea-slot="name:2">Klingenweber</span><span class="status" data-rhea-slot="status:2">Ab Stufe 20</span></div>
+
+  <div class="hero"></div>
+  <div class="detail-title" data-rhea-slot="detail-title">Vorhut</div>
+  <div class="detail-description" data-rhea-slot="detail-description">Ein standhafter Kämpfer, der die Linie hält. Steht fest an vorderster Front und beschützt seine Verbündeten vor allem, was auf sie einstürmt.</div>
+
+  <div class="abilities-heading" data-rhea-slot="abilities">Fähigkeiten</div>
+  <div class="abilities">
+    <div class="ability a0" data-rhea-action="ability:0"><b data-rhea-icon="ability-icon:0"></b><span data-rhea-slot="ability-name:0">Hinrichtungsschwung</span></div>
+    <div class="ability a1" data-rhea-action="ability:1"><b data-rhea-icon="ability-icon:1"></b><span data-rhea-slot="ability-name:1">Weiter Hieb</span></div>
+    <div class="ability a2" data-rhea-action="ability:2"><b data-rhea-icon="ability-icon:2"></b><span data-rhea-slot="ability-name:2">Schildbrecher</span></div>
+    <div class="ability a3" data-rhea-action="ability:3"><b data-rhea-icon="ability-icon:3"></b><span data-rhea-slot="ability-name:3">Kriegsstampfer</span></div>
+    <div class="ability a4" data-rhea-action="ability:4"><b data-rhea-icon="ability-icon:4"></b><span data-rhea-slot="ability-name:4">—</span></div>
+    <div class="ability a5" data-rhea-action="ability:5"><b data-rhea-icon="ability-icon:5"></b><span data-rhea-slot="ability-name:5">—</span></div>
+  </div>
+
+  <div class="gear-label only-free" data-rhea-slot="gear-label">Ausrüstung</div>
+  <div class="gear g0 only-free" data-rhea-action="gear:0"><span data-rhea-slot="gear-name:0">Ausgewogen</span></div>
+  <div class="gear g1 only-free" data-rhea-action="gear:1"><span data-rhea-slot="gear-name:1">Schutz</span></div>
+  <div class="gear g2 only-free" data-rhea-action="gear:2"><span data-rhea-slot="gear-name:2">Schaden</span></div>
+  <div class="gear g3 only-free" data-rhea-action="gear:3"><span data-rhea-slot="gear-name:3">Heilung</span></div>
+
+  <div class="equip-status" data-rhea-slot="equip-status">Deine aktive Disziplin</div>
+  <div class="button traits" data-rhea-action="traits"><span data-rhea-slot="traits-label">Traits</span></div>
+  <div class="button equip" data-rhea-action="equip"><span data-rhea-slot="equip-label">Auswählen</span></div>
+</main></body></html>

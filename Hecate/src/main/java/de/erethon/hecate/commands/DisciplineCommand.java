@@ -3,10 +3,12 @@ package de.erethon.hecate.commands;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.bedrock.command.ECommand;
 import de.erethon.hecate.Hecate;
+import de.erethon.hecate.classes.DisciplineChange;
 import de.erethon.hecate.classes.Traitline;
 import de.erethon.hecate.classes.HClass;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.data.HPlayer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -89,16 +91,14 @@ public class DisciplineCommand extends ECommand {
         }
 
         HCharacter character = hPlayer.getSelectedCharacter();
-        HClass disciplineClass = plugin.getHClasses().stream()
-                .filter(candidate -> candidate.getTraitlines().contains(traitlineData))
-                .findFirst().orElse(null);
+        HClass disciplineClass = DisciplineChange.classOf(traitlineData);
         if (disciplineClass == null) {
             MessageUtil.sendMessage(player, "<red>Discipline " + traitlineData.getId() + " has no class.");
             return;
         }
 
         if (!force) {
-            if (character.getHClass() != disciplineClass) {
+            if (character.getHClass() != disciplineClass && !plugin.getCombatAlpha().freeSwitching()) {
                 MessageUtil.sendMessage(player, "<red>This discipline belongs to another archetype.");
                 return;
             }
@@ -107,23 +107,20 @@ public class DisciplineCommand extends ECommand {
                 MessageUtil.sendMessage(player, "<red>This discipline unlocks at level " + requirement + ".");
                 return;
             }
+            Component refusal = DisciplineChange.refusal(targetPlayer, character, traitlineData);
+            if (refusal != null) {
+                player.sendMessage(refusal);
+                return;
+            }
         }
 
         Integer[] traits = character.getTraitline() == traitlineData
                 ? character.getSelectedTraits() : new Integer[]{-1, -1, -1};
         Player target = targetPlayer;
-        plugin.getDatabaseManager().updateCharacterDiscipline(character.getCharacterID(),
-                disciplineClass.getId(), traitlineData.getId(), traits).whenComplete((saved, error) ->
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (error != null || !Boolean.TRUE.equals(saved)) {
+        DisciplineChange.apply(character, disciplineClass, traitlineData, traits).thenAccept(saved -> {
+                    if (!saved) {
                         MessageUtil.sendMessage(player, "<red>Could not save the discipline change.");
                         return;
-                    }
-                    character.setSelectedTraits(traits);
-                    character.setHClass(disciplineClass);
-                    character.setTraitline(traitlineData);
-                    if (hPlayer.getSelectedCharacter() == character && character.getCastingManager() != null) {
-                        character.getCastingManager().refreshDiscipline();
                     }
                     if (target == player) {
                         MessageUtil.sendMessage(player, "<green>Discipline " + traitlineData.getId() + " set.");
@@ -131,7 +128,7 @@ public class DisciplineCommand extends ECommand {
                         MessageUtil.sendMessage(player, "<green>Discipline " + traitlineData.getId() + " set for " + target.getName() + ".");
                         MessageUtil.sendMessage(target, "<green>Your discipline has been set to " + traitlineData.getId() + ".");
                     }
-                }));
+                });
     }
 
     @Override

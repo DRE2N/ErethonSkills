@@ -3,9 +3,11 @@ package de.erethon.hecate.data;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.charselection.CharacterLobby;
+import de.erethon.hecate.charselection.CharacterlessStart;
 import de.erethon.hecate.charselection.ClassSelection;
 import de.erethon.hecate.events.PlayerSelectedCharacterEvent;
 import de.erethon.hecate.hint.HintProfile;
+import de.erethon.hecate.progression.CombatProgress;
 import de.erethon.hecate.progression.LevelUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -17,6 +19,7 @@ import org.bukkit.GameMode;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.SocketAddress;
@@ -50,10 +53,20 @@ public class HPlayer {
     private int maximumCharacters = 3;
     private volatile boolean skillDetails;
     private final long createdAt = System.nanoTime();
+    private volatile @Nullable CombatProgress combatProgress;
 
     public HPlayer(UUID uuid) {
         this.playerId = uuid;
         this.characters = new ArrayList<>();
+    }
+
+    /** @return what the account has unlocked on a server that only has combat, null on others */
+    public @Nullable CombatProgress getCombatProgress() {
+        return combatProgress;
+    }
+
+    void setCombatProgress(@NotNull CombatProgress progress) {
+        combatProgress = progress;
     }
 
     public HintProfile getHintProfile() {
@@ -221,6 +234,10 @@ public class HPlayer {
 
     public void openClassSelectionIfNeeded() {
         if (selectedCharacter == null || selectedCharacter.getClassId() != null || player == null || !player.isOnline()) return;
+        if (Hecate.getInstance().getCombatAlpha().enabled()) {
+            CharacterlessStart.giveClassIfNeeded(this);
+            return;
+        }
         CharacterLobby lobby = Hecate.getInstance().getLobbyInUse();
         if (lobby == null || !lobby.isUsable() || !player.teleport(lobby.getOrigin())) {
             player.kick(Component.translatable("hecate.character.selection.no_lobby", "The character lobby is unavailable. Please try again later."));

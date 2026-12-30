@@ -191,6 +191,9 @@ misc:
 
 # Arenen
 arena:
+  board:
+    name: "Arena"
+    size: "<arg:0> gegen <arg:0>"
   command:
     unknown: "<red>Unbekannter Arena-Befehl."
     help_title: "<gold><b>Arena Befehle</b>"
@@ -366,3 +369,8 @@ effects:
   razormark:
     name: "Klingenmal"
     description: "Vom Bladeweaver markiert"
+
+discipline:
+  in_combat: "<red>Verlasse den Kampfmodus, um Disziplin oder Ausrüstung zu wechseln."
+  not_here: "<red>Disziplin und Ausrüstung kannst du in Dungeons und Arenen nicht wechseln."
+  locked: "<red>Diese Disziplin hast du noch nicht freigeschaltet."

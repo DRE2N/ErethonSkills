@@ -191,6 +191,9 @@ misc:
 
 # Arenas
 arena:
+  board:
+    name: "Arena"
+    size: "<arg:0> against <arg:0>"
   command:
     unknown: "<red>Unknown arena command."
     help_title: "<gold><b>Arena Commands</b>"
@@ -366,3 +369,8 @@ effects:
   razormark:
     name: "Razor Mark"
     description: "Marked by a bladeweaver"
+
+discipline:
+  in_combat: "<red>Leave combat mode to change your discipline or equipment."
+  not_here: "<red>You cannot change your discipline or equipment in dungeons and arenas."
+  locked: "<red>You have not unlocked this discipline yet."

@@ -25,8 +25,15 @@ import java.util.function.IntConsumer;
 
 public class LevelUtil {
 
-    private final static TychePlugin tychePlugin = (TychePlugin) Bukkit.getPluginManager().getPlugin("Tyche");
-    private final static EconomyService economyService = tychePlugin.getEco();
+    /** Apart from the rest, so that a server with a fixed level does not need Tyche. */
+    private static final class Economy {
+        private static final EconomyService SERVICE = ((TychePlugin) Bukkit.getPluginManager().getPlugin("Tyche")).getEco();
+    }
+
+    /** @return the level that every character has, or 0 if they earn it */
+    private static int fixedLevel() {
+        return Hecate.getInstance().getCombatAlpha().level();
+    }
 
     public final static double CHARACTER_BASE_XP = 500.0;
     public final static double CHARACTER_GROWTH_FACTOR = 1.24;
@@ -46,16 +53,18 @@ public class LevelUtil {
     private static final ConcurrentMap<XpKey, CompletableFuture<Void>> xpQueues = new ConcurrentHashMap<>();
 
     private static CompletableFuture<Integer> fetchLevel(UUID ownerId, OwnerType ownerType, String currency, double base, double growth) {
-        return economyService.getBalance(ownerId, ownerType, currency)
+        return Economy.SERVICE.getBalance(ownerId, ownerType, currency)
                 .thenApply(totalXp -> getLevelFromXp(totalXp, base, growth));
     }
 
     /** @return all experience the character has ever earned */
     public static CompletableFuture<Long> getCharacterXp(HCharacter character) {
-        return economyService.getBalance(character.getCharacterID(), OwnerType.CHARACTER, "xp_character");
+        if (fixedLevel() > 0) return CompletableFuture.completedFuture(calculateMaxXp(fixedLevel(), CHARACTER_BASE_XP, CHARACTER_GROWTH_FACTOR));
+        return Economy.SERVICE.getBalance(character.getCharacterID(), OwnerType.CHARACTER, "xp_character");
     }
 
     public static CompletableFuture<Integer> getCharacterLevel(HCharacter character) {
+        if (fixedLevel() > 0) return CompletableFuture.completedFuture(fixedLevel());
         return fetchLevel(character.getCharacterID(), OwnerType.CHARACTER, "xp_character", CHARACTER_BASE_XP, CHARACTER_GROWTH_FACTOR);
     }
 
@@ -103,6 +112,7 @@ public class LevelUtil {
 
     /** @param earned whether bonuses apply */
     public static void giveCharacterXp(HCharacter character, long amount, boolean earned) {
+        if (fixedLevel() > 0) return;
         giveXp(
                 character.getCharacterID(),
                 OwnerType.CHARACTER,
@@ -215,7 +225,7 @@ public class LevelUtil {
         XpKey key = new XpKey(ownerId, ownerType, currency);
         xpQueues.compute(key, (k, tail) -> {
             CompletableFuture<Void> start = (tail == null) ? CompletableFuture.completedFuture(null) : tail.exceptionally(ex -> null);
-            CompletableFuture<Void> next = start.thenCompose(ignored -> economyService.getBalance(ownerId, ownerType, currency)
+            CompletableFuture<Void> next = start.thenCompose(ignored -> Economy.SERVICE.getBalance(ownerId, ownerType, currency)
                     .thenCompose(currentXp -> {
                         long spaceLeft = maxXp - currentXp;
                         // Experience that would be lost at the highest level must not use up a bonus.
@@ -225,7 +235,7 @@ public class LevelUtil {
                         long xpToGive = Math.min(amount, Math.max(0, spaceLeft));
                         // The next grant reads the balance as soon as this is done, so it has to wait for the deposit
                         CompletableFuture<?> deposit = xpToGive <= 0 ? CompletableFuture.completedFuture(null)
-                                : economyService.deposit(ownerId, ownerType, currency, xpToGive, "Hecate", null);
+                                : Economy.SERVICE.deposit(ownerId, ownerType, currency, xpToGive, "Hecate", null);
                         return deposit.thenApply(ignoredTransaction -> {
                             if (overflowHandler != null && amount > xpToGive) {
                                 overflowHandler.accept(amount - xpToGive);
@@ -379,10 +389,10 @@ public class LevelUtil {
         );
         try {
             // Only does something if the currency does not already exist, so we can safely call this multiple times
-            economyService.defineCurrency(characterLevel);
-            economyService.defineCurrency(allianceLevel);
-            economyService.defineCurrency(worldSeekerLevel);
-            economyService.defineCurrency(jobLevel);
+            Economy.SERVICE.defineCurrency(characterLevel);
+            Economy.SERVICE.defineCurrency(allianceLevel);
+            Economy.SERVICE.defineCurrency(worldSeekerLevel);
+            Economy.SERVICE.defineCurrency(jobLevel);
         } catch (Exception e) {
             Hecate.log("Failed to create currencies: " + e.getMessage());
         }
@@ -409,7 +419,7 @@ public class LevelUtil {
             return;
         }
         UUID characterId = character.getCharacterID();
-        CompletableFuture<Long> xpFuture = economyService.getBalance(character.getCharacterID(), OwnerType.CHARACTER, "xp_character");
+        CompletableFuture<Long> xpFuture = getCharacterXp(character);
         xpFuture.thenAccept(totalXp -> {
             int currentLevel = getLevelFromXp(totalXp, CHARACTER_BASE_XP, CHARACTER_GROWTH_FACTOR);
             character.setLevel(currentLevel);

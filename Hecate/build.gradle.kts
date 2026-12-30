@@ -99,7 +99,8 @@ tasks {
 }
 
 val rheaCompilerDir = file("../../Rhea/compiler")
-val disciplineRheaSource = layout.projectDirectory.dir("src/main/rhea")
+val disciplineRheaPages = layout.projectDirectory.dir("src/main/rhea")
+val disciplineRheaSource = layout.buildDirectory.dir("rhea-discipline-source")
 val disciplineRheaOutput = layout.buildDirectory.dir("rhea-discipline")
 
 val installDisciplineRheaCompiler by tasks.registering(Exec::class) {
@@ -115,20 +116,30 @@ val installDisciplineRheaBrowser by tasks.registering(Exec::class) {
     commandLine("node", "node_modules/playwright/cli.js", "install", "chromium")
 }
 
+// The pages show the icons that the skills already have in combat.
+val disciplineRheaSources by tasks.registering(Sync::class) {
+    from(disciplineRheaPages)
+    from(layout.projectDirectory.dir("src/main/combat-hud-pack/assets/erethon/textures/item/spellbook_icon")) {
+        exclude("*_recast.*")
+        into("icons")
+    }
+    into(disciplineRheaSource)
+}
+
 val compileDisciplineRhea by tasks.registering(Exec::class) {
-    dependsOn(installDisciplineRheaBrowser)
+    dependsOn(installDisciplineRheaBrowser, disciplineRheaSources)
     inputs.file(file("../../Rhea/compiler/compile.mjs"))
     inputs.dir(disciplineRheaSource)
     outputs.dir(disciplineRheaOutput)
     workingDir = rheaCompilerDir
-    commandLine("node", "compile.mjs", "--source", disciplineRheaSource.asFile.absolutePath,
+    commandLine("node", "compile.mjs", "--source", disciplineRheaSource.get().asFile.absolutePath,
         "--output", disciplineRheaOutput.get().asFile.absolutePath)
 }
 
 val verifyDisciplineRhea by tasks.registering(Exec::class) {
     dependsOn(compileDisciplineRhea)
     workingDir = rheaCompilerDir
-    commandLine("node", "verify.mjs", disciplineRheaOutput.get().asFile.absolutePath, "34")
+    commandLine("node", "verify.mjs", disciplineRheaOutput.get().asFile.absolutePath, "48")
 }
 
 val disciplineRheaPackFragment by tasks.registering(Zip::class) {

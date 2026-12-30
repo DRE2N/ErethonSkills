@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
@@ -159,6 +160,11 @@ public class ArenaManager implements Listener {
     public void startMatch(ArenaDefinition arena, ArenaQueueType queueType, ArenaQueueEntry first, ArenaQueueEntry second) {
         ArenaMatch match = new ArenaMatch(this, arena, queueType, first, second);
         activeMatches.add(match);
+        if (Bukkit.getPluginManager().isPluginEnabled("Aergia")) {
+            List<UUID> players = new ArrayList<>(first.playerIds());
+            players.addAll(second.playerIds());
+            ArenaActivity.started(players);
+        }
         for (UUID uuid : first.playerIds()) {
             playerMatches.put(uuid, match);
         }
@@ -194,6 +200,14 @@ public class ArenaManager implements Listener {
     public void removeMatch(ArenaMatch match) {
         activeMatches.remove(match);
         playerMatches.entrySet().removeIf(entry -> entry.getValue() == match);
+    }
+
+    /** By then Aergia is enabled, whichever plugin was first. */
+    @EventHandler
+    public void onServerLoad(ServerLoadEvent event) {
+        if (Bukkit.getPluginManager().isPluginEnabled("Aergia")) {
+            ArenaActivity.register(this);
+        }
     }
 
     public boolean isInMatch(UUID uuid) {

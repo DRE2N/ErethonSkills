@@ -53,6 +53,11 @@ public class CharacterCommand extends ECommand implements TabCompleter {
             return;
         }
 
+        // Everyone has one character there. What players look for is the choice of the class.
+        if (Hecate.getInstance().getCombatAlpha().enabled() && !args[1].equalsIgnoreCase("info")) {
+            Hecate.getInstance().getDisciplineDialog().open(player);
+            return;
+        }
         switch (args[1].toLowerCase()) {
             case "select", "switch" -> handleCharacterSelect(player, hPlayer, args);
             case "create" -> handleCharacterCreate(player, hPlayer, args);

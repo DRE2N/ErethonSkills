@@ -12,9 +12,12 @@ import de.erethon.hecate.arenas.ArenaTeamEntry;
 import de.erethon.hecate.arenas.GlickoConstants;
 import de.erethon.hecate.arenas.Rating;
 import de.erethon.hecate.charselection.CharacterLobby;
+import de.erethon.hecate.charselection.CharacterlessStart;
 import de.erethon.hecate.data.dao.BankDao;
 import de.erethon.hecate.data.dao.CharacterDao;
 import de.erethon.hecate.data.dao.PlayerDao;
+import de.erethon.hecate.progression.CombatProgress;
+import de.erethon.hecate.progression.CombatProgression;
 import de.erethon.papyrus.events.PlayerDataRequestEvent;
 import de.erethon.papyrus.events.PlayerDataSaveEvent;
 import net.kyori.adventure.text.Component;
@@ -186,6 +189,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                     handle.execute(createArenaMatchesTable);
                     handle.execute(createArenaMatchPlayersTable);
                     handle.execute(createWebLoginsTable);
+                    if (Hecate.getInstance().getCombatAlpha().enabled()) CombatProgression.createTable(handle);
 
                     alterTableStatements.forEach(statement -> {
                         handle.execute(statement);
@@ -215,6 +219,17 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         });
     }
 
+    /** For parts of Hecate that keep their own table. */
+    public <T> CompletableFuture<T> withHandle(Function<Handle, T> work) {
+        return queryAsync(work::apply);
+    }
+
+    private static HPlayer newPlayer(UUID playerId) {
+        HPlayer hPlayer = new HPlayer(playerId);
+        if (Hecate.getInstance().getCombatAlpha().enabled()) hPlayer.setCombatProgress(Hecate.getInstance().getCombatProgression().empty());
+        return hPlayer;
+    }
+
     private CompletableFuture<HPlayer> loadPlayerData(UUID playerId) {
         return queryAsync(handle -> {
             // Check if player exists first
@@ -234,6 +249,9 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 } catch (SQLException e) {
                     throw new IllegalStateException("Could not read character " + flatData.getCharacterId(), e);
                 }
+            }
+            if (Hecate.getInstance().getCombatAlpha().enabled()) {
+                hPlayer.setCombatProgress(Hecate.getInstance().getCombatProgression().load(handle, playerId));
             }
             hPlayer.setCharacters(characters);
             characters.forEach(HCharacter::loadLevel); // The character selection shows them all
@@ -642,7 +660,9 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             characterSave = characterSave.whenComplete((ignored, error) -> unlockCharacter(character.getCharacterID()));
         }
 
-        CompletableFuture<Void> saved = CompletableFuture.allOf(savePlayerData(hPlayer), characterSave, hPlayer.getPendingCreation());
+        CombatProgress progress = hPlayer.getCombatProgress();
+        CompletableFuture<Void> saved = CompletableFuture.allOf(savePlayerData(hPlayer), characterSave, hPlayer.getPendingCreation(),
+                progress == null ? CompletableFuture.completedFuture(null) : progress.saved());
         disconnectWrites.put(uuid, saved);
         uuidToHPlayerMap.remove(uuid, hPlayer);
         hPlayer.setPlayer(null);
@@ -668,7 +688,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             inventoryWork.run(uuid, () -> loadPlayerData(uuid).thenAccept(loaded -> uuidToHPlayerMap.compute(uuid, (id, current) -> {
                 if (current != null && current.getPlayer() != null) return current;
                 if (!event.getConnection().isConnected()) return current; // Left or was refused while this was loading
-                HPlayer joining = loaded == null ? new HPlayer(id) : loaded;
+                HPlayer joining = loaded == null ? newPlayer(id) : loaded;
                 joining.setLoginAddress(event.getConnection().getClientAddress());
                 return joining;
             }))).get(10, TimeUnit.SECONDS);
@@ -732,6 +752,10 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
 
     private void openCharacterLobby(HPlayer hPlayer, Player player) {
         if (hPlayer.getPlayer() != player || !player.isOnline()) return;
+        if (Hecate.getInstance().getCombatAlpha().enabled()) {
+            CharacterlessStart.enter(hPlayer, player);
+            return;
+        }
         CharacterLobby lobby = Hecate.getInstance().getLobbyInUse();
         if (lobby == null || !lobby.isUsable()) {
             Hecate.log("Cannot open character selection for " + player.getUniqueId() + " - invalid lobby.");

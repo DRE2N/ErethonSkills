@@ -6,8 +6,11 @@ import de.erethon.hecate.charselection.CharacterLobby;
 import de.erethon.hecate.charselection.CharacterSelection;
 import de.erethon.hecate.charselection.ClassSelection;
 import de.erethon.hecate.data.HPlayer;
+import de.erethon.hecate.progression.CombatPath;
+import de.erethon.hecate.progression.CombatProgression;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
@@ -44,12 +47,50 @@ public class AdminCommand extends ECommand implements TabCompleter {
             case "lobby" -> handleLobby(player, args);
             case "classtest" -> handleClassTest(player, args);
             case "characters", "chars" -> handleCharacterManagement(player, args);
+            case "progress" -> handleProgress(player, args);
             case "reload" -> handleReload(player);
             case "help" -> showHelp(player);
             default -> {
                 player.sendMessage(Component.translatable("hecate.commands.admin.unknown_command"));
             }
         }
+    }
+
+    /** Changes how far a player is on a server that only has combat. */
+    private void handleProgress(Player player, String[] args) {
+        CombatProgression progression = plugin.getCombatProgression();
+        String action = args.length > 2 ? args[2].toLowerCase() : "";
+        boolean win = action.equals("win");
+        int name = win ? 5 : 3;
+        Player target = args.length > name ? Bukkit.getPlayerExact(args[name]) : player;
+        if (!progression.path().enabled()) {
+            player.sendMessage(Component.text("Nothing is locked on this server.", NamedTextColor.RED));
+            return;
+        }
+        if (target == null) {
+            player.sendMessage(Component.text("That player is not online.", NamedTextColor.RED));
+            return;
+        }
+        switch (action) {
+            case "open" -> progression.openAll(target);
+            case "reset" -> progression.reset(target);
+            case "win" -> {
+                String dungeon = args.length > 3 ? args[3] : "";
+                int level = args.length > 4 && args[4].matches("\\d") ? Integer.parseInt(args[4]) : 0;
+                if (progression.path().steps().stream().noneMatch(step -> step.dungeon().equals(dungeon))) {
+                    player.sendMessage(Component.text("/ha progress win <dungeon> [level] [player]", NamedTextColor.RED));
+                    return;
+                }
+                progression.won(target.getUniqueId(), dungeon, level).thenAccept(steps -> player.sendMessage(Component.text(steps.isEmpty()
+                        ? "That changes nothing for " + target.getName() + "." : "Done: " + steps.stream().map(CombatPath.Step::id).toList(), NamedTextColor.GRAY)));
+                return;
+            }
+            default -> {
+                player.sendMessage(Component.text("/ha progress <open|reset> [player], /ha progress win <dungeon> [level] [player]", NamedTextColor.RED));
+                return;
+            }
+        }
+        player.sendMessage(Component.text((action.equals("open") ? "Everything is open for " : "Back to the start: ") + target.getName(), NamedTextColor.GRAY));
     }
 
     private void showHelp(Player player) {
@@ -330,7 +371,7 @@ public class AdminCommand extends ECommand implements TabCompleter {
         List<String> completions = new ArrayList<>();
 
         if (args.length == 2) {
-            List<String> subcommands = List.of("charsel", "lobby", "classtest", "reload", "help");
+            List<String> subcommands = List.of("charsel", "lobby", "classtest", "progress", "reload", "help");
             String input = args[1].toLowerCase();
             for (String cmd : subcommands) {
                 if (cmd.startsWith(input)) {
@@ -344,6 +385,7 @@ public class AdminCommand extends ECommand implements TabCompleter {
                         completions.add("open");
                     }
                 }
+                case "progress" -> List.of("open", "reset", "win").stream().filter(each -> each.startsWith(args[2].toLowerCase())).forEach(completions::add);
                 case "lobby" -> {
                     List<String> lobbyCommands = List.of("create", "addped", "removeped", "info");
                     String input = args[2].toLowerCase();
@@ -354,6 +396,9 @@ public class AdminCommand extends ECommand implements TabCompleter {
                     }
                 }
             }
+        } else if (args.length == 4 && args[1].equalsIgnoreCase("progress") && args[2].equalsIgnoreCase("win")) {
+            plugin.getCombatProgression().path().steps().stream().map(CombatPath.Step::dungeon).distinct()
+                    .filter(each -> each.startsWith(args[3].toLowerCase())).forEach(completions::add);
         } else if (args.length == 4 && args[1].equalsIgnoreCase("lobby") && args[2].equalsIgnoreCase("create")) {
             completions.add("default");
             completions.add("lobby1");

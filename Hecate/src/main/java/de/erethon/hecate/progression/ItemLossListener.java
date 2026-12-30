@@ -43,7 +43,7 @@ public final class ItemLossListener implements Listener {
         if (character == null || event.getKeepInventory() || plugin.getArenaManager().isInMatch(player.getUniqueId())) {
             return;
         }
-        if (keepsItems(character.getLevel())) {
+        if (plugin.getCombatAlpha().keepItems() || keepsItems(character.getLevel())) {
             event.setKeepInventory(true);
             event.getDrops().clear();
             event.setKeepLevel(true);

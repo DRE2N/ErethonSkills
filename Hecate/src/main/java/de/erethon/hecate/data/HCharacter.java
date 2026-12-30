@@ -881,7 +881,8 @@ public class HCharacter {
     public void setGamemode(String gamemode) { this.gamemode = gamemode; }
 
     public void setLevel(int level) {
-        this.level = level;
+        int fixed = plugin.getCombatAlpha().level();
+        this.level = fixed > 0 ? fixed : level;
         levelLoaded = true;
     }
     public void setSelectedTraits(Integer[] selectedTraits) { this.selectedTraits = selectedTraits; }

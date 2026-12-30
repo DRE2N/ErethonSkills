@@ -25,6 +25,7 @@ import de.erethon.hecate.combatlog.CombatLogManager;
 import de.erethon.hecate.listeners.EntityListener;
 import de.erethon.hecate.listeners.HPlayerListener;
 import de.erethon.hecate.progression.LevelMessages;
+import de.erethon.hecate.progression.CombatProgression;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.hecate.ui.EntityStatusDisplayManager;
@@ -102,6 +103,8 @@ public final class Hecate extends EPlugin {
     private final Set<Traitline> traitlines = new HashSet<>();
     private final Set<HClass> hClasses = new HashSet<>();
 
+    private CombatAlpha combatAlpha = CombatAlpha.OFF;
+    private CombatProgression combatProgression;
     public volatile boolean ready = false;
     private final GlobalTranslator translator = GlobalTranslator.translator();
     private SpellbookTranslator reg;
@@ -131,6 +134,9 @@ public final class Hecate extends EPlugin {
 
         File environmentFile = environmentFile();
         YamlConfiguration config = YamlConfiguration.loadConfiguration(environmentFile);
+        combatAlpha = CombatAlpha.read(config, getLogger()::warning);
+        combatProgression = new CombatProgression(this, combatAlpha.path());
+        if (combatAlpha.enabled()) getLogger().info("This server only has combat: " + combatAlpha);
         try {
             BedrockDBConnection connection = new BedrockDBConnection(config.getString("dbUrl"),
                     config.getString("dbUser"),
@@ -616,6 +622,16 @@ public final class Hecate extends EPlugin {
 
     public SpellbookAPI getAPI() {
         return spellbook.getAPI();
+    }
+
+    /** @return the rules of a server that only has combat, all off on a usual one */
+    public CombatAlpha getCombatAlpha() {
+        return combatAlpha;
+    }
+
+    /** @return what players have unlocked there. On a usual server, everything is open. */
+    public CombatProgression getCombatProgression() {
+        return combatProgression;
     }
 
     public DatabaseManager getDatabaseManager() {

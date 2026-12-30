@@ -67,8 +67,9 @@ public final class TraitManager implements Listener {
 
     /* Slots */
 
-    /** Whether every trait is open because the character fights other players on equal terms. */
-    public boolean isScaledPvP(@NotNull HCharacter character) {
+    /** Whether every trait is open, on the whole server or because the character fights other players on equal terms. */
+    public boolean hasAllTraits(@NotNull HCharacter character) {
+        if (Hecate.getInstance().getCombatAlpha().allTraits()) return true;
         CharacterCastingManager casting = character.getCastingManager();
         return casting != null && casting.isScaledPvP();
     }
@@ -76,7 +77,7 @@ public final class TraitManager implements Listener {
     /** @param level the level that counts for unlocks, see {@link CharacterCastingManager#getUnlockLevel} */
     public boolean isOpen(@NotNull HCharacter character, @NotNull Traitline discipline, @NotNull TraitSlot slot, int level) {
         Traitline.SlotOptions options = discipline.getTraitSlots().get(slot);
-        return options != null && (isScaledPvP(character) || level >= options.level());
+        return options != null && (hasAllTraits(character) || level >= options.level());
     }
 
     /** The trait in a slot, also while the slot is still closed. Null if the discipline has no options for it. */
@@ -84,7 +85,7 @@ public final class TraitManager implements Listener {
                                       @NotNull Traitline discipline, @NotNull TraitSlot slot) {
         Traitline.SlotOptions options = discipline.getTraitSlots().get(slot);
         if (options == null) return null;
-        String id = profile(account).chosen(character.getCharacterID(), discipline.getId(), slot, options.ids(), isScaledPvP(character));
+        String id = profile(account).chosen(character.getCharacterID(), discipline.getId(), slot, options.ids(), hasAllTraits(character));
         return options.traits().stream().filter(trait -> trait.getId().equals(id)).findFirst().orElse(null);
     }
 
@@ -107,9 +108,9 @@ public final class TraitManager implements Listener {
         if (!isOpen(character, discipline, slot, level)) return Result.SLOT_CLOSED;
         List<String> options = discipline.getTraitSlots().get(slot).ids();
         TraitProfile profile = profile(player.getUniqueId());
-        boolean scaledPvP = isScaledPvP(character);
-        if (!options.contains(trait) || !scaledPvP && !profile.isUnlocked(discipline.getId(), options, trait)) return Result.LOCKED;
-        profile.choose(character.getCharacterID(), discipline.getId(), slot, trait, scaledPvP);
+        boolean allTraits = hasAllTraits(character);
+        if (!options.contains(trait) || !allTraits && !profile.isUnlocked(discipline.getId(), options, trait)) return Result.LOCKED;
+        profile.choose(character.getCharacterID(), discipline.getId(), slot, trait, allTraits);
         save(player.getUniqueId(), profile);
         return Result.DONE;
     }
