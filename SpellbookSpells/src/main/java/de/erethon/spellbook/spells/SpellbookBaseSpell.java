@@ -170,10 +170,15 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             ticking = false;
         }
         if (!stopped) return;
-        if (this instanceof Listener listener) SpellListeners.unregister(listener); // Some only do it when they end on their own
+        if (this instanceof Listener listener) SpellListeners.unregisterLater(listener, lingerTicks()); // Some only do it when they end on their own
         // An interrupted spell is cleaned up now, but the queue would keep it forever.
         cancel();
         caster.getActiveSpells().remove(this);
+    }
+
+    /** How long an interrupted skill still needs its events, for whatever it already threw. */
+    protected int lingerTicks() {
+        return 0;
     }
 
     protected void cleanupAnimations() {

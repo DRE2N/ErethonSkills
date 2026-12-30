@@ -67,10 +67,10 @@ public final class SpellListeners {
         Spellbook.getInstance().getSpellListeners().remove(listener);
     }
 
-    /** For skills whose projectiles are still in the air when they end. */
+    /** For skills whose projectiles are still in the air when they end. With 0 ticks right now. */
     public static void unregisterLater(@NotNull Listener listener, int ticks) {
         SpellListeners listeners = Spellbook.getInstance().getSpellListeners();
-        if (listeners.plugin.isEnabled()) {
+        if (ticks > 0 && listeners.plugin.isEnabled()) {
             Bukkit.getScheduler().runTaskLater(listeners.plugin, () -> listeners.remove(listener), ticks);
         } else {
             listeners.remove(listener);

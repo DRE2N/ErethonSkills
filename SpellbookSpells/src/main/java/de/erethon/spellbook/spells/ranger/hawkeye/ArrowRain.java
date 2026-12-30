@@ -58,7 +58,12 @@ public class ArrowRain extends RangerBaseSpell implements Listener {
     @Override
     protected void cleanup() {
         super.cleanup();
-        SpellListeners.unregisterLater(this, 100); // The last arrows still fall
+        SpellListeners.unregisterLater(this, lingerTicks());
+    }
+
+    @Override
+    protected int lingerTicks() {
+        return 100; // The last arrows still fall
     }
 
     @EventHandler

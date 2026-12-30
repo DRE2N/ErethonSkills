@@ -124,6 +124,11 @@ public class HammerSMASH extends WarriorBaseSpell implements Listener {
     }
 
     @Override
+    protected int lingerTicks() {
+        return 600; // The blocks would become part of the world where they land. The server removes them after that time.
+    }
+
+    @Override
     protected void onTickFinish() {
         blocks.forEach(FallingBlock::remove);
         SpellListeners.unregister(this);

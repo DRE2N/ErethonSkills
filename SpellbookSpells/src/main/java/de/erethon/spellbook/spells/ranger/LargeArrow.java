@@ -60,6 +60,11 @@ public class LargeArrow extends ChannelingSpell implements Listener {
     }
 
     @Override
+    protected int lingerTicks() {
+        return 200; // The arrow may still fly
+    }
+
+    @Override
     protected void onTickFinish() {
         super.onTickFinish();
     }

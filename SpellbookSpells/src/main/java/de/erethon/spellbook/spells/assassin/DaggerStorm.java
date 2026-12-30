@@ -50,7 +50,12 @@ public class DaggerStorm extends AssassinBaseSpell implements Listener {
     @Override
     protected void cleanup() {
         super.cleanup();
-        SpellListeners.unregisterLater(this, 200); // The last daggers still fly
+        SpellListeners.unregisterLater(this, lingerTicks());
+    }
+
+    @Override
+    protected int lingerTicks() {
+        return 200; // The last daggers still fly
     }
 
     @EventHandler
