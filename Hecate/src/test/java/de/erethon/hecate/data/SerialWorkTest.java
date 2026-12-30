@@ -32,13 +32,11 @@ class SerialWorkTest {
         CompletableFuture<Void> first = new CompletableFuture<>();
         CompletableFuture<Void> failed = start("bank", "first", first);
         CompletableFuture<Void> second = start("bank", "second", CompletableFuture.completedFuture(null));
-        CompletableFuture<Void> pending = work.pending();
-        assertFalse(pending.isDone());
+        assertFalse(second.isDone());
 
         first.completeExceptionally(new IllegalStateException());
         assertTrue(failed.isCompletedExceptionally());
         assertTrue(second.isDone() && !second.isCompletedExceptionally());
-        assertTrue(pending.isDone() && !pending.isCompletedExceptionally());
     }
 
     private CompletableFuture<Void> start(String key, String name, CompletableFuture<Void> result) {

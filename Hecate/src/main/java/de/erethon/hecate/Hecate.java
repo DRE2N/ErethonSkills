@@ -352,6 +352,14 @@ public final class Hecate extends EPlugin {
 
     @Override
     public void onDisable() {
+        try {
+            stopFeatures();
+        } finally { // Whatever goes wrong before, the players still have to be saved
+            if (databaseManager != null) databaseManager.close();
+        }
+    }
+
+    private void stopFeatures() {
         if (statusDisplayManager != null) statusDisplayManager.close();
         if (masteryListener != null) masteryListener.dismissAll();
         if (masteryManager != null) masteryManager.shutdown();
@@ -368,7 +376,6 @@ public final class Hecate extends EPlugin {
         if (spellbook != null) spellbook.getTelegraphManager().shutdown();
         Bukkit.getScheduler().cancelTasks(this);
         HandlerList.unregisterAll(this);
-        databaseManager.close();
     }
 
     public ResourcePackServer getResourcePackServer() {

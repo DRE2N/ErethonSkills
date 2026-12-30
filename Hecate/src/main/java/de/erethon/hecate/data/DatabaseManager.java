@@ -45,12 +45,15 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class DatabaseManager extends EDatabaseManager implements Listener {
+
+    private static final int DATABASE_THREADS = 4;
+    /** A database that is gone must not keep the server from stopping. */
+    private static final int SHUTDOWN_SECONDS = 30;
 
     private final Map<UUID, HPlayer> uuidToHPlayerMap = new ConcurrentHashMap<>();
 
@@ -65,7 +68,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     private final BankDao bankDao;
 
     public DatabaseManager(BedrockDBConnection connection) {
-        super(connection, new ThreadPoolExecutor(2, 4, 60L, java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>()));
+        super(connection, new DatabaseWorkers(DATABASE_THREADS));
 
         this.playerDao = getDao(PlayerDao.class);
         this.characterDao = getDao(CharacterDao.class);
@@ -534,14 +537,14 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                     boolean success = rowsAffected > 0;
                     if (success) {
                         // Reload the character data and add it back to the player's character list
-                        getCharacterData(characterId).thenAccept(character -> {
+                        getCharacterData(characterId).thenAcceptAsync(character -> {
                             if (character != null) {
                                 HPlayer hPlayer = uuidToHPlayerMap.get(character.getHPlayer().getPlayerId());
                                 if (hPlayer != null) {
                                     hPlayer.getCharacters().add(character);
                                 }
                             }
-                        });
+                        }, Bukkit.getScheduler().getMainThreadExecutor(Hecate.getInstance()));
                     } else {
                         Hecate.log("Failed to restore character " + characterId + " (not found or not deleted)");
                     }
@@ -660,7 +663,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             uuidToHPlayerMap.compute(uuid, (id, current) -> {
                 if (current != null && current.getPlayer() != null) return current;
                 return loaded == null ? new HPlayer(id) : loaded;
-            });
+            }))).get(10, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Character data could not be loaded. Please reconnect."));
@@ -997,22 +1000,36 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     @Override
     public void close() {
         Hecate.log("DatabaseManager is closing. Saving all player data...");
-        CompletableFuture<?>[] pendingSaves = disconnectWrites.values().toArray(CompletableFuture[]::new);
-        CompletableFuture.allOf(pendingSaves).handle((ignored, error) -> null).join();
-        int players = getLoadedPlayers().size();
-        int saved = 0;
+        Map<UUID, CompletableFuture<Void>> saves = new LinkedHashMap<>();
         for (HPlayer hPlayer : getLoadedPlayers()) {
             if (hPlayer.getPlayer() == null) continue;
+            CompletableFuture<Void> save;
             try {
-                saveLoadedPlayerForShutdown(hPlayer).join();
-                saved++;
+                save = saveLoadedPlayerForShutdown(hPlayer);
             } catch (Exception e) {
-                Hecate.log("Error saving player " + hPlayer.getPlayerId() + " data during shutdown: " + e.getMessage());
-                e.printStackTrace();
+                save = CompletableFuture.failedFuture(e);
             }
+            saves.put(hPlayer.getPlayerId(), save);
         }
-        bankWork.pending().join();
-        Hecate.log("Saved " + saved + "/" + players + " players before shutdown.");
+        // Not only these saves: also of players who just left, of banks, arenas, settings and logins
+        DatabaseWorkers workers = (DatabaseWorkers) asyncExecutor;
+        try {
+            int unfinished = workers.awaitIdle(SHUTDOWN_SECONDS, TimeUnit.SECONDS);
+            if (unfinished > 0) Hecate.log("!!! " + unfinished + " database tasks did not finish within " + SHUTDOWN_SECONDS + " seconds and are lost !!!");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        int saved = 0;
+        for (Map.Entry<UUID, CompletableFuture<Void>> save : saves.entrySet()) {
+            if (save.getValue().isDone() && !save.getValue().isCompletedExceptionally()) {
+                saved++;
+                continue;
+            }
+            Hecate.log("Player " + save.getKey() + " was not saved during shutdown: "
+                    + (save.getValue().isDone() ? save.getValue().exceptionNow() : "timed out"));
+        }
+        Hecate.log("Saved " + saved + "/" + saves.size() + " players before shutdown.");
+        workers.shutdown();
         // The inherited method logs through the plugin instance that all plugins share. It is gone once one of them is disabled.
         if (dataSource instanceof com.zaxxer.hikari.HikariDataSource pool) pool.close();
     }

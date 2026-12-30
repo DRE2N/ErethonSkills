@@ -28,11 +28,4 @@ class SerialWork<K> {
         });
         return next;
     }
-
-    /** Completes when everything asked for so far is done, whether it failed or not. */
-    CompletableFuture<Void> pending() {
-        synchronized (last) {
-            return CompletableFuture.allOf(last.values().toArray(CompletableFuture[]::new)).handle((ignored, error) -> null);
-        }
-    }
 }
