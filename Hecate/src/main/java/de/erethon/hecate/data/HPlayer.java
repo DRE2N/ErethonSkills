@@ -175,16 +175,6 @@ public class HPlayer {
                 });
     }
 
-    public CompletableFuture<Void> createCharacter(HCharacter character) {
-        if (!pendingCreation.isDone()) {
-            return CompletableFuture.failedFuture(new IllegalStateException("Character creation is already in progress"));
-        }
-        pendingCreation = character.saveNewCharacter();
-        return pendingCreation;
-    }
-
-    public CompletableFuture<Void> getPendingCreation() {
-        return pendingCreation;
     /** The first save was a few database round trips ago. Since then the player may have dropped or picked up something. */
     private static void saveBeforeSwitch(Player session, HCharacter previous) {
         if (previous.isInCastMode() || !previous.shouldSaveInventory()) {
@@ -197,6 +187,16 @@ public class HPlayer {
         });
     }
 
+    public CompletableFuture<Void> createCharacter(HCharacter character) {
+        if (!pendingCreation.isDone()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Character creation is already in progress"));
+        }
+        pendingCreation = character.saveNewCharacter();
+        return pendingCreation;
+    }
+
+    public CompletableFuture<Void> getPendingCreation() {
+        return pendingCreation;
     }
 
     public boolean isInCharacterLobby() {
