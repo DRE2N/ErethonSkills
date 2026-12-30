@@ -42,16 +42,21 @@ public final class CombatLogManager implements Listener {
 
     private final NamespacedKey modeKey;
     private final Map<UUID, LinkedHashMap<BatchKey, Batch>> pending = new HashMap<>();
+    /** Everyone who has the log switched on, which is hardly anyone. */
+    private final Map<UUID, Mode> watchers = new HashMap<>();
     private final int flushTask;
 
     public CombatLogManager(Hecate plugin) {
         modeKey = new NamespacedKey(plugin, "combat_log_mode");
-        flushTask = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, this::flushExpired, 10, 10);
+        flushTask = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, () -> {
+            updateWatchers();
+            flushExpired();
+        }, 10, 10);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity target)) {
+        if (watchers.isEmpty() || !(event.getEntity() instanceof LivingEntity target)) {
             return;
         }
         CombatDamageBreakdown advancedBreakdown = event instanceof EntityDamageByEntityEvent byEntity
@@ -112,7 +117,7 @@ public final class CombatLogManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHeal(EntityRegainHealthEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity target)) {
+        if (watchers.isEmpty() || !(event.getEntity() instanceof LivingEntity target)) {
             return;
         }
         double rawHealing = Math.max(0, event.getAmount());
@@ -150,6 +155,18 @@ public final class CombatLogManager implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         pending.remove(event.getPlayer().getUniqueId());
+        watchers.remove(event.getPlayer().getUniqueId());
+    }
+
+    /** The mode is part of the data of a character, so it also changes when someone switches to another one. */
+    private void updateWatchers() {
+        watchers.clear();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Mode mode = getMode(player);
+            if (mode != Mode.OFF) {
+                watchers.put(player.getUniqueId(), mode);
+            }
+        }
     }
 
     public Mode getMode(Player player) {
@@ -163,6 +180,7 @@ public final class CombatLogManager implements Listener {
         }
         pending.remove(player.getUniqueId());
         player.getPersistentDataContainer().set(modeKey, PersistentDataType.STRING, mode.name());
+        updateWatchers();
     }
 
     public boolean canViewAll(Player player) {
@@ -183,11 +201,12 @@ public final class CombatLogManager implements Listener {
     }
 
     private void distribute(CombatEvent event) {
-        for (Player viewer : Bukkit.getOnlinePlayers()) {
-            Mode mode = getMode(viewer);
-            if (mode == Mode.OFF) {
+        for (Map.Entry<UUID, Mode> watcher : watchers.entrySet()) {
+            Player viewer = Bukkit.getPlayer(watcher.getKey());
+            if (viewer == null) {
                 continue;
             }
+            Mode mode = watcher.getValue();
             boolean involved = is(viewer, event.actor()) || is(viewer, event.target());
             if (mode == Mode.SELF && !involved) {
                 continue;
