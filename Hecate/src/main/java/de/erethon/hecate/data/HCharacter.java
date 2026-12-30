@@ -683,7 +683,7 @@ public class HCharacter {
             try {
                 castingManager.switchCastMode(reason, true, weapon);
                 isInCastMode = true;
-            } catch (RuntimeException e) {
+            } catch (Throwable e) { // Whatever it is, the player must not be left with the skills as items
                 Hecate.log("Error switching to cast mode for " + characterID);
                 e.printStackTrace();
                 restoreStoredHands(player);

@@ -23,12 +23,14 @@ import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
+import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.spells.warrior.swordstorm.Blocking;
 import de.erethon.spellbook.traits.assassin.sharpshooter.SharpshooterBasicAttack;
 import de.erethon.spellbook.utils.SpellbookFeedback;
+import de.erethon.spellbook.utils.SpellListeners;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import net.kyori.adventure.key.Key;
@@ -55,6 +57,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -146,7 +149,14 @@ public class CharacterCastingManager implements Listener {
             this.castingItem = castingItem != null ? castingItem.clone() : null;
             ItemStack equippedOffhand = player.getInventory().getItemInOffHand();
             this.combatOffhand = equippedOffhand == null ? null : equippedOffhand.clone();
-            startCastMode();
+            int heldSlot = player.getInventory().getHeldItemSlot();
+            boolean started = false;
+            try {
+                startCastMode();
+                started = true;
+            } finally {
+                if (!started) undoStart(heldSlot);
+            }
             CombatModeEnterEvent event = new CombatModeEnterEvent(player, character, reason);
             Bukkit.getPluginManager().callEvent(event);
         } else {
@@ -374,7 +384,7 @@ public class CharacterCastingManager implements Listener {
         if (!isInCastMode || !Bukkit.isPrimaryThread()) return;
         int savedPreviousSlot = previousSlot;
         endActiveSpells();
-        if (updateTask != null) updateTask.cancel();
+        stopUpdating();
         castingItem = originalCastingItem == null ? null : originalCastingItem.clone();
         for (int i = 0; i < slotSpells.length; i++) {
             slotSpells[i] = null;
@@ -453,7 +463,7 @@ public class CharacterCastingManager implements Listener {
         int level = character.getLevel();
         character.ensureUnlockedTraitline(level);
         character.getTraitline().refreshSpellbookReferences();
-        updateTask = new BukkitRunnable() {
+        BukkitRunnable task = new BukkitRunnable() {
             @Override
             public void run() {
                 dodgeState.tick(plugin.getDodgeConfig());
@@ -477,7 +487,8 @@ public class CharacterCastingManager implements Listener {
         actionBar.connect();
         dodgeState.clearInput();
         inputBuffer.clear();
-        updateTask.runTaskTimer(plugin, 0, 1);
+        task.runTaskTimer(plugin, 0, 1);
+        updateTask = task;
         int movementSpeedLevel = level;
         if (scaledLevelMode) {
             level = scaledLevel;
@@ -504,7 +515,7 @@ public class CharacterCastingManager implements Listener {
         hudLive.clearCharge();
         castingItemNameSetTick = -1;
         endActiveSpells();
-        updateTask.cancel();
+        stopUpdating();
         actionBar.disconnect();
         effectCards.hide();
         setFullSneakSpeed(false);
@@ -512,6 +523,39 @@ public class CharacterCastingManager implements Listener {
         player.getInventory().setHeldItemSlot(previousSlot);
         player.getPersistentDataContainer().remove(PERSISTENT_CASTING_KEY);
         closeHud();
+    }
+
+    /** A skill or trait failed while combat mode started. Whoever called this puts the real items back into the hands. */
+    private void undoStart(int heldSlot) {
+        isInCastMode = false;
+        stopUpdating(); // It would go on to write cooldowns onto the item in the last slot
+        actionBar.disconnect();
+        setFullSneakSpeed(false);
+        player.getInventory().setHeldItemSlot(heldSlot);
+        Arrays.fill(slotSpells, null);
+        Arrays.fill(cachedActiveSpells, null);
+        castingItem = null;
+        originalCastingItem = null;
+        combatOffhand = null;
+        endActiveSpells();
+        for (TraitData trait : appliedTraits) {
+            try {
+                if (player.hasTrait(trait)) player.removeTrait(trait);
+            } catch (RuntimeException e) { // The one that failed may not be able to end either
+                Hecate.log("Could not end trait " + trait.getId() + " of " + character.getCharacterID() + ": " + e);
+                for (SpellTrait active : new ArrayList<>(player.getActiveTraits())) {
+                    if (active.getData() != trait) continue;
+                    if (active instanceof Listener listener) SpellListeners.unregister(listener);
+                    player.getActiveTraits().remove(active);
+                }
+            }
+        }
+        appliedTraits.clear();
+    }
+
+    private void stopUpdating() {
+        if (updateTask != null) updateTask.cancel();
+        updateTask = null;
     }
 
     /** A respawn drops transient modifiers, but not combat mode. */
@@ -563,8 +607,8 @@ public class CharacterCastingManager implements Listener {
         wanted.addAll(plugin.getTraitManager().active(player.getUniqueId(), character, level));
         for (TraitData trait : wanted) {
             if (player.hasTrait(trait)) continue;
+            appliedTraits.add(trait); // First, as it stays on the player when it fails
             player.addTrait(trait);
-            appliedTraits.add(trait);
         }
     }
 
