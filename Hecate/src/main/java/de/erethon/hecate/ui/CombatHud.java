@@ -103,17 +103,20 @@ public final class CombatHud {
             return render(player, traitline, painted(player) ? space(12) : GAP, 12, frame, sockets, notice, live);
         }
         int pips = Math.max(1, (int) Math.floor(config.getMaxEndurance() / config.getCost() + 1e-9));
-        int ready = Math.min(pips, (int) Math.floor(dodge.getEndurance() / config.getCost() + 1e-9));
+        int left = Math.min(pips, dodge.getMaxDodges(config));
+        int ready = Math.min(left, dodge.getDodges(config));
         if (painted(player)) {
-            Component indicator = Component.empty().font(TEXT_FONT).append(space(5))
+            // The bars stay in place when a player can store fewer dodges than usual.
+            int missing = PIP_ADVANCE * (pips - left);
+            Component indicator = Component.empty().font(TEXT_FONT).append(space(5 + missing / 2))
                     .append(Component.text(PIP.repeat(ready), DODGE_READY).shadowColor(VALUE_SHADOW))
-                    .append(Component.text(PIP.repeat(pips - ready), DODGE_EMPTY_PAINTED).shadowColor(ShadowColor.none()))
-                    .append(space(4));
+                    .append(Component.text(PIP.repeat(left - ready), DODGE_EMPTY_PAINTED).shadowColor(ShadowColor.none()))
+                    .append(space(4 + missing - missing / 2));
             return render(player, traitline, indicator, 9 + PIP_ADVANCE * pips, frame, sockets, notice, live);
         }
         StringBuilder full = new StringBuilder();
         StringBuilder empty = new StringBuilder();
-        for (int i = 0; i < pips; i++) {
+        for (int i = 0; i < left; i++) {
             (i < ready ? full : empty).append('◆');
         }
         Component indicator = Component.empty().append(GAP)

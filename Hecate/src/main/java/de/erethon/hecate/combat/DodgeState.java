@@ -2,6 +2,9 @@ package de.erethon.hecate.combat;
 
 import org.bukkit.Input;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BooleanSupplier;
 
 /**
  * Shared character endurance for travel and combat.
@@ -14,6 +17,8 @@ public final class DodgeState {
     private double endurance;
     private double recovery = 1;
     private boolean locked;
+    private int limit = Integer.MAX_VALUE;
+    private @Nullable BooleanSupplier limited;
     enum Tap { LEFT, RIGHT, BACK, SPRINT, SNEAK }
     private Tap lastTap;
     private long lastPress = Long.MIN_VALUE;
@@ -23,12 +28,12 @@ public final class DodgeState {
     private boolean evaded;
 
     public void reset(@NotNull DodgeConfig config) {
-        endurance = config.getMaxEndurance();
+        endurance = getMaxEndurance(config);
         clearInput();
     }
 
     public void adjust(double amount, DodgeConfig config) {
-        endurance = Math.clamp(endurance + amount, 0.0, config.getMaxEndurance());
+        endurance = Math.clamp(endurance + amount, 0.0, getMaxEndurance(config));
     }
 
     /** Makes endurance come back faster or slower, for example in a dungeon. 1 is normal. Lasts until it is changed or the player leaves. */
@@ -41,6 +46,42 @@ public final class DodgeState {
         this.locked = locked;
     }
 
+    /**
+     * Leaves room for only that many dodges, which still come back. What is stored beyond them is lost. Lasts until it
+     * is lifted, the player leaves or the condition no longer holds. Replaces an earlier limit.
+     */
+    void limit(int dodges, @NotNull BooleanSupplier condition) {
+        limit = Math.max(0, dodges);
+        limited = condition;
+    }
+
+    /** The dodges that were taken away have to come back like spent ones. */
+    void liftLimit() {
+        limit = Integer.MAX_VALUE;
+        limited = null;
+    }
+
+    private boolean isLimited() {
+        if (limited != null && !limited.getAsBoolean()) {
+            liftLimit();
+        }
+        return limited != null;
+    }
+
+    private double getMaxEndurance(DodgeConfig config) {
+        return isLimited() ? Math.min(config.getMaxEndurance(), limit * config.getCost()) : config.getMaxEndurance();
+    }
+
+    /** How many dodges a rested player has right now. */
+    public int getMaxDodges(@NotNull DodgeConfig config) {
+        return (int) Math.floor(getMaxEndurance(config) / config.getCost() + 1e-9);
+    }
+
+    /** How many dodges are ready. */
+    public int getDodges(@NotNull DodgeConfig config) {
+        return (int) Math.floor(Math.min(endurance, getMaxEndurance(config)) / config.getCost() + 1e-9);
+    }
+
     public void clearInput() {
         lastTap = null;
         lastPress = Long.MIN_VALUE;
@@ -50,7 +91,7 @@ public final class DodgeState {
 
     /** Called once per server tick. */
     public void tick(@NotNull DodgeConfig config) {
-        endurance = Math.min(config.getMaxEndurance(), endurance + config.getRegenPerSecond() * recovery / 20.0);
+        endurance = Math.min(getMaxEndurance(config), endurance + config.getRegenPerSecond() * recovery / 20.0);
     }
 
     /**
@@ -89,13 +130,13 @@ public final class DodgeState {
     }
 
     public boolean canDodge(long tick, @NotNull DodgeConfig config) {
-        return !locked && endurance + 1e-9 >= config.getCost()
+        return !locked && getDodges(config) > 0
                 && (lastDodgeTick == Long.MIN_VALUE || tick - lastDodgeTick >= config.getCooldownTicks());
     }
 
     /** Spends endurance and opens the evade window. */
     public void dodge(long tick, @NotNull DodgeConfig config) {
-        endurance = Math.max(0, endurance - config.getCost());
+        endurance = Math.max(0, Math.min(endurance, getMaxEndurance(config)) - config.getCost());
         lastDodgeTick = tick;
         evadeUntilTick = tick + config.getEvadeTicks();
         evaded = false;

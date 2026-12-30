@@ -21,6 +21,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
@@ -92,6 +93,11 @@ public final class DodgeListener implements Listener {
         Location feet = player.getLocation();
         player.getWorld().spawnParticle(Particle.CLOUD, feet.add(0, 0.1, 0), 6, 0.25, 0.05, 0.25, 0.02);
         player.getWorld().playSound(feet, Sound.ENTITY_PHANTOM_FLAP, 0.6f, 1.6f);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        DodgeLimits.lift(event.getEntity());
     }
 
     /** Some dashes are dodges too. */
