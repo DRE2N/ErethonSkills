@@ -32,6 +32,7 @@ import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,6 +51,7 @@ public class ArenaMatch {
     private final Map<String, ControlPointState> controlPoints = new LinkedHashMap<>();
     private final Map<String, String> controlPointNames = new LinkedHashMap<>();
     private final Map<Location, BlockData> controlMarkerOriginalBlocks = new HashMap<>();
+    private final Map<ControlPointState, List<Location>> controlMarkerBlocks = new HashMap<>();
     private final int[] scores = new int[]{0, 0};
     private final List<EscortRoundResult> escortResults = new ArrayList<>();
     private ArenaMatchState state = ArenaMatchState.PREPARING;
@@ -210,29 +212,41 @@ public class ArenaMatch {
         if (location.getWorld() == null) {
             return;
         }
+        List<Location> blocks = controlMarkerBlocks.computeIfAbsent(point, marked -> markerBlocks(marked, location));
+        int progressBlocks = Math.round(blocks.size() * point.getProgress());
+        BlockData base = controlMaterial(point.getOwner()).createBlockData();
+        BlockData progress = controlMaterial(point.getProgressTeam()).createBlockData();
+        for (int i = 0; i < blocks.size(); i++) {
+            Location key = blocks.get(i);
+            BlockData displayData = i < progressBlocks && point.getProgressTeam() >= 0 ? progress : base;
+            forEachPlayer(player -> player.sendBlockChange(key, displayData));
+        }
+    }
+
+    /** The ground around a point from the middle to the edge. Remembers what is there, to show it again after the match. */
+    private List<Location> markerBlocks(ControlPointState point, Location location) {
         int radius = Math.max(1, (int) Math.ceil(point.getDefinition().radius()));
         List<Block> blocks = new ArrayList<>();
         Block center = location.getBlock().getRelative(0, -1, 0);
         int radiusSquared = radius * radius;
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
-                if (x * x + z * z > radiusSquared) {
-                    continue;
+                if (x * x + z * z <= radiusSquared) {
+                    blocks.add(center.getRelative(x, 0, z));
                 }
-                blocks.add(center.getRelative(x, 0, z));
             }
         }
-        blocks.sort((first, second) -> Double.compare(first.getLocation().distanceSquared(center.getLocation()), second.getLocation().distanceSquared(center.getLocation())));
-        int progressBlocks = Math.round(blocks.size() * point.getProgress());
-        Material base = controlMaterial(point.getOwner());
-        Material progress = controlMaterial(point.getProgressTeam());
-        for (int i = 0; i < blocks.size(); i++) {
-            Block block = blocks.get(i);
+        blocks.sort(Comparator.comparingInt(block -> {
+            int x = block.getX() - center.getX(), z = block.getZ() - center.getZ();
+            return x * x + z * z;
+        }));
+        List<Location> locations = new ArrayList<>(blocks.size());
+        for (Block block : blocks) {
             Location key = block.getLocation();
             controlMarkerOriginalBlocks.putIfAbsent(key, block.getBlockData().clone());
-            BlockData displayData = (i < progressBlocks && point.getProgressTeam() >= 0 ? progress : base).createBlockData();
-            forEachPlayer(player -> player.sendBlockChange(key, displayData));
+            locations.add(key);
         }
+        return locations;
     }
 
     private Material controlMaterial(int team) {
@@ -650,6 +664,7 @@ public class ArenaMatch {
             }
         }
         controlMarkerOriginalBlocks.clear();
+        controlMarkerBlocks.clear();
     }
 
     private void hideObjectiveBar() {
