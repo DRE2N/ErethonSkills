@@ -69,6 +69,8 @@ final class ResourcePackCache implements AutoCloseable {
     private final AtomicBoolean webhookCheckPending = new AtomicBoolean();
     private final Properties properties = new Properties();
     private volatile Pack current;
+    /** What the last merge was made of. Only used on the worker thread. */
+    private String mergedFrom;
 
     ResourcePackCache(Hecate plugin, Consumer<Pack> onUpdate, boolean localFallback) throws IOException {
         this.plugin = plugin;
@@ -187,6 +189,9 @@ final class ResourcePackCache implements AutoCloseable {
     private void rebuildFromCache() {
         if (!Files.isRegularFile(releaseFile)) return;
         try {
+            // The pack in the plugin cannot change while the server runs
+            String from = state(releaseFile, fragments());
+            if (from.equals(mergedFrom) && current != null && Files.isRegularFile(current.file())) return;
             Path bundled = Files.createTempFile(cacheDir, "hecate-vfx-", ".zip");
             try {
                 copyBundledPack(bundled);
@@ -210,6 +215,7 @@ final class ResourcePackCache implements AutoCloseable {
                         onUpdate.accept(next);
                         plugin.getLogger().info("Merged Erethon resource pack ready: " + hash);
                     }
+                    mergedFrom = from;
                 } finally {
                     Files.deleteIfExists(merged);
                 }
@@ -219,6 +225,18 @@ final class ResourcePackCache implements AutoCloseable {
         } catch (Exception e) {
             plugin.getLogger().warning("Could not merge resource packs; keeping previous pack: " + e.getMessage());
         }
+    }
+
+    /** Changes whenever one of the files is written, added or removed. */
+    static String state(Path release, List<Path> fragments) throws IOException {
+        StringBuilder state = new StringBuilder();
+        List<Path> files = new ArrayList<>(fragments);
+        files.addFirst(release);
+        for (Path file : files) {
+            state.append(file).append(' ').append(Files.size(file)).append(' ')
+                    .append(Files.getLastModifiedTime(file).to(TimeUnit.NANOSECONDS)).append('\n');
+        }
+        return state.toString();
     }
 
     private void prepareLocalFallback() throws IOException {
