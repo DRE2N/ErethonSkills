@@ -35,8 +35,10 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.io.ByteArrayInputStream;
@@ -669,6 +671,7 @@ public class HCharacter {
         }
 
         if (newMode) {
+            takeBackItems(player);
             // Everything up to the skills in the hotbar happens in one go. If the player could still move an item after
             // it was stored, leaving combat mode would bring it back a second time.
             for (int i = 0; i < 9; i++) {
@@ -697,6 +700,13 @@ public class HCharacter {
                 saveCharacterPlayerData(false);
             }
         }
+    }
+
+    /** Items in an open window or on the cursor could return into the hotbar during combat, which is thrown away after it. */
+    private static void takeBackItems(Player player) {
+        InventoryView view = player.getOpenInventory();
+        boolean own = view.getType() == InventoryType.CRAFTING || view.getType() == InventoryType.CREATIVE;
+        if (!own || !view.getTopInventory().isEmpty() || !view.getCursor().isEmpty()) player.closeInventory();
     }
 
     /** Combat mode fights with a copy of the weapon, so the real one has to take the same wear. */
