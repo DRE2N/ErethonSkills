@@ -3,6 +3,7 @@ package de.erethon.hecate.ui;
 import de.erethon.hecate.classes.Traitline;
 import de.erethon.hecate.combat.DodgeConfig;
 import de.erethon.hecate.combat.DodgeState;
+import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -14,6 +15,9 @@ import net.kyori.adventure.util.HSVLike;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Painted combat console in the action bar: a plate that covers the vanilla hotbar, with health,
@@ -96,6 +100,63 @@ public final class CombatHud {
      */
     public static Component render(Player player, Traitline traitline, DodgeState dodge, DodgeConfig config,
                                    int frame, int slots, int planned, int ultimate, Component notice, Live live) {
+        List<Object> shown = shown(player, traitline, dodge, config, frame, slots, planned, ultimate, notice, live);
+        if (!shown.equals(live.shown)) {
+            live.shown = shown;
+            live.line = draw(player, traitline, dodge, config, frame, slots, planned, ultimate, notice, live);
+        }
+        return live.line;
+    }
+
+    /**
+     * Everything the line depends on. This runs every tick and most of the time nothing changed, while the line has
+     * a hundred components. Whatever is added to the line has to be here too.
+     */
+    private static List<Object> shown(Player player, Traitline traitline, DodgeState dodge, DodgeConfig config,
+                                      int frame, int slots, int planned, int ultimate, Component notice, Live live) {
+        boolean painted = painted(player);
+        long now = player.getWorld().getGameTime();
+        double health = Math.max(0, player.getHealth());
+        double maxHealth = Math.max(0, player.getMaxHealth());
+        int energy = Math.max(0, player.getEnergy());
+        int maxEnergy = Math.max(0, player.getMaxEnergy());
+        List<Object> shown = new ArrayList<>(48);
+        shown.add(painted);
+        shown.add(frame);
+        shown.add(slots | planned << 8 | (ultimate + 1) << 16);
+        shown.add(notice);
+        shown.add(notice == null ? null : player.locale());
+        shown.add(traitline.getEnergyColor());
+        shown.add(config.isEnabled() ? dodge.getMaxDodges(config) : -1);
+        shown.add(config.isEnabled() ? dodge.getDodges(config) : -1);
+        shown.add(config.getMaxEndurance() / config.getCost());
+        shown.add(Math.round(health));
+        shown.add(Math.round(maxHealth));
+        shown.add(energy);
+        shown.add(maxEnergy);
+        if (painted) {
+            if (frame >= FRAME_FULL) {
+                live.health.update(share(health, maxHealth), now);
+                live.energy.update(share(energy, maxEnergy), now);
+                live.health.addTo(shown);
+                live.energy.addTo(shown);
+                live.addTo(shown, now);
+            }
+            shown.add(live.castName != null && player.getTicksLived() < live.castUntil ? live.castName : null);
+        } else {
+            shown.add(step(health, maxHealth));
+            shown.add((int) Math.round(live.charged(now) * STEPS));
+        }
+        for (SpellEffect effect : player.getEffects()) {
+            shown.add(effect.data);
+            shown.add(effect.getStacks());
+            shown.add((effect.getTicksLeft() + 19) / 20); // Only shown in seconds or longer, never below one
+        }
+        return shown;
+    }
+
+    private static Component draw(Player player, Traitline traitline, DodgeState dodge, DodgeConfig config,
+                                  int frame, int slots, int planned, int ultimate, Component notice, Live live) {
         Component sockets = frame >= FRAME_FULL
                 ? Component.empty().append(sockets(slots, planned, ultimate)).append(live.sweeps(player.getWorld().getGameTime()))
                 : Component.empty();
@@ -163,8 +224,6 @@ public final class CombatHud {
         if (frame >= FRAME_FULL) {
             long now = player.getWorld().getGameTime();
             line = line.append(live.charge(now, energyColor));
-            live.health.update(share(health, maxHealth), now);
-            live.energy.update(share(energy, maxEnergy), now);
             int total = 2 * BAR_ADVANCE + middleWidth;
             int start = -total / 2;
             line = line.append(space(start))
@@ -317,6 +376,9 @@ public final class CombatHud {
         private final Track energy = new Track();
         private final long[] cooldownEnd = new long[COOLDOWN_SLOTS];
         private final int[] cooldownSteps = new int[COOLDOWN_SLOTS];
+        /** The last line and what it was drawn from. */
+        private List<Object> shown;
+        private Component line;
         private Component sent;
         private long sentAt;
         private Component castName;
@@ -401,6 +463,19 @@ public final class CombatHud {
             sent = null;
         }
 
+        /** The charge and the sweeps, as far as they are still visible. */
+        private void addTo(List<Object> shown, long now) {
+            boolean charging = chargeTicks != 0 && now <= chargeTick + CHARGE_END_TICKS;
+            shown.add(charging ? chargeTick : null);
+            shown.add(charging ? chargeTicks : null);
+            shown.add(charging ? chargeBroken : null);
+            for (int slot = 0; slot < COOLDOWN_SLOTS; slot++) {
+                boolean visible = cooldownEnd[slot] != 0 && now <= cooldownEnd[slot] + READY_TICKS;
+                shown.add(visible ? cooldownEnd[slot] : null);
+                shown.add(visible ? cooldownSteps[slot] : null);
+            }
+        }
+
         private Component sweeps(long now) {
             Component result = Component.empty();
             for (int slot = 0; slot < COOLDOWN_SLOTS; slot++) {
@@ -434,6 +509,12 @@ public final class CombatHud {
                 // The shader's clock for changes wraps after 256 ticks; settle long before.
                 before = value;
             }
+        }
+
+        private void addTo(List<Object> shown) {
+            shown.add(value);
+            shown.add(before);
+            shown.add(changedAt);
         }
 
         private int shownBefore(long now) {

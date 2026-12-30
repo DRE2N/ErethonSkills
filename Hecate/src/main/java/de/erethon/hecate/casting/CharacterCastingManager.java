@@ -473,6 +473,7 @@ public class CharacterCastingManager implements Listener {
             closeHudTask.cancel();
             closeHudTask = null;
         }
+        hudLive.forget();
         actionBar.connect();
         dodgeState.clearInput();
         inputBuffer.clear();
@@ -598,10 +599,16 @@ public class CharacterCastingManager implements Listener {
                 continue;
             }
             Double value = instance.getValue();
-            changed |= !value.equals(cachedAttributes.put(attribute, value));
+            boolean differs = !value.equals(cachedAttributes.put(attribute, value));
+            // Changes with every sprint, and no skill shows a number that depends on it.
+            changed |= differs && attribute != Attribute.MOVEMENT_SPEED;
         }
         if (changed) {
             updateSkillUI();
+        }
+        // The unpacked HUD uses the held item name. Reset it only once per cast.
+        if (castingItemNameSetTick >= 0 && player.getTicksLived() - castingItemNameSetTick >= CAST_NAME_TICKS) {
+            updateCastingItemName(null);
         }
         // Always update cooldowns. The painted console sweeps its sockets instead of the vanilla overlay.
         boolean painted = CombatHud.painted(player);
@@ -705,7 +712,9 @@ public class CharacterCastingManager implements Listener {
         }
         Component notice = SpellbookFeedback.notice(player);
         if (notice != null && !CombatHud.painted(player)) {
-            actionBar.send(notice); // The plain bars have no room for it
+            if (hudLive.shouldSend(notice, player.getWorld().getGameTime())) {
+                actionBar.send(notice); // The plain bars have no room for it
+            }
         } else if (!SpellbookFeedback.isVisible(player)) {
             int slots = 0;
             for (int i = 0; i < 8; i++) {
@@ -727,7 +736,7 @@ public class CharacterCastingManager implements Listener {
             Component line = CombatHud.render(player, traitline, dodgeState, plugin.getDodgeConfig(),
                     hudFrame, slots, slots | planned, ultimateSlot, notice, hudLive);
             // The painted bars animate on the client, so the line only goes out when it changes.
-            if (!CombatHud.painted(player) || hudLive.shouldSend(line, player.getWorld().getGameTime())) {
+            if (hudLive.shouldSend(line, player.getWorld().getGameTime())) {
                 actionBar.send(line);
             }
         } else {
@@ -785,10 +794,6 @@ public class CharacterCastingManager implements Listener {
                 continue;
             }
             updateLoreFromActiveSpell(stack, activeSpell);
-        }
-        // The unpacked HUD uses the held item name. Reset it only once per cast.
-        if (castingItemNameSetTick >= 0 && player.getTicksLived() - castingItemNameSetTick >= CAST_NAME_TICKS) {
-            updateCastingItemName(null);
         }
     }
 
