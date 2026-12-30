@@ -25,8 +25,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 public class HPlayer {
+
+    /** Longer than a player can take for the resource pack before they join. */
+    private static final long UNUSED_NANOS = TimeUnit.MINUTES.toNanos(10);
 
     private final DatabaseManager databaseManager = Hecate.getInstance().getDatabaseManager();
 
@@ -40,9 +44,10 @@ public class HPlayer {
     private CompletableFuture<Void> pendingCreation = CompletableFuture.completedFuture(null);
     private final List<HCharacter> characters;
     private @Nullable UUID lastCharacter;
-    private @Nullable CompoundTag loginData;
+    private volatile @Nullable CompoundTag loginData;
     private int maximumCharacters = 3;
     private volatile boolean skillDetails;
+    private final long createdAt = System.nanoTime();
 
     public HPlayer(UUID uuid) {
         this.playerId = uuid;
@@ -65,6 +70,11 @@ public class HPlayer {
 
     void loadSkillDetails(boolean shown) {
         skillDetails = shown;
+    }
+
+    /** Whether this was only loaded for a lookup, or for someone who left before they were in the world. */
+    boolean isAbandoned() {
+        return player == null && System.nanoTime() - createdAt > UNUSED_NANOS;
     }
 
     public UUID getPlayerId() {

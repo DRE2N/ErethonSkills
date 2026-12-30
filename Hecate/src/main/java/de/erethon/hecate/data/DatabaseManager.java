@@ -29,6 +29,7 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jdbi.v3.core.Handle;
+import org.jdbi.v3.core.HandleCallback;
 
 import java.io.ByteArrayInputStream;
 import java.sql.SQLException;
@@ -61,6 +62,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
     private final Map<UUID, CompletableFuture<Void>> disconnectWrites = new ConcurrentHashMap<>();
     /** Bank reads and writes in the order they were asked for. A change based on an outdated bank would undo another. */
     private final SerialWork<UUID> bankWork = new SerialWork<>();
+    /** Logins and changes to stored inventories, so that nobody plays with an inventory from before the change. */
+    private final SerialWork<UUID> inventoryWork = new SerialWork<>();
     /** How many windows show a player's bank or are about to. */
     private final Map<UUID, Integer> openBanks = new ConcurrentHashMap<>();
     private final PlayerDao playerDao;
@@ -75,6 +78,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         this.bankDao = getDao(BankDao.class);
 
         Bukkit.getPluginManager().registerEvents(this, Hecate.getInstance());
+        Bukkit.getScheduler().runTaskTimer(Hecate.getInstance(), () -> uuidToHPlayerMap.values().removeIf(HPlayer::isAbandoned), 6000, 6000);
     }
 
     @Override
@@ -659,8 +663,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         try {
             CompletableFuture<Void> pending = disconnectWrites.get(uuid);
             if (pending != null) pending.get(10, TimeUnit.SECONDS);
-            HPlayer loaded = loadPlayerData(uuid).get(10, TimeUnit.SECONDS);
-            uuidToHPlayerMap.compute(uuid, (id, current) -> {
+            inventoryWork.run(uuid, () -> loadPlayerData(uuid).thenAccept(loaded -> uuidToHPlayerMap.compute(uuid, (id, current) -> {
                 if (current != null && current.getPlayer() != null) return current;
                 return loaded == null ? new HPlayer(id) : loaded;
             }))).get(10, TimeUnit.SECONDS);
@@ -776,6 +779,26 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             lastSeen = playerDao.getLastOnline(playerId);
         }
         return lastSeen == null ? 0 : lastSeen.getTime();
+    }
+
+    /**
+     * Changes the stored inventories of a player who is not on the server. Refused for everyone else, as the inventory
+     * they carry would replace the change with the next save.
+     *
+     * @return what the change returned, or nothing if it was refused
+     */
+    public <T> CompletableFuture<Optional<T>> changeStoredInventory(UUID playerId, HandleCallback<Optional<T>, RuntimeException> change) {
+        return inventoryWork.run(playerId, () -> {
+            CompletableFuture<Void> leaving = disconnectWrites.getOrDefault(playerId, CompletableFuture.completedFuture(null));
+            return leaving.handle((ignored, error) -> null).thenCompose(ignored -> usesInventory(playerId)
+                    ? CompletableFuture.completedFuture(Optional.<T>empty()) : transactionAsync(change));
+        });
+    }
+
+    /** Whether the player is on the server or about to join. */
+    public boolean usesInventory(UUID playerId) {
+        HPlayer hPlayer = uuidToHPlayerMap.get(playerId);
+        return hPlayer != null && (hPlayer.getPlayer() != null || hPlayer.getLoginData() != null);
     }
 
     // --- Bank Methods ---

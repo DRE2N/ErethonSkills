@@ -59,7 +59,9 @@ public class WebInventoryService {
         return listCharacterItems(playerId, currentCharacterId.get());
     }
 
+    /** Empty while the player is on the server, as nothing can be taken then. */
     public CompletableFuture<List<WebInventoryItem>> listCharacterItems(UUID playerId, UUID characterId) {
+        if (databaseManager.usesInventory(playerId)) return CompletableFuture.completedFuture(List.of());
         return databaseManager.queryAsync(handle -> {
             CharacterDao dao = handle.attach(CharacterDao.class);
             Optional<CharacterDao.FlatData> character = dao.findCharacterById(characterId);
@@ -119,7 +121,7 @@ public class WebInventoryService {
         if (slot < 0 || quantity <= 0) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return databaseManager.transactionAsync(handle -> {
+        return databaseManager.changeStoredInventory(playerId, handle -> {
             CharacterDao dao = handle.attach(CharacterDao.class);
             Optional<CharacterDao.FlatData> character = dao.findCharacterByIdForUpdate(characterId);
             if (character.isEmpty() || !character.get().getPlayerId().equals(playerId) || character.get().getLockedBy() != null) {
