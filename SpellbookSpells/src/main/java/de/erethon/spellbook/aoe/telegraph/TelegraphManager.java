@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -15,12 +16,14 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** Keeps the shown areas and tells each player about the ones they may see. */
 public final class TelegraphManager implements Listener {
@@ -30,6 +33,7 @@ public final class TelegraphManager implements Listener {
 
     private final List<Telegraph> telegraphs = new ArrayList<>();
     private final Map<UUID, TelegraphView> views = new HashMap<>();
+    private final TelegraphZones zones = new TelegraphZones();
     private final BukkitTask task;
     private int ticks;
 
@@ -42,8 +46,31 @@ public final class TelegraphManager implements Listener {
         telegraphs.add(telegraph);
     }
 
+    /**
+     * Shuts a player into a zone. They only see the areas inside of it, no matter whose they are, and nobody else sees
+     * those unless they are in a zone that contains them as well. Replaces the zone the player was in before.
+     * <p>
+     * It lasts until the player is released, dies, leaves the server or the world, or until its owner is gone.
+     *
+     * @param owner creature that is responsible for it, in the same world
+     * @param zone  asked with the place of an area, often and for everyone around, so it should be cheap
+     */
+    public void isolate(@NotNull Player player, @NotNull Entity owner, @NotNull Predicate<Location> zone) {
+        zones.isolate(player.getUniqueId(), owner, zone);
+    }
+
+    public void release(@NotNull Player player) {
+        zones.release(player.getUniqueId());
+    }
+
+    /** Releases everyone this creature has isolated. */
+    public void releaseAll(@NotNull Entity owner) {
+        zones.releaseAll(owner);
+    }
+
     private void tick() {
         ticks++;
+        zones.releaseIf(TelegraphManager::isOver);
         if (telegraphs.isEmpty() && views.isEmpty()) {
             return;
         }
@@ -54,6 +81,11 @@ public final class TelegraphManager implements Listener {
         }
     }
 
+    private static boolean isOver(UUID id, Entity owner) {
+        Player player = Bukkit.getPlayer(id);
+        return player == null || player.isDead() || !owner.isValid() || owner.getWorld() != player.getWorld();
+    }
+
     private List<Telegraph> visibleTo(Player player, VisualSettings settings) {
         List<Telegraph> visible = new ArrayList<>();
         Location here = player.getLocation();
@@ -61,7 +93,8 @@ public final class TelegraphManager implements Listener {
             Location center = telegraph.center();
             double range = RANGE + telegraph.reach();
             if (center.getWorld() == here.getWorld() && center.distanceSquared(here) <= range * range
-                    && telegraph.isVisibleTo(player) && (settings.alliedAreas() || !telegraph.isOfAlly(player))) {
+                    && telegraph.isVisibleTo(player) && (settings.alliedAreas() || !telegraph.isOfAlly(player))
+                    && (zones.isEmpty() || zones.isVisibleTo(player.getUniqueId(), telegraph.origin()))) {
                 visible.add(telegraph);
             }
         }
@@ -141,6 +174,7 @@ public final class TelegraphManager implements Listener {
     private void onQuit(PlayerQuitEvent event) {
         VisualSettings.forget(event.getPlayer().getUniqueId());
         views.remove(event.getPlayer().getUniqueId());
+        release(event.getPlayer());
     }
 
     /** The client forgets all entities when it respawns. */

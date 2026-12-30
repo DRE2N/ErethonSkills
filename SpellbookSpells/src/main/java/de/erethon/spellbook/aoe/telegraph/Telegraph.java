@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 
 /**
  * An area drawn onto the ground. Purely visual: it shows where something happens, the spell decides what.
@@ -54,6 +55,7 @@ public final class Telegraph implements AutoCloseable {
     private boolean aura;
     private boolean alliesOnly;
     private boolean shared;
+    private @Nullable Predicate<Player> viewers;
     private @Nullable LivingEntity followed;
     private Vector offset = new Vector();
 
@@ -182,6 +184,15 @@ public final class Telegraph implements AutoCloseable {
         return this;
     }
 
+    /**
+     * Nobody else sees it, not even the caster. Nothing about it is sent to them. The condition is asked again in every
+     * tick. With several of them all have to agree.
+     */
+    public Telegraph onlyFor(@NotNull Predicate<? super Player> viewers) {
+        this.viewers = this.viewers == null ? viewers::test : this.viewers.and(viewers::test);
+        return this;
+    }
+
     /** Allies of the caster see it as clearly as the caster. Otherwise they only get a faint outline. */
     public Telegraph shared(boolean shared) {
         this.shared = shared;
@@ -305,6 +316,9 @@ public final class Telegraph implements AutoCloseable {
     }
 
     boolean isVisibleTo(Player viewer) {
+        if (viewers != null && !viewers.test(viewer)) {
+            return false;
+        }
         if (viewer == caster || viewer == followed) {
             return true;
         }
@@ -424,6 +438,12 @@ public final class Telegraph implements AutoCloseable {
 
     Location center() {
         return center;
+    }
+
+    /** A copy of the spot that decides to which zone it belongs. A lane counts where it begins, as its middle may lie behind a wall. */
+    Location origin() {
+        Location origin = center.clone();
+        return (flags & TelegraphData.DIRECTIONAL) == 0 ? origin : origin.add(Math.sin(yaw) * sizeB, 0, -Math.cos(yaw) * sizeB);
     }
 
     /** The creature the area moves with right now. */
