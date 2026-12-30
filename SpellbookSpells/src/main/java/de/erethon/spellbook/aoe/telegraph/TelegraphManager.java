@@ -17,9 +17,11 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +36,8 @@ public final class TelegraphManager implements Listener {
     private final List<Telegraph> telegraphs = new ArrayList<>();
     private final Map<UUID, TelegraphView> views = new HashMap<>();
     private final TelegraphZones zones = new TelegraphZones();
+    /** The points on the ground, the same for everyone who sees an area with particles in this tick. */
+    private final Map<Telegraph, Outline> outlines = new IdentityHashMap<>();
     private final BukkitTask task;
     private int ticks;
 
@@ -41,6 +45,9 @@ public final class TelegraphManager implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1);
     }
+
+    /** @param charge how far the area has filled up, or null when it has no charge or is full */
+    private record Outline(List<Location> edge, @Nullable List<Location> charge) { }
 
     void add(Telegraph telegraph) {
         telegraphs.add(telegraph);
@@ -75,6 +82,7 @@ public final class TelegraphManager implements Listener {
             return;
         }
         telegraphs.removeIf(telegraph -> !telegraph.tick());
+        outlines.clear();
         for (Player player : Bukkit.getOnlinePlayers()) {
             VisualSettings settings = VisualSettings.of(player);
             update(player, settings, visibleTo(player, settings));
@@ -127,22 +135,34 @@ public final class TelegraphManager implements Listener {
         }
     }
 
-    private static void drawDust(Player player, Telegraph telegraph, VisualSettings settings) {
+    private void drawDust(Player player, Telegraph telegraph, VisualSettings settings) {
         if (!telegraph.isRunning()) {
             return;
         }
         boolean faint = telegraph.isFaintFor(player);
         Particle.DustOptions dust = new Particle.DustOptions(Color.fromRGB(telegraph.primary(telegraph.isDangerTo(player), settings.warning())), faint ? 0.5f : 1);
-        drawOutline(player, telegraph, 1, dust);
-        double progress = telegraph.progress();
-        if (progress < 1 && !faint) {
-            drawOutline(player, telegraph, progress, dust);
+        Outline outline = outlines.computeIfAbsent(telegraph, shown -> {
+            double progress = shown.progress();
+            return new Outline(points(shown, 1), progress < 1 ? points(shown, progress) : null);
+        });
+        draw(player, outline.edge(), dust);
+        if (outline.charge() != null && !faint) {
+            draw(player, outline.charge(), dust);
         }
     }
 
-    private static void drawOutline(Player player, Telegraph telegraph, double scale, Particle.DustOptions dust) {
-        for (Vector point : telegraph.outline(scale)) {
-            player.spawnParticle(Particle.DUST, onGround(telegraph.center().clone().add(point)), 1, 0.05, 0.05, 0.05, 0, dust);
+    private static List<Location> points(Telegraph telegraph, double scale) {
+        Vector[] outline = telegraph.outline(scale);
+        List<Location> points = new ArrayList<>(outline.length);
+        for (Vector point : outline) {
+            points.add(onGround(telegraph.center().clone().add(point)));
+        }
+        return points;
+    }
+
+    private static void draw(Player player, List<Location> points, Particle.DustOptions dust) {
+        for (Location point : points) {
+            player.spawnParticle(Particle.DUST, point, 1, 0.05, 0.05, 0.05, 0, dust);
         }
     }
 
