@@ -214,28 +214,24 @@ public class LevelUtil {
         if (baseAmount <= 0) return;
         XpKey key = new XpKey(ownerId, ownerType, currency);
         xpQueues.compute(key, (k, tail) -> {
-            CompletableFuture<Void> start = (tail == null) ? CompletableFuture.completedFuture(null) : tail;
+            CompletableFuture<Void> start = (tail == null) ? CompletableFuture.completedFuture(null) : tail.exceptionally(ex -> null);
             CompletableFuture<Void> next = start.thenCompose(ignored -> economyService.getBalance(ownerId, ownerType, currency)
-                    .thenApply(currentXp -> {
+                    .thenCompose(currentXp -> {
                         long spaceLeft = maxXp - currentXp;
                         // Experience that would be lost at the highest level must not use up a bonus.
                         boolean counts = spaceLeft > 0 || overflowHandler != null;
                         long amount = earned && counts ? withBonus(player, baseAmount) : baseAmount;
-                        if (overflowHandler != null && amount > Math.max(0, spaceLeft)) {
-                            overflowHandler.accept(amount - Math.max(0, spaceLeft));
-                        }
-                        if (spaceLeft <= 0) {
-                            return new XpUpdate(currentXp, currentXp, 0L, getLevelFromXp(currentXp, baseXp, growthFactor));
-                        }
-                        long xpToGive = Math.min(amount, spaceLeft);
                         int currentLevel = getLevelFromXp(currentXp, baseXp, growthFactor);
-                        try {
-                            economyService.deposit(ownerId, ownerType, currency, xpToGive, "Hecate", null);
-                        } catch (Exception ex) {
-                            Hecate.log("Failed to grant XP for " + targetLabel + " " + ownerId + ": " + ex.getMessage());
-                        }
-                        long updatedXp = currentXp + xpToGive;
-                        return new XpUpdate(currentXp, updatedXp, xpToGive, currentLevel);
+                        long xpToGive = Math.min(amount, Math.max(0, spaceLeft));
+                        // The next grant reads the balance as soon as this is done, so it has to wait for the deposit
+                        CompletableFuture<?> deposit = xpToGive <= 0 ? CompletableFuture.completedFuture(null)
+                                : economyService.deposit(ownerId, ownerType, currency, xpToGive, "Hecate", null);
+                        return deposit.thenApply(ignoredTransaction -> {
+                            if (overflowHandler != null && amount > xpToGive) {
+                                overflowHandler.accept(amount - xpToGive);
+                            }
+                            return new XpUpdate(currentXp, currentXp + xpToGive, xpToGive, currentLevel);
+                        });
                     })
                     .thenAccept(result -> {
                         if (result == null) return;
@@ -274,7 +270,10 @@ public class LevelUtil {
                         }
                     }));
             // Cleanup completed tails to prevent unbounded map growth
-            next.whenComplete((v, ex) -> xpQueues.computeIfPresent(k, (kk, existing) -> existing == next ? null : existing));
+            next.whenComplete((v, ex) -> {
+                if (ex != null) Hecate.log("Failed to grant XP for " + targetLabel + " " + ownerId + ": " + ex);
+                xpQueues.computeIfPresent(k, (kk, existing) -> existing == next ? null : existing);
+            });
             return next;
         });
     }
