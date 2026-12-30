@@ -109,13 +109,13 @@ public class ArenaMatch {
                 }
                 HPlayer hPlayer = Hecate.getInstance().getDatabaseManager().getHPlayer(player);
                 HCharacter character = hPlayer == null ? null : hPlayer.getSelectedCharacter();
-                if (character == null) {
+                if (character == null || hPlayer.isSelectingCharacter()) {
                     cancel("missing character");
                     return;
                 }
                 // Skills on the hotbar would be taken for the player's items and handed back after the match
                 character.switchCastMode(CombatModeReason.ARENA, false);
-                character.saveCharacterPlayerData(false).join();
+                character.saveCharacterPlayerData(false); // Takes what the player has right now and writes it in the background
                 ArenaPlayerState playerState = new ArenaPlayerState(player, character);
                 states.put(uuid, playerState);
                 playerState.saveRecovery(manager.getRecoveryFolder(), uuid);

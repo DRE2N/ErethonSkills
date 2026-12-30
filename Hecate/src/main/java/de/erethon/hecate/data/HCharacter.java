@@ -41,6 +41,9 @@ import org.bukkit.inventory.PlayerInventory;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.sql.Timestamp;
 import java.util.Base64;
 import java.util.List;
@@ -48,6 +51,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.concurrent.CompletableFuture;
+import java.util.zip.GZIPOutputStream;
 
 import static net.minecraft.server.MinecraftServer.getServer;
 
@@ -165,11 +169,11 @@ public class HCharacter {
      */
     public CompletableFuture<Void> saveToDatabase() {
         if (!saveInventory) return CompletableFuture.completedFuture(null);
-        return saveCharacter(serializePlayerDataToBlob(false), false);
+        return saveCharacter(capturePlayerData(false, false), false);
     }
 
     public CompletableFuture<Void> saveNewCharacter() {
-        return saveCharacter(serializePlayerDataToBlob(false, true), true);
+        return saveCharacter(capturePlayerData(false, true), true);
     }
 
     private CompletableFuture<Void> saveCharacter(byte[] playerDataBytes, boolean newCharacter) {
@@ -195,7 +199,7 @@ public class HCharacter {
                     this.hPlayer.getPlayerId(),
                     savedLevel,
                     savedClassId,
-                    playerDataBytes,
+                    compress(playerDataBytes),
                     skillsString,
                     currentTraitlineId,
                     currentSelectedTraits,
@@ -283,7 +287,7 @@ public class HCharacter {
             return CompletableFuture.completedFuture(null);
         }
 
-        byte[] blobData = serializePlayerDataToBlob(castModeSwitch);
+        byte[] blobData = capturePlayerData(castModeSwitch, false);
         if (blobData == null || blobData.length == 0) {
             Hecate.log("Skipping save of null or empty player data blob for " + characterID);
             return CompletableFuture.completedFuture(null);
@@ -291,7 +295,7 @@ public class HCharacter {
 
         return enqueueSave(() -> dbManager.executeAsync(handle -> {
             CharacterDao dao = handle.attach(CharacterDao.class);
-            int rows = dao.updateCharacterPlayerData(characterID, blobData);
+            int rows = dao.updateCharacterPlayerData(characterID, compress(blobData));
             if (rows == 0) {
                 Hecate.log("Failed to update player data for character " + characterID + ": Character not found in DB (0 rows affected).");
             }
@@ -303,10 +307,33 @@ public class HCharacter {
     }
 
     public byte[] serializePlayerDataToBlob(boolean castModeSwitch) {
-        return serializePlayerDataToBlob(castModeSwitch, false);
+        byte[] data = capturePlayerData(castModeSwitch, false);
+        return data == null ? null : compress(data);
     }
 
-    private byte[] serializePlayerDataToBlob(boolean castModeSwitch, boolean newCharacter) {
+    /** On any thread. The database has the data in the format of the player files, which is slow to pack. */
+    static byte[] compress(byte[] data) {
+        ByteArrayOutputStream packed = new ByteArrayOutputStream(data.length / 3 + 64);
+        try (GZIPOutputStream gzip = new GZIPOutputStream(packed)) {
+            gzip.write(data);
+        } catch (IOException impossible) {
+            throw new UncheckedIOException(impossible);
+        }
+        return packed.toByteArray();
+    }
+
+    static byte[] toBytes(CompoundTag tag) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream(16 * 1024);
+        NbtIo.write(tag, new DataOutputStream(bytes));
+        return bytes.toByteArray();
+    }
+
+    /**
+     * What the player has at this moment, which is not packed yet. Main thread only.
+     *
+     * @return null when it failed, which must never be saved
+     */
+    private byte[] capturePlayerData(boolean castModeSwitch, boolean newCharacter) {
         Player bukkitPlayer = hPlayer.getPlayer();
         if (bukkitPlayer == null) {
             Hecate.log("Cannot serialize player data for character " + characterID + ": Player is null");
@@ -422,9 +449,7 @@ public class HCharacter {
                     builtTag.putString("HecateCastingItem", serializedCastingItem);
                 }
 
-                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                NbtIo.writeCompressed(builtTag, outputStream);
-                return outputStream.toByteArray();
+                return toBytes(builtTag);
             } else {
                 // Normal mode - save hotbar separately if needed
                 if (!serializedHotbar.isEmpty()) {
@@ -435,9 +460,7 @@ public class HCharacter {
                     tag.putString("HecateOffhand", serializedOffhand);
                 }
 
-                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-                NbtIo.writeCompressed(tag.buildResult(), outputStream);
-                return outputStream.toByteArray();
+                return toBytes(tag.buildResult());
             }
         } catch (Exception e) {
             Hecate.log("Failed to serialize player data for character " + characterID + " of player " + hPlayer.getPlayerId());
