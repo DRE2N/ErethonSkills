@@ -1,5 +1,6 @@
 package de.erethon.hecate.data;
 
+import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.bedrock.database.BedrockDBConnection;
 import de.erethon.bedrock.database.EDatabaseManager;
@@ -32,6 +33,7 @@ import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.HandleCallback;
 
 import java.io.ByteArrayInputStream;
+import java.net.SocketAddress;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -665,7 +667,10 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             if (pending != null) pending.get(10, TimeUnit.SECONDS);
             inventoryWork.run(uuid, () -> loadPlayerData(uuid).thenAccept(loaded -> uuidToHPlayerMap.compute(uuid, (id, current) -> {
                 if (current != null && current.getPlayer() != null) return current;
-                return loaded == null ? new HPlayer(id) : loaded;
+                if (!event.getConnection().isConnected()) return current; // Left or was refused while this was loading
+                HPlayer joining = loaded == null ? new HPlayer(id) : loaded;
+                joining.setLoginAddress(event.getConnection().getClientAddress());
+                return joining;
             }))).get(10, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -674,6 +679,24 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             Hecate.log("Error loading player " + uuid + ": " + e);
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Character data could not be loaded. Please reconnect."));
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    private void onLoginRefused(AsyncPlayerPreLoginEvent event) {
+        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED || !event.getConnection().isConnected()) {
+            forgetLogin(event.getUniqueId(), event.getConnection().getClientAddress());
+        }
+    }
+
+    /** Also comes for players who leave while the resource pack loads. They never join, so they don't quit either. */
+    @EventHandler
+    private void onConnectionClose(PlayerConnectionCloseEvent event) {
+        forgetLogin(event.getPlayerUniqueId(), event.getSocketAddress());
+    }
+
+    /** The web shop takes nothing from players who are about to join, so whoever gave up must not count as one. */
+    private void forgetLogin(UUID uuid, SocketAddress address) {
+        uuidToHPlayerMap.computeIfPresent(uuid, (id, hPlayer) -> hPlayer.isUnfinishedLogin(address) ? null : hPlayer);
     }
 
     @EventHandler

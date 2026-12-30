@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.Nullable;
 
+import java.net.SocketAddress;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public class HPlayer {
     private final List<HCharacter> characters;
     private @Nullable UUID lastCharacter;
     private volatile @Nullable CompoundTag loginData;
+    private volatile @Nullable SocketAddress loginAddress;
     private int maximumCharacters = 3;
     private volatile boolean skillDetails;
     private final long createdAt = System.nanoTime();
@@ -259,6 +261,15 @@ public class HPlayer {
 
     void setLoginData(@Nullable CompoundTag loginData) {
         this.loginData = loginData;
+    }
+
+    void setLoginAddress(SocketAddress loginAddress) {
+        this.loginAddress = loginAddress;
+    }
+
+    /** Whether this was loaded for a connection that never got into the world. Another login of the player has another port. */
+    boolean isUnfinishedLogin(SocketAddress address) {
+        return player == null && address.equals(loginAddress);
     }
 
     public void setLastCharacter(@Nullable UUID lastCharacter) {
