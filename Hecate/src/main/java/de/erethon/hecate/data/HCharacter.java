@@ -214,7 +214,7 @@ public class HCharacter {
     }
 
     private synchronized CompletableFuture<Void> enqueueSave(java.util.function.Supplier<CompletableFuture<Void>> write) {
-        pendingSave = pendingSave.handle((ignored, error) -> null).thenCompose(ignored -> write.get());
+        pendingSave = SerialWork.after(pendingSave, write);
         return pendingSave;
     }
 
@@ -233,7 +233,8 @@ public class HCharacter {
         Player session = hPlayer.getPlayer();
         CompletableFuture<CompoundTag> data = preloadedData != null
                 ? CompletableFuture.completedFuture(preloadedData)
-                : dbManager.queryAsync(handle -> handle.attach(CharacterDao.class).findCharacterPlayerData(characterID))
+                // Whoever comes back to a character at once must not get what it had before its last save
+                : SerialWork.after(getPendingSave(), () -> dbManager.queryAsync(handle -> handle.attach(CharacterDao.class).findCharacterPlayerData(characterID)))
                         .thenApply(blob -> decodePlayerData(blob.orElseThrow(
                                 () -> new IllegalStateException("Missing player data for " + characterID))));
         return data.thenAcceptAsync(tag -> {

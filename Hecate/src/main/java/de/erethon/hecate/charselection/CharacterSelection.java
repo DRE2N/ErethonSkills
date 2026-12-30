@@ -55,7 +55,10 @@ public class CharacterSelection extends BaseSelection {
                 }
                 // What the player dropped or picked up in the meantime. In the lobby nothing can change anymore.
                 selected.setGamemode(player.getGameMode().name());
-                selected.saveToDatabase();
+                selected.saveToDatabase().exceptionally(failure -> {
+                    Hecate.log("Could not save character " + selected.getCharacterID() + " on the way to the lobby: " + failure);
+                    return null;
+                });
                 enter();
             }, Bukkit.getScheduler().getMainThreadExecutor(plugin));
         }

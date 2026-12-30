@@ -18,7 +18,7 @@ class SerialWork<K> {
         CompletableFuture<T> next;
         synchronized (last) {
             CompletableFuture<?> previous = last.getOrDefault(key, CompletableFuture.completedFuture(null));
-            next = previous.handle((ignored, error) -> null).thenCompose(ignored -> work.get());
+            next = after(previous, work);
             last.put(key, next);
         }
         next.whenComplete((ignored, error) -> {
@@ -27,5 +27,10 @@ class SerialWork<K> {
             }
         });
         return next;
+    }
+
+    /** Starts the work as soon as the other is done, even if that failed. */
+    static <T> CompletableFuture<T> after(CompletableFuture<?> previous, Supplier<CompletableFuture<T>> work) {
+        return previous.handle((ignored, error) -> null).thenCompose(ignored -> work.get());
     }
 }

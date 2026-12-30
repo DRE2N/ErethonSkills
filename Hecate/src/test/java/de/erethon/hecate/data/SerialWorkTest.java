@@ -39,6 +39,18 @@ class SerialWorkTest {
         assertTrue(second.isDone() && !second.isCompletedExceptionally());
     }
 
+    @Test
+    void aLoadWaitsForThePendingSave() {
+        CompletableFuture<Void> save = new CompletableFuture<>();
+        CompletableFuture<String> loaded = SerialWork.after(save, () -> {
+            started.add("load");
+            return CompletableFuture.completedFuture("data");
+        });
+        assertEquals(List.of(), started);
+        save.completeExceptionally(new IllegalStateException());
+        assertEquals("data", loaded.join());
+    }
+
     private CompletableFuture<Void> start(String key, String name, CompletableFuture<Void> result) {
         return work.run(key, () -> {
             started.add(name);
