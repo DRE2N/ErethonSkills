@@ -20,6 +20,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -31,6 +32,11 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.ChiseledBookshelf;
+import org.bukkit.block.DecoratedPot;
+import org.bukkit.block.Shelf;
+import org.bukkit.entity.Allay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
@@ -47,6 +53,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -179,12 +186,42 @@ public class HPlayerListener implements Listener {
             });
             event.setUseInteractedBlock(Event.Result.DENY);
             event.setCancelled(true);
+        } else if (event.getAction() == Action.RIGHT_CLICK_BLOCK && isInCastMode(event.getPlayer()) && takesHeldItem(event.getClickedBlock().getState(false))) {
+            event.setUseInteractedBlock(Event.Result.DENY);
+        }
+    }
+
+    // The weapon and skills in the hand are copies during combat. Whatever takes one would keep it after the player got the items back.
+
+    private boolean isInCastMode(Player player) {
+        HCharacter hCharacter = cache.getCurrentCharacter(player);
+        return hCharacter != null && hCharacter.isInCastMode();
+    }
+
+    private static boolean takesHeldItem(BlockState block) {
+        return block instanceof Shelf || block instanceof DecoratedPot || block instanceof ChiseledBookshelf;
+    }
+
+    @EventHandler
+    public void onItemFrame(PlayerItemFrameChangeEvent event) {
+        if (event.getAction() == PlayerItemFrameChangeEvent.ItemFrameChangeAction.PLACE && isInCastMode(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onArmorStand(PlayerArmorStandManipulateEvent event) {
+        if (isInCastMode(event.getPlayer())) {
+            event.setCancelled(true);
         }
     }
 
     @EventHandler
     public void onRightClickOnEntity(PlayerInteractEntityEvent event) {
         castRightclickAction(event.getPlayer());
+        if (event.getRightClicked() instanceof Allay && isInCastMode(event.getPlayer())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
