@@ -26,6 +26,9 @@ public class TeamManager {
 
     private final Set<SpellbookTeam> existingTeams = new HashSet<>();
     private final HashMap<UUID, SpellbookTeam> teams = new HashMap<>();
+    /** Creatures that died or despawned since the last cleanup, and before it. */
+    private Set<UUID> gone = new HashSet<>();
+    private Set<UUID> longGone = new HashSet<>();
     private final List<BiPredicate<Player, Player>> groupChecks = new ArrayList<>();
 
     public void createTeam(String id, String name, Color color) {
@@ -62,6 +65,7 @@ public class TeamManager {
             SpellbookTeam team = getTeam(id);
             if (team == null) {
                 createTeam(id, id, Color.WHITE);
+                team = getTeam(id);
             }
             teams.put(entity.getUniqueId(), team);
         }
@@ -81,6 +85,20 @@ public class TeamManager {
     public void removeEntityFromTeam(LivingEntity entity) {
         teams.remove(entity.getUniqueId());
         entity.getPersistentDataContainer().remove(teamKey);
+    }
+
+    /** The creature will never come back. Its team stays for a while, for areas and projectiles it left behind. */
+    public void markGone(UUID entity) {
+        if (teams.containsKey(entity)) {
+            gone.add(entity);
+        }
+    }
+
+    /** Forgets the teams of everyone who was already gone at the last call. To be called every few minutes. */
+    public void forgetGone() {
+        longGone.forEach(teams::remove);
+        longGone = gone;
+        gone = new HashSet<>();
     }
 
     public SpellbookTeam getTeam(LivingEntity entity) {

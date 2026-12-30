@@ -19,6 +19,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -39,10 +40,15 @@ import java.util.Set;
 
 public class EntityListener implements Listener {
 
+    private static final int TEAM_CLEANUP_TICKS = 6000;
     private static final NamespacedKey MARKER_KEY = new NamespacedKey("erethon", "no_nametag");
 
     private final EntityStatusDisplayManager displayManager = Hecate.getInstance().getStatusDisplayManager();
     private final TeamManager teamManager = Hecate.getInstance().getSpellbook().getTeamManager();
+
+    public EntityListener() {
+        Bukkit.getScheduler().runTaskTimer(Hecate.getInstance(), teamManager::forgetGone, TEAM_CLEANUP_TICKS, TEAM_CLEANUP_TICKS);
+    }
 
     private boolean isStatusDisplayExcluded(LivingEntity entity) {
         return entity instanceof ArmorStand
@@ -147,6 +153,11 @@ public class EntityListener implements Listener {
             living.getEffects().forEach(SpellEffect::onRemove);
             if (displayManager.hasStatusDisplay(living)) {
                 displayManager.removeStatusDisplay(living);
+            }
+            var reason = ((CraftEntity) living).getHandle().getRemovalReason();
+            // Unloaded creatures keep their team, as those that don't store it could not get it back
+            if (!(living instanceof Player) && reason != null && reason.shouldDestroy()) {
+                teamManager.markGone(living.getUniqueId());
             }
         }
     }
