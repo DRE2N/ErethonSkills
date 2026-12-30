@@ -25,6 +25,7 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.spells.Recastable;
+import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.spells.warrior.swordstorm.Blocking;
 import de.erethon.spellbook.traits.assassin.sharpshooter.SharpshooterBasicAttack;
 import de.erethon.spellbook.utils.SpellbookFeedback;
@@ -684,17 +685,7 @@ public class CharacterCastingManager implements Listener {
     }
 
     private void endActiveSpells() {
-        for (SpellbookSpell spell : List.copyOf(player.getActiveSpells())) {
-            try {
-                spell.interrupt();
-                spell.tick(); // Spellbook's interrupted tick invokes cleanup but does not remove the spell.
-            } catch (Exception e) {
-                Hecate.log("Failed to end active spell " + spell.getId() + " while changing combat state: "
-                        + e.getMessage());
-            } finally {
-                player.getActiveSpells().remove(spell);
-            }
-        }
+        SpellbookBaseSpell.endAll(player);
     }
 
     public boolean isInCastMode() {

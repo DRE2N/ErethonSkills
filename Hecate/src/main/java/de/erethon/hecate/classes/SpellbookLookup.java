@@ -6,7 +6,11 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellLibrary;
 import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.spells.SpellbookBaseSpell;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -28,6 +32,12 @@ public final class SpellbookLookup {
         SpellbookAPI api = SpellbookAPI.getInstance();
         SpellLibrary library = api.getLibrary();
         ClassLoader classLoader = Hecate.getInstance().getClass().getClassLoader();
+        // The queue only forgets the running spells. Their listeners, displays and areas would stay behind.
+        for (World world : Bukkit.getWorlds()) {
+            for (LivingEntity caster : world.getLivingEntities()) {
+                if (!caster.getActiveSpells().isEmpty()) SpellbookBaseSpell.endAll(caster);
+            }
+        }
         api.getQueue().clear();
         library.getLoadedEffects().clear();
         library.getLoaded().clear();

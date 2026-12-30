@@ -556,6 +556,20 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         return isCasting();
     }
 
+    /** Ends everything the caster has running, including what it left behind, and cleans it up. */
+    public static void endAll(LivingEntity caster) {
+        for (SpellbookSpell spell : caster.getActiveSpells().toArray(SpellbookSpell[]::new)) {
+            try {
+                spell.interrupt();
+                spell.tick(); // An interrupted spell cleans up in its next tick
+            } catch (Exception e) {
+                Spellbook.log("Failed to end the active spell " + spell.getId() + ": " + e);
+            } finally {
+                caster.getActiveSpells().remove(spell);
+            }
+        }
+    }
+
     /** Stops whatever the target is doing itself. Buffs, areas and forms it left behind go on without it. */
     public static void stopActing(LivingEntity target) {
         for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) {
