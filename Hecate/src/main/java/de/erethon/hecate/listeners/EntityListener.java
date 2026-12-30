@@ -98,6 +98,7 @@ public class EntityListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHeal(EntityRegainHealthEvent event) {
+        if (event.getAmount() <= 0) return; // Every creature without regeneration heals by nothing once a second
         EntityStatusDisplay display = displayManager.getStatusDisplay(event.getEntity());
         if (display != null) {
             displayManager.queueHealthUpdate(display);

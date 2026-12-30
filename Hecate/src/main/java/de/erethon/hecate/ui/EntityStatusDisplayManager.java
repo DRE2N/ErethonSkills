@@ -1,19 +1,16 @@
 package de.erethon.hecate.ui;
 
 import de.erethon.hecate.Hecate;
-import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
-import org.bukkit.craftbukkit.entity.CraftEntity;
-import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class EntityStatusDisplayManager implements org.bukkit.event.Listener {
@@ -49,6 +46,8 @@ public class EntityStatusDisplayManager implements org.bukkit.event.Listener {
 
     private final HashMap<Entity, EntityStatusDisplay> displays = new HashMap<>();
     private static final int REFRESH_PERIOD = 20;
+    /** Every how many periods the name is checked, for changes by plugins that don't tell us. */
+    private static final int NAME_PERIODS = 60;
     private final java.util.List<Set<EntityStatusDisplay>> refreshBuckets =
             java.util.stream.IntStream.range(0, REFRESH_PERIOD)
                     .<Set<EntityStatusDisplay>>mapToObj(i -> new HashSet<>()).toList();
@@ -63,27 +62,23 @@ public class EntityStatusDisplayManager implements org.bukkit.event.Listener {
 
     public EntityStatusDisplayManager() {
         Bukkit.getPluginManager().registerEvents(this, Hecate.getInstance());
-        BukkitRunnable updateNames = new BukkitRunnable() {
-            @Override
-            public void run() {
-                displays.values().forEach(EntityStatusDisplay::updateDisplayName); // Make sure third-party plugin name updates are respected as well
-            }
-        };
-        updateNames.runTaskTimer(Hecate.getInstance(), 0, 1200);
         BukkitRunnable tickDisplays = new BukkitRunnable() {
             private int nextBucket;
+            private int period;
 
             @Override
             public void run() {
                 var bucket = refreshBuckets.get(nextBucket);
-                nextBucket = (nextBucket + 1) % REFRESH_PERIOD;
+                List<EntityStatusDisplay> withEffects = new ArrayList<>();
                 for (EntityStatusDisplay display : bucket) {
                     display.updateLayout();
                     display.updateHealthDisplay();
+                    if (display.holder.getEntityId() / REFRESH_PERIOD % NAME_PERIODS == period) display.updateDisplayName();
+                    if (tickingStatusDisplays.contains(display)) withEffects.add(display);
                 }
-                if (nextBucket == 0) {
-                    for (EntityStatusDisplay display : new HashSet<>(tickingStatusDisplays)) display.onTick();
-                }
+                withEffects.forEach(EntityStatusDisplay::onTick); // These can leave the bucket
+                nextBucket = (nextBucket + 1) % REFRESH_PERIOD;
+                if (nextBucket == 0) period = (period + 1) % NAME_PERIODS;
             }
         };
         tickDisplays.runTaskTimer(Hecate.getInstance(), 0, 1);

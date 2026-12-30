@@ -35,6 +35,7 @@ public class EntityStatusDisplay {
     private static final int BREAKBAR_ROW = 3;
     private static final int SHOUT_ROW = 4;
     private static final float SHOUT_VIEW_RANGE = 0.5f;
+    private static final double READING_MARGIN = 3;
     private static final Key SHOUT_FONT = Key.key("hecate", "tooltip");
     private static final TextColor SHOUT_COLOR = TextColor.color(0xE4C58D);
     private static final Color NAMEPLATE_BACKGROUND = Color.fromARGB(155, 18, 17, 23);
@@ -94,9 +95,16 @@ public class EntityStatusDisplay {
     }
 
     public void moveModelAnchor() {
-        if ((holder.getTicksLived() & 3) == 0) syncViewers();
-        plates.move();
+        boolean everyone = (holder.getTicksLived() & 3) == 0;
+        if (everyone) syncViewers();
+        plates.move(everyone);
     }
+
+    /** From how far away the rows can be read, with room for clients that see further than usual. */
+    double reach(int mask) {
+        return 64 * READING_MARGIN * (boss ? BOSS_VIEW_RANGE : (mask & 1 << SHOUT_ROW) != 0 ? SHOUT_VIEW_RANGE : NAMEPLATE_VIEW_RANGE);
+    }
+
     boolean detached() { return modelViewers != null; }
     double anchorHeight() { return modelHeight + HEALTH_BAR_CLEARANCE; }
     void untrack(Player player) { plates.hide(player); }

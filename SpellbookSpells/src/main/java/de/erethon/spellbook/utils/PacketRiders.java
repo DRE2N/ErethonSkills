@@ -43,8 +43,9 @@ public final class PacketRiders implements Listener {
     }
 
     private final Map<Integer, Mounted> vehicles = new HashMap<>();
-    private Set<Integer> changed = new HashSet<>();
-    private Set<Integer> changedBefore = new HashSet<>();
+    /** By vehicle, who has to get its riders again. */
+    private Map<Integer, Set<UUID>> changed = new HashMap<>();
+    private Map<Integer, Set<UUID>> changedBefore = new HashMap<>();
 
     public PacketRiders(Plugin plugin) {
         Bukkit.getPluginManager().registerEvents(this, plugin);
@@ -92,19 +93,31 @@ public final class PacketRiders implements Listener {
                 ids[i++] = rider;
             }
         }
+        ((CraftPlayer) viewer).getHandle().connection.send(passengers(mounted.vehicle.getEntityId(), ids));
+    }
+
+    /** For vehicles that only exist in packets themselves. Everything else has to be mounted here. */
+    public static ClientboundSetPassengersPacket passengers(int vehicle, int... riders) {
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            buffer.writeVarInt(mounted.vehicle.getEntityId());
-            buffer.writeVarIntArray(ids);
-            ((CraftPlayer) viewer).getHandle().connection.send(ClientboundSetPassengersPacket.STREAM_CODEC.decode(buffer));
+            buffer.writeVarInt(vehicle);
+            buffer.writeVarIntArray(riders);
+            return ClientboundSetPassengersPacket.STREAM_CODEC.decode(buffer);
         } finally {
             buffer.release();
         }
     }
 
     private void change(Entity vehicle) {
+        Mounted mounted = vehicle == null ? null : vehicles.get(vehicle.getEntityId());
+        if (mounted != null) {
+            changed.computeIfAbsent(vehicle.getEntityId(), id -> new HashSet<>()).addAll(mounted.riders.keySet());
+        }
+    }
+
+    private void change(Entity vehicle, Player viewer) {
         if (vehicle != null && vehicles.containsKey(vehicle.getEntityId())) {
-            changed.add(vehicle.getEntityId());
+            changed.computeIfAbsent(vehicle.getEntityId(), id -> new HashSet<>()).add(viewer.getUniqueId());
         }
     }
 
@@ -120,8 +133,8 @@ public final class PacketRiders implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     private void onTrack(PlayerTrackEntityEvent event) {
-        change(event.getEntity());
-        change(event.getEntity().getVehicle());
+        change(event.getEntity(), event.getPlayer());
+        change(event.getEntity().getVehicle(), event.getPlayer());
     }
 
     /** The server sends its own list, without our riders, in the tick of a change or in the one after it. */
@@ -130,21 +143,21 @@ public final class PacketRiders implements Listener {
         if (changed.isEmpty() && changedBefore.isEmpty()) {
             return;
         }
-        changedBefore.addAll(changed);
-        for (int id : changedBefore) {
+        changed.forEach((id, viewers) -> changedBefore.computeIfAbsent(id, vehicle -> new HashSet<>()).addAll(viewers));
+        changedBefore.forEach((id, viewers) -> {
             Mounted mounted = vehicles.get(id);
             if (mounted == null) {
-                continue;
+                return;
             }
-            for (UUID uuid : mounted.riders.keySet()) {
+            for (UUID uuid : viewers) {
                 Player viewer = Bukkit.getPlayer(uuid);
                 if (viewer != null) {
                     send(viewer, mounted);
                 }
             }
-        }
+        });
         changedBefore = changed;
-        changed = new HashSet<>();
+        changed = new HashMap<>();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

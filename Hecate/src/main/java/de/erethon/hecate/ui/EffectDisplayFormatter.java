@@ -6,11 +6,16 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
 import java.util.Collection;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Utility class for formatting spell effects for display in UI components.
  */
 public class EffectDisplayFormatter {
+
+    /** By what the effect files say, as nameplates and the HUD show the same few icons all the time. */
+    private static final Map<String, Component> ICONS = new ConcurrentHashMap<>();
 
     /**
      * Formats a collection of spell effects into positive and negative components.
@@ -56,7 +61,7 @@ public class EffectDisplayFormatter {
      */
     public static Component formatEffectDisplay(SpellEffect effect) {
         Component display = Component.empty();
-        Component icon = MiniMessage.miniMessage().deserialize(effect.data.getIcon());
+        Component icon = ICONS.computeIfAbsent(effect.data.getIcon(), MiniMessage.miniMessage()::deserialize);
 
         NamedTextColor effectColor = effect.data.isPositive() ? NamedTextColor.GREEN : NamedTextColor.RED;
         icon = icon.color(effectColor);
