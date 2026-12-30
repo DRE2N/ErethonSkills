@@ -41,6 +41,9 @@ public final class SkillSignatureVfx {
     private static final int WHIRL_BLADES = 3;
     private static final int SWING_TICKS = 6;
     private static final int SWING_IMAGES = 3;
+    /** The client needs two ticks to move or resize a display, plus one in case a packet is late. */
+    private static final int SETTLE_TICKS = 3;
+    private static final int ASSEMBLE_TICKS = 8;
     /** Brings an effect at a creature in front of its body. Billboards face the viewer, so this works for everyone. */
     private static final float IN_FRONT = 0.75f;
     /** Effects whose art shows a blade from corner to corner, without their frame. */
@@ -96,6 +99,7 @@ public final class SkillSignatureVfx {
         int lifetime = Math.max(2, ticks);
         new BukkitRunnable() {
             private int age;
+            private int shownFrame;
 
             @Override
             public void run() {
@@ -106,8 +110,11 @@ public final class SkillSignatureVfx {
                 }
                 int frame = Math.min(ART_FRAMES - 1, age * ART_FRAMES / lifetime);
                 float size = Math.max(0.01f, scale * burst(age / (float) lifetime));
+                // An item is sent again whenever it is set, even if it is the same
+                boolean nextFrame = frame != shownFrame;
+                shownFrame = frame;
                 for (int i = 0; i < displays.size(); i++) {
-                    displays.get(i).setItemStack(SkillVfx.item(asset + "_f" + frame));
+                    if (nextFrame) displays.get(i).setItemStack(SkillVfx.item(asset + "_f" + frame));
                     displays.get(i).setTransformation(new Transformation(offset, rotations.get(i),
                             new Vector3f(size), new Quaternionf()));
                 }
@@ -242,7 +249,6 @@ public final class SkillSignatureVfx {
         Location initial = position(origin, right, forward, profile.frames().getFirst());
         ItemDisplay display = sceneLayer(look, initial, signature.effectId() + "_f0", 0.05f, profile, forward);
         ItemDisplay lead = SkillVfx.extra(sceneLayer(look, initial, signature.effectId() + "_lead_f0", 0.01f, profile, forward));
-        ItemDisplay wake = SkillVfx.extra(sceneLayer(look, initial, signature.effectId() + "_wake_f0", 0.01f, profile, forward));
         ItemDisplay twin = profile.directional() ? SkillVfx.plane(look, initial, signature.effectId() + "_f0", 0.01f,
                 Display.Billboard.FIXED, SkillVfx.lying(forward, 0)) : null;
         List<ItemDisplay> fragments = new ArrayList<>(signature.assemble() ? 4 : 0);
@@ -255,7 +261,6 @@ public final class SkillSignatureVfx {
         if (profile.frames().getLast().tick() < 1) {
             display.remove();
             lead.remove();
-            wake.remove();
             if (twin != null) twin.remove();
             fragments.forEach(ItemDisplay::remove);
             return;
@@ -265,13 +270,16 @@ public final class SkillSignatureVfx {
         Vector castForward = forward;
         new BukkitRunnable() {
             private int age;
+            private int shownFrame;
+            /** Only there from shortly before the strike on. Until then it would be too small to see. */
+            private ItemDisplay wake;
 
             @Override
             public void run() {
                 if (!display.isValid() || age > profile.frames().getLast().tick()) {
                     display.remove();
                     lead.remove();
-                    wake.remove();
+                    if (wake != null) wake.remove();
                     if (twin != null) twin.remove();
                     fragments.forEach(ItemDisplay::remove);
                     cancel();
@@ -279,20 +287,25 @@ public final class SkillSignatureVfx {
                 }
                 Frame frame = interpolate(profile.frames(), age);
                 Location next = position(base, castRight, castForward, frame);
-                SkillVfx.move(display, next);
                 int artFrame = Math.min(ART_FRAMES - 1,
                         age * ART_FRAMES / Math.max(1, profile.frames().getLast().tick()));
-                display.setItemStack(SkillVfx.item(signature.effectId() + "_f" + artFrame));
-                lead.setItemStack(SkillVfx.item(signature.effectId() + "_lead_f" + artFrame));
-                wake.setItemStack(SkillVfx.item(signature.effectId() + "_wake_f" + artFrame));
-                float size = age < 8 && signature.assemble()
+                // An item is sent again whenever it is set, even if it is the same
+                boolean nextArt = artFrame != shownFrame;
+                shownFrame = artFrame;
+                float size = age < ASSEMBLE_TICKS && signature.assemble()
                         ? 0.01f : Math.max(0.01f, signature.scale() * frame.size());
                 Quaternionf rotation = sceneRotation(profile, castForward, frame.roll(), signature.effectId());
-                display.setTransformation(new Transformation(sceneOffset(profile), rotation,
-                        new Vector3f(size), new Quaternionf()));
+                if (nextArt) {
+                    display.setItemStack(SkillVfx.item(signature.effectId() + "_f" + artFrame));
+                    if (twin != null) twin.setItemStack(SkillVfx.item(signature.effectId() + "_f" + artFrame));
+                }
+                if (!signature.assemble() || age >= ASSEMBLE_TICKS - SETTLE_TICKS) {
+                    SkillVfx.move(display, next);
+                    display.setTransformation(new Transformation(sceneOffset(profile), rotation,
+                            new Vector3f(size), new Quaternionf()));
+                }
                 if (twin != null) {
                     SkillVfx.move(twin, next);
-                    twin.setItemStack(SkillVfx.item(signature.effectId() + "_f" + artFrame));
                     twin.setTransformation(new Transformation(new Vector3f(), SkillVfx.lying(castForward, frame.roll() * 0.4f)
                             .mul(SkillVfx.artRotation(signature.effectId())), new Vector3f(size), new Quaternionf()));
                 }
@@ -304,8 +317,13 @@ public final class SkillSignatureVfx {
                 leadPosition.add(castRight.clone().multiply(-signature.scale() * 0.22 * (1f - windup)));
                 float leadSize = age >= windupEnd ? 0.01f
                         : signature.scale() * (0.28f + 0.46f * windup) * (1f - windup);
-                transformLayer(lead, leadPosition, Math.max(0.01f, leadSize),
-                        profile, castForward, frame.roll() - 32f + windup * 65f, signature.effectId() + "_lead");
+                if (age < windupEnd + SETTLE_TICKS) {
+                    if (nextArt) lead.setItemStack(SkillVfx.item(signature.effectId() + "_lead_f" + artFrame));
+                    transformLayer(lead, leadPosition, Math.max(0.01f, leadSize),
+                            profile, castForward, frame.roll() - 32f + windup * 65f, signature.effectId() + "_lead");
+                } else {
+                    lead.remove();
+                }
 
                 float aftermath = Math.max(0f, (age - windupEnd) / (float) (lastTick - windupEnd));
                 Location wakePosition = next.clone().add(castForward.clone().multiply(-0.36));
@@ -313,16 +331,25 @@ public final class SkillSignatureVfx {
                 float wakeSize = age < windupEnd ? 0.01f
                         : signature.scale() * frame.size()
                         * (0.32f + 0.48f * (float) Math.sin(Math.PI * aftermath));
-                transformLayer(wake, wakePosition, Math.max(0.01f, wakeSize),
-                        profile, castForward, frame.roll() + 28f - aftermath * 48f, signature.effectId() + "_wake");
+                if (wake == null && age >= windupEnd - SETTLE_TICKS) {
+                    wake = SkillVfx.extra(sceneLayer(look, wakePosition, signature.effectId() + "_wake_f" + artFrame, 0.01f, profile, castForward));
+                } else if (wake != null && nextArt) {
+                    wake.setItemStack(SkillVfx.item(signature.effectId() + "_wake_f" + artFrame));
+                }
+                if (wake != null) {
+                    transformLayer(wake, wakePosition, Math.max(0.01f, wakeSize),
+                            profile, castForward, frame.roll() + 28f - aftermath * 48f, signature.effectId() + "_wake");
+                }
                 for (int quadrant = 0; quadrant < fragments.size(); quadrant++) {
                     ItemDisplay fragment = fragments.get(quadrant);
-                    if (age >= 8) {
+                    if (age >= ASSEMBLE_TICKS) {
                         fragment.remove();
                         continue;
                     }
-                    fragment.setItemStack(SkillVfx.item(signature.effectId() + "_q" + quadrant
-                            + "_f" + artFrame));
+                    if (nextArt) {
+                        fragment.setItemStack(SkillVfx.item(signature.effectId() + "_q" + quadrant
+                                + "_f" + artFrame));
+                    }
                     double offset = signature.scale() * 0.45 * (1.0 - age / 8.0);
                     double side = (quadrant % 2 == 0 ? -offset : offset);
                     double other = (quadrant < 2 ? -offset : offset);

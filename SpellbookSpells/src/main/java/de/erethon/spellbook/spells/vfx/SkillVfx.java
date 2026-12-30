@@ -18,13 +18,18 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Shared bridge from named skill-VFX assets to client-rendered item displays. */
 public final class SkillVfx {
 
     // Hecate sets this after the optional skill-VFX pack loads.
     public static final String LOADED_METADATA = "erethon_skill_vfx_loaded";
+
+    /** One for every picture of the pack that was shown so far. */
+    private static final Map<String, ItemStack> ITEMS = new ConcurrentHashMap<>();
 
     private SkillVfx() {
     }
@@ -48,11 +53,13 @@ public final class SkillVfx {
     }
 
     public static ItemStack item(String effectId) {
-        NamespacedKey key = Objects.requireNonNull(NamespacedKey.fromString("erethon:vfx/" + effectId),
-                "Invalid VFX effect id: " + effectId);
-        ItemStack item = new ItemStack(Material.PAPER);
-        item.setData(DataComponentTypes.ITEM_MODEL, key);
-        return item;
+        return ITEMS.computeIfAbsent(effectId, id -> {
+            NamespacedKey key = Objects.requireNonNull(NamespacedKey.fromString("erethon:vfx/" + id),
+                    "Invalid VFX effect id: " + id);
+            ItemStack item = new ItemStack(Material.PAPER);
+            item.setData(DataComponentTypes.ITEM_MODEL, key);
+            return item;
+        }).clone();
     }
 
     /** A flat effect that remains readable from any first-person view angle. */
@@ -70,6 +77,10 @@ public final class SkillVfx {
      * of a creature must not come along.
      */
     public static void move(Display display, Location location) {
+        if (display.getX() == location.getX() && display.getY() == location.getY() && display.getZ() == location.getZ()
+                && display.getYaw() == 0 && display.getPitch() == 0 && display.getWorld() == location.getWorld()) {
+            return; // Many effects stay where they are and only change their size
+        }
         Location target = location.clone();
         target.setRotation(0, 0);
         display.teleport(target);
