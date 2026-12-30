@@ -15,22 +15,15 @@ import de.erethon.hecate.events.CombatModeEnterEvent;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.ui.BankInventory;
-import de.erethon.hecate.ui.DamageColor;
-import de.erethon.papyrus.PDamageType;
 import de.erethon.papyrus.combat.CombatDamageBreakdown;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellEffect;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.Style;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -38,12 +31,10 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -65,54 +56,21 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
-import org.bukkit.util.Transformation;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class HPlayerListener implements Listener {
 
     private static final double BASIC_ATTACK_RAY_SIZE = 1.0;
     private static final double DEFAULT_BASIC_ATTACK_RANGE = 3.0;
     private static final int RESISTED_HIT_SOUND_COOLDOWN_TICKS = 4;
-    private static final Key DAMAGE_FONT = Key.key("hecate:combat_damage");
-    private static final TextColor CRITICAL_COLOR = TextColor.color(0xFFC83D);
-    private static final Color DAMAGE_BACKGROUND = Color.fromARGB(130, 18, 17, 23);
 
     private final Hecate plugin = Hecate.getInstance();
-    private final Map<TextDisplay, DamageDisplay> displays = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> lastResistedHitSound = new HashMap<>();
     private final DatabaseManager cache =  Hecate.getInstance().getDatabaseManager();
-
-    BukkitRunnable remover = new BukkitRunnable() {
-        @Override
-        public void run() {
-            long now = System.currentTimeMillis();
-            for (Map.Entry<TextDisplay, DamageDisplay> entry : displays.entrySet()) {
-                if (entry.getValue().shownAt() + 1500 < now) {
-                    TextDisplay display = entry.getKey();
-                    Entity vehicle = display.getVehicle();
-                    display.remove();
-                    displays.remove(entry.getKey());
-                    if (vehicle != null) { // Update other displays if the entity is still there
-                        updateTransforms(vehicle, entry.getValue().viewer());
-                    }
-                }
-            }
-        }
-    };
-
-    public HPlayerListener() {
-        remover.runTaskTimer(plugin, 0, 5);
-    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
@@ -137,8 +95,8 @@ public class HPlayerListener implements Listener {
             }
             return;
         }
-        if (event.getDamager() instanceof Player player) {
-            addDisplayDamage(player, target, damage, event.getDamageType(), breakdown != null && breakdown.critical());
+        if (event.getDamager() instanceof Player player && plugin.getCombatPreferences(player).damageNumbers()) {
+            plugin.getDamageNumbers().show(player, target, damage, event.getDamageType(), breakdown != null && breakdown.critical());
         }
     }
 
@@ -152,58 +110,6 @@ public class HPlayerListener implements Listener {
         lastResistedHitSound.put(viewerId, tick);
         viewer.playSound(impact, Sound.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 0.2f, 1.6f);
     }
-
-    private void addDisplayDamage(Player player, LivingEntity entity, double damage, PDamageType type, boolean critical) {
-        if (!plugin.getCombatPreferences(player).damageNumbers()) {
-            return;
-        }
-        String rounded = BigDecimal.valueOf(Math.round(damage * 100.0), 2).stripTrailingZeros().toPlainString();
-        TextColor color = TextColor.lerp(0.35f, DamageColor.getColorForDamageType(type), NamedTextColor.WHITE);
-        // Without a mark a critical hit looks like unexplained double damage
-        Component number = critical ? Component.text(rounded, CRITICAL_COLOR) : Component.text(rounded, color);
-        if (player.hasMetadata(SkillVfx.LOADED_METADATA)) {
-            number = number.font(DAMAGE_FONT);
-        }
-        if (critical) { // The damage font only has digits
-            number = number.append(Component.text("!").font(Style.DEFAULT_FONT));
-        }
-        Component text = number;
-        TextDisplay display = entity.getWorld().spawn(entity.getLocation().add(0, 0,0), TextDisplay.class, textDisplay -> {
-            entity.addPassenger(textDisplay);
-            textDisplay.setVisibleByDefault(false);
-            textDisplay.setBillboard(Display.Billboard.CENTER);
-            textDisplay.setDefaultBackground(false);
-            textDisplay.setBackgroundColor(DAMAGE_BACKGROUND);
-            textDisplay.text(text);
-            textDisplay.setInterpolationDuration(4);
-            textDisplay.setInterpolationDelay(0);
-            textDisplay.setPersistent(false);
-        });
-        UUID viewer = player.getUniqueId();
-        displays.put(display, new DamageDisplay(viewer, System.currentTimeMillis()));
-        player.showEntity(Hecate.getInstance(), display);
-        updateTransforms(entity, viewer);
-    }
-
-    private void updateTransforms(Entity entity, UUID viewer) {
-        List<Entity> sorted = entity.getPassengers().stream()
-                .filter(passenger -> {
-                    DamageDisplay damage = displays.get(passenger);
-                    return damage != null && damage.viewer().equals(viewer);
-                })
-                .sorted(Comparator.comparingLong((Entity passenger) -> displays.get(passenger).shownAt())
-                        .thenComparingInt(Entity::getEntityId).reversed())
-                .toList();
-        float sideOffset = (float) (entity.getWidth() / 2 + 0.4);
-        for (int index = 0; index < sorted.size(); index++) {
-            Display display = (Display) sorted.get(index);
-            float scale = index == 0 ? 0.50f : 0.40f;
-            display.setTransformation(new Transformation(new Vector3f(sideOffset, 0.18f + index * 0.12f, 0),
-                    new AxisAngle4f(), new Vector3f(scale), new AxisAngle4f()));
-        }
-    }
-
-    private record DamageDisplay(UUID viewer, long shownAt) { }
 
     @EventHandler
     public void onItemSwitch(PlayerItemHeldEvent event) {

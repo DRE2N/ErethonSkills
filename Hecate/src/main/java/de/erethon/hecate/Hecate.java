@@ -29,6 +29,7 @@ import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.hecate.ui.EntityStatusDisplayManager;
 import de.erethon.hecate.ui.ClassDialog;
+import de.erethon.hecate.ui.DamageNumbers;
 import de.erethon.hecate.ui.DisciplineDialog;
 import de.erethon.hecate.util.ResourcePackServer;
 import de.erethon.hecate.web.WebAccountService;
@@ -92,6 +93,7 @@ public final class Hecate extends EPlugin {
     private WebInventoryService webInventoryService;
     private String webLoginUrl = "";
     private EntityStatusDisplayManager statusDisplayManager;
+    private DamageNumbers damageNumbers;
     private DisciplineDialog disciplineDialog;
     private ClassDialog classDialog;
     private TranslationManager translationManager;
@@ -361,6 +363,7 @@ public final class Hecate extends EPlugin {
 
     private void stopFeatures() {
         if (statusDisplayManager != null) statusDisplayManager.close();
+        if (damageNumbers != null) damageNumbers.close();
         if (masteryListener != null) masteryListener.dismissAll();
         if (masteryManager != null) masteryManager.shutdown();
         if (traitManager != null) traitManager.shutdown();
@@ -582,6 +585,7 @@ public final class Hecate extends EPlugin {
 
     public void instantiate() {
         statusDisplayManager = new EntityStatusDisplayManager();
+        damageNumbers = new DamageNumbers(this);
         arenaManager = new ArenaManager(this);
         combatLogManager = new CombatLogManager(this);
     }
@@ -653,6 +657,10 @@ public final class Hecate extends EPlugin {
 
     public Set<HClass> getHClasses() {
         return hClasses;
+    }
+
+    public DamageNumbers getDamageNumbers() {
+        return damageNumbers;
     }
 
     public EntityStatusDisplayManager getStatusDisplayManager() {
