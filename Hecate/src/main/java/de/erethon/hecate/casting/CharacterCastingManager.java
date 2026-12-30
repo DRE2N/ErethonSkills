@@ -756,7 +756,7 @@ public class CharacterCastingManager implements Listener {
         }
         Component notice = SpellbookFeedback.notice(player);
         if (notice != null && !CombatHud.painted(player)) {
-            if (hudLive.shouldSend(notice, player.getWorld().getGameTime())) {
+            if (hudLive.shouldSend(notice, Bukkit.getCurrentTick())) {
                 actionBar.send(notice); // The plain bars have no room for it
             }
         } else if (!SpellbookFeedback.isVisible(player)) {
@@ -780,7 +780,7 @@ public class CharacterCastingManager implements Listener {
             Component line = CombatHud.render(player, traitline, dodgeState, plugin.getDodgeConfig(),
                     hudFrame, slots, slots | planned, ultimateSlot, notice, hudLive);
             // The painted bars animate on the client, so the line only goes out when it changes.
-            if (hudLive.shouldSend(line, player.getWorld().getGameTime())) {
+            if (hudLive.shouldSend(line, Bukkit.getCurrentTick())) {
                 actionBar.send(line);
             }
         } else {

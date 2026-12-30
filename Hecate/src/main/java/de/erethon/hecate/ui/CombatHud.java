@@ -380,7 +380,7 @@ public final class CombatHud {
         private List<Object> shown;
         private Component line;
         private Component sent;
-        private long sentAt;
+        private int sentAt;
         private Component castName;
         private long castUntil;
         /** The tick the ultimate is charged, or the one its charge broke off. */
@@ -450,11 +450,15 @@ public final class CombatHud {
             }
         }
 
-        /** Whether the line has to go out: it changed, or the client would start fading the last one. */
-        public boolean shouldSend(Component line, long now) {
-            if (line.equals(sent) && now - sentAt < KEEPALIVE_TICKS) return false;
+        /**
+         * Whether the line has to go out: it changed, or the client would start fading the last one.
+         *
+         * @param serverTick not the time of the world, which can be far behind in the next one
+         */
+        public boolean shouldSend(Component line, int serverTick) {
+            if (line.equals(sent) && serverTick - sentAt < KEEPALIVE_TICKS) return false;
             sent = line;
-            sentAt = now;
+            sentAt = serverTick;
             return true;
         }
 
