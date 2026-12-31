@@ -60,7 +60,6 @@ public class HClass extends YamlConfiguration {
             return firstUnlock;
         }
         if (defaultTraitline == null) {
-            Hecate.log("Class " + getId() + " has no default traitline configured");
             return null;
         }
         return defaultTraitline;

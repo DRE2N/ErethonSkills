@@ -493,7 +493,7 @@ public class CharacterCastingManager implements Listener {
         if (scaledLevelMode) {
             level = scaledLevel;
         }
-        Hecate.log("Entering combat mode for " + character.getCharacterID()
+        plugin.getLogger().fine("Entering combat mode for " + character.getCharacterID()
                 + ": archetype=" + character.getClassId()
                 + ", discipline=" + character.getTraitline().getId()
                 + ", level=" + level

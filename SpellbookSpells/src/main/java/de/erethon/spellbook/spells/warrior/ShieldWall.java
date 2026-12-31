@@ -1,6 +1,5 @@
 package de.erethon.spellbook.spells.warrior;
 
-import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import org.bukkit.Location;
@@ -47,7 +46,6 @@ public class ShieldWall extends WarriorBaseSpell {
                 itemDisplay.setPersistent(false);
                 itemDisplay.setTransformation(transformation);
             });
-            MessageUtil.broadcastMessage("Spawned shield at " + dis.getLocation().toString());
             displays.add(dis);
             currentSpacing += spacing;
         }
