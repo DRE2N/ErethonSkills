@@ -1,0 +1,23 @@
+class: mob.Strike
+cooldown: 0
+name:
+  de: Stabstoß
+  en: Staff Shove
+description:
+  de:
+  - <!i><#C8C8BF>Stößt jeden vor sich mit dem Stab weg.
+  en:
+  - <!i><#C8C8BF>Pushes everybody in front of them away with the staff.
+coefficients:
+  players:
+    minecraft:advantage_physical: 0.6
+  entities:
+    minecraft:advantage_physical: 0.6
+castTicks: 12
+aimTicks: 1
+area: lane
+length: 2.4
+width: 1.6
+style: storm
+knockback: 1
+sounds: ["12;minecraft:entity.player.attack.knockback;1.2;0.7"]

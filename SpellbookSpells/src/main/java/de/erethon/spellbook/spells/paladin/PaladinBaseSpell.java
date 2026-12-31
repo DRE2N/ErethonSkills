@@ -120,16 +120,6 @@ public class PaladinBaseSpell extends SpellbookBaseSpell {
     }
 
     @Override
-    public LivingEntity getTarget() {
-        return target;
-    }
-
-    @Override
-    public void setTarget(LivingEntity target) {
-        this.target = target;
-    }
-
-    @Override
     public List<Component> getPlaceholders(SpellCaster c) {
         spellAddedPlaceholders.add(Component.text(duration, VALUE_COLOR));
         placeholderNames.add("duration");

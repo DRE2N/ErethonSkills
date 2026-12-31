@@ -1,0 +1,24 @@
+class: mob.Strike
+cooldown: 0
+name:
+  de: Orkischer Schildstoß
+  en: Orcish Shield Bash
+description:
+  de:
+  - <!i><#C8C8BF>Geht einen Schritt vor und stößt jeden mit dem Schild weg.
+  en:
+  - <!i><#C8C8BF>Steps forward and pushes everybody away with the shield.
+coefficients:
+  players:
+    minecraft:advantage_physical: 0.7
+  entities:
+    minecraft:advantage_physical: 0.7
+castTicks: 12
+aimTicks: 1
+area: cone
+radius: 2.6
+angle: 100
+style: steel
+knockback: 1.1
+leap: {from: 5, until: 10, stop: 1.5, most: 2.1}
+sounds: ["0;minecraft:item.armor.equip_iron;1.2;0.6", "12;minecraft:item.shield.block;1.4;0.6"]

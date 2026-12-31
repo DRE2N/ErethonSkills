@@ -315,6 +315,9 @@ effects:
   resistance:
     name: "Resistance"
     description: "Less damage, no bad effects"
+  rooted:
+    name: "Rooted"
+    description: "Dash or roll to get free"
   silence:
     name: "Silence"
     description: "You cannot use skills"

@@ -1,0 +1,35 @@
+class: mob.Lob
+cooldown: 0
+name:
+  de: Sporenkapsel
+  en: Spore Pod
+description:
+  de:
+  - <!i><#C8C8BF>Zerplatzt dort, wo sie landet, und hinterlässt eine giftige Wolke.
+  en:
+  - <!i><#C8C8BF>Bursts where it lands and leaves a poisonous cloud behind.
+coefficients:
+  players:
+    minecraft:advantage_magical: 0.5
+  entities:
+    minecraft:advantage_magical: 0.5
+castTicks: 20
+aimTicks: 16
+area: target
+radius: 1.7
+height: 1.8
+style: blood
+damageType: magical
+hand: {ahead: 0.75, right: 0.25, up: 0.75}
+sounds: ["0;minecraft:block.fungus.place;1.4;0.6", "20;minecraft:entity.snowball.throw;1.2;0.6"]
+hitSounds: ["minecraft:entity.slime.squish;1.4;0.7", "minecraft:block.fungus.break;1.6;0.6"]
+hitParticles: ["dust/b4584c;40", "dust/e8d8c4;20"]
+thrown:
+  model: cave_mushroom_pod
+  trail: ["dust/b4584c;2", "dust/e8d8c4;1"]
+cloud:
+  model: cave_mushroom_cloud
+  radius: 1.5
+  ticks: 80
+  every: 20
+  effects: {Poison: 40}

@@ -1,0 +1,32 @@
+class: mob.HoldingStrike
+cooldown: 0
+name:
+  de: Myzelwurzeln
+  en: Mycelium Roots
+description:
+  de:
+  - <!i><#C8C8BF>Wurzeln brechen aus dem Boden und halten jeden fest.
+  - <!i><#C8C8BF>Wer von ihnen wegkommt, ist wieder frei.
+  en:
+  - <!i><#C8C8BF>Roots break out of the ground and hold everybody there.
+  - <!i><#C8C8BF>Whoever gets away from them is free again.
+coefficients:
+  players:
+    minecraft:advantage_physical: 0.7
+  entities:
+    minecraft:advantage_physical: 0.7
+castTicks: 12
+aimTicks: 4
+area: target
+radius: 1.2
+height: 1.5
+style: quake
+sounds: ["0;minecraft:block.rooted_dirt.break;1.2;0.6"]
+hitSounds: ["minecraft:block.rooted_dirt.break;1.6;0.5", "minecraft:entity.evoker_fangs.attack;0.8;0.7"]
+hitParticles: ["block/rooted_dirt;30"]
+hold:
+  model: cave_mushroom_roots
+  effect: Rooted
+  ticks: 22
+  radius: 1.9
+  endSounds: ["minecraft:block.roots.break;1;0.7"]

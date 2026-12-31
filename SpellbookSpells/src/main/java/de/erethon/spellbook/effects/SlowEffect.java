@@ -10,46 +10,41 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.EquipmentSlotGroup;
 
+import java.util.Locale;
+import java.util.Map;
+
 /**
+ * Takes {@code strength} of the speed, and {@code jump} of the height of a jump if that is set. Effects with different
+ * ids add up, so that a slow does not replace something that holds a creature.
+ *
  * @author Fyreum
  */
 public class SlowEffect extends SpellEffect implements ControlEffect {
 
-    private final NamespacedKey key = new NamespacedKey("spellbook", "slow");
-
-    AttributeInstance instance;
-    AttributeModifier modifier;
-    double strength;
+    private final NamespacedKey key;
+    private final Map<Attribute, Double> losses;
 
     public SlowEffect(EffectData data, LivingEntity caster, LivingEntity target, int duration, int stacks) {
         super(data, caster, target, duration, stacks);
-        instance = target.getAttribute(Attribute.MOVEMENT_SPEED);
-        strength = -Math.abs(data.getDouble("strength", 0.2));
+        key = new NamespacedKey("spellbook", data.getId().toLowerCase(Locale.ROOT));
+        losses = Map.of(Attribute.MOVEMENT_SPEED, Math.abs(data.getDouble("strength", 0.2)), Attribute.JUMP_STRENGTH, Math.abs(data.getDouble("jump", 0)));
     }
 
     @Override
     public void onApply() {
-        if (instance == null) {
-            return;
-        }
-        removeAppliedModifier();
-        modifier = new AttributeModifier(key, strength, org.bukkit.attribute.AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.ANY);
-        instance.addTransientModifier(modifier);
+        onRemove();
+        losses.forEach((attribute, loss) -> {
+            AttributeInstance instance = target.getAttribute(attribute);
+            if (instance == null || loss == 0) return;
+            instance.addTransientModifier(new AttributeModifier(key, -loss, AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.ANY));
+        });
     }
 
     @Override
     public void onRemove() {
-        removeAppliedModifier();
-        modifier = null;
-    }
-
-    private void removeAppliedModifier() {
-        if (instance == null) {
-            return;
+        for (Attribute attribute : losses.keySet()) {
+            AttributeInstance instance = target.getAttribute(attribute);
+            if (instance != null) instance.removeModifier(key);
         }
-        instance.getModifiers().stream()
-                .filter(applied -> applied.getKey().equals(key))
-                .toList()
-                .forEach(instance::removeModifier);
     }
 }

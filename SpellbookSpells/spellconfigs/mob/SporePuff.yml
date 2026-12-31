@@ -1,0 +1,27 @@
+class: mob.Strike
+cooldown: 0
+name:
+  de: Sporenstoß
+  en: Spore Puff
+description:
+  de:
+  - <!i><#C8C8BF>Stößt jeden weg und vergiftet ihn. Danach springt die Kreatur zurück.
+  en:
+  - <!i><#C8C8BF>Pushes everybody away and poisons them. The creature then hops back.
+coefficients:
+  players:
+    minecraft:advantage_magical: 0.5
+  entities:
+    minecraft:advantage_magical: 0.5
+castTicks: 12
+aimTicks: 0
+area: self
+radius: 2.4
+height: 1.8
+style: blood
+damageType: magical
+knockback: 0.7
+effects: {Poison: 40}
+hop: {speed: 0.42, up: 0.28, ticks: 5}
+sounds: ["0;minecraft:entity.puffer_fish.blow_up;1.2;0.7", "12;minecraft:entity.puffer_fish.blow_out;1.4;0.6", "12;minecraft:block.fungus.break;1.2;0.7"]
+hitParticles: ["dust/b4584c;60", "dust/e8d8c4;30"]

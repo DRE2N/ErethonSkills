@@ -1,0 +1,25 @@
+class: mob.Strike
+cooldown: 0
+name:
+  de: Stammschlag
+  en: Trunk Slam
+description:
+  de:
+  - <!i><#C8C8BF>Schlägt einen Baumstamm vor sich auf den Boden.
+  en:
+  - <!i><#C8C8BF>Brings a tree trunk down in front of them.
+coefficients:
+  players:
+    minecraft:advantage_physical: 1.7
+  entities:
+    minecraft:advantage_physical: 1.7
+castTicks: 20
+aimTicks: 7
+area: ahead
+ahead: 2.3
+radius: 2
+style: quake
+knockback: 0.5
+sounds: ["0;minecraft:entity.piglin_brute.angry;1.2;0.5"]
+hitSounds: ["minecraft:entity.generic.big_fall;1.4;0.6", "minecraft:item.mace.smash_ground;0.8;0.8"]
+hitParticles: ["ground;45"]

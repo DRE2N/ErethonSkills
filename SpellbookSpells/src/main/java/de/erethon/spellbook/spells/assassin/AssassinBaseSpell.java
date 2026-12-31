@@ -74,14 +74,4 @@ public class AssassinBaseSpell extends SpellbookBaseSpell implements Targeted {
         return canCast;
     }
 
-    @Override
-    public LivingEntity getTarget() {
-        return target;
-    }
-
-    @Override
-    public void setTarget(LivingEntity target) {
-        this.target = target;
-    }
-
 }

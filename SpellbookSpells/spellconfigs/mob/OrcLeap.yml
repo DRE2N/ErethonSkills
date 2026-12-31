@@ -1,0 +1,25 @@
+class: mob.Strike
+cooldown: 0
+name:
+  de: Axtsprung
+  en: Axe Leap
+description:
+  de:
+  - <!i><#C8C8BF>Springt an die Stelle, an der gerade noch jemand stand.
+  en:
+  - <!i><#C8C8BF>Leaps at the place where somebody stood a moment ago.
+coefficients:
+  players:
+    minecraft:advantage_physical: 1.4
+  entities:
+    minecraft:advantage_physical: 1.4
+castTicks: 23
+aimTicks: 9
+area: target
+radius: 1.6
+style: blood
+knockback: 0.4
+leap: {from: 12, until: 21, up: 0.26, stop: 1.8}
+sounds: ["0;minecraft:entity.piglin_brute.angry;1.2;0.7", "12;minecraft:entity.piglin_brute.angry;1.4;0.9"]
+hitSounds: ["minecraft:entity.generic.big_fall;1.4;0.6", "minecraft:item.mace.smash_ground;0.8;0.8"]
+hitParticles: ["ground;45"]

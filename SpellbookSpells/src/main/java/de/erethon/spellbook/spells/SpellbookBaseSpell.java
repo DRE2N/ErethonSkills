@@ -95,6 +95,16 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     }
 
     @Override
+    public LivingEntity getTarget() {
+        return target;
+    }
+
+    @Override
+    public void setTarget(LivingEntity target) {
+        this.target = target;
+    }
+
+    @Override
     protected void onTick() {
         // Tick all active animations
         activeAnimations.removeIf(animation -> {
@@ -568,6 +578,11 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     /** How long the skill winds up before it takes effect. An interrupt can stop it until then. */
     protected int castTicks() {
         return 0;
+    }
+
+    /** Whether something stopped the skill before its end. */
+    public boolean isInterrupted() {
+        return interrupted;
     }
 
     /** Whether the skill is still winding up or channeled. Buffs, areas and forms it left behind are no cast. */

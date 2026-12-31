@@ -42,8 +42,11 @@ final class EffectStrip {
     /** Where the symbol is in a row of the art. */
     static int icon(SpellEffect effect) {
         String name = effect.data.getId().toLowerCase(Locale.ROOT);
-        // Venom is the poison of bosses.
-        int icon = ICONS.indexOf(name.equals("venom") ? "poison" : name);
+        int icon = ICONS.indexOf(switch (name) {
+            case "venom" -> "poison"; // The poison of bosses
+            case "rooted" -> "slow";
+            default -> name;
+        });
         return icon >= 0 ? icon : ICONS.size() + (effect.data.isPositive() ? 0 : 1);
     }
 

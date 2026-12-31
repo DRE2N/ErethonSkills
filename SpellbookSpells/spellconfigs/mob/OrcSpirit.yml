@@ -1,0 +1,26 @@
+class: mob.Strike
+cooldown: 0
+name:
+  de: Stabgeist
+  en: Staff Spirit
+description:
+  de:
+  - <!i><#C8C8BF>Ein Geist fährt unter dem Gegner aus dem Boden.
+  en:
+  - <!i><#C8C8BF>A spirit bursts out of the ground below the opponent.
+coefficients:
+  players:
+    minecraft:advantage_magical: 1.1
+  entities:
+    minecraft:advantage_magical: 1.1
+castTicks: 22
+aimTicks: 10
+area: target
+radius: 1.7
+style: storm
+damageType: magical
+hand: {ahead: 0.4, up: 3.4}
+trail: {from: 14, particles: ["soul_fire_flame;6;0.01"]}
+sounds: ["0;minecraft:particle.soul_escape;2;0.6"]
+hitSounds: ["minecraft:entity.vex.charge;1.4;0.6"]
+hitParticles: ["soul_fire_flame;40;0.06", "soul;14;0.08"]

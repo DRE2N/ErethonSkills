@@ -315,6 +315,9 @@ effects:
   resistance:
     name: "Resistenz"
     description: "Zäh und ohne Debuffs"
+  rooted:
+    name: "Festgehalten"
+    description: "Sprung oder Rolle befreit dich"
   silence:
     name: "Stille"
     description: "Du kannst keine Skills nutzen"

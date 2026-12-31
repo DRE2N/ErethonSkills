@@ -1,0 +1,26 @@
+class: mob.SweepingBreath
+cooldown: 0
+name:
+  de: Glutatem
+  en: Ember Breath
+description:
+  de:
+  - <!i><#C8C8BF>Speit Feuer von rechts nach links.
+  en:
+  - <!i><#C8C8BF>Breathes fire from the right to the left.
+coefficients:
+  players:
+    minecraft:advantage_magical: 1.2
+  entities:
+    minecraft:advantage_magical: 1.2
+castTicks: 14
+aimTicks: 9
+endTicks: 30
+radius: 5.5
+swing: 27
+flame: 14
+damageType: magical
+knockback: 0.2
+effects: {Burning: 30}
+hand: {ahead: 3.5, up: 1.22}
+sounds: ["0;minecraft:entity.blaze.ambient;1.2;0.5", "14;minecraft:entity.blaze.shoot;1.2;0.6", "16;minecraft:block.fire.ambient;1.5;0.8", "20;minecraft:block.fire.ambient;1.5;0.8", "24;minecraft:block.fire.ambient;1.5;0.8", "28;minecraft:block.fire.ambient;1.5;0.8"]

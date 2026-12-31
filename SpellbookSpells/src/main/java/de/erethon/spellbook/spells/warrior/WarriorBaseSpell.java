@@ -123,14 +123,4 @@ public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
         return true;
     }
 
-    @Override
-    public LivingEntity getTarget() {
-        return target;
-    }
-
-    @Override
-    public void setTarget(LivingEntity target) {
-        this.target = target;
-    }
-
 }
