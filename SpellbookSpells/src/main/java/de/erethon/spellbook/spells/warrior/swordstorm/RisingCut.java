@@ -60,7 +60,7 @@ public class RisingCut extends SwordstormBaseSpell {
         if (BossControl.apply(caster, target, 40)) return true;
         launched = true;
         double speed = Spellbook.getGrowingValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL, launchMin, launchMax, "upwardLaunchVelocity");
-        target.setVelocity(new Vector(target.getVelocity().getX() * 0.3, target instanceof Player ? speed * 0.8 : speed, target.getVelocity().getZ() * 0.3));
+        Spellbook.push(caster, target, new Vector(target.getVelocity().getX() * 0.3, target instanceof Player ? speed * 0.8 : speed, target.getVelocity().getZ() * 0.3));
         mark = trackVfx(SkillModel.spawn(look, under(), THEME, "ring_0", new Vector3f(0.5f), flat()));
         return true;
     }
@@ -104,7 +104,7 @@ public class RisingCut extends SwordstormBaseSpell {
             showHit(target, way, 1.6f);
             SkillSound.play(target, "swordstorm/third", 1f, 0.85f);
             // Keeps the target in the air for the next hit.
-            if (!(target instanceof Player)) target.setVelocity(target.getVelocity().setY(0.28));
+            if (!(target instanceof Player)) Spellbook.push(caster, target, target.getVelocity().setY(0.28));
         }
         return super.onAttack(attacked, damage, type);
     }

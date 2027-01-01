@@ -111,7 +111,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         if (event.getDamager() != caster || !(event.getEntity() instanceof LivingEntity target)
                 || source == null || source.type() != CombatSource.Type.BASIC_ATTACK
                 || event.getFinalDamage() <= 0 || !Spellbook.canAttack(caster, target)) return;
-        double damage = HealingContext.withoutPlayerFactor(event, event.getDamage()) * waveDamage;
+        double damage = caster.withoutDealtFactor(HealingContext.withoutPlayerFactor(event, event.getDamage())) * waveDamage;
         // A tick later: this is still inside the hit.
         Bukkit.getScheduler().runTask(Spellbook.getInstance().getImplementer(), () -> wave(target, damage));
     }

@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.GZIPOutputStream;
 
 import static net.minecraft.server.MinecraftServer.getServer;
@@ -66,6 +67,7 @@ public class HCharacter {
     private final HPlayer hPlayer;
     private volatile int level;
     private volatile boolean levelLoaded; // Until then the level is the one of the last save
+    private final AtomicBoolean levelRefreshing = new AtomicBoolean();
     private String classId;
     private String traitlineId;
     private HClass hClass;
@@ -811,9 +813,16 @@ public class HCharacter {
     public UUID getCharacterID() { return characterID; }
     public HPlayer getHPlayer() { return hPlayer; }
 
-    /** @return the level of the character. Only waits for the database if {@link #loadLevel()} never succeeded. */
+    /**
+     * @return the last known level of the character. Never waits, as this is asked on the main thread: until
+     * {@link #loadLevel()} is through, it is the level of the last save.
+     */
     public int getLevel() {
-        return levelLoaded ? Math.max(1, level) : loadLevel().join();
+        // Not with every call, or a slow database would get one lookup per call
+        if (!levelLoaded && levelRefreshing.compareAndSet(false, true)) {
+            loadLevel().whenComplete((ignored, error) -> levelRefreshing.set(false));
+        }
+        return Math.max(1, level);
     }
 
     /** Reads the level from the experience in Tyche. Keeps the last known one if that fails. */
@@ -824,6 +833,7 @@ public class HCharacter {
             } else {
                 Hecate.log("Failed to resolve Tyche level for character " + characterID
                         + "; using last known level " + Math.max(1, level) + ": " + error.getMessage());
+                levelLoaded = true; // The next call of this tries again, getLevel() does not
             }
             return Math.max(1, level);
         });

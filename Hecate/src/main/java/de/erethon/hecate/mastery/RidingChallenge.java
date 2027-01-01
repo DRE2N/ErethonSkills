@@ -1,5 +1,7 @@
 package de.erethon.hecate.mastery;
 
+import de.erethon.spellbook.spells.vfx.PaintedParticles;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -83,7 +85,9 @@ final class RidingChallenge {
         }
         if (manager.awardPoint(player, key(steed))) {
             player.playSound(here, Sound.UI_TOAST_CHALLENGE_COMPLETE, .55f, 1.2f);
-            player.spawnParticle(Particle.END_ROD, here.clone().add(0, 1.5, 0), 22, .7, .35, .7, .025);
+            Location above = here.clone().add(0, 1.5, 0);
+            if (PlainParticles.wantedBy(player)) player.spawnParticle(Particle.END_ROD, above, 22, .7, .35, .7, .025);
+            else PaintedParticles.show(player, above, Particle.END_ROD, null, 40, .7);
             player.sendMessage(Component.text("✓ " + (de ? steed.de : steed.en) + " · "
                     + goal(steed, de), NamedTextColor.AQUA));
         }

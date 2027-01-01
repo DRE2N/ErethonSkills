@@ -27,8 +27,9 @@ public class ArenaPlayerState {
     private final double health;
     private final int foodLevel;
     private final float saturation;
-    private final SpellbookTeam spellbookTeam;
     private final HCharacter character;
+    private final InputDevice inputDevice;
+    private SpellbookTeam spellbookTeam;
 
     public ArenaPlayerState(Player player, HCharacter character) {
         this.location = player.getLocation().clone();
@@ -41,6 +42,7 @@ public class ArenaPlayerState {
         this.saturation = player.getSaturation();
         this.spellbookTeam = Spellbook.getInstance().getTeamManager().getTeam(player);
         this.character = character;
+        this.inputDevice = InputDevice.of(player);
     }
 
     public void restore(Player player) {
@@ -133,7 +135,16 @@ public class ArenaPlayerState {
         return character;
     }
 
+    public InputDevice getInputDevice() {
+        return inputDevice;
+    }
+
     public SpellbookTeam getSpellbookTeam() {
         return spellbookTeam;
+    }
+
+    /** The team they go back to after the match. */
+    public void setSpellbookTeam(SpellbookTeam spellbookTeam) {
+        this.spellbookTeam = spellbookTeam;
     }
 }

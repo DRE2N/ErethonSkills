@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -160,7 +161,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
             entry.getValue().span(nearestPost(enemy).toVector(), middle(enemy).toVector());
             if (distance > radius - 0.8 && !bosses.contains(enemy)) {
                 double pull = Math.min(0.5, (distance - radius + 1) * 0.35) * (enemy instanceof Player ? 0.6 : 1);
-                enemy.setVelocity(enemy.getVelocity().add(out.setY(0).normalize().multiply(-pull)));
+                Spellbook.push(caster, enemy, enemy.getVelocity().add(out.setY(0).normalize().multiply(-pull)));
             }
             return false;
         });
@@ -195,7 +196,7 @@ public class JudgementOfGod extends InquisitorBaseSpell {
             struck.add(enemy);
             showHit(enemy, new Vector(0, 1, 0), 1.6f);
             if (!BossControl.apply(caster, enemy, 20 + 15 * stacks)) {
-                enemy.setVelocity(new Vector(0, enemy instanceof Player ? 0.3 : 0.55, 0));
+                Spellbook.push(caster, enemy, new Vector(0, enemy instanceof Player ? 0.3 : 0.55, 0));
             }
         }
         if (!struck.isEmpty()) triggerTraits(struck);

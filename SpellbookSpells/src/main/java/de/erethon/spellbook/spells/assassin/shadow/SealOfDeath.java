@@ -158,7 +158,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
     public void onDamage(EntityDamageByEntityEvent event) {
         if (striking || event.getEntity() != target || event.getDamager() != caster || event.getFinalDamage() <= 0) return;
         double before = stored;
-        stored = Math.min(limit(), stored + HealingContext.withoutPlayerFactor(event, event.getFinalDamage()) * storedShare);
+        stored = Math.min(limit(), stored + caster.withoutDealtFactor(HealingContext.withoutPlayerFactor(event, event.getFinalDamage())) * storedShare);
         if (stored > before) SkillSound.playTo(caster, "shadow/ready", 0.5f, 0.8f + 0.7f * (float) (stored / limit()));
     }
 

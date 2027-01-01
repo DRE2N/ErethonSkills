@@ -141,6 +141,7 @@ public class AdminCommand extends ECommand implements TabCompleter {
             case "create" -> {
                 String lobbyId = args.length > 3 ? args[3] : "default";
                 CharacterLobby lobby = new CharacterLobby(lobbyId, player.getLocation());
+                plugin.reloadLobby(); // It may have replaced the one in use
                 player.sendMessage(Component.translatable("hecate.commands.admin.lobby_created", Component.text(lobbyId)));
                 player.sendMessage(Component.translatable("hecate.commands.admin.lobby_created_help"));
             }

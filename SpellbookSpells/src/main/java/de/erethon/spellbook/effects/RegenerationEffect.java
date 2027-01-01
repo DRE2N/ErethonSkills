@@ -20,9 +20,10 @@ public class RegenerationEffect extends SpellEffect {
         tick++;
         if (tick >= 20) {
             tick = 0;
+            double stackFactor = 1 + Math.max(0, getStacks() - 1) * data.getDouble("extraPerStack", 0);
             CombatSourceContext.runEffect(this, () ->
                     target.heal(Spellbook.byHealth(caster, data.getDouble("baseHealing", 0.5)
-                            + Spellbook.getScaledValue(data, caster, target, Attribute.STAT_HEALINGPOWER))));
+                            + Spellbook.getScaledValue(data, caster, target, Attribute.STAT_HEALINGPOWER)) * stackFactor));
         }
     }
 }

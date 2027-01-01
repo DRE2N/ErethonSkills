@@ -94,7 +94,7 @@ final class GravityWell implements ShotCatcher {
             double share = Math.min(1, 0.35 + distance / reach);
             Vector current = target.getVelocity();
             Vector next = way.multiply(strength * share / distance);
-            target.setVelocity(new Vector(current.getX() * 0.5 + next.getX(), current.getY(), current.getZ() * 0.5 + next.getZ()));
+            Spellbook.push(owner, target, new Vector(current.getX() * 0.5 + next.getX(), current.getY(), current.getZ() * 0.5 + next.getZ()));
         }
     }
 

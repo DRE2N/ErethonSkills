@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.combat.SkillField;
@@ -99,7 +100,7 @@ public class WrathfulBurst extends HierophantBaseSpell {
             showHit(enemy, out, 1.1f);
             if (kindled) burn(enemy);
             if (!BossControl.apply(caster, enemy, kindled ? 25 : 15)) {
-                enemy.setVelocity(out.multiply(enemy instanceof Player ? push * 0.7 : push).setY(0.32));
+                Spellbook.push(caster, enemy, out.multiply(enemy instanceof Player ? push * 0.7 : push).setY(0.32));
             }
         }
         if (!struck.isEmpty()) triggerTraits(struck);

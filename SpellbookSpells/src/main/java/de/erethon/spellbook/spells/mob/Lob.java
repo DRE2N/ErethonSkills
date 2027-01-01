@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.mob;
 
+import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.vfx.ModelProp;
 import org.bukkit.FluidCollisionMode;
@@ -33,6 +34,7 @@ public class Lob extends Strike {
     private double peak;
     private ModelProp model;
     private int landedAt = -1;
+    private Telegraph cloudArea;
 
     public Lob(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -117,6 +119,7 @@ public class Lob extends Strike {
         }
         model = ModelProp.show(cloud.getString("model", ""), place, size);
         if (model != null) model.begin("rise");
+        cloudArea = telegraphCircle(place, cloud.getDouble("radius", 1.5) * size).style(style).lasting(cloud.getInt("ticks", 80)).show();
     }
 
     private void linger(int age) {
@@ -132,6 +135,7 @@ public class Lob extends Strike {
     @Override
     protected void cleanup() {
         if (model != null) model.end();
+        if (cloudArea != null) cloudArea.close();
         super.cleanup();
     }
 }

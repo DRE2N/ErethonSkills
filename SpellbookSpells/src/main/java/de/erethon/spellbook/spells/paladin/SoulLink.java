@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin;
 
+import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
@@ -84,7 +85,8 @@ public class SoulLink extends PaladinBaseSpell implements Listener {
         }
         double paladinDamage = event.getDamage() * damagePercentage;
         event.setDamage(event.getDamage() - paladinDamage);
-        caster.damage(paladinDamage, event.getDamageType());
+        // Arrows and explosions nobody caused have no type
+        caster.damage(paladinDamage, event.getDamageType() == null ? PDamageType.PHYSICAL : event.getDamageType());
         caster.playSound(Sound.sound(org.bukkit.Sound.ENTITY_ENDERMAN_STARE, Sound.Source.RECORD, 1, 1));
     }
 

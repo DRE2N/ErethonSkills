@@ -3,6 +3,8 @@ package de.erethon.hecate.translations;
 import de.erethon.bedrock.config.MessageHandler;
 import de.erethon.hecate.Hecate;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -12,6 +14,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 public class TranslationManager {
 
@@ -67,5 +70,12 @@ public class TranslationManager {
 
     public MessageHandler getMessageHandler() {
         return messageHandler;
+    }
+
+    /** A text in English and below it in German, for kicks during login: the language of the player is not known yet. */
+    public static Component inBothLanguages(String key) {
+        Component text = Component.translatable(key);
+        return Component.textOfChildren(GlobalTranslator.render(text, Locale.US), Component.newline(), Component.newline(),
+                GlobalTranslator.render(text, Locale.GERMANY));
     }
 }

@@ -16,15 +16,15 @@ public class ConfusionEffect extends SpellEffect {
 
     @Override
     public double onAttack(LivingEntity attackTarget, double damage, PDamageType type) {
-        for (int i = 0; i <= stacks; i++) {
+        for (int i = 0; i < stacks; i++) {
             target.damage(data.getDouble("attackDamage", 0.1) * caster.getAttribute(Attribute.ADVANTAGE_PHYSICAL).getValue(), caster, PDamageType.PHYSICAL);
         }
-        return super.onAttack(target, damage, type);
+        return super.onAttack(attackTarget, damage, type);
     }
 
     @Override
     public boolean onCast(SpellbookSpell spell) {
-        for (int i = 0; i <= stacks; i++) {
+        for (int i = 0; i < stacks; i++) {
             target.damage(data.getDouble("castDamage", 0.1) * caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue(), caster, PDamageType.MAGIC);
         }
         return true;

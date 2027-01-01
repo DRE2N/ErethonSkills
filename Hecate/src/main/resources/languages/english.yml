@@ -35,6 +35,7 @@ character:
     error_starting: "<red>Character selection could not be opened. Please try again."
     error_restoring: "<red>Your character data could not be restored. Please reconnect."
     no_lobby: "<red>The character lobby is currently unavailable. Please try again later."
+    switched_last: "<green>Switched to your last character."
 
   deletion:
     failed: "<red>The character could not be deleted. Please try again."
@@ -172,6 +173,9 @@ data:
   player_not_found: "<red>Player not found."
   error_loading: "<red>Error loading data: <arg:0>"
   error_saving: "<red>Error saving data: <arg:0>"
+  already_connected: "<red>This account is already connected. Please try again."
+  login_failed: "<red>Character data could not be loaded. Please reconnect."
+  server_starting: "<dark_red>The server is starting...<newline><gray>Please wait a moment."
 
 # Combat and casting
 combat:
@@ -181,6 +185,13 @@ combat:
   mob_level: "Lv."
   weapon_broken: "<red>Weapon broken, no spare left"
   weapon_replaced: "<yellow>Weapon broken, now using: <arg:0>"
+  interrupted: "Interrupted!"
+  ultimate_interrupted: "<red>Ultimate interrupted"
+
+# Level ups
+level:
+  up: "<gold><st>          </st> <yellow>Level Up! <gold><st>          "
+  progress: "<yellow>Level <gold><arg:0><dark_gray> | <gold><arg:1><dark_gray>/<gold><arg:2><gray> XP"
 
 # Miscellaneous
 misc:
@@ -279,6 +290,7 @@ bank:
   slots: "<arg:0> slots in total"
   locked: "<arg:0> more pages can be unlocked"
   complete: "All pages unlocked"
+  load_failed: "<red>Your bank could not be loaded. Please try again."
 
 # Cards below the player list in combat mode. A name or description in the file of the effect goes first.
 effects:

@@ -6,7 +6,9 @@ import de.erethon.hecate.data.HPlayer;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellEffect;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
 import de.erethon.spellbook.teams.SpellbookTeam;
+import de.erethon.spellbook.teams.TeamManager;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -48,6 +50,7 @@ public class ArenaMatch {
     private final ArenaQueueType queueType;
     private final List<ArenaTeamEntry> teams = new ArrayList<>();
     private final Map<UUID, ArenaPlayerState> states = new HashMap<>();
+    private final SpellbookTeam[] spellbookTeams = new SpellbookTeam[2];
     private final Map<String, ControlPointState> controlPoints = new LinkedHashMap<>();
     private final Map<String, String> controlPointNames = new LinkedHashMap<>();
     private final Map<Location, BlockData> controlMarkerOriginalBlocks = new HashMap<>();
@@ -161,6 +164,7 @@ public class ArenaMatch {
 
     private void tick() {
         enforceArenaMode();
+        enforceSpellbookTeams();
         if (state == ArenaMatchState.COUNTDOWN) {
             countdownTicks--;
             if (countdownTicks <= 0) {
@@ -201,7 +205,8 @@ public class ArenaMatch {
                     case 1 -> Color.BLUE;
                     default -> Color.GRAY;
                 };
-                location.getWorld().spawnParticle(Particle.DUST, location.clone().add(0, 1, 0), 8, point.getDefinition().radius() / 2, 0.2, point.getDefinition().radius() / 2, new Particle.DustOptions(color, 1.2f));
+                double wide = point.getDefinition().radius() / 2;
+                PlainParticles.show(null, location, viewer -> viewer.spawnParticle(Particle.DUST, location.clone().add(0, 1, 0), 8, wide, 0.2, wide, new Particle.DustOptions(color, 1.2f)));
             }
         }
         if (scores[0] >= arena.getControlScoreLimit() || scores[1] >= arena.getControlScoreLimit() || elapsedTicks >= arena.getControlTimeSeconds() * 20) {
@@ -275,7 +280,7 @@ public class ArenaMatch {
             payloadProgress += payload.getBlocksPerSecond() / 20.0;
         }
         if (elapsedTicks % 10 == 0 && payloadLocation != null) {
-            payloadLocation.getWorld().spawnParticle(Particle.DUST, payloadLocation.clone().add(0, 1, 0), 10, 0.6, 0.3, 0.6, new Particle.DustOptions(Color.YELLOW, 1.4f));
+            PlainParticles.show(null, payloadLocation, viewer -> viewer.spawnParticle(Particle.DUST, payloadLocation.clone().add(0, 1, 0), 10, 0.6, 0.3, 0.6, new Particle.DustOptions(Color.YELLOW, 1.4f)));
         }
         boolean completed = payloadProgress >= getPayloadLength();
         if (completed || elapsedTicks >= roundTicks) {
@@ -405,6 +410,25 @@ public class ArenaMatch {
                 player.setGameMode(GameMode.ADVENTURE);
             }
         });
+    }
+
+    /**
+     * Spells only look at these teams. Alliances are teams as well, and if somebody is put back into theirs during the
+     * match, they could neither hit opponents from it nor keep their heals from them.
+     */
+    private void enforceSpellbookTeams() {
+        TeamManager spellbook = Spellbook.getInstance().getTeamManager();
+        for (ArenaTeamEntry team : teams) {
+            for (UUID uuid : team.getPlayers()) {
+                Player player = Bukkit.getPlayer(uuid);
+                ArenaPlayerState playerState = states.get(uuid);
+                if (player == null || playerState == null) continue;
+                SpellbookTeam current = spellbook.getTeam(player);
+                if (current == spellbookTeams[team.getId()]) continue;
+                playerState.setSpellbookTeam(current);
+                assignSpellbookTeam(player, team.getId());
+            }
+        }
     }
 
     private void updatePayloadDisplay(Location payloadLocation) {
@@ -546,6 +570,7 @@ public class ArenaMatch {
             Spellbook.getInstance().getTeamManager().createTeam(id, teamId == 0 ? "Arena Red" : "Arena Blue", teamId == 0 ? Color.RED : Color.BLUE);
             team = Spellbook.getInstance().getTeamManager().getTeam(id);
         }
+        spellbookTeams[teamId] = team;
         if (team != null) {
             Spellbook.getInstance().getTeamManager().addEntityToTeam(player, team, false);
         }
@@ -694,6 +719,11 @@ public class ArenaMatch {
             }
         }
         return null;
+    }
+
+    public InputDevice getInputDevice(UUID player) {
+        ArenaPlayerState playerState = states.get(player);
+        return playerState == null ? InputDevice.UNKNOWN : playerState.getInputDevice();
     }
 
     public UUID getId() { return id; }

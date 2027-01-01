@@ -2,14 +2,18 @@ package de.erethon.spellbook.effects;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
-import de.erethon.spellbook.api.ControlEffect;
+import de.erethon.spellbook.api.HardControlEffect;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
@@ -19,11 +23,12 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 import java.time.Duration;
 import java.util.Random;
 
-public class StunEffect extends SpellEffect implements ControlEffect {
+public class StunEffect extends SpellEffect implements HardControlEffect {
 
     private static final String STUNNED_TEXT = "Stunned";
     private static final TextColor STUN_ACTIVE_COLOR = TextColor.color(255, 170, 64);
@@ -54,7 +59,10 @@ public class StunEffect extends SpellEffect implements ControlEffect {
         if (particleCD-- > 0) {
             return;
         }
-        target.getWorld().spawnParticle(Particle.ANGRY_VILLAGER, target.getLocation().add(random.nextDouble(-0.5, 0.5), 1.9,random.nextDouble(-0.5, 0.5)), 1);
+        Location head = target.getLocation().add(random.nextDouble(-0.5, 0.5), 1.9, random.nextDouble(-0.5, 0.5));
+        PlainParticles.show(target, head, viewer -> viewer.spawnParticle(Particle.ANGRY_VILLAGER, head, 1));
+        head.setY(target.getY() + target.getHeight() + 0.2);
+        SkillModel.fly(SkillLook.painted(target), head, new Vector(0, 0.35, 0), "hierophant", "star", 0.4f, 0.1f, 9);
         particleCD = 5;
     }
 

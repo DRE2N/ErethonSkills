@@ -80,7 +80,7 @@ public class SweepingCleave extends VanguardBaseSpell {
             if (BossControl.apply(caster, enemy, 20)) continue;
             double strength = Spellbook.getGrowingValue(data, caster, enemy, Attribute.ADVANTAGE_PHYSICAL, minKnockback, maxKnockback, "knockbackStrength");
             if (enemy instanceof Player) strength *= 0.7;
-            enemy.setVelocity(aside.add(way.clone().multiply(0.35)).normalize().multiply(strength).setY(0.25));
+            Spellbook.push(caster, enemy, aside.add(way.clone().multiply(0.35)).normalize().multiply(strength).setY(0.25));
         }
         if (struck.isEmpty()) return;
         SkillSound.play(struck.iterator().next(), "vanguard/hit", 1.1f, 0.9f);

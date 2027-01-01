@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
@@ -45,7 +46,7 @@ public class RammingStep extends DisciplineTrait {
             caster.setVelocity(new Vector(0, caster.getVelocity().getY(), 0));
             hurt(target, power("damage", 0.6, Attribute.ADVANTAGE_PHYSICAL), PDamageType.PHYSICAL);
             if (!BossControl.apply(caster, target, 45)) {
-                target.setVelocity(direction.clone().multiply(0.9).setY(0.25));
+                Spellbook.push(caster, target, direction.clone().multiply(0.9).setY(0.25));
                 effect(target, "Slow", 30, 1);
             }
             show(Telegraph.circle(target.getLocation(), 1.5).volume(TelegraphVolume.WAVE).strike(8));

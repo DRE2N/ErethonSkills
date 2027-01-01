@@ -235,7 +235,7 @@ public class SingularityCannon extends SharpshooterBaseSpell {
             if (!damage(target, collapseShare) || control(target, 45)) continue;
             Vector out = target.getLocation().toVector().subtract(center.toVector()).setY(0);
             if (out.lengthSquared() > 0.01) out.normalize().multiply(0.5);
-            target.setVelocity(out.setY(0.6));
+            Spellbook.push(caster, target, out.setY(0.6));
         }
         GravitySnare.showBurst(look, center, (float) holeRadius * 1.25f);
         SkillModel.pop(look, center, SharpshooterBasicAttack.THEME, "orb", 2f, 0.05f, 5);

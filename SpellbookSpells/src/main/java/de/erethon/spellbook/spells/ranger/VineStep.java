@@ -89,7 +89,7 @@ public class VineStep extends RangerBaseSpell {
             if (Spellbook.getInstance().isCCImmune(targetLivingEntity)) {
                 return;
             }
-            targetLivingEntity.setVelocity(vec.multiply(speed / 2).multiply(-1));
+            Spellbook.push(caster, targetLivingEntity, vec.multiply(speed / 2).multiply(-1));
         }
     }
 

@@ -54,7 +54,7 @@ public class AssassinBaseSpell extends SpellbookBaseSpell implements Targeted {
 
     @Override
     protected boolean onPrecast() {
-        return hasEnergy(caster, data);
+        return super.onPrecast() && hasEnergy(caster, data);
     }
 
     @Override

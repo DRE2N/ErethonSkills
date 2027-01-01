@@ -4,12 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import de.erethon.spellbook.Spellbook;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Matrix3f;
@@ -97,7 +95,7 @@ public final class SkillSignatureVfx {
             }
         }
         int lifetime = Math.max(2, ticks);
-        new BukkitRunnable() {
+        SkillDisplays.play(new SkillDisplays.Scene() {
             private int age;
             private int shownFrame;
 
@@ -120,7 +118,7 @@ public final class SkillSignatureVfx {
                 }
                 age++;
             }
-        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+        });
     }
 
     /** Snaps open past its size, settles, and collapses at the very end. */
@@ -144,7 +142,7 @@ public final class SkillSignatureVfx {
             blades.add(SkillVfx.plane(look, center.getLocation().add(0, 1, 0), signature.effectId() + "_f3", 0.01f,
                     Display.Billboard.FIXED, new Quaternionf()));
         }
-        new BukkitRunnable() {
+        SkillDisplays.play(new SkillDisplays.Scene() {
             private int age;
 
             @Override
@@ -167,7 +165,7 @@ public final class SkillSignatureVfx {
                 }
                 age++;
             }
-        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+        });
     }
 
     /** One sweep of the painted weapon through the air in front of the caster, followed by two afterimages. */
@@ -184,7 +182,7 @@ public final class SkillSignatureVfx {
                     Display.Billboard.FIXED, new Quaternionf());
             images.add(i == 0 ? image : SkillVfx.extra(image));
         }
-        new BukkitRunnable() {
+        SkillDisplays.play(new SkillDisplays.Scene() {
             private int age;
 
             @Override
@@ -209,7 +207,7 @@ public final class SkillSignatureVfx {
                 }
                 age++;
             }
-        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+        });
     }
 
     /** Slow at the start, fastest in the middle of the blow. */
@@ -268,7 +266,7 @@ public final class SkillSignatureVfx {
         Location base = origin;
         Vector castRight = right;
         Vector castForward = forward;
-        new BukkitRunnable() {
+        SkillDisplays.play(new SkillDisplays.Scene() {
             private int age;
             private int shownFrame;
             /** Only there from shortly before the strike on. Until then it would be too small to see. */
@@ -362,7 +360,7 @@ public final class SkillSignatureVfx {
                 }
                 age++;
             }
-        }.runTaskTimer(Spellbook.getInstance().getImplementer(), 0L, 1L);
+        });
     }
 
     private static ItemDisplay sceneLayer(SkillLook look, Location location, String asset, float scale,

@@ -140,7 +140,7 @@ public class ChainsOfPain extends InquisitorBaseSpell implements Listener {
         if (System.currentTimeMillis() - lastPushTimeTime > stunDuration + (stunDuration / 4) * 50L) {
             if (target.getLocation().distanceSquared(secondTarget.getLocation()) > maxDistance * maxDistance) {
                 // Push them back together
-                target.setVelocity(target.getLocation().toVector().subtract(secondTarget.getLocation().toVector()).normalize().multiply(-0.5));
+                Spellbook.push(caster, target, target.getLocation().toVector().subtract(secondTarget.getLocation().toVector()).normalize().multiply(-0.5));
                 target.addEffect(caster, stun, stunDuration, 1);
                 secondTarget.addEffect(caster, stun, stunDuration, 1);
                 target.getWorld().playSound(target.getLocation(), Sound.BLOCK_ANVIL_DESTROY, SoundCategory.RECORDS, 1, 0.5f);

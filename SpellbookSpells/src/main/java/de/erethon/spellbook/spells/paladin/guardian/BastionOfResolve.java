@@ -193,7 +193,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
             if (target.getHealth() + target.getAbsorptionAmount() < before) {
                 if (!BossControl.apply(caster, target, 40)) {
                     Vector out = target.getLocation().toVector().subtract(center.toVector()).setY(0);
-                    if (out.lengthSquared() > 0.01) target.setVelocity(out.normalize().multiply(0.6).setY(0.3));
+                    if (out.lengthSquared() > 0.01) Spellbook.push(caster, target, out.normalize().multiply(0.6).setY(0.3));
                 }
             }
         }

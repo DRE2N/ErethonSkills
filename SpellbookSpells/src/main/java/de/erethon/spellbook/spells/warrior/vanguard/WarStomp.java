@@ -122,7 +122,7 @@ public class WarStomp extends VanguardBaseSpell {
             if (!BossControl.apply(caster, enemy, bossControlPressure)) {
                 enemy.addEffect(caster, stun, enemy instanceof Player ? playerInterruptTicks : mobStaggerTicks, 1);
                 // The stun pulls creatures back down, so this is a jolt and not a launch.
-                if (!(enemy instanceof Player)) enemy.setVelocity(enemy.getVelocity().setY(MOB_JOLT));
+                if (!(enemy instanceof Player)) Spellbook.push(caster, enemy, enemy.getVelocity().setY(MOB_JOLT));
             }
             enemy.getTags().add(SEISMIC_TAG);
             shaken.add(enemy);
@@ -187,7 +187,7 @@ public class WarStomp extends VanguardBaseSpell {
                 if (enemy.getBoundingBox().expand(0.7).rayTrace(before, way, slabSpeed) == null && !enemy.getBoundingBox().expand(0.7).contains(before)) continue;
                 if (axeHit(enemy, slabDamage)) {
                     showHit(enemy, way, 1.3f);
-                    if (!BossControl.apply(caster, enemy, 15)) enemy.setVelocity(way.clone().multiply(enemy instanceof Player ? 0.4 : 0.7).setY(0.25));
+                    if (!BossControl.apply(caster, enemy, 15)) Spellbook.push(caster, enemy, way.clone().multiply(enemy instanceof Player ? 0.4 : 0.7).setY(0.25));
                 }
                 return shatter();
             }

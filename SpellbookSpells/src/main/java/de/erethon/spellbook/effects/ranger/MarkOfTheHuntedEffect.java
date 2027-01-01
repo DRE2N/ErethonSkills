@@ -19,7 +19,7 @@ public class MarkOfTheHuntedEffect extends SpellEffect {
     }
 
     @Override
-    public void tick() {
+    public void onTick() {
         TargetedParticles.spawnForOthers(Particle.HAPPY_VILLAGER, target,
                 target.getLocation().add(random.nextDouble(-0.5, 0.5), 1.9, random.nextDouble(-0.5, 0.5)), 1, 0, 0, 0);
 

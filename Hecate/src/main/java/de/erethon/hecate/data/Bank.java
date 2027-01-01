@@ -1,6 +1,5 @@
 package de.erethon.hecate.data;
 
-import de.erethon.hecate.Hecate;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -94,13 +93,15 @@ public class Bank {
         }
     }
 
+    /**
+     * @throws IllegalStateException if an item cannot be written. Nothing may be saved then: empty contents would
+     * replace the bank that is stored.
+     */
     public byte[] serialize() {
         try {
             return ItemStack.serializeItemsAsBytes(java.util.Arrays.asList(contents));
         } catch (Exception e) {
-            Hecate.log("Error serializing bank contents for player " + owner.getPlayerId() + ": " + e.getMessage());
-            e.printStackTrace();
-            return new byte[0];
+            throw new IllegalStateException("Could not serialize the bank of " + owner.getPlayerId(), e);
         }
     }
 }

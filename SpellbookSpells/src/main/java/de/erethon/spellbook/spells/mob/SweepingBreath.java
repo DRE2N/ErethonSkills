@@ -3,6 +3,9 @@ package de.erethon.spellbook.spells.mob;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
@@ -22,6 +25,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class SweepingBreath extends MobSpell {
 
     private static final double HEIGHT = 2.5;
+    /** So many models leave the mouth in every tick. */
+    private static final int FLAMES = 3;
+    private static final int FLIGHT_TICKS = 7;
 
     private final int aimTicks = data.getInt("aimTicks", castTicks / 2);
     private final int endTicks = data.getInt("endTicks", castTicks + 16);
@@ -90,13 +96,24 @@ public class SweepingBreath extends MobSpell {
 
     /** They fly as far as the fire burns. */
     private void flames(Location from, Vector way) {
-        double speed = 0.09 * reach;
-        for (int i = 0; i < 9; i++) {
-            Vector spread = new Vector(random(0.22), random(0.12) - 0.1, random(0.22)).add(way);
-            from.getWorld().spawnParticle(Particle.FLAME, from, 0, spread.getX(), spread.getY(), spread.getZ(), speed * (0.6 + Math.abs(random(0.4))));
+        SkillLook painted = SkillLook.painted(caster);
+        for (int i = 0; i < FLAMES; i++) {
+            SkillModel.fly(painted, from, spread(way).multiply(reach * (0.75 + Math.abs(random(0.25)))), "bladeweaver", "flame",
+                    (float) (0.3 * size), (float) (1.1 * size), FLIGHT_TICKS);
         }
-        from.getWorld().spawnParticle(Particle.SMOKE, from, 0, way.getX(), way.getY() + 0.1, way.getZ(), speed * 0.7);
-        if (currentTicks % 3 == 0) from.getWorld().spawnParticle(Particle.LAVA, from, 1);
+        PlainParticles.show(caster, from, viewer -> {
+            double speed = 0.09 * reach;
+            for (int i = 0; i < 9; i++) {
+                Vector spread = spread(way);
+                viewer.spawnParticle(Particle.FLAME, from, 0, spread.getX(), spread.getY(), spread.getZ(), speed * (0.6 + Math.abs(random(0.4))));
+            }
+            viewer.spawnParticle(Particle.SMOKE, from, 0, way.getX(), way.getY() + 0.1, way.getZ(), speed * 0.7);
+            if (currentTicks % 3 == 0) viewer.spawnParticle(Particle.LAVA, from, 1);
+        });
+    }
+
+    private static Vector spread(Vector way) {
+        return new Vector(random(0.22), random(0.12) - 0.1, random(0.22)).add(way);
     }
 
     private static double random(double most) {

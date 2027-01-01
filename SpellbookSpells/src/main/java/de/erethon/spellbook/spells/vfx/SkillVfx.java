@@ -39,10 +39,14 @@ public final class SkillVfx {
     }
 
     /**
-     * Marks a display as decoration, which players can turn off. Nothing that shows where a skill goes or what it hits
-     * may be marked.
+     * Marks a display as decoration, which players can turn off and which is left out first when somebody already sees
+     * a lot. Nothing that shows where a skill goes or what it hits may be marked.
      */
     static ItemDisplay extra(ItemDisplay display) {
+        if (display instanceof PacketDisplay packet) {
+            packet.decoration = true;
+            return display;
+        }
         if (VisualSettings.isUnchanged()) return display;
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!VisualSettings.of(player).extras()) {
@@ -50,6 +54,30 @@ public final class SkillVfx {
             }
         }
         return display;
+    }
+
+    /** For what only one player may see, such as the mark they aim at. Call it right after the display was made. */
+    public static void showOnlyTo(ItemDisplay display, Player player) {
+        if (display instanceof PacketDisplay packet) {
+            packet.only = player;
+            return;
+        }
+        display.setVisibleByDefault(false);
+        player.showEntity(Spellbook.getInstance().getImplementer(), display);
+    }
+
+    /** For what one player must not see, such as a model before their own eyes. Call it right after the display was made. */
+    public static void hideFrom(ItemDisplay display, Player player) {
+        if (display instanceof PacketDisplay packet) {
+            packet.except = player;
+            return;
+        }
+        player.hideEntity(Spellbook.getInstance().getImplementer(), display);
+    }
+
+    /** For something that nobody takes away themselves. */
+    public static void removeAfter(ItemDisplay display, int ticks) {
+        SkillDisplays.later(ticks, display::remove);
     }
 
     public static ItemStack item(String effectId) {
@@ -139,7 +167,7 @@ public final class SkillVfx {
         Location spawn = location.clone();
         spawn.setYaw(0);
         spawn.setPitch(0);
-        return spawn.getWorld().spawn(spawn, ItemDisplay.class, display -> {
+        return SkillDisplays.spawn(look, spawn, display -> {
             display.setItemStack(item(effectId));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setPersistent(false);
@@ -151,7 +179,6 @@ public final class SkillVfx {
             display.setInterpolationDelay(0);
             display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(rotation),
                     new Vector3f(size), new Quaternionf()));
-            look.apply(display, spawn);
         });
     }
 }

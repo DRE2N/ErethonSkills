@@ -3,12 +3,15 @@ package de.erethon.spellbook;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.spellbook.aoe.telegraph.TelegraphManager;
 import de.erethon.spellbook.api.EffectData;
+import de.erethon.spellbook.api.Hostility;
 import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.combat.ControlImmunity;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.teams.TeamManager;
+import de.erethon.spellbook.spells.vfx.SkillDisplays;
 import de.erethon.spellbook.utils.PacketRiders;
 import de.erethon.spellbook.utils.PetLookup;
 import de.erethon.spellbook.utils.SpellListeners;
@@ -28,6 +31,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Vector;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -49,6 +53,7 @@ public class Spellbook {
     private final AoEManager aoeManager;
     private final PacketRiders packetRiders;
     private final TelegraphManager telegraphManager;
+    private final SkillDisplays skillDisplays;
 
     private final PetLookup petLookup;
 
@@ -87,8 +92,10 @@ public class Spellbook {
         petLookup = new PetLookup();
         packetRiders = new PacketRiders(implementer);
         telegraphManager = new TelegraphManager(implementer);
+        skillDisplays = new SkillDisplays(implementer);
         aoeManager = new AoEManager();
         Bukkit.getPluginManager().registerEvents(new HealingContext(), implementer);
+        Bukkit.getPluginManager().registerEvents(new ControlImmunity(), implementer);
         ccEffects.add(api.getLibrary().getEffectByID("Stun"));
         ccEffects.add(api.getLibrary().getEffectByID("Fear"));
         ccEffects.add(api.getLibrary().getEffectByID("Slow"));
@@ -120,6 +127,10 @@ public class Spellbook {
 
     public PacketRiders getPacketRiders() {
         return packetRiders;
+    }
+
+    public SkillDisplays getSkillDisplays() {
+        return skillDisplays;
     }
 
     public AoEManager getAoEManager() {
@@ -174,7 +185,11 @@ public class Spellbook {
     }
 
     public void recordMissingAttribute(String contentID, String attributeName, String id) {
-        missingAttributes.add(new MissingAttribute(contentID, attributeName, id));
+        // Said once per entry. The full value of the attribute is used instead, which nobody notices in play.
+        if (missingAttributes.add(new MissingAttribute(contentID, attributeName, id))) {
+            implementer.getLogger().warning("[Spellbook] " + contentID + " has no coefficient for " + attributeName
+                    + " (" + id + "). The full value of the attribute is used.");
+        }
     }
 
     public Set<MissingAttribute> getMissingAttributes() {
@@ -429,6 +444,26 @@ public class Spellbook {
     }
 
     /**
+     * Whether the caster may move, hold or interrupt the target. Plugins that protect players decide, as they do for
+     * harmful effects. Damage is not asked here.
+     */
+    public static boolean canHinder(LivingEntity caster, LivingEntity target) {
+        return Hostility.allows(caster, target);
+    }
+
+    /**
+     * Moves another creature, unless it is protected from the caster. Every push, pull and launch of a skill goes
+     * through here.
+     *
+     * @return whether it was moved
+     */
+    public static boolean push(LivingEntity caster, LivingEntity target, Vector velocity) {
+        if (!Hostility.allows(caster, target)) return false;
+        target.setVelocity(velocity);
+        return true;
+    }
+
+    /**
      * Whether the viewer fights on the side of the caster. Unlike {@link #canAttack} this is false for the caster and
      * does not change while someone cannot be hurt. Creatures without a team are nobody's allies.
      */
@@ -476,6 +511,12 @@ public class Spellbook {
     private static String contentID(YamlConfiguration data) {
         if (data instanceof SpellData spellData) {
             return spellData.getId();
+        }
+        if (data instanceof EffectData effectData) {
+            return effectData.getId();
+        }
+        if (data instanceof TraitData traitData) {
+            return traitData.getId();
         }
         return data.getString("id", "unknown");
     }

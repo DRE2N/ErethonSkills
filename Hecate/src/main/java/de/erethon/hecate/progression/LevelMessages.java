@@ -4,7 +4,6 @@ import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.spellbook.utils.SpellbookTranslator;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Sound;
@@ -29,7 +28,6 @@ import java.util.Map;
 public class LevelMessages extends YamlConfiguration {
 
     private final SpellbookTranslator translator = Hecate.getInstance().getTranslator();
-    private final static MiniMessage mm = MiniMessage.miniMessage();
 
     private static final Map<Integer, String> allianceLevelMessages = new HashMap<>();
     private static final Map<Integer, String> explorationLevelMessages = new HashMap<>();
@@ -114,8 +112,8 @@ public class LevelMessages extends YamlConfiguration {
             public void run() {
                 Component message = Component.empty();
                 Component levelMessage = resolvedMessageKey == null ? null : Component.translatable(resolvedMessageKey);
-                Component header = mm.deserialize("<gold><st>          </st> <yellow>Level Up! <gold><st>          <reset>");
-                Component newLevelAndXp = mm.deserialize("<yellow>Level <gold>" + newLevel + "<dark_gray> | <gold>" + curXp + "<dark_gray>/<gold>" + nextXp + "<gray> XP");
+                Component header = Component.translatable("hecate.level.up");
+                Component newLevelAndXp = Component.translatable("hecate.level.progress", Component.text(newLevel), Component.text(curXp), Component.text(nextXp));
                 message = message.append(header).append(Component.newline()).append(newLevelAndXp);
                 if (levelMessage != null) {
                     message = message.append(Component.newline()).append(Component.newline()).append(levelMessage);

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.ranger;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.utils.RangerUtils;
@@ -25,7 +26,7 @@ public class KnockbackArrow extends RangerBaseSpell {
         double distance = target.getLocation().distance(caster.getLocation());
         distance = distance / 10;
         double knockback = Math.min(0, 16 - (knockbackMultiplier * distance));
-        target.setVelocity(caster.getLocation().getDirection().multiply(knockback));
+        Spellbook.push(caster, target, caster.getLocation().getDirection().multiply(knockback));
         target.playSound(Sound.sound(org.bukkit.Sound.ENTITY_PLAYER_SWIM, Sound.Source.RECORD, 1, 1));
         return super.onCast();
     }

@@ -7,10 +7,8 @@ import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
-import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 import java.util.Comparator;
@@ -18,11 +16,9 @@ import java.util.Comparator;
 /** A plain blow with the glaive. Only creatures use it, Hierophants have Kindle instead. */
 public class RighteousBlow extends HierophantBaseSpell {
 
-    private static final NamespacedKey READY_KEY = new NamespacedKey("spellbook", "hierophant_righteous_ready_at");
     private final double range = data.getDouble("range", 3.5);
     private final int wrathOnHit = data.getInt("wrathOnHit", 10);
     private final int empoweredCost = data.getInt("empoweredCost", 40);
-    private final int cooldownSeconds = data.getInt("cooldown", 4);
 
     public RighteousBlow(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -30,21 +26,18 @@ public class RighteousBlow extends HierophantBaseSpell {
 
     @Override
     protected boolean onPrecast() {
-        long readyAt = caster.getPersistentDataContainer().getOrDefault(READY_KEY, PersistentDataType.LONG, 0L);
-        return System.currentTimeMillis() >= readyAt && super.onPrecast()
-                && lookForTarget((int) Math.ceil(range));
+        return super.onPrecast() && lookForTarget((int) Math.ceil(range));
     }
 
     @Override
     public boolean onCast() {
         boolean empowered = caster.getEnergy() >= empoweredCost;
         if (!super.onCast()) return false;
-        caster.getPersistentDataContainer().set(READY_KEY, PersistentDataType.LONG,
-                System.currentTimeMillis() + cooldownSeconds * 1000L);
-        if (empowered) caster.setEnergy(Math.max(0, caster.getEnergy() - empoweredCost));
         if (target == null || !target.isValid() || !Spellbook.canAttack(caster, target)
                 || target.getWorld() != caster.getWorld() || !caster.hasLineOfSight(target)
                 || caster.getLocation().distanceSquared(target.getLocation()) > range * range) return true;
+        // Only a blow that can land costs Wrath.
+        if (empowered) caster.setEnergy(Math.max(0, caster.getEnergy() - empoweredCost));
         Attribute attribute = empowered ? Attribute.ADVANTAGE_MAGICAL : Attribute.ADVANTAGE_PHYSICAL;
         double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, attribute);
         double before = target.getHealth() + target.getAbsorptionAmount();

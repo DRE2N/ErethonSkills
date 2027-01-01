@@ -94,12 +94,8 @@ public class HClass extends YamlConfiguration {
             if (nameSection != null) {
                 for (String key : nameSection.getKeys(false)) {
                     String value = nameSection.getString(key, "<no translation>");
-                    java.util.Locale locale;
-                    if (key.contains("de")) {
-                        locale = java.util.Locale.GERMANY;
-                    } else {
-                        locale = java.util.Locale.US;
-                    }
+                    java.util.Locale locale = Hecate.contentLocale(key, "the name of class " + id);
+                    if (locale == null) continue;
                     translator.registerTranslation("hecate.class." + id + ".name", value, locale);
                 }
             }
@@ -111,12 +107,8 @@ public class HClass extends YamlConfiguration {
             if (descriptionSection != null) {
                 for (String key : descriptionSection.getKeys(false)) {
                     String value = descriptionSection.getString(key, "<no translation>");
-                    java.util.Locale locale;
-                    if (key.contains("de")) {
-                        locale = java.util.Locale.GERMANY;
-                    } else {
-                        locale = java.util.Locale.US;
-                    }
+                    java.util.Locale locale = Hecate.contentLocale(key, "the description of class " + id);
+                    if (locale == null) continue;
                     translator.registerTranslation("hecate.class." + id + ".description", value, locale);
                 }
             }

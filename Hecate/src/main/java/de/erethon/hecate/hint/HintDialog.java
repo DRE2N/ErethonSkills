@@ -35,7 +35,7 @@ public final class HintDialog {
             open(clicked);
         }, false));
         for (Hint hint : profile.seen()) {
-            choices.add(new RheaPrompt.Choice(hint.title(locale), hint.summary(locale), clicked -> open(clicked, hint), false));
+            choices.add(new RheaPrompt.Choice(hint.title(locale), hint.summary(player), clicked -> open(clicked, hint), false));
         }
         String body = profile.seen().isEmpty()
                 ? (german ? "Hier sammeln sich Tipps zu allem, was du zum ersten Mal erlebst."
@@ -48,8 +48,8 @@ public final class HintDialog {
     public void open(@NotNull Player player, @NotNull Hint hint) {
         boolean german = german(player);
         List<Component> body = new ArrayList<>();
-        body.add(hint.summary(player.locale()).colorIfAbsent(NamedTextColor.WHITE));
-        for (Component line : hint.details(player.locale())) {
+        body.add(hint.summary(player).colorIfAbsent(NamedTextColor.WHITE));
+        for (Component line : hint.details(player)) {
             body.add(Component.text(" "));
             body.add(line.colorIfAbsent(NamedTextColor.GRAY));
         }

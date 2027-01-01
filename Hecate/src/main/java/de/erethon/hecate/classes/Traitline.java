@@ -248,12 +248,8 @@ public class Traitline extends YamlConfiguration {
             if (nameSection != null) {
                 for (String key : nameSection.getKeys(false)) {
                     String value = nameSection.getString(key, "<no translation>");
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = Hecate.contentLocale(key, "the name of discipline " + id);
+                    if (locale == null) continue;
                     translator.registerTranslation("hecate.traitline." + id + ".name", value, locale);
                 }
                 displayName = Component.translatable("hecate.traitline." + id + ".name");
@@ -271,12 +267,8 @@ public class Traitline extends YamlConfiguration {
                 int maxLineCount = 0;
                 for (String key : descriptionSection.getKeys(false)) {
                     List<String> lines = descriptionSection.getStringList(key);
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = Hecate.contentLocale(key, "the description of discipline " + id);
+                    if (locale == null) continue;
                     int i = 0;
                     for (String line : lines) {
                         translator.registerTranslation("hecate.traitline." + id + ".description." + i, line, locale);
@@ -307,12 +299,8 @@ public class Traitline extends YamlConfiguration {
                 int maxLineCount = 0;
                 for (String key : attackModifierSection.getKeys(false)) {
                     List<String> lines = attackModifierSection.getStringList(key);
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = Hecate.contentLocale(key, "the attackModifierDescription of discipline " + id);
+                    if (locale == null) continue;
                     int i = 0;
                     for (String line : lines) {
                         String translationKey = "hecate.traitline." + id + ".attackmodifier." + i;
@@ -337,18 +325,18 @@ public class Traitline extends YamlConfiguration {
         if (contains("accessoryTags")) {
             accessoryTags.addAll(getStringList("accessoryTags"));
         }
-        for (String id : getStringList("spells")) {
-            SpellData spell = resolveSpell(id);
+        for (String spellId : getStringList("spells")) {
+            SpellData spell = resolveSpell(spellId);
             if (spell == null) {
-                Hecate.log("Unknown spell '" + id + "' found for 'spells' in traitline file " + id);
+                Hecate.log("Unknown spell '" + spellId + "' found for 'spells' in traitline file " + getId());
                 continue;
             }
             spells.add(spell);
         }
-        for (String id : getStringList("defaultSpellSlots")) {
-            SpellData spell = resolveSpell(id);
+        for (String spellId : getStringList("defaultSpellSlots")) {
+            SpellData spell = resolveSpell(spellId);
             if (spell == null) {
-                Hecate.log("Unknown spell '" + id + "' found for 'defaultSpellSlots' in traitline file " + id);
+                Hecate.log("Unknown spell '" + spellId + "' found for 'defaultSpellSlots' in traitline file " + getId());
                 continue;
             }
             defaultSpellSlots.add(spell);

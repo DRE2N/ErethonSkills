@@ -163,7 +163,7 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
             Vector way = center.toVector().subtract(target.getLocation().toVector()).setY(0);
             double distance = way.length();
             if (distance > 0.3) way.multiply(Math.min(burstYank, distance * 0.35) / distance);
-            target.setVelocity(way.setY(0.42));
+            Spellbook.push(caster, target, way.setY(0.42));
         }
         SkillSound.play(center, "sharpshooter/burst", 1.8f, 1.08f - 0.16f * (float) charge);
         showBurst(look, center, (float) snareRadius * (0.85f + 0.35f * (float) charge));

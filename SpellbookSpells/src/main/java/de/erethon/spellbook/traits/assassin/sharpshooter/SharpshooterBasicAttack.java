@@ -255,10 +255,9 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         Quaternionf rotation = SkillVfx.projectileRotation(direction).rotateX((float) Math.toRadians(90 * charge.share(aimTicks)));
         if (reticle == null) {
             reticle = SkillModel.spawn(look, end.toLocation(eye.getWorld()), THEME, "reticle", new Vector3f(size), rotation);
-            reticle.setVisibleByDefault(false);
-            player.showEntity(Spellbook.getInstance().getImplementer(), reticle);
+            SkillVfx.showOnlyTo(reticle, player);
             laser = SkillModel.beam(look, muzzle(), end, THEME, "beam", 0.03f);
-            player.hideEntity(Spellbook.getInstance().getImplementer(), laser);
+            SkillVfx.hideFrom(laser, player);
         }
         if (aimTicks == charge.fullTicks()) reticle.setItemStack(SkillModel.item(THEME, "reticle_full"));
         if (aimTicks < charge.fullTicks() && aimTicks <= 1) reticle.setItemStack(SkillModel.item(THEME, "reticle"));

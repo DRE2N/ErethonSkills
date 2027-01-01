@@ -27,7 +27,7 @@ public class PushBack extends RangerBaseSpell {
         for (LivingEntity entity : target.getNearbyLivingEntities(radius)) {
             if (entity == caster) continue;
             if (!Spellbook.canAttack(caster, entity)) continue;
-            entity.setVelocity(pushVector);
+            Spellbook.push(caster, entity, pushVector);
         }
         return super.onCast();
     }

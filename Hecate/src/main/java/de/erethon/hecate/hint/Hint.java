@@ -2,6 +2,7 @@ package de.erethon.hecate.hint;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +23,11 @@ public enum Hint {
             "Kampfmodus", "Drücke <gold><key:key.swapOffhand></gold> mit deiner Waffe in der Hand, um zu kämpfen.",
             "Im Kampfmodus liegen deine Fähigkeiten auf den Zahlentasten.\nDrücke <gold><key:key.swapOffhand></gold> noch einmal, um ihn zu verlassen und wieder an deine Gegenstände zu kommen.",
             "Combat mode", "Press <gold><key:key.swapOffhand></gold> with your weapon in hand to fight.",
-            "In combat mode your skills are on the number keys.\nPress <gold><key:key.swapOffhand></gold> again to leave it and get back to your items."),
+            "In combat mode your skills are on the number keys.\nPress <gold><key:key.swapOffhand></gold> again to leave it and get back to your items.",
+            "Gib mit deiner Waffe in der Hand <gold>/kampf</gold> ein, um zu kämpfen.",
+            "Im Kampfmodus liegen deine Fähigkeiten auf der Schnellleiste.\nGib <gold>/kampf</gold> noch einmal ein, um ihn zu verlassen und wieder an deine Gegenstände zu kommen.",
+            "Type <gold>/combat</gold> with your weapon in hand to fight.",
+            "In combat mode your skills are on the hotbar.\nType <gold>/combat</gold> again to leave it and get back to your items."),
     SKILLS(true,
             "Fähigkeiten", "Deine Fähigkeiten liegen auf den Zahlentasten, ab <gold><key:key.hotbar.1></gold>. Mit Linksklick greifst du an.",
             "Fähigkeiten kosten Energie und brauchen danach etwas Zeit, bis du sie wieder einsetzen kannst.\nMit den ersten Stufen bekommst du weitere dazu. Die letzte ist deine ultimative Fähigkeit: stark, aber selten bereit.",
@@ -151,11 +156,21 @@ public enum Hint {
     private final boolean combat;
     private final String[] german;
     private final String[] english;
+    private final String[] germanBedrock;
+    private final String[] englishBedrock;
 
     Hint(boolean combat, String titleDe, String shortDe, String longDe, String titleEn, String shortEn, String longEn) {
+        this(combat, titleDe, shortDe, longDe, titleEn, shortEn, longEn, null, null, null, null);
+    }
+
+    /** With texts of their own for Bedrock Edition, which has no key for swapping hands. Hephaestus has the command they name. */
+    Hint(boolean combat, String titleDe, String shortDe, String longDe, String titleEn, String shortEn, String longEn,
+         String bedrockShortDe, String bedrockLongDe, String bedrockShortEn, String bedrockLongEn) {
         this.combat = combat;
         german = new String[]{titleDe, shortDe, longDe};
         english = new String[]{titleEn, shortEn, longEn};
+        germanBedrock = bedrockShortDe == null ? null : new String[]{titleDe, bedrockShortDe, bedrockLongDe};
+        englishBedrock = bedrockShortEn == null ? null : new String[]{titleEn, bedrockShortEn, bedrockLongEn};
     }
 
     /** Whether this may pop up in the middle of a fight. Everything else waits until the player has a free moment. */
@@ -176,8 +191,21 @@ public enum Hint {
     }
 
     public @NotNull List<Component> details(@NotNull Locale locale) {
+        return lines(text(locale)[2]);
+    }
+
+    /** The short text as this player needs it: Bedrock players read about what they can press. */
+    public @NotNull Component summary(@NotNull Player player) {
+        return parse(text(player)[1]);
+    }
+
+    public @NotNull List<Component> details(@NotNull Player player) {
+        return lines(text(player)[2]);
+    }
+
+    private static List<Component> lines(String text) {
         List<Component> lines = new ArrayList<>();
-        for (String line : text(locale)[2].split("\n")) {
+        for (String line : text.split("\n")) {
             lines.add(parse(line));
         }
         return lines;
@@ -185,6 +213,15 @@ public enum Hint {
 
     private String[] text(Locale locale) {
         return locale.getLanguage().equals("de") ? german : english;
+    }
+
+    private String[] text(Player player) {
+        boolean de = player.locale().getLanguage().equals("de");
+        // Floodgate gives Bedrock players IDs that start with zeros
+        if (germanBedrock != null && player.getUniqueId().getMostSignificantBits() == 0) {
+            return de ? germanBedrock : englishBedrock;
+        }
+        return de ? german : english;
     }
 
     private static Component parse(String text) {

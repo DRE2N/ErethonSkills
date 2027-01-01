@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.warrior.swordstorm;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.warrior.swordstorm.SwordstormBaseSpell;
@@ -38,7 +39,7 @@ public class PlantedBlade extends DisciplineTrait {
                     || attacker.getLocation().distanceSquared(spot) > 25) return;
             if (BossControl.apply(caster, attacker, 30)) return;
             Vector away = attacker.getLocation().toVector().subtract(spot.toVector()).setY(0);
-            if (away.lengthSquared() > 0.01) attacker.setVelocity(away.normalize().multiply(0.8).setY(0.25));
+            if (away.lengthSquared() > 0.01) Spellbook.push(caster, attacker, away.normalize().multiply(0.8).setY(0.25));
         });
         caster.addEnergy(data.getInt("energy", 10));
         show(Telegraph.circle(spot, 2).volume(TelegraphVolume.LIGHTNING).strike(8).aura());

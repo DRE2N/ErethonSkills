@@ -59,22 +59,12 @@ public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
 
     @Override
     protected boolean onPrecast() {
-        return isOffCooldown() && hasEnergy(caster, data) && super.onPrecast();
-    }
-
-    protected boolean isOffCooldown() {
-        Long lastCast = caster.getUsedSpells().get(data);
-        if (lastCast != null && System.currentTimeMillis() - lastCast < caster.getCooldownMillis(data)) {
-            SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
-            return false;
-        }
-        return true;
+        return super.onPrecast() && hasEnergy(caster, data);
     }
 
     @Override
     public boolean onCast() {
         caster.setEnergy(Math.max(0, caster.getEnergy() - rageCost));
-        caster.getUsedSpells().put(data, System.currentTimeMillis());
         return super.onCast();
     }
 

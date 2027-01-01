@@ -53,7 +53,7 @@ public class BowstringSnap extends RangerBaseSpell implements Listener {
         if (event.getHitEntity() instanceof LivingEntity living && Spellbook.canAttack(caster, living)) {
             Vector arrowDirection = arrow.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize();
             Vector knockback = arrowDirection.multiply(knockbackModifier);
-            living.setVelocity(living.getVelocity().add(knockback));
+            Spellbook.push(caster, living, living.getVelocity().add(knockback));
             if (!inFlowState()) {
                 addFlow();
             }

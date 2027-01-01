@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import java.util.List;
@@ -147,7 +148,7 @@ public class Condemn extends InquisitorBaseSpell implements Recastable {
             SkillSound.play(enemy, "inquisitor/hit", 1f, back ? 0.85f : 1.1f);
             if (!BossControl.apply(caster, enemy, 15) && back) {
                 double strength = enemy instanceof Player ? drag * 0.6 : drag;
-                enemy.setVelocity(way.clone().setY(0).multiply(strength).setY(0.2));
+                Spellbook.push(caster, enemy, way.clone().setY(0).multiply(strength).setY(0.2));
             }
         }
     }

@@ -5,6 +5,7 @@ import org.bukkit.event.Listener;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.spells.assassin.shadow.ShadowCloak;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.combat.CombatSourceContext;
@@ -66,7 +67,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             "minecraft:resistance_magical",
             "minecraft:penetration_physical",
             "minecraft:penetration_magical",
-            "minecraft:stat_healing_power",
+            "minecraft:stat_healingpower",
             "minecraft:stat_crit_chance",
             "minecraft:stat_crit_damage"
 
@@ -78,7 +79,8 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             "description",
             "tooltip",
             "availablePlaceholders",
-            "icon"
+            "icon",
+            "keepsCloak"
     ));
 
     protected List<Component> spellAddedPlaceholders = new ArrayList<>();
@@ -118,7 +120,28 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     }
 
     @Override
+    protected boolean onPrecast() {
+        return isOffCooldown();
+    }
+
+    /** Skills that are ready by other rules, such as charges, leave this out of their own precast. */
+    protected boolean isOffCooldown() {
+        if (onCooldown(caster.getUsedSpells().get(data), System.currentTimeMillis(), caster.getCooldownMillis(data))) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
+            return false;
+        }
+        return true;
+    }
+
+    /** @param lastCast when the skill was last used, or null if it never was */
+    static boolean onCooldown(Long lastCast, long now, long cooldownMillis) {
+        return lastCast != null && now - lastCast < cooldownMillis;
+    }
+
+    @Override
     public boolean onCast() {
+        // The use is noted here for every skill, so that no discipline can leave its cooldowns out.
+        caster.getUsedSpells().put(data, System.currentTimeMillis());
         boolean cast = super.onCast();
         if (cast) SkillSignatureVfx.cast(look, caster, target, getClass());
         if (cast && this instanceof MovementSkill && caster instanceof Player player) {
@@ -165,9 +188,16 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     public void ready() {
         onReady();
         super.ready();
+        // After the cast, so that the skill can still use the echo the cloak left behind
+        if (!failed && !keepsCloak()) ShadowCloak.reveal(caster);
         if (failed && this instanceof Listener listener) {
             SpellListeners.unregister(listener); // It never runs, so nothing would clean it up
         }
+    }
+
+    /** Whether a caster hidden by Shadow Cloak stays hidden when they use this skill. */
+    protected boolean keepsCloak() {
+        return data.getBoolean("keepsCloak", false);
     }
 
     @Override
@@ -622,6 +652,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
      * @return whether there was anything to stop
      */
     protected boolean breakCasts(LivingEntity target) {
+        if (!Spellbook.canHinder(caster, target)) return false;
         boolean stopped = false;
         for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) {
             if (!(spell instanceof SpellbookBaseSpell cast ? cast.isCasting() : spell.isChanneling)) continue;

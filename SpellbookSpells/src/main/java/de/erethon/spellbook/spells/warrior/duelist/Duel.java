@@ -117,7 +117,7 @@ public class Duel extends DuelistBaseSpell implements Listener {
     protected void onTick() {
         ring.move(getMidpoint().subtract(0, 1, 0));
         if (caster.getLocation().distanceSquared(duelOpponent.getLocation()) > maxDistance * maxDistance) {
-            duelOpponent.setVelocity(duelOpponent.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(-0.5));
+            Spellbook.push(caster, duelOpponent, duelOpponent.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(-0.5));
         }
     }
 

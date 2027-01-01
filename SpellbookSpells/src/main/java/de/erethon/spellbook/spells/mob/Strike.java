@@ -34,6 +34,7 @@ public class Strike extends MobSpell {
 
     protected final double radius = data.getDouble("radius", 1.5) * size;
     private final Area area = Area.valueOf(data.getString("area", "target").toUpperCase(Locale.ROOT));
+    protected final TelegraphStyle style = TelegraphStyle.valueOf(data.getString("style", "PLAIN").toUpperCase(Locale.ROOT));
     private final int aimTicks = data.getInt("aimTicks", castTicks / 2);
     private final double length = data.getDouble("length", 3) * size;
     private final double width = data.getDouble("width", 1.5) * size;
@@ -68,7 +69,7 @@ public class Strike extends MobSpell {
             case CONE -> telegraphCone(place, radius, angle, facing());
             default -> telegraphCircle(place, radius);
         };
-        telegraph.style(TelegraphStyle.valueOf(data.getString("style", "PLAIN").toUpperCase(Locale.ROOT))).charge(warningTicks()).show();
+        telegraph.style(style).charge(warningTicks()).show();
         return super.onCast();
     }
 

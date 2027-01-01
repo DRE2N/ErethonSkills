@@ -14,6 +14,7 @@ import de.erethon.hecate.data.HPlayer;
 import de.erethon.hecate.events.CombatModeEnterEvent;
 import de.erethon.hecate.events.CombatModeReason;
 import de.erethon.hecate.progression.LevelUtil;
+import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.hecate.ui.BankInventory;
 import de.erethon.papyrus.combat.CombatDamageBreakdown;
 import de.erethon.spellbook.Spellbook;
@@ -22,7 +23,6 @@ import de.erethon.spellbook.api.SpellEffect;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -171,7 +171,7 @@ public class HPlayerListener implements Listener {
             HPlayer hPlayer = cache.getHPlayer(player);
             Hecate.getInstance().getDatabaseManager().openBank(hPlayer.getPlayerId()).thenAccept(bank -> {
                 if (bank == null) {
-                    MessageUtil.sendMessage(player, "<red>Failed to load bank data.");
+                    player.sendMessage(Component.translatable("hecate.bank.load_failed"));
                     return;
                 }
 
@@ -180,7 +180,7 @@ public class HPlayerListener implements Listener {
                     Hints.show(player, Hint.BANK);
                 });
             }).exceptionally(ex -> {
-                MessageUtil.sendMessage(player, "<red>Error loading bank: " + ex.getMessage());
+                player.sendMessage(Component.translatable("hecate.bank.load_failed"));
                 ex.printStackTrace();
                 return null;
             });
@@ -236,10 +236,7 @@ public class HPlayerListener implements Listener {
     @EventHandler
     public void onConnect(AsyncPlayerPreLoginEvent event) {
         if (!Hecate.getInstance().ready) { // Don't allow players to join before Hecate finishes initializing
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Server startet...", NamedTextColor.DARK_RED)
-                    .append(Component.newline())
-                    .append(Component.newline())
-                    .append(Component.text("Bitte warte noch einen Moment.", NamedTextColor.GRAY)));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, TranslationManager.inBothLanguages("hecate.data.server_starting"));
         }
     }
 

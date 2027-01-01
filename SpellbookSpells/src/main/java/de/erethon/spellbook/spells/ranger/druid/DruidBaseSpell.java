@@ -140,6 +140,6 @@ public class DruidBaseSpell extends RangerBaseSpell {
 
     protected void pullEntity(LivingEntity entity, Vector direction, double strength) {
         entity.setFallDistance(0);
-        entity.setVelocity(direction.clone().normalize().multiply(strength).setY(Math.max(direction.getY() * strength, 0.15)));
+        Spellbook.push(caster, entity, direction.clone().normalize().multiply(strength).setY(Math.max(direction.getY() * strength, 0.15)));
     }
 }
