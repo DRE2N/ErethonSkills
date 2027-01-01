@@ -18,6 +18,7 @@ import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -169,7 +170,8 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
                 taken * (kindled ? kindledReflected : reflected) + magical * magicalShare);
         Set<LivingEntity> struck = new HashSet<>(enemies(center, explosionRadius, 4));
         for (LivingEntity enemy : struck) {
-            if (damage > 0) CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));
+            double back = enemy instanceof Player ? damage * playerCombatMultiplier : damage;
+            if (back > 0) CombatSourceContext.runSpell(this, () -> enemy.damage(back, caster, PDamageType.MAGIC));
             showHit(enemy, new Vector(0, 1, 0), 1);
             if (kindled) burn(enemy);
         }

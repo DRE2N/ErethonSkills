@@ -399,6 +399,7 @@ public class CharacterCastingManager implements Listener {
     }
 
     public void updateCastingItemName(SpellData data) {
+        if (castingItem == null) return; // not in combat mode
         if (data == null) {
             castingItemNameSetTick = -1;
             hudLive.showCast(player, null, 0);
