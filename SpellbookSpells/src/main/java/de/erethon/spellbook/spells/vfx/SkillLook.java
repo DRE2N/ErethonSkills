@@ -48,8 +48,11 @@ public record SkillLook(@Nullable LivingEntity caster, boolean forAllies) {
     /** Best called before the entity is in the world, then nothing about it is sent to them. */
     void apply(Entity effect, Location at) {
         if (forAllies || caster == null) return;
+        double x = at.getX(), y = at.getY(), z = at.getZ();
         for (Player viewer : at.getWorld().getPlayers()) {
-            if (Spellbook.isAlly(caster, viewer) && viewer.getLocation().distanceSquared(at) <= SIGHT * SIGHT) {
+            // This runs for every piece of every effect, so whoever is out of sight is skipped before the team lookup.
+            double dx = viewer.getX() - x, dy = viewer.getY() - y, dz = viewer.getZ() - z;
+            if (dx * dx + dy * dy + dz * dz <= SIGHT * SIGHT && Spellbook.isAlly(caster, viewer)) {
                 viewer.hideEntity(Spellbook.getInstance().getImplementer(), effect);
             }
         }

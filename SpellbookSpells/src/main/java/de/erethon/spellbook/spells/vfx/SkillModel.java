@@ -1,8 +1,6 @@
 package de.erethon.spellbook.spells.vfx;
 
-import de.erethon.spellbook.Spellbook;
 import io.papermc.paper.datacomponent.DataComponentTypes;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -42,7 +40,7 @@ public final class SkillModel {
     public static ItemDisplay spawn(SkillLook look, Location location, String theme, String shape, Vector3f size, Quaternionf rotation) {
         Location spawn = location.clone();
         spawn.setRotation(0, 0);
-        return spawn.getWorld().spawn(spawn, ItemDisplay.class, display -> {
+        return SkillDisplays.spawn(look, spawn, display -> {
             display.setItemStack(item(theme, shape));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setPersistent(false);
@@ -51,7 +49,6 @@ public final class SkillModel {
             display.setTeleportDuration(1);
             display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(rotation),
                     new Vector3f(size), new Quaternionf()));
-            look.apply(display, spawn);
         });
     }
 
@@ -160,6 +157,6 @@ public final class SkillModel {
     }
 
     private static void later(int ticks, Runnable action) {
-        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), action, ticks);
+        SkillDisplays.later(ticks, action);
     }
 }
