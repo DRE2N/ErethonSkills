@@ -2,6 +2,8 @@ package de.erethon.hecate.ui;
 
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.Bank;
+import de.erethon.hecate.hint.Hint;
+import de.erethon.hecate.hint.Hints;
 import de.erethon.papyrus.events.PlayerDataSaveEvent;
 import de.erethon.rhea.Rhea;
 import net.kyori.adventure.text.Component;
@@ -64,6 +66,24 @@ public class BankInventory implements InventoryHolder, Listener {
         rhea().enter(viewer, "bank", player -> { });
         viewer.playSound(viewer, Sound.BLOCK_CHEST_OPEN, SoundCategory.RECORDS, 1.0f, 1.0f);
         viewer.playSound(viewer, Sound.ENTITY_ENDERMAN_TELEPORT, SoundCategory.RECORDS, 1.0f, 1.0f);
+    }
+
+    /** Opens the player's own bank as soon as it is loaded. */
+    public static void open(Player player) {
+        Hecate.getInstance().getDatabaseManager().openBank(player.getUniqueId()).thenAccept(bank -> {
+            if (bank == null) {
+                player.sendMessage(Component.translatable("hecate.bank.load_failed"));
+                return;
+            }
+            Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> {
+                new BankInventory(bank, player, true);
+                Hints.show(player, Hint.BANK);
+            });
+        }).exceptionally(ex -> {
+            player.sendMessage(Component.translatable("hecate.bank.load_failed"));
+            ex.printStackTrace();
+            return null;
+        });
     }
 
     private static Rhea rhea() {

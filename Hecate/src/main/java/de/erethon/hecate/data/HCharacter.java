@@ -624,8 +624,6 @@ public class HCharacter {
         serverPlayer.containerMenu.broadcastChanges();
         serverPlayer.inventoryMenu.broadcastChanges();
 
-        serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(serverPlayer.experienceProgress, serverPlayer.totalExperience, serverPlayer.experienceLevel));
-
         for (net.minecraft.world.effect.MobEffectInstance mobEffect : serverPlayer.getActiveEffects()) {
             serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffect, false));
         }
@@ -763,6 +761,39 @@ public class HCharacter {
             }
         }
         return null;
+    }
+
+    /** How many of these items fit into the real hotbar while it is stored away during combat mode. */
+    public int getStoredHotbarRoom(ItemStack stack) {
+        int room = 0;
+        for (int slot = 0; isInCastMode && slot < hotbar.length; slot++) {
+            room += storedRoom(slot, stack);
+        }
+        return Math.min(room, stack.getAmount());
+    }
+
+    /** Puts as many of these items as fit into the hotbar that is stored away during combat mode, onto similar ones first. */
+    public void addToStoredHotbar(ItemStack stack) {
+        int left = getStoredHotbarRoom(stack);
+        for (boolean empty : new boolean[]{false, true}) {
+            for (int slot = 0; left > 0 && slot < hotbar.length; slot++) {
+                ItemStack stored = hotbar[slot];
+                if ((stored == null || stored.isEmpty()) != empty) continue;
+                int moved = Math.min(left, storedRoom(slot, stack));
+                if (moved <= 0) continue;
+                if (empty) hotbar[slot] = stack.asQuantity(moved);
+                else stored.add(moved);
+                left -= moved;
+            }
+        }
+    }
+
+    private int storedRoom(int slot, ItemStack stack) {
+        ItemStack stored = hotbar[slot];
+        if (stored == null || stored.isEmpty()) {
+            return weaponBroken && slot == weaponSlot ? 0 : stack.getMaxStackSize(); // A spare weapon is about to take this slot
+        }
+        return stored.isSimilar(stack) ? Math.max(0, stored.getMaxStackSize() - stored.getAmount()) : 0;
     }
 
     private void restoreStoredHands(Player player) {

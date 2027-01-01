@@ -1076,19 +1076,27 @@ public class CharacterCastingManager implements Listener {
         this.scaledLevelMode = scaledLevelMode;
         this.scaledLevel = newLevel;
         this.scaledPvP = scaledPvP;
-        // Crossing a border must not restart the traits when nothing about them can differ.
-        if (changed && isInCastMode) {
-            applyTraits(getUnlockLevel(character.getLevel()));
-        }
         if (isInCastMode) {
-            int level = character.getLevel();
-            if (scaledLevelMode) {
-                level = this.scaledLevel;
-            }
-            setAttributesForLevel(level, character.getLevel());
+            keepHealthShare(player, () -> {
+                // Crossing a border must not restart the traits when nothing about them can differ.
+                if (changed) {
+                    applyTraits(getUnlockLevel(character.getLevel()));
+                }
+                setAttributesForLevel(scaledLevelMode ? this.scaledLevel : character.getLevel(), character.getLevel());
+            });
             refreshUnlockedSkills(character.getLevel());
             updateUI();
         }
+    }
+
+    /** Does something that changes how much health a player can have, and leaves them with the same share of it. */
+    public static void keepHealthShare(Player player, Runnable change) {
+        double before = player.getAttribute(Attribute.MAX_HEALTH).getValue();
+        double share = before > 0 ? player.getHealth() / before : 1;
+        change.run();
+        if (player.isDead()) return;
+        double max = player.getAttribute(Attribute.MAX_HEALTH).getValue();
+        player.setHealth(Math.clamp(max * share, 0, max));
     }
 
     private static Component getCachedSpellName(String spellId, TextColor energyColor) {

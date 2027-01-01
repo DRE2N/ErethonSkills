@@ -442,6 +442,7 @@ public class LevelUtil {
         CraftPlayer craftPlayer = (CraftPlayer) player;
         ServerPlayer serverPlayer = craftPlayer.getHandle();
         ClientboundSetExperiencePacket packet = new ClientboundSetExperiencePacket(progress, Integer.MAX_VALUE, level);
+        serverPlayer.lastSentExp = serverPlayer.totalExperience; // Or the next tick sends the vanilla level over this one
         serverPlayer.connection.send(packet);
     }
 

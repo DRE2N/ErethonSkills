@@ -22,16 +22,23 @@ public class BankCommand extends ECommand {
         setAliases("playerbank");
         setMinArgs(1);
         setMaxArgs(4);
-        setHelp("/bank <player> - Opens the bank of a player\n/bank set <player> <pages> - Sets the number of unlocked pages");
+        setHelp("/bank <player> - Opens the bank of a player\n/bank open <player> - Opens their own bank for a player, for example at an NPC\n/bank set <player> <pages> - Sets the number of unlocked pages");
         setPermission("hecate.admin.bank");
         setPlayerCommand(true);
-        setConsoleCommand(false);
+        setConsoleCommand(true);
     }
 
     @Override
     public void onExecute(String[] args, CommandSender sender) {
-        Player admin = (Player) sender;
-
+        if (args[1].equalsIgnoreCase("open") && args.length > 2) {
+            Player player = Bukkit.getPlayerExact(args[2]);
+            if (player == null) {
+                MessageUtil.sendMessage(sender, "<red>Player not found: " + args[2]);
+                return;
+            }
+            BankInventory.open(player);
+            return;
+        }
         if (args[1].equalsIgnoreCase("set")) {
             if (args.length < 3) {
                 MessageUtil.sendMessage(sender, "<red>Usage: /bank set <player> <pages>");
@@ -41,6 +48,10 @@ public class BankCommand extends ECommand {
             return;
         }
 
+        if (!(sender instanceof Player admin)) {
+            MessageUtil.sendMessage(sender, "<red>Usage: /bank open <player>");
+            return;
+        }
         handleOpenBank(admin, args[1]);
     }
     

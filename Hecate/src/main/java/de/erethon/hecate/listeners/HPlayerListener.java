@@ -1,7 +1,5 @@
 package de.erethon.hecate.listeners;
 
-import de.erethon.hecate.hint.Hint;
-import de.erethon.hecate.hint.Hints;
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.destroystokyo.paper.event.server.ServerTickStartEvent;
@@ -39,6 +37,7 @@ import org.bukkit.block.Shelf;
 import org.bukkit.entity.Allay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -48,12 +47,15 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -61,6 +63,7 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 
@@ -167,23 +170,7 @@ public class HPlayerListener implements Listener {
         }
         // Handle bank access
         if (event.getAction().isRightClick() && event.hasBlock() && event.getClickedBlock() != null && event.getClickedBlock().getType() == Material.ENDER_CHEST) {
-            Player player = event.getPlayer();
-            HPlayer hPlayer = cache.getHPlayer(player);
-            Hecate.getInstance().getDatabaseManager().openBank(hPlayer.getPlayerId()).thenAccept(bank -> {
-                if (bank == null) {
-                    player.sendMessage(Component.translatable("hecate.bank.load_failed"));
-                    return;
-                }
-
-                Bukkit.getScheduler().runTask(Hecate.getInstance(), () -> {
-                    new BankInventory(bank, player, true);
-                    Hints.show(player, Hint.BANK);
-                });
-            }).exceptionally(ex -> {
-                player.sendMessage(Component.translatable("hecate.bank.load_failed"));
-                ex.printStackTrace();
-                return null;
-            });
+            BankInventory.open(event.getPlayer());
             event.setUseInteractedBlock(Event.Result.DENY);
             event.setCancelled(true);
         } else if (event.getAction() == Action.RIGHT_CLICK_BLOCK && isInCastMode(event.getPlayer()) && takesHeldItem(event.getClickedBlock().getState(false))) {
@@ -259,6 +246,47 @@ public class HPlayerListener implements Listener {
             character.switchCastMode(CombatModeReason.PLUGIN, false);
         }
         clearEffects(event.getPlayer());
+    }
+
+    /** The skills fill the hotbar during combat mode, but the real one behind them may still have room. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPickupWithoutRoom(PlayerAttemptPickupItemEvent event) {
+        Player player = event.getPlayer();
+        Item item = event.getItem();
+        ItemStack stack = item.getItemStack();
+        HCharacter character = cache.getCurrentCharacter(player);
+        // Whatever still fits into the rest of the inventory goes there first. What is left comes here with the next try.
+        if (event.getRemaining() < stack.getAmount() || character == null || !character.isInCastMode()
+                || item.getOwner() != null && !item.getOwner().equals(player.getUniqueId())) {
+            return;
+        }
+        int room = character.getStoredHotbarRoom(stack);
+        if (room <= 0) {
+            return;
+        }
+        int left = stack.getAmount() - room;
+        item.setItemStack(stack.asQuantity(room)); // As the server does it for this event
+        EntityPickupItemEvent pickup = new EntityPickupItemEvent(player, item, left);
+        pickup.setCancelled(!player.getCanPickupItems());
+        event.setFlyAtPlayer(false);
+        event.setCancelled(true);
+        if (!pickup.callEvent()) {
+            item.setItemStack(stack);
+            return;
+        }
+        character.addToStoredHotbar(item.getItemStack());
+        player.playPickupItemAnimation(item, room);
+        if (left > 0) {
+            item.setItemStack(stack.asQuantity(left));
+        } else {
+            item.remove();
+        }
+    }
+
+    /** The server resets what it sent about experience with the world. */
+    @EventHandler
+    private void onWorldChange(PlayerChangedWorldEvent event) {
+        LevelUtil.displayCharLevel(event.getPlayer());
     }
 
     @EventHandler
