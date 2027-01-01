@@ -229,7 +229,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
                         + (target instanceof Player ? returned * 0.6 : returned);
                 CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
                 boolean boss = BossControl.apply(caster, target, perfect ? 55 : 30);
-                if (perfect && !boss) target.setVelocity(facing.clone().multiply(0.7).setY(0.25));
+                if (perfect && !boss) Spellbook.push(caster, target, facing.clone().multiply(0.7).setY(0.25));
                 Location at = middle(target);
                 SkillModel.ring(look, at, facing, THEME, 0.3f, perfect ? 2.6f : 1.5f, 8);
                 SkillModel.scatter(look, at, facing, THEME, "shard", perfect ? 10 : 5, 1.8, 0.6, 0.5f, 9);

@@ -19,7 +19,7 @@ public class ShieldWeight extends SpellTrait {
     protected void onTrigger(TraitTrigger trigger) {
         for (LivingEntity living : trigger.getTarget().getLocation().getNearbyLivingEntities(range)) {
             if (!Spellbook.canAttack(caster, living)) continue;
-            living.setVelocity(caster.getLocation().getDirection().multiply(power));
+            Spellbook.push(caster, living, caster.getLocation().getDirection().multiply(power));
         }
     }
 }

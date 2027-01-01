@@ -156,7 +156,7 @@ public class HierophantsVerdict extends HierophantBaseSpell {
             showHit(enemy, way, 1.3f);
             SkillSound.play(enemy, "hierophant/hit", 1f, 1f);
             if (!BossControl.apply(caster, enemy, 35)) {
-                enemy.setVelocity(way.clone().multiply(enemy instanceof Player ? 0.6 : 0.95).setY(0.25));
+                Spellbook.push(caster, enemy, way.clone().multiply(enemy instanceof Player ? 0.6 : 0.95).setY(0.25));
             }
         }
     }

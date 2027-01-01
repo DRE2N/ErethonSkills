@@ -58,18 +58,7 @@ public class PaladinBaseSpell extends SpellbookBaseSpell {
     }
 
     @Override
-    protected boolean onPrecast() {
-        Long lastCast = caster.getUsedSpells().get(data);
-        if (lastCast != null && System.currentTimeMillis() - lastCast < caster.getCooldownMillis(data)) {
-            SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
-            return false;
-        }
-        return super.onPrecast();
-    }
-
-    @Override
     public boolean onCast() {
-        caster.getUsedSpells().put(data, System.currentTimeMillis());
         caster.setEnergy(Math.max(0, caster.getEnergy() - energyCost));
         return super.onCast();
     }

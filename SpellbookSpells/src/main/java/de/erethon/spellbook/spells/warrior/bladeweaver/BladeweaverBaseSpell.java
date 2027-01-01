@@ -52,7 +52,7 @@ public class BladeweaverBaseSpell extends WarriorBaseSpell {
     /** Throws a target up. Bosses only lose stability and players fly lower, so that they can answer. */
     protected void launch(LivingEntity target, Vector push, double height, double pressure) {
         if (BossControl.apply(caster, target, pressure)) return;
-        target.setVelocity(push.clone().setY(target instanceof Player ? Math.min(0.45, height * 0.6) : height));
+        Spellbook.push(caster, target, push.clone().setY(target instanceof Player ? Math.min(0.45, height * 0.6) : height));
     }
 
     protected void showHit(LivingEntity target, Vector direction, float scale) {

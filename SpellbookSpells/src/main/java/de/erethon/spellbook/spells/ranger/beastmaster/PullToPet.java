@@ -28,7 +28,7 @@ public class PullToPet extends RangerPetBaseSpell {
             if (entity == caster) continue;
             if (!Spellbook.canAttack(caster, entity)) continue;
             if (Spellbook.getInstance().isCCImmune(target)) continue;
-            entity.setVelocity(loc.toVector().subtract(entity.getLocation().toVector()).multiply(pullStrength));
+            Spellbook.push(caster, entity, loc.toVector().subtract(entity.getLocation().toVector()).multiply(pullStrength));
             entity.playSound(Sound.sound(org.bukkit.Sound.ENTITY_ENDERMAN_TELEPORT, Sound.Source.PLAYER, 1, 1));
         }
         return true;

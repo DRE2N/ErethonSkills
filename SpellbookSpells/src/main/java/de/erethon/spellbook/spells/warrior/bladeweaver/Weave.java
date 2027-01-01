@@ -2,7 +2,6 @@ package de.erethon.spellbook.spells.warrior.bladeweaver;
 
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
-import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
@@ -105,7 +104,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         leftBlade = trackVfx(SkillModel.spawn(look, place(-1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
         rightBlade = trackVfx(SkillModel.spawn(look, place(1.1, 0, 0), THEME, "greatsword", new Vector3f(0.05f), facing()));
         // It would sit in front of their own eyes.
-        if (caster instanceof Player player) player.hideEntity(Spellbook.getInstance().getImplementer(), head);
+        if (caster instanceof Player player) SkillVfx.hideFrom(head, player);
         return true;
     }
 

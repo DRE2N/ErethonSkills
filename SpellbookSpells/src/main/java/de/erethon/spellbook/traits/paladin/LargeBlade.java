@@ -21,7 +21,7 @@ public class LargeBlade extends SpellTrait {
         for (LivingEntity living : trigger.getTarget().getLocation().getNearbyLivingEntities(range)) {
             if (living == caster) continue;
             if (!Spellbook.canAttack(caster, living)) continue;
-            living.setVelocity(caster.getLocation().getDirection().multiply(velocity));
+            Spellbook.push(caster, living, caster.getLocation().getDirection().multiply(velocity));
             living.playSound(Sound.sound(org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, Sound.Source.RECORD, 1, 1));
         }
     }

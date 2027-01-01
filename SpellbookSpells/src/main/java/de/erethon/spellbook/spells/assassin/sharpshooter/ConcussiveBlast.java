@@ -76,7 +76,7 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
                 .add(direction.clone().setY(0).multiply(0.8));
         if (push.lengthSquared() < 0.01) push = new Vector(0, 0, 1);
         push.normalize();
-        target.setVelocity(push.clone().multiply(knockback).setY(0.38));
+        Spellbook.push(caster, target, push.clone().multiply(knockback).setY(0.38));
         Location middle = target.getLocation().add(0, target.getHeight() / 2, 0);
         RayTraceResult wall = middle.getWorld().rayTraceBlocks(middle, push, wallDistance, FluidCollisionMode.NEVER, true);
         if (wall == null || wall.getHitBlockFace() == null) return;
@@ -91,7 +91,7 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
                 // Whoever dodged out of the push does not hit the wall.
                 || target.getLocation().distanceSquared(impact) > wallDistance * wallDistance) return;
         damage(target, wallDamageMultiplier);
-        target.setVelocity(new Vector(0, 0.1, 0));
+        Spellbook.push(caster, target, new Vector(0, 0.1, 0));
         target.addEffect(caster, slow, wallSlowTicks, 2);
         SkillSound.play(impact, "sharpshooter/slam", 1.4f, 1f);
         SkillModel.ring(look, impact, face, SharpshooterBasicAttack.THEME, 0.4f, 3.4f, 10);

@@ -91,7 +91,7 @@ public class Harpoon extends SwordstormBaseSpell implements Listener {
                         Vector velocity = player.getVelocity();
                         player.setVelocity(velocity.multiply(0.8));
                     } else {
-                        target.setVelocity(new Vector(0, Math.min(0, target.getVelocity().getY()), 0));
+                        Spellbook.push(caster, target, new Vector(0, Math.min(0, target.getVelocity().getY()), 0));
                         target.addEffect(caster, Spellbook.getEffectData("Stun"), MOB_HALT_TICKS, 1);
                     }
                 }

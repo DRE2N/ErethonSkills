@@ -219,13 +219,16 @@ public class ChainOfPurification extends HierophantBaseSpell {
             Vector home = goal.toVector().subtract(target.getLocation().toVector());
             double distance = home.length();
             if (over || !target.isValid() || target.isDead() || target.getWorld() != caster.getWorld() || distance < 2.4) {
-                if (target.isValid() && !over) target.setVelocity(target.getVelocity().multiply(0.2));
+                if (target.isValid() && !over && (target == ally || Spellbook.canHinder(caster, target))) target.setVelocity(target.getVelocity().multiply(0.2));
                 entry.getValue().remove();
                 return true;
             }
             entry.getValue().span(start().toVector(), middle(target).toVector());
             double strength = Math.min(pullSpeed, distance * 0.4) * (target instanceof Player && target != ally ? playerPullMultiplier : 1);
-            target.setVelocity(home.normalize().multiply(strength).setY(Math.clamp(home.getY() * strength, -0.3, 0.6) + 0.12));
+            Vector pull = home.normalize().multiply(strength).setY(Math.clamp(home.getY() * strength, -0.3, 0.6) + 0.12);
+            // The ally asked for it. Everyone else is only pulled if the caster may hinder them.
+            if (target == ally) target.setVelocity(pull);
+            else Spellbook.push(caster, target, pull);
             return false;
         });
         if (pulled.isEmpty()) end();

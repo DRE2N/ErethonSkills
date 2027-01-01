@@ -180,7 +180,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
             if (BossControl.apply(caster, enemy, 20)) continue;
             Vector out = enemy.getLocation().toVector().subtract(center.toVector()).setY(0);
             if (out.lengthSquared() < 0.01) out = new Vector(1, 0, 0);
-            enemy.setVelocity(out.normalize().multiply(enemy instanceof Player ? 0.6 : 1.0).setY(0.25));
+            Spellbook.push(caster, enemy, out.normalize().multiply(enemy instanceof Player ? 0.6 : 1.0).setY(0.25));
         }
     }
 

@@ -66,7 +66,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             "minecraft:resistance_magical",
             "minecraft:penetration_physical",
             "minecraft:penetration_magical",
-            "minecraft:stat_healing_power",
+            "minecraft:stat_healingpower",
             "minecraft:stat_crit_chance",
             "minecraft:stat_crit_damage"
 
@@ -118,7 +118,28 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     }
 
     @Override
+    protected boolean onPrecast() {
+        return isOffCooldown();
+    }
+
+    /** Skills that are ready by other rules, such as charges, leave this out of their own precast. */
+    protected boolean isOffCooldown() {
+        if (onCooldown(caster.getUsedSpells().get(data), System.currentTimeMillis(), caster.getCooldownMillis(data))) {
+            SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
+            return false;
+        }
+        return true;
+    }
+
+    /** @param lastCast when the skill was last used, or null if it never was */
+    static boolean onCooldown(Long lastCast, long now, long cooldownMillis) {
+        return lastCast != null && now - lastCast < cooldownMillis;
+    }
+
+    @Override
     public boolean onCast() {
+        // The use is noted here for every skill, so that no discipline can leave its cooldowns out.
+        caster.getUsedSpells().put(data, System.currentTimeMillis());
         boolean cast = super.onCast();
         if (cast) SkillSignatureVfx.cast(look, caster, target, getClass());
         if (cast && this instanceof MovementSkill && caster instanceof Player player) {
@@ -622,6 +643,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
      * @return whether there was anything to stop
      */
     protected boolean breakCasts(LivingEntity target) {
+        if (!Spellbook.canHinder(caster, target)) return false;
         boolean stopped = false;
         for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) {
             if (!(spell instanceof SpellbookBaseSpell cast ? cast.isCasting() : spell.isChanneling)) continue;

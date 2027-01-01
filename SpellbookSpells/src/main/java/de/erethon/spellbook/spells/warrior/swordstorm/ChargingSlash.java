@@ -148,7 +148,7 @@ public class ChargingSlash extends SwordstormBaseSpell {
         CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
         if (target.getHealth() + target.getAbsorptionAmount() >= before) return;
         BossControl.apply(caster, target, sprinting ? 35 : 25);
-        if (push) target.setVelocity(target.getVelocity().add(direction.clone().multiply(0.22)));
+        if (push) Spellbook.push(caster, target, target.getVelocity().add(direction.clone().multiply(0.22)));
         showHit(target, direction, sprinting ? 1.4f : 1);
         SkillSound.play(target, "swordstorm/hit", 0.9f, sprinting ? 0.9f : 1.1f);
     }

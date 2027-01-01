@@ -215,7 +215,7 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
             showHit(enemy, new Vector(0, 1, 0), 1.5f);
             if (BossControl.apply(caster, enemy, 50)) continue;
             if (out.lengthSquared() > 0.01) out.normalize();
-            enemy.setVelocity(out.multiply(enemy instanceof Player ? 0.35 : 0.5).setY(0.5));
+            Spellbook.push(caster, enemy, out.multiply(enemy instanceof Player ? 0.35 : 0.5).setY(0.5));
         }
         if (!struck.isEmpty()) triggerTraits(struck);
         modify(Attribute.ADVANTAGE_MAGICAL, magicDamageBonus, AttributeModifier.Operation.MULTIPLY_SCALAR_1);

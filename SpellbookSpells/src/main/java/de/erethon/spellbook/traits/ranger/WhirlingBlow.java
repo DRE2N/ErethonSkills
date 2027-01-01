@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.ranger;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
 import de.erethon.spellbook.api.TraitTrigger;
@@ -16,7 +17,7 @@ public class WhirlingBlow extends SpellTrait {
     @Override
     protected void onTrigger(TraitTrigger trigger) {
         for (LivingEntity living : trigger.getTargets()) {
-            living.setVelocity(living.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(knockback));
+            Spellbook.push(caster, living, living.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(knockback));
         }
     }
 }

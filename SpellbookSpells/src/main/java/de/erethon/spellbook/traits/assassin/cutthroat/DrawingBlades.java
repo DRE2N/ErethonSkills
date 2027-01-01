@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
@@ -32,6 +33,6 @@ public class DrawingBlades extends DisciplineTrait {
         Vector way = caster.getLocation().toVector().subtract(target.getLocation().toVector()).setY(0);
         double distance = way.length();
         if (distance > 1.8) SkillModel.flash(look, chest(target), chest(caster).toVector(), CutthroatBaseSpell.THEME, "beam_twist", 0.3f, 6);
-        if (distance > 1.8) target.setVelocity(way.normalize().multiply(Math.min(1.1, distance * 0.24)).setY(0.18));
+        if (distance > 1.8) Spellbook.push(caster, target, way.normalize().multiply(Math.min(1.1, distance * 0.24)).setY(0.18));
     }
 }

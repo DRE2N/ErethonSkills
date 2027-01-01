@@ -157,7 +157,7 @@ public class BladeChains extends BladeweaverBaseSpell {
             SkillSound.play(target, "bladeweaver/chain_hit", 1f, 1f);
             if (BossControl.apply(caster, target, 40)) return;
             holds = true;
-            target.setVelocity(new Vector(0, 0.08, 0));
+            Spellbook.push(caster, target, new Vector(0, 0.08, 0));
             target.addEffect(caster, slow, slowTicks, 1);
         }
 
@@ -176,13 +176,13 @@ public class BladeChains extends BladeweaverBaseSpell {
             Vector way = BladeChains.this.goal.toVector().subtract(target.getLocation().toVector());
             double distance = way.clone().setY(0).length();
             if (distance < 1.1) {
-                target.setVelocity(new Vector(0, Math.min(0, target.getVelocity().getY()), 0));
+                Spellbook.push(caster, target, new Vector(0, Math.min(0, target.getVelocity().getY()), 0));
                 holds = false;
                 return;
             }
             double speed = Math.min(distance * 0.5, pullSpeed)
                     * (target instanceof org.bukkit.entity.Player ? playerPullMultiplier : 1);
-            target.setVelocity(way.normalize().multiply(speed).setY(Math.clamp(way.getY() * speed, -0.3, 0.5) + 0.1));
+            Spellbook.push(caster, target, way.normalize().multiply(speed).setY(Math.clamp(way.getY() * speed, -0.3, 0.5) + 0.1));
         }
 
         void end() {

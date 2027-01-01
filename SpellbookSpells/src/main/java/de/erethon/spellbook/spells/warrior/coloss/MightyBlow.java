@@ -31,7 +31,7 @@ public class MightyBlow extends WarriorBaseSpell {
         inFront.toLocation(caster.getWorld()).getNearbyLivingEntities(radius).forEach(entity -> {
             if (entity == caster) return;
             if (!Spellbook.canAttack(caster, entity)) return;
-            entity.setVelocity(location.getDirection().multiply(pushStrength));
+            Spellbook.push(caster, entity, location.getDirection().multiply(pushStrength));
             entity.playSound(Sound.sound(org.bukkit.Sound.ITEM_FIRECHARGE_USE, Sound.Source.RECORD, 1, 1));
         });
         return super.onCast();

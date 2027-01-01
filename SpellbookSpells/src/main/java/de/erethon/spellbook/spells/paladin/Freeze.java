@@ -40,7 +40,7 @@ public class Freeze extends PaladinBaseSpell {
         for (LivingEntity living : caster.getLocation().getNearbyLivingEntities(radius)) {
             if (!Spellbook.canAttack(caster, living)) continue;
             frozen.add(living);
-            living.setVelocity(new Vector());
+            Spellbook.push(caster, living, new Vector());
             living.getAttribute(Attribute.MOVEMENT_SPEED).addTransientModifier(modifier);
             living.getAttribute(Attribute.JUMP_STRENGTH).addTransientModifier(modifier);
             circles.add(telegraphCircle(living.getLocation(), 1.2).style(TelegraphStyle.FROST).volume(TelegraphVolume.DOME).aura()

@@ -2,7 +2,7 @@ package de.erethon.spellbook.effects;
 
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
-import de.erethon.spellbook.api.ControlEffect;
+import de.erethon.spellbook.api.HardControlEffect;
 import de.erethon.spellbook.api.SpellEffect;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import net.kyori.adventure.key.Key;
@@ -23,7 +23,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.time.Duration;
 import java.util.Random;
 
-public class StunEffect extends SpellEffect implements ControlEffect {
+public class StunEffect extends SpellEffect implements HardControlEffect {
 
     private static final String STUNNED_TEXT = "Stunned";
     private static final TextColor STUN_ACTIVE_COLOR = TextColor.color(255, 170, 64);
