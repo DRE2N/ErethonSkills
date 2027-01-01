@@ -14,7 +14,7 @@ import java.util.List;
  */
 public record PvpConfig(double damageMultiplier) {
 
-    private static final double MULTIPLIER_MIN = 0.1, MULTIPLIER_MAX = 2, MULTIPLIER_DEFAULT = 0.7;
+    private static final double MULTIPLIER_MIN = 0.1, MULTIPLIER_MAX = 2, MULTIPLIER_DEFAULT = 0.6;
 
     public static @NotNull PvpConfig defaults() {
         return new PvpConfig(MULTIPLIER_DEFAULT);

@@ -64,6 +64,7 @@ public class Traitline extends YamlConfiguration {
     private Map<Integer, LevelInfo> levelInfo = new HashMap<>();
     private final Map<Attribute, LevelBonus> levelBonuses = new HashMap<>();
     private double healthMultiplier = 1;
+    private double playerDamageMultiplier = 1;
     private final Set<Integer> levelsWithMessage = new HashSet<>();
 
     public Traitline(File file) throws IOException, InvalidConfigurationException {
@@ -454,6 +455,11 @@ public class Traitline extends YamlConfiguration {
             Hecate.log("Discipline " + id + ": healthMultiplier must be greater than 0");
             healthMultiplier = 1;
         }
+        playerDamageMultiplier = getDouble("playerDamageMultiplier", 1);
+        if (!Double.isFinite(playerDamageMultiplier) || playerDamageMultiplier <= 0) {
+            Hecate.log("Discipline " + id + ": playerDamageMultiplier must be greater than 0");
+            playerDamageMultiplier = 1;
+        }
         levelsWithMessage.clear();
         // Older files have a table with one entry per level.
         ConfigurationSection table = getConfigurationSection("characterLevels");
@@ -531,6 +537,11 @@ public class Traitline extends YamlConfiguration {
     /** @return what the maximum health of the class is multiplied with */
     public double getHealthMultiplier() {
         return healthMultiplier;
+    }
+
+    /** @return what all damage to other players is multiplied with, on top of the factor for everyone in combat.yml */
+    public double getPlayerDamageMultiplier() {
+        return playerDamageMultiplier;
     }
 
     /** Loads the file again if it was edited or Spellbook replaced one of its entries. */

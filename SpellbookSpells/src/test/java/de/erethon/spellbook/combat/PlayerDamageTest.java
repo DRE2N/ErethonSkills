@@ -33,6 +33,7 @@ class PlayerDamageTest {
     @AfterEach
     void reset() {
         HealingContext.setPlayerDamageMultiplier(1);
+        HealingContext.setDisciplineMultiplier(player -> 1);
     }
 
     @Test
@@ -79,6 +80,18 @@ class PlayerDamageTest {
         assertEquals(50, HealingContext.absorb(ofMob, 50), 1e-9);
         assertEquals(50, ofMob.getFinalDamage(), 1e-9);
         assertEquals(100, HealingContext.absorb(hit(attacker, victim), 500), 1e-9);
+    }
+
+    @Test
+    void aDisciplineThatHitsPlayersLessAlsoWearsShieldsLess() {
+        HealingContext.setDisciplineMultiplier(player -> player == attacker ? 0.5 : 1);
+        EntityDamageByEntityEvent onPlayer = hit(attacker, victim);
+        assertEquals(35, onPlayer.getFinalDamage(), 1e-9);
+        assertEquals(100, HealingContext.withoutPlayerFactor(onPlayer, 35), 1e-9);
+        assertEquals(35, HealingContext.absorb(onPlayer, 500, 0.7), 1e-9);
+        assertEquals(10.5, onPlayer.getFinalDamage(), 1e-9);
+        assertEquals(100, hit(attacker, mob).getFinalDamage(), 1e-9);
+        assertEquals(70, hit(victim, attacker).getFinalDamage(), 1e-9);
     }
 
     private EntityDamageByEntityEvent hit(Entity damager, LivingEntity target) {

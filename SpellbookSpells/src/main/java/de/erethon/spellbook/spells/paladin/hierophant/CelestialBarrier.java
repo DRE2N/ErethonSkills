@@ -143,14 +143,15 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         if (over || center == null || !(event.getEntity() instanceof LivingEntity damaged) || !isAlly(damaged)
                 || damaged.getWorld() != center.getWorld() || damaged.getLocation().distanceSquared(center) > radius * radius
                 || remaining <= 0 || event.getDamage() <= 0) return;
-        double prevented = HealingContext.absorb(event, remaining);
-        remaining -= prevented;
+        double strength = HealingContext.hittingPlayer(event) == null ? 1 : playerCombatMultiplier;
+        double prevented = HealingContext.absorb(event, remaining * strength);
+        remaining -= prevented / strength;
         taken += prevented;
         flash = 1;
         SkillModel.scatter(look, middle(damaged), null, THEME, "shard", 6, 1.5, 1, 0.4f, 8);
         SkillSound.play(damaged, "hierophant/shielded", 0.9f, 1f);
         // Not here: the burst deals damage itself.
-        if (remaining <= 0) keepAliveTicks = Math.min(keepAliveTicks, currentTicks + 2);
+        if (remaining <= 0.01) keepAliveTicks = Math.min(keepAliveTicks, currentTicks + 2);
     }
 
     private void burst() {

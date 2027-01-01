@@ -17,6 +17,7 @@ import de.erethon.bedrock.plugin.EPluginSettings;
 import de.erethon.hecate.charselection.CharacterLobby;
 import de.erethon.hecate.arenas.ArenaManager;
 import de.erethon.hecate.data.DatabaseManager;
+import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.classes.HClass;
 import de.erethon.hecate.classes.SpellbookLookup;
 import de.erethon.hecate.classes.Traitline;
@@ -462,6 +463,10 @@ public final class Hecate extends EPlugin {
         }
         combatConfig = CombatConfig.load(yaml);
         HealingContext.setPlayerDamageMultiplier(combatConfig.pvp().damageMultiplier());
+        HealingContext.setDisciplineMultiplier(player -> {
+            HCharacter character = databaseManager == null ? null : databaseManager.getCurrentCharacter(player);
+            return character == null || character.getTraitline() == null ? 1 : character.getTraitline().getPlayerDamageMultiplier();
+        });
     }
 
     /** plugins/Hecate/masteries.yml, created from the bundled defaults if missing. */

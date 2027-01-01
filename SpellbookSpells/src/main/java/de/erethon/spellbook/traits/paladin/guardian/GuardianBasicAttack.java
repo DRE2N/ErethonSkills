@@ -60,7 +60,7 @@ public class GuardianBasicAttack extends SpellTrait implements Listener {
                 caster.getAttribute(Attribute.STAT_HEALINGPOWER).getValue()));
         double healing = Math.min(caster.getMaxHealth() * 0.15,
                 Spellbook.byHealth(caster, data.getDouble("baseHealing", 8) + healingPower * data.getDouble("healingPowerCoefficient", 0.2)));
-        caster.heal(HealingContext.isPlayerCombat(caster, target) ? healing * 0.5 : healing);
+        caster.heal(HealingContext.isPlayerCombat(caster, target) ? healing * data.getDouble("playerCombatMultiplier", 0.5) : healing);
         SkillModel.ring(look, caster.getLocation().add(0, 0.2, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, 0.4f, 2.4f, 9);
         SkillModel.scatter(look, caster.getLocation().add(0, 0.6, 0), new Vector(0, 1, 0), GuardianBaseSpell.THEME, "star", 5, 1.4, 0.5, 0.4f, 12);
     }

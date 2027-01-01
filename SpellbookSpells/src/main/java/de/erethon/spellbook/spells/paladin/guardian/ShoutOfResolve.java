@@ -154,8 +154,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
         ItemDisplay dome = guarded.get(entity);
         if (dome == null) return;
         double guard = left.get(entity);
-        double prevented = HealingContext.absorb(event,
-                Math.min(HealingContext.withoutPlayerFactor(event, event.getDamage()) * preventedShare, guard));
+        double prevented = HealingContext.absorb(event, guard, preventedShare);
         SkillSound.play(entity, "guardian/block", 1f, 1.2f);
         if (guard - prevented > 0.01) {
             left.put(entity, guard - prevented);

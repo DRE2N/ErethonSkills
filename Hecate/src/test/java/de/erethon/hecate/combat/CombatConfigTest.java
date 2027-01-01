@@ -29,7 +29,7 @@ class CombatConfigTest {
     void thePvpSectionIsOptionalAndChecked() throws Exception {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString("dodge:\n  key: STRAFE\n");
-        assertEquals(0.7, CombatConfig.load(yaml).pvp().damageMultiplier());
+        assertEquals(0.6, CombatConfig.load(yaml).pvp().damageMultiplier());
         yaml.set("pvp.damageMultiplier", 1);
         assertEquals(1, CombatConfig.load(yaml).pvp().damageMultiplier());
         assertTrue(CombatConfig.validate(yaml).stream().noneMatch(error -> error.contains("pvp")));

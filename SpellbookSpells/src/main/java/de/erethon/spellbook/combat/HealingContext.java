@@ -13,6 +13,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.function.ToDoubleFunction;
+
 /**
  * What is different when players fight each other: their damage is multiplied with one factor, and who fought a player
  * recently is known to targetless and ally healing.
@@ -23,10 +25,16 @@ public final class HealingContext implements Listener {
     private static final long PLAYER_COMBAT_MILLIS = 10_000L;
 
     private static double playerDamageMultiplier = 1;
+    private static ToDoubleFunction<Player> disciplineMultiplier = player -> 1;
 
     /** Set from the combat config of Hecate. */
     public static void setPlayerDamageMultiplier(double multiplier) {
         playerDamageMultiplier = multiplier;
+    }
+
+    /** On top of the factor between all players: how hard the discipline of this one hits other players. */
+    public static void setDisciplineMultiplier(ToDoubleFunction<Player> multiplier) {
+        disciplineMultiplier = multiplier;
     }
 
     /** First of all listeners, so that shields, bonds and bonuses already count with the reduced hit. */
@@ -46,11 +54,17 @@ public final class HealingContext implements Listener {
 
     /** @return what the damage of this hit was multiplied with because a player hit another one, otherwise 1 */
     public static double playerFactor(EntityDamageEvent event) {
-        if (!(event instanceof EntityDamageByEntityEvent hit) || !(hit.getEntity() instanceof Player victim)) return 1;
+        Player attacker = hittingPlayer(event);
+        return attacker == null ? 1 : playerDamageMultiplier * disciplineMultiplier.applyAsDouble(attacker);
+    }
+
+    /** @return the player who lands this hit on another player, or null if it is no such hit */
+    public static Player hittingPlayer(EntityDamageEvent event) {
+        if (!(event instanceof EntityDamageByEntityEvent hit) || !(hit.getEntity() instanceof Player victim)) return null;
         Player attacker = findPlayer(hit.getDamager());
         // The hit of a mob stays one, even if it answers the skill of a player.
         if (attacker == null && !isLiving(hit.getDamager())) attacker = actingPlayer();
-        return attacker == null || attacker == victim ? 1 : playerDamageMultiplier;
+        return attacker == victim ? null : attacker;
     }
 
     /** For damage that is derived from this hit and dealt with a hit of its own, which is scaled again if it meets a player. */
@@ -65,8 +79,13 @@ public final class HealingContext implements Listener {
      * @return what it took, without the factor between players
      */
     public static double absorb(EntityDamageEvent event, double atMost) {
-        double whole = withoutPlayerFactor(event, event.getDamage());
-        double taken = Math.clamp(atMost, 0, whole);
+        return absorb(event, atMost, 1);
+    }
+
+    /** @param share how much of a hit the shield can take, from 0 to 1 */
+    public static double absorb(EntityDamageEvent event, double atMost, double share) {
+        double whole = hittingPlayer(event) == null ? event.getDamage() : event.getDamage() / playerDamageMultiplier;
+        double taken = Math.clamp(atMost, 0, whole * share);
         if (taken > 0) event.setDamage(event.getDamage() * (1 - taken / whole));
         return taken;
     }
