@@ -339,6 +339,20 @@ public final class Telegraph implements AutoCloseable {
         return !aura && caster != null && Spellbook.canAttack(caster, viewer);
     }
 
+    /** Whether it is about to hit that player where they stand right now. */
+    boolean threatens(Player player) {
+        return charge > 0 && end < 0 && now() - start < charge && isDangerTo(player) && covers(player.getLocation());
+    }
+
+    boolean covers(Location place) {
+        double x = place.getX() - center.getX(), z = place.getZ() - center.getZ();
+        if (place.getWorld() != center.getWorld() || Math.abs(place.getY() - center.getY()) > height / 2) return false;
+        double cos = Math.cos(yaw), sin = Math.sin(yaw), aside = x * cos + z * sin, ahead = z * cos - x * sin;
+        if (shape == TelegraphData.RECTANGLE) return Math.abs(aside) <= sizeA && Math.abs(ahead) <= sizeB;
+        double far = Math.hypot(x, z);
+        return far <= sizeA && far >= inner && (shape == TelegraphData.CIRCLE || Math.abs(Math.atan2(aside, ahead)) <= halfAngle);
+    }
+
     /** Areas without a caster belong to the world and may hurt, so they do not count. */
     boolean isOfAlly(Player viewer) {
         return Spellbook.isAlly(caster, viewer);

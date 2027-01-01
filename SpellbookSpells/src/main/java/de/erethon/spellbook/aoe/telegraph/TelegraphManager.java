@@ -70,6 +70,12 @@ public final class TelegraphManager implements Listener {
         zones.release(player.getUniqueId());
     }
 
+    /** Whether a player sees an area below their feet that is about to hit them. */
+    public boolean isThreatened(@NotNull Player player) {
+        return telegraphs.stream().anyMatch(telegraph -> telegraph.threatens(player) && telegraph.isVisibleTo(player)
+                && (zones.isEmpty() || zones.isVisibleTo(player.getUniqueId(), telegraph.origin())));
+    }
+
     /** Releases everyone this creature has isolated. */
     public void releaseAll(@NotNull Entity owner) {
         zones.releaseAll(owner);
