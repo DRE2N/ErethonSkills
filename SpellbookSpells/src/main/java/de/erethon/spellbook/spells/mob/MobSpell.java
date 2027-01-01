@@ -51,6 +51,7 @@ public abstract class MobSpell extends SpellbookBaseSpell {
 
     protected MobSpell(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
+        tickInterval = 0; // Every tick. Otherwise whatever is set for an odd tick never happens
         keepAliveTicks = castTicks;
     }
 

@@ -71,7 +71,7 @@ public class SweepingBreath extends MobSpell {
         double head = headAt(currentTicks, castTicks, endTicks, swing);
         Vector ahead = facing();
         // Turning by a negative angle goes from the front to the right.
-        flames(hand(), ahead.clone().rotateAroundY(-Math.toRadians(head)));
+        if (currentTicks % 2 == 0) flames(hand(), ahead.clone().rotateAroundY(-Math.toRadians(head)));
         Location mouth = mouth();
         for (LivingEntity victim : enemies(mouth, reach, HEIGHT)) {
             Vector there = victim.getLocation().toVector().subtract(mouth.toVector());
