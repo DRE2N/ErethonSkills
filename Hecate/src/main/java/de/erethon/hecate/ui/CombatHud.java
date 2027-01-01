@@ -74,6 +74,16 @@ public final class CombatHud {
     private static final Key NOTICE_FONT = Key.key("hecate:combat_notice");
     private static final double NOTICE_SIZE = 10.0;
 
+    /** The vanilla bubbles, because the plate covers the place where the client draws them. */
+    private static final Key AIR_FONT = Key.key("hecate:combat_air");
+    private static final int AIR_BUBBLES = 10;
+    private static final int AIR_LEFT = 10;
+    private static final int AIR_STEP = 8;
+    // What the client advances for the two sprites: their visible width and one more pixel.
+    private static final int AIR_ADVANCE = 10;
+    private static final int AIR_EMPTY_ADVANCE = 8;
+    private static final TextColor AIR_COLOR = TextColor.color(0x6FC3E8);
+
     private static final int PIP_ADVANCE = 8;
     private static final Component GAP = Component.text("   ");
     private static final String PIP = "";
@@ -134,6 +144,7 @@ public final class CombatHud {
         shown.add(Math.round(maxHealth));
         shown.add(energy);
         shown.add(maxEnergy);
+        shown.add(bubbles(player.getRemainingAir(), player.getMaximumAir()));
         if (painted) {
             if (frame >= FRAME_FULL) {
                 live.health.update(share(health, maxHealth), now);
@@ -217,6 +228,7 @@ public final class CombatHud {
                     .append(middle)
                     .append(textBar(energyStep, energyColor))
                     .append(Component.text(" " + energy + "/" + maxEnergy, NamedTextColor.WHITE))
+                    .append(airText(bubbles(player.getRemainingAir(), player.getMaximumAir())))
                     .append(EffectStrip.fallback(player.getEffects()));
         }
 
@@ -234,11 +246,36 @@ public final class CombatHud {
                             energy + "/" + maxEnergy))
                     .append(space(-start - total));
         }
+        line = line.append(air(bubbles(player.getRemainingAir(), player.getMaximumAir())));
         if (live.castName != null && player.getTicksLived() < live.castUntil) {
             line = line.append(live.castName);
         }
         if (notice != null) line = line.append(centeredMessage(player, notice, NOTICE_FONT));
         return line.append(EffectStrip.render(player.getEffects()));
+    }
+
+    /** Full bubbles out of {@link #AIR_BUBBLES}, or -1 while there is nothing to show because the player has all their air. */
+    static int bubbles(int air, int maximum) {
+        if (maximum <= 0 || air >= maximum) return -1;
+        return Math.clamp((int) Math.ceil(air * (double) AIR_BUBBLES / maximum), 0, AIR_BUBBLES);
+    }
+
+    /** The bubbles just above the plate, over their vanilla place. They run out from the left. Returns to the origin. */
+    static Component air(int bubbles) {
+        if (bubbles < 0) return Component.empty();
+        Component result = Component.empty().append(space(AIR_LEFT));
+        for (int i = 0; i < AIR_BUBBLES; i++) {
+            boolean full = i >= AIR_BUBBLES - bubbles;
+            result = result.append(Component.text(full ? "\ue630" : "\ue631").font(AIR_FONT).shadowColor(ShadowColor.none()))
+                    .append(space(AIR_STEP - (full ? AIR_ADVANCE : AIR_EMPTY_ADVANCE)));
+        }
+        return result.append(space(-AIR_LEFT - AIR_BUBBLES * AIR_STEP));
+    }
+
+    private static Component airText(int bubbles) {
+        if (bubbles < 0) return Component.empty();
+        return Component.text(" " + "●".repeat(bubbles), AIR_COLOR)
+                .append(Component.text("○".repeat(AIR_BUBBLES - bubbles), NamedTextColor.DARK_GRAY));
     }
 
     /** Translates first: the width has to come from the words the player sees, not from the translation key. */
