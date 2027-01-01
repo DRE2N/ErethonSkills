@@ -40,6 +40,7 @@
     "energyCost": {"hint": "Points of the discipline's resource the caster needs and loses when the skill is cast. With too little the cast does not start and no cooldown begins. Bladeweaver skills never spend it; Hierophant and Inquisitor skills other than Kindle take it without checking that there is enough.", "kind": "energy", "default": 0, "appliesTo": ["spells"]},
     "rageCost": {"hint": "Old name of energyCost for Warrior skills. Only read when energyCost is missing.", "kind": "energy", "default": 0, "appliesTo": ["spells"]},
     "range": {"hint": "Reach of the skill in blocks. What it measures differs per skill (how far away the target may be, the length of a lane, a radius), so see the hint of the skill. Where a skill has no own hint the value changes nothing in play.", "kind": "blocks", "default": 32, "appliesTo": ["spells"]},
+    "keepsCloak": {"hint": "Whether a caster hidden by Shadow Cloak stays hidden when using this skill. Without it every skill ends the cloak. Default: false.", "kind": "flag", "default": false, "appliesTo": ["spells"]},
     "targetRaySize": {"hint": "How far beside the crosshair a creature may stand and still be picked by the old line-of-sight targeting, in blocks. No current skill uses that targeting, so the value changes nothing.", "kind": "blocks", "default": 1, "appliesTo": ["spells"]},
     "duration": {"hint": "How long the skill's effect lasts. The unit differs per skill (most use whole seconds), so see the hint of the skill. Where a skill has no own hint the value is only shown in the tooltip and changes nothing in play.", "kind": "number", "appliesTo": ["spells"]},
     "coefficients": {"hint": "How strongly values of this file grow with the caster's stats: each number is the amount per point of the stat. The numbers under players count when the target is a player, those under entities for mobs and when there is no target. If a number is missing, the full stat is used, as if 1 were written.", "kind": "coefficient", "appliesTo": ["spells", "traits", "effects"]},
@@ -1096,17 +1097,18 @@
       "maxStacks": {"hint": "Has no effect here: this effect uses stackMode PROLONG, where a new application adds time and never stacks.", "kind": "count"}
     },
     "BurningEffect": {
-      "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Stacks do not add damage here: the burn deals the same damage each second and simply lasts as long as its longest stack.", "kind": "count"},
+      "extraPerStack": {"hint": "Damage of every stack after the first, as a share of the first (0.25 = 25% more per extra stack). 0 = stacks only make the effect last. Default: 0.", "kind": "share", "default": 0},
+      "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Every stack runs out on its own. Stacks add damage only with extraPerStack.", "kind": "count"},
       "maxDuration": {"hint": "Has no effect here: this effect uses stackMode INTENSIFY, where every stack runs for the time the skill gives it.", "kind": "ticks"},
       "damage": {"hint": "Not used by the code. The damage comes from the Physical Advantage coefficient.", "kind": "number", "unused": true},
-      "coefficients": {"hint": "Physical damage per second per point of the applier's Physical Advantage, the same for any number of stacks. It has to stand under players and entities as minecraft:advantage_physical; the live file has neither, so the full Physical Advantage is dealt every second.", "kind": "coefficient"},
+      "coefficients": {"hint": "Physical damage per second per point of the applier's Physical Advantage for the first stack. It has to stand under players and entities as minecraft:advantage_physical; the live file has neither, so the full Physical Advantage is dealt every second.", "kind": "coefficient"},
       "coefficients.adv_physical": {"hint": "Not used by the code. It stands directly under coefficients in an old layout; the server warns about it when it loads the file.", "kind": "coefficient", "unused": true}
     },
     "ConfusionEffect": {
       "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Every stack adds one more hit of attackDamage or castDamage; new stacks are ignored at the cap.", "kind": "count"},
       "maxDuration": {"hint": "Has no effect here: this effect uses stackMode INTENSIFY, where every stack runs for the time the skill gives it.", "kind": "ticks"},
-      "attackDamage": {"hint": "Physical damage the confused target takes each time it lands a melee weapon hit, as a multiplier on the applier's Physical Advantage. Dealt once per stack plus one extra time.", "kind": "multiplier"},
-      "castDamage": {"hint": "Magic damage the confused target takes each time it uses a skill, as a multiplier on the applier's Magical Advantage. Dealt once per stack plus one extra time.", "kind": "multiplier"}
+      "attackDamage": {"hint": "Physical damage the confused target takes each time it lands a melee weapon hit, as a multiplier on the applier's Physical Advantage. Dealt once per stack.", "kind": "multiplier"},
+      "castDamage": {"hint": "Magic damage the confused target takes each time it uses a skill, as a multiplier on the applier's Magical Advantage. Dealt once per stack.", "kind": "multiplier"}
     },
     "FearEffect": {
       "maxStacks": {"hint": "Has no effect here: this effect uses stackMode PROLONG, where a new application adds time and never stacks.", "kind": "count"},
@@ -1118,22 +1120,25 @@
       "bonus": {"hint": "Attack speed added per stack while the effect lasts, as flat points on the attack speed stat (a player's base is 4 swings per second). Default: 1.0.", "kind": "number", "default": 1.0}
     },
     "PoisonEffect": {
-      "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Stacks do not add damage here: the poison deals the same damage each second and simply lasts as long as its longest stack.", "kind": "count"},
+      "extraPerStack": {"hint": "Damage of every stack after the first, as a share of the first (0.25 = 25% more per extra stack). 0 = stacks only make the effect last. Default: 0.", "kind": "share", "default": 0},
+      "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Every stack runs out on its own. Stacks add damage only with extraPerStack.", "kind": "count"},
       "maxDuration": {"hint": "Has no effect here: this effect uses stackMode INTENSIFY, where every stack runs for the time the skill gives it.", "kind": "ticks"},
-      "coefficients": {"hint": "Magic damage per second per point of the applier's Magical Advantage, the same for any number of stacks. It has to stand under players and entities as minecraft:advantage_magical; the live file has neither, so the full Magical Advantage is dealt every second.", "kind": "coefficient"},
+      "coefficients": {"hint": "Magic damage per second per point of the applier's Magical Advantage for the first stack. It has to stand under players and entities as minecraft:advantage_magical; the live file has neither, so the full Magical Advantage is dealt every second.", "kind": "coefficient"},
       "coefficients.adv_magic": {"hint": "Not used by the code. It stands directly under coefficients in an old layout; the server warns about it when it loads the file.", "kind": "coefficient", "unused": true}
     },
     "PowerEffect": {
       "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Every stack adds damageShare to the damage bonus and runs out on its own; new stacks are ignored at the cap.", "kind": "count"},
       "maxDuration": {"hint": "Has no effect here: this effect uses stackMode INTENSIFY, where every stack runs for the time the skill gives it.", "kind": "ticks"},
       "bonusDamage": {"hint": "Not used by the code. The bonus per stack is read from damageShare.", "kind": "number", "unused": true},
-      "damageShare": {"hint": "Extra damage of the bearer's melee weapon hits per stack, as a share (0.02 = 2%). One extra stack is always counted, so 1 stack gives 4% and 25 stacks give 52%. Skill damage is not raised. Default: 0.02.", "kind": "share", "default": 0.02}
+      "damageShare": {"hint": "Extra damage per stack on everything the bearer deals, weapon hits and skills alike, as a share (0.02 = 2%). 5 stacks give 10%. Default: 0.02.", "kind": "share", "default": 0.02},
+      "mostExtraDamage": {"hint": "Most extra damage all stacks together can give, as a share (0.3 = 30%). Default: 0.3.", "kind": "share", "default": 0.3}
     },
     "RegenerationEffect": {
-      "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Stacks do not add healing here: the heal per second stays the same and the effect lasts as long as its longest stack.", "kind": "count"},
+      "extraPerStack": {"hint": "Healing of every stack after the first, as a share of the first (0.25 = 25% more per extra stack). 0 = stacks only make the effect last. Default: 0.", "kind": "share", "default": 0},
+      "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Every stack runs out on its own. Stacks add healing only with extraPerStack.", "kind": "count"},
       "maxDuration": {"hint": "Has no effect here: this effect uses stackMode INTENSIFY, where every stack runs for the time the skill gives it.", "kind": "ticks"},
       "positive": {"hint": "Whether the effect is a buff (true) or a debuff (false). It is false here, so this heal is treated as a debuff: shown in red, removed by cleansing skills, blocked by Resistance and avoided while dodging.", "kind": "flag"},
-      "baseHealing": {"hint": "Health restored each second before Healing Power, written for an applier with 100 base health and scaled up with the applier's base health. Not multiplied by stacks. Default: 0.5.", "kind": "health", "default": 0.5},
+      "baseHealing": {"hint": "Health restored each second before Healing Power, written for an applier with 100 base health and scaled up with the applier's base health. More stacks count by extraPerStack. Default: 0.5.", "kind": "health", "default": 0.5},
       "coefficients": {"hint": "Health added to the heal of each second per point of the applier's Healing Power, before the scaling with base health. It has to stand under players and entities as minecraft:stat_healingpower; the live file has neither, so every point of Healing Power counts fully.", "kind": "coefficient"},
       "coefficients.stat_healingpower": {"hint": "Not used by the code. It stands directly under coefficients in an old layout; the server warns about it when it loads the file.", "kind": "coefficient", "unused": true}
     },
@@ -1161,11 +1166,12 @@
       "maxStacks": {"hint": "Has no effect here: this effect uses stackMode PROLONG, where a new application adds time and never stacks.", "kind": "count"}
     },
     "WeaknessEffect": {
+      "lowestOutgoingDamage": {"hint": "What is always left of the damage the weakened target deals, no matter how many stacks it has, as a share (0.6 = 60%). Default: 0.6.", "kind": "share", "default": 0.6},
       "maxStacks": {"hint": "Most stacks a target can carry at once, a count. Every stack applies both damage multipliers once more; new stacks are ignored at the cap.", "kind": "count"},
       "maxDuration": {"hint": "Has no effect here: this effect uses stackMode INTENSIFY, where every stack runs for the time the skill gives it.", "kind": "ticks"},
-      "malusDamage": {"hint": "Divides the damage of the weakened target's melee weapon hits, once per stack: 1.5 leaves 67% with one stack and 44% with two. Skill damage is not lowered. Ignored when outgoingDamageMultiplier is set.", "kind": "number"},
+      "malusDamage": {"hint": "Divides all damage the weakened target deals, with weapons and skills, once per stack: 1.5 leaves 67% with one stack. It never goes below lowestOutgoingDamage. Ignored when outgoingDamageMultiplier is set.", "kind": "number"},
       "incomingDamageMultiplier": {"hint": "Multiplier on all damage the weakened target takes from attackers, applied once per stack, after resistances (1.05 = 5% more per stack). Default: 1.05.", "kind": "multiplier", "default": 1.05},
-      "outgoingDamageMultiplier": {"hint": "Multiplier on the damage of the weakened target's melee weapon hits, applied once per stack (0.8 = 20% less per stack). Replaces malusDamage when set. Default: 1 divided by malusDamage.", "kind": "multiplier", "default": "1.0 / malusDamage"}
+      "outgoingDamageMultiplier": {"hint": "Multiplier on all damage the weakened target deals, with weapons and skills, applied once per stack (0.8 = 20% less per stack). It never goes below lowestOutgoingDamage. Replaces malusDamage when set. Default: 1 divided by malusDamage.", "kind": "multiplier", "default": "1.0 / malusDamage"}
     },
     "paladin.DontMoveBackEffect": {
       "maxStacks": {"hint": "Has no effect here: this effect uses stackMode PROLONG, where a new application adds time and never stacks.", "kind": "count"},

@@ -5,6 +5,7 @@ import org.bukkit.event.Listener;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
+import de.erethon.spellbook.spells.assassin.shadow.ShadowCloak;
 
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.combat.CombatSourceContext;
@@ -78,7 +79,8 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             "description",
             "tooltip",
             "availablePlaceholders",
-            "icon"
+            "icon",
+            "keepsCloak"
     ));
 
     protected List<Component> spellAddedPlaceholders = new ArrayList<>();
@@ -186,9 +188,16 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     public void ready() {
         onReady();
         super.ready();
+        // After the cast, so that the skill can still use the echo the cloak left behind
+        if (!failed && !keepsCloak()) ShadowCloak.reveal(caster);
         if (failed && this instanceof Listener listener) {
             SpellListeners.unregister(listener); // It never runs, so nothing would clean it up
         }
+    }
+
+    /** Whether a caster hidden by Shadow Cloak stays hidden when they use this skill. */
+    protected boolean keepsCloak() {
+        return data.getBoolean("keepsCloak", false);
     }
 
     @Override

@@ -28,7 +28,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The caster vanishes, heals and runs faster, while an echo stays behind and draws the enemies. Attacking ends it.
+ * The caster vanishes, heals and runs faster, while an echo stays behind and draws the enemies. Attacking or
+ * casting another skill ends it.
  * The effects expire even if the cleanup of the spell is interrupted.
  */
 public class ShadowCloak extends ShadowBaseSpell implements Listener {
@@ -131,9 +132,24 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
 
     @Override
     public double onAttack(LivingEntity target, double damage, PDamageType type) {
+        end();
+        return super.onAttack(target, damage, type);
+    }
+
+    @Override
+    protected boolean keepsCloak() {
+        return true;
+    }
+
+    /** Ends the cloak of a caster, if they wear one. */
+    public static void reveal(LivingEntity caster) {
+        ShadowCloak cloak = ACTIVE_CLOAKS.get(caster.getUniqueId());
+        if (cloak != null) cloak.end();
+    }
+
+    private void end() {
         endSpell();
         endCloak();
-        return super.onAttack(target, damage, type);
     }
 
     /** Invisible creatures still show what they hold and wear. */

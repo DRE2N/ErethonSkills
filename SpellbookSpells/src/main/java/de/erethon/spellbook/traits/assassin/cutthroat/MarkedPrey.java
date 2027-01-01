@@ -49,7 +49,7 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
     public void onHit(EntityDamageByEntityEvent event) {
         if (prey == null || left <= 0 || until <= now() || event.getEntity() != prey || !isWeaponHit(event)
                 || !isAlly(event.getDamager())) return;
-        double bonus = power("damage", 0.45, Attribute.ADVANTAGE_PHYSICAL);
+        double bonus = power("damage", 0.45, Attribute.ADVANTAGE_PHYSICAL) * caster.damageDealtFactor();
         event.setDamage(event.getDamage() + (prey instanceof Player ? bonus * 0.6 : bonus));
         effect(prey, "Bleeding", data.getInt("woundTicks", 100), 1);
         Vector way = chest(prey).toVector().subtract(event.getDamager().getLocation().toVector()).setY(0.3);

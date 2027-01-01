@@ -34,8 +34,9 @@ public class BurningEffect extends SpellEffect {
         tick++;
         if (tick >= 20) {
             tick = 0;
+            double stackFactor = 1 + Math.max(0, getStacks() - 1) * data.getDouble("extraPerStack", 0);
             CombatSourceContext.runEffect(this, () ->
-                    target.damage(Spellbook.getScaledValue(data, caster, target, Attribute.ADVANTAGE_PHYSICAL),
+                    target.damage(Spellbook.getScaledValue(data, caster, target, Attribute.ADVANTAGE_PHYSICAL, stackFactor),
                             caster, PDamageType.PHYSICAL));
         }
     }
