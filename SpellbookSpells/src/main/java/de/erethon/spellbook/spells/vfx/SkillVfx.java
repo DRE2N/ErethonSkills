@@ -75,6 +75,14 @@ public final class SkillVfx {
         player.hideEntity(Spellbook.getInstance().getImplementer(), display);
     }
 
+    /**
+     * For a dome around players: whoever is inside does not see it, because the client can't paint the areas on the ground
+     * through it. Needs displays that are packets. Call it right after the display was made.
+     */
+    public static void hideWithin(ItemDisplay display, double radius) {
+        if (display instanceof PacketDisplay packet) packet.hiddenWithin = radius;
+    }
+
     /** For something that nobody takes away themselves. */
     public static void removeAfter(ItemDisplay display, int ticks) {
         SkillDisplays.later(ticks, display::remove);

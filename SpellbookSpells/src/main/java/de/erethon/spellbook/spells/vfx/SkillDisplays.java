@@ -51,6 +51,8 @@ public final class SkillDisplays implements Listener {
 
     /** Displays that stay look for their viewers again this often, for those who walk up or away. */
     private static final int LOOK_AGAIN_TICKS = 20;
+    /** The same for what disappears for those who walk into it. */
+    private static final int LOOK_INSIDE_TICKS = 4;
     /** How much farther than the range somebody may be before a display is taken from them again. */
     private static final double LEAVE_MARGIN = 8;
     /** What is meant for a single player may show them something far away. */
@@ -213,7 +215,7 @@ public final class SkillDisplays implements Listener {
             if (moved) sendToViewers(display, ClientboundEntityPositionSyncPacket.of(entity));
             if (changed != null) sendToViewers(display, new ClientboundSetEntityDataPacket(entity.getId(), changed));
         }
-        if ((tick - display.born) % LOOK_AGAIN_TICKS == 0) lookAgain(display);
+        if ((tick - display.born) % (display.hiddenWithin > 0 ? LOOK_INSIDE_TICKS : LOOK_AGAIN_TICKS) == 0) lookAgain(display);
     }
 
     private void sendToViewers(PacketDisplay display, Packet<? super ClientGamePacketListener> packet) {
@@ -300,6 +302,7 @@ public final class SkillDisplays implements Listener {
         Player player = viewer.player;
         if (display.only != null) return display.only == player;
         if (display.except == player) return false;
+        if (display.hiddenWithin > 0 && isWithin(viewer, display.sentX, display.sentY, display.sentZ, display.hiddenWithin)) return false;
         if (display.decoration && !VisualSettings.isUnchanged() && !VisualSettings.of(player).extras()) return false;
         SkillLook look = display.look;
         if (look.packOnly() && PlainParticles.wantedBy(player)) return false;

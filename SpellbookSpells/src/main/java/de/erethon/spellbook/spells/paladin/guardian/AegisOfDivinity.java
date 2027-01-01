@@ -90,6 +90,7 @@ public class AegisOfDivinity extends GuardianBaseSpell implements Listener, Reca
         outerArea = telegraphCircle(center, outerRadius).inner(innerRadius).lasting(sanctuaryDuration).timer().show();
         light = carriesLight(outerRadius, () -> center);
         dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        SkillVfx.hideWithin(dome, outerRadius);
         pillar = trackVfx(SkillModel.spawn(look, center.clone().add(0, 9, 0), THEME, "pillar", new Vector3f(18, 0.3f, 0.3f), up()));
         for (int i = 0; i < SWORDS; i++) {
             wards.add(trackVfx(SkillModel.spawn(look, ward(i), THEME, "shield", new Vector3f(0.1f), outwards(i))));

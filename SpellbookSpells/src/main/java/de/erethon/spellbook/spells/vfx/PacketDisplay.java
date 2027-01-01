@@ -33,6 +33,8 @@ final class PacketDisplay extends CraftItemDisplay {
     float sentYaw, sentPitch;
     @Nullable Player only;
     @Nullable Player except;
+    /** Players this close to it do not see it. */
+    double hiddenWithin;
 
     PacketDisplay(SkillLook look, Location at) {
         super((CraftServer) Bukkit.getServer(),

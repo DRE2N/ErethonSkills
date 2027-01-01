@@ -13,6 +13,7 @@ import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.utils.SpellListeners;
+import net.kyori.adventure.text.Component;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -77,19 +78,34 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         center = bearer != null ? bearer.getLocation() : ally != null ? ally.getLocation() : place();
         center.setRotation(0, 0);
 
-        double resistance = Spellbook.toughness(caster);
-        capacity = Math.min(caster.getMaxHealth() * (kindled ? 0.55 : 0.4),
-                Spellbook.byHealth(caster, baseAbsorb + resistance * resistanceCoefficient + (kindled ? empoweredAbsorb : 0)));
+        capacity = absorbs(kindled);
         remaining = capacity;
         heal(caster);
         if (ally != null) heal(ally);
 
         ground = telegraphCircle(center, radius).aura().lasting(keepAliveTicks).timer().show();
         dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        SkillVfx.hideWithin(dome, radius);
         caster.swingMainHand();
         SkillModel.ring(look, center.clone().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.8f, (float) radius * 2.3f, 10);
         SkillSound.play(center, "hierophant/barrier", 1.2f, kindled ? 0.9f : 1f);
         return true;
+    }
+
+    /** Grows with all of the caster's health, also with what comes from their gear. */
+    private double absorbs(boolean kindled) {
+        double health = caster.getMaxHealth();
+        return Math.min(health * (kindled ? 0.55 : 0.4), Spellbook.byHealth(health,
+                baseAbsorb + Spellbook.toughness(caster) * resistanceCoefficient + (kindled ? empoweredAbsorb : 0)));
+    }
+
+    @Override
+    protected void addSpellPlaceholders() {
+        double absorb = absorbs(false);
+        spellAddedPlaceholders.add(Component.text(absorb, VALUE_COLOR));
+        placeholderNames.add("absorb");
+        spellAddedPlaceholders.add(Component.text(absorbs(true) - absorb, VALUE_COLOR));
+        placeholderNames.add("empoweredAbsorb");
     }
 
     private Location place() {

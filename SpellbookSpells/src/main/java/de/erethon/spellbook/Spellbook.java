@@ -378,8 +378,9 @@ public class Spellbook {
         return health == null ? Math.max(0, amount) : byHealth(health.getBaseValue(), amount);
     }
 
-    static double byHealth(double baseHealth, double amount) {
-        return Math.max(0, amount) * Math.max(1, baseHealth) / 100;
+    /** @param health what the amount grows with instead of the health of a level */
+    public static double byHealth(double health, double amount) {
+        return Math.max(0, amount) * Math.max(1, health) / 100;
     }
 
     /** @return 0 to 100 points for both resistances, used by shields. 1000 resistance in total are worth 100 points. */

@@ -88,6 +88,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
         capacity = remainingAbsorb;
         light = carriesLight(radius, () -> center);
         dome = trackVfx(SkillModel.spawn(look, center, THEME, "dome", new Vector3f(0.5f), new Quaternionf()));
+        SkillVfx.hideWithin(dome, radius);
         SkillSound.play(center, "guardian/bastion", 1.2f, 1f);
         SpellListeners.register(this);
         return true;
