@@ -354,6 +354,8 @@ final class ResourcePackCache implements AutoCloseable {
             // Uppercase texture identifiers rejected by the resource location codec.
             "assets/minecraft/models/item/iron_sword.json", "392f51e9d5ec6b207f854f1d28bf5106a0e28acba403a98f31c9441812e23ade",
             "assets/minecraft/models/item/shield.json", "18af525fac84453dd83ea0a86801b67a576839314d37d5c990fb8018d4b2d261",
+            // Names an unknown model type and lacks the transformation, without which the shield is held the wrong way round.
+            "assets/minecraft/items/shield.json", "6cf4f38e505a14f2ac2ea69cfc8a19e82b3c91c0053826e1868af16853abfeca",
             "assets/minecraft/models/block/oxeye_daisy.json", "db8c5db9faabfae0d5589ce42826b36bb7f64391649db6a0c43762360ad5f53d");
 
     private static boolean brokenVanillaOverride(ZipFile zip, ZipEntry entry) throws IOException {
@@ -369,16 +371,14 @@ final class ResourcePackCache implements AutoCloseable {
 
     // Only adapt known broken definitions in the release. Never rewrite a local fragment.
     private static final java.util.Set<String> LEGACY_ITEMS = java.util.Set.of(
-            "assets/erethon/items/shortsword.json", "assets/minecraft/items/shield.json",
+            "assets/erethon/items/shortsword.json",
             "assets/erethon/models/item/sword.json", "assets/erethon/models/item/basic_shortsword.json");
 
     private static int writeLegacyItem(String name, InputStream input, OutputStream output, long limit) throws IOException {
         var buffer = new java.io.ByteArrayOutputStream();
         copyLimited(input, buffer, limit);
         String json = buffer.toString(StandardCharsets.UTF_8);
-        if (name.endsWith("/items/shield.json")) {
-            json = json.replace("\"erethon:item/weapons/Ordensschild\"", "\"minecraft:shield\"");
-        } else if (name.endsWith("/items/shortsword.json") && json.contains("\"custom_model_date\"")) {
+        if (name.endsWith("/items/shortsword.json") && json.contains("\"custom_model_date\"")) {
             json = json.replace("\"custom_model_date\"", "\"minecraft:custom_model_data\"")
                     .replace("\"item/basic_shortsword\"", "\"erethon:item/basic_shortsword\"");
         } else if (name.endsWith("/models/item/basic_shortsword.json")) {
