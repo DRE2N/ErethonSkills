@@ -143,7 +143,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         if (over || center == null || !(event.getEntity() instanceof LivingEntity damaged) || !isAlly(damaged)
                 || damaged.getWorld() != center.getWorld() || damaged.getLocation().distanceSquared(center) > radius * radius
                 || remaining <= 0 || event.getDamage() <= 0) return;
-        double strength = HealingContext.hittingPlayer(event) == null ? 1 : playerCombatMultiplier;
+        double strength = HealingContext.shieldStrength(event, playerCombatMultiplier);
         double prevented = HealingContext.absorb(event, remaining * strength);
         remaining -= prevented / strength;
         taken += prevented;

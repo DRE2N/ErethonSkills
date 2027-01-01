@@ -56,6 +56,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
     private Telegraph sanctuary;
     private final double absorbedShare = data.getDouble("absorbedShare", 0.35);
     private final double projectileCharge = data.getDouble("projectileCharge", 6);
+    private final double playerCombatMultiplier = data.getDouble("playerCombatMultiplier", 1);
     private ItemDisplay dome;
     private double capacity;
     private float flash;
@@ -99,11 +100,12 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
                 || Spellbook.canAttack(caster, ally) || ally.getWorld() != center.getWorld()
                 || ally.getLocation().distanceSquared(center) > radius * radius
                 || event.getDamage() <= 0 || remainingAbsorb <= 0) return;
-        double blocked = HealingContext.absorb(event, remainingAbsorb);
-        remainingAbsorb -= blocked;
+        double strength = HealingContext.shieldStrength(event, playerCombatMultiplier);
+        double blocked = HealingContext.absorb(event, remainingAbsorb * strength);
+        remainingAbsorb -= blocked / strength;
         absorbed += blocked;
         struck(ally.getEyeLocation());
-        if (remainingAbsorb <= 0) collapse();
+        if (remainingAbsorb <= 0.01) collapse();
     }
 
     private void struck(Location at) {

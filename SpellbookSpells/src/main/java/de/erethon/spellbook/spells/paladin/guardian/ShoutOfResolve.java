@@ -47,6 +47,7 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
     private final double basePrevented = data.getDouble("basePrevented", 10);
     private final double resistanceCoefficient = data.getDouble("resistanceCoefficient", 0.2);
     private final double preventedShare = data.getDouble("preventedShare", 0.7);
+    private final double playerCombatMultiplier = data.getDouble("playerCombatMultiplier", 1);
     private final double maximumHealthFraction = data.getDouble("maximumHealthFraction", 0.35);
     private final Map<LivingEntity, ItemDisplay> guarded = new HashMap<>();
     /** What the guard of each can still take. */
@@ -154,7 +155,8 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
         ItemDisplay dome = guarded.get(entity);
         if (dome == null) return;
         double guard = left.get(entity);
-        double prevented = HealingContext.absorb(event, guard, preventedShare);
+        double strength = HealingContext.shieldStrength(event, playerCombatMultiplier);
+        double prevented = HealingContext.absorb(event, guard * strength, preventedShare) / strength;
         SkillSound.play(entity, "guardian/block", 1f, 1.2f);
         if (guard - prevented > 0.01) {
             left.put(entity, guard - prevented);

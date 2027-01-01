@@ -82,6 +82,11 @@ public final class HealingContext implements Listener {
         return absorb(event, atMost, 1);
     }
 
+    /** @return how much of its size a shield is worth against this hit: less if a player hits another one */
+    public static double shieldStrength(EntityDamageEvent event, double playerCombatMultiplier) {
+        return hittingPlayer(event) == null ? 1 : Math.max(0.01, playerCombatMultiplier);
+    }
+
     /** @param share how much of a hit the shield can take, from 0 to 1 */
     public static double absorb(EntityDamageEvent event, double atMost, double share) {
         double whole = hittingPlayer(event) == null ? event.getDamage() : event.getDamage() / playerDamageMultiplier;
