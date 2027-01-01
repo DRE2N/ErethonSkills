@@ -173,7 +173,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_last_login_at TIMESTAMP",
                 "ALTER TABLE Players ADD COLUMN IF NOT EXISTS web_session_version INT DEFAULT 0",
                 "ALTER TABLE Banks ADD COLUMN IF NOT EXISTS bank_contents BYTEA",
-                "ALTER TABLE Banks ADD COLUMN IF NOT EXISTS unlocked_pages INT DEFAULT 1"
+                "ALTER TABLE Banks ADD COLUMN IF NOT EXISTS unlocked_pages INT DEFAULT 1",
+                "ALTER TABLE ArenaMatchPlayers ADD COLUMN IF NOT EXISTS input_device VARCHAR(20)"
         );
 
         return CompletableFuture.runAsync(() -> { // Use our own future here as the normal one is not ready yet
@@ -991,8 +992,8 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                     HPlayer hPlayer = getHPlayer(playerId);
                     UUID characterId = hPlayer != null && hPlayer.getSelectedCharacter() != null ? hPlayer.getSelectedCharacter().getCharacterID() : null;
                     Rating rating = getArenaRating(handle, playerId);
-                    handle.createUpdate("INSERT INTO ArenaMatchPlayers (match_id, player_id, character_id, team, rating_before, rating_after) " +
-                                    "VALUES (:matchId, :playerId, :characterId, :team, :before, :after) " +
+                    handle.createUpdate("INSERT INTO ArenaMatchPlayers (match_id, player_id, character_id, team, rating_before, rating_after, input_device) " +
+                                    "VALUES (:matchId, :playerId, :characterId, :team, :before, :after, :inputDevice) " +
                                     "ON CONFLICT (match_id, player_id) DO UPDATE SET rating_after = EXCLUDED.rating_after")
                             .bind("matchId", match.getId())
                             .bind("playerId", playerId)
@@ -1000,6 +1001,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                             .bind("team", team.getId())
                             .bind("before", rating.getRating())
                             .bind("after", rating.getRating())
+                            .bind("inputDevice", match.getInputDevice(playerId).name())
                             .execute();
                 }
             }
