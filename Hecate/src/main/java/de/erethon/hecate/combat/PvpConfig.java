@@ -10,7 +10,7 @@ import java.util.List;
  * The pvp section of plugins/Hecate/combat.yml.
  * The value is optional, so files from before this section existed stay valid.
  *
- * @param damageMultiplier what all damage of a player to another player is multiplied with
+ * @param damageMultiplier what all damage of a player to another player is multiplied with, and the healing of players who fight each other
  */
 public record PvpConfig(double damageMultiplier) {
 

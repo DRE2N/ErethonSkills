@@ -40,5 +40,6 @@ flow:
   swingCancelWindowTicks: 20
 pvp:
   # What a player deals to another player is multiplied with this: weapon, skills, projectiles and bleeding.
+  # The healing of players who fight each other as well, and their shields wear off by the whole hit.
   # Mobs are not affected, not even by the skills of players they cast.
   damageMultiplier: 0.7

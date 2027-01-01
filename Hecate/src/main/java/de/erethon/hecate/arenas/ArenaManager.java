@@ -3,6 +3,8 @@ package de.erethon.hecate.arenas;
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import net.kyori.adventure.text.Component;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -227,7 +229,15 @@ public class ArenaManager implements Listener {
             return null;
         }
         ItemStack item = traitlineWeapons.get(character.getTraitline().getId().toLowerCase());
-        return item == null ? null : item.clone();
+        if (item == null) {
+            return null;
+        }
+        item = item.clone();
+        // The attack speed of a vanilla sword would leave none of that of the traitline, so that no hit is ever charged
+        if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
+            item.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.itemAttributes().build());
+        }
+        return item;
     }
 
     public Collection<ArenaDefinition> getArenas() {

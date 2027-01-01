@@ -99,10 +99,9 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
                 || Spellbook.canAttack(caster, ally) || ally.getWorld() != center.getWorld()
                 || ally.getLocation().distanceSquared(center) > radius * radius
                 || event.getDamage() <= 0 || remainingAbsorb <= 0) return;
-        double blocked = Math.min(remainingAbsorb, event.getDamage());
+        double blocked = HealingContext.absorb(event, remainingAbsorb);
         remainingAbsorb -= blocked;
-        absorbed += HealingContext.withoutPlayerFactor(event, blocked);
-        event.setDamage(Math.max(0, event.getDamage() - blocked));
+        absorbed += blocked;
         struck(ally.getEyeLocation());
         if (remainingAbsorb <= 0) collapse();
     }
@@ -184,7 +183,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
             if (!Spellbook.canAttack(caster, target)
                     || target.getLocation().distanceSquared(center) > radius * radius
                     || !caster.hasLineOfSight(target)) continue;
-            double damage = Math.min(caster.getMaxHealth() * 0.3,
+            double damage = Math.min(burstLimit(target, 0.3),
                     Spellbook.getVariedAttributeBasedDamage(data, caster, target, false,
                             Attribute.ADVANTAGE_MAGICAL, "collapseDamage") + absorbed * absorbedShare);
             double before = target.getHealth() + target.getAbsorptionAmount();

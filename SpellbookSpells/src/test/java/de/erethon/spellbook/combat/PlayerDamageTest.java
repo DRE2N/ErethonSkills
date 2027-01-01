@@ -70,6 +70,17 @@ class PlayerDamageTest {
         }
     }
 
+    @Test
+    void aShieldWearsOffByTheWholeHit() {
+        EntityDamageByEntityEvent onPlayer = hit(attacker, victim);
+        assertEquals(50, HealingContext.absorb(onPlayer, 50), 1e-9);
+        assertEquals(35, onPlayer.getFinalDamage(), 1e-9);
+        EntityDamageByEntityEvent ofMob = hit(mob, victim);
+        assertEquals(50, HealingContext.absorb(ofMob, 50), 1e-9);
+        assertEquals(50, ofMob.getFinalDamage(), 1e-9);
+        assertEquals(100, HealingContext.absorb(hit(attacker, victim), 500), 1e-9);
+    }
+
     private EntityDamageByEntityEvent hit(Entity damager, LivingEntity target) {
         return hit(damager, target, 100);
     }

@@ -143,10 +143,9 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         if (over || center == null || !(event.getEntity() instanceof LivingEntity damaged) || !isAlly(damaged)
                 || damaged.getWorld() != center.getWorld() || damaged.getLocation().distanceSquared(center) > radius * radius
                 || remaining <= 0 || event.getDamage() <= 0) return;
-        double prevented = Math.min(remaining, event.getDamage());
+        double prevented = HealingContext.absorb(event, remaining);
         remaining -= prevented;
-        taken += HealingContext.withoutPlayerFactor(event, prevented);
-        event.setDamage(Math.max(0, event.getDamage() - prevented));
+        taken += prevented;
         flash = 1;
         SkillModel.scatter(look, middle(damaged), null, THEME, "shard", 6, 1.5, 1, 0.4f, 8);
         SkillSound.play(damaged, "hierophant/shielded", 0.9f, 1f);
@@ -166,10 +165,10 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         telegraphCircle(center, explosionRadius).volume(TelegraphVolume.WAVE).strike(16).show();
         SkillSound.play(center, "hierophant/barrier_burst", 1.4f, 1f);
         double magical = Math.max(0, caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue());
-        double damage = Math.min(caster.getMaxHealth() * 0.45,
-                taken * (kindled ? kindledReflected : reflected) + magical * magicalShare);
+        double whole = taken * (kindled ? kindledReflected : reflected) + magical * magicalShare;
         Set<LivingEntity> struck = new HashSet<>(enemies(center, explosionRadius, 4));
         for (LivingEntity enemy : struck) {
+            double damage = Math.min(burstLimit(enemy, 0.45), whole);
             double back = enemy instanceof Player ? damage * playerCombatMultiplier : damage;
             if (back > 0) CombatSourceContext.runSpell(this, () -> enemy.damage(back, caster, PDamageType.MAGIC));
             showHit(enemy, new Vector(0, 1, 0), 1);

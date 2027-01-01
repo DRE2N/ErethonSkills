@@ -2,6 +2,7 @@ package de.erethon.spellbook.spells.paladin.guardian;
 
 import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
@@ -153,8 +154,8 @@ public class ShoutOfResolve extends GuardianBaseSpell implements Listener, Movem
         ItemDisplay dome = guarded.get(entity);
         if (dome == null) return;
         double guard = left.get(entity);
-        double prevented = Math.min(event.getDamage() * preventedShare, guard);
-        event.setDamage(Math.max(0, event.getDamage() - prevented));
+        double prevented = HealingContext.absorb(event,
+                Math.min(HealingContext.withoutPlayerFactor(event, event.getDamage()) * preventedShare, guard));
         SkillSound.play(entity, "guardian/block", 1f, 1.2f);
         if (guard - prevented > 0.01) {
             left.put(entity, guard - prevented);

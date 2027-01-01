@@ -10,6 +10,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
@@ -35,6 +36,14 @@ public final class HealingContext implements Listener {
         if (factor != 1) event.setDamage(event.getDamage() * factor);
     }
 
+    /** Less healing as well, because it would otherwise outweigh the reduced damage. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void scaleHealing(EntityRegainHealthEvent event) {
+        if (event.getEntity() instanceof Player player && isPlayerCombat(player)) {
+            event.setAmount(event.getAmount() * playerDamageMultiplier);
+        }
+    }
+
     /** @return what the damage of this hit was multiplied with because a player hit another one, otherwise 1 */
     public static double playerFactor(EntityDamageEvent event) {
         if (!(event instanceof EntityDamageByEntityEvent hit) || !(hit.getEntity() instanceof Player victim)) return 1;
@@ -47,6 +56,19 @@ public final class HealingContext implements Listener {
     /** For damage that is derived from this hit and dealt with a hit of its own, which is scaled again if it meets a player. */
     public static double withoutPlayerFactor(EntityDamageEvent event, double damage) {
         return damage / playerFactor(event);
+    }
+
+    /**
+     * A shield takes as much of a hit as it can. It wears off by the whole hit even if another player lands it, because it
+     * would otherwise be worth more between players than against mobs.
+     *
+     * @return what it took, without the factor between players
+     */
+    public static double absorb(EntityDamageEvent event, double atMost) {
+        double whole = withoutPlayerFactor(event, event.getDamage());
+        double taken = Math.clamp(atMost, 0, whole);
+        if (taken > 0) event.setDamage(event.getDamage() * (1 - taken / whole));
+        return taken;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

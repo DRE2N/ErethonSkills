@@ -11,6 +11,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashSet;
@@ -106,6 +107,14 @@ public class PaladinBaseSpell extends SpellbookBaseSpell {
         }
         this.target = (LivingEntity) target;
         return true;
+    }
+
+    /**
+     * The most a burst may do that gives back what a shield took: a share of the health of the caster. Mobs have far more
+     * health than players, so that for them the health of whoever they hit counts.
+     */
+    protected double burstLimit(LivingEntity target, double share) {
+        return (caster instanceof Player ? caster : target).getMaxHealth() * share;
     }
 
     public boolean hasEnergy(LivingEntity caster, SpellData data) {
