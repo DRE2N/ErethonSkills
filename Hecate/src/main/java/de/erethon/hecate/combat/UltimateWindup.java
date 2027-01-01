@@ -74,7 +74,7 @@ public final class UltimateWindup extends BukkitRunnable {
         }
         if (config.isInterruptOnHardCC() && HardCC.isAffected(player)) {
             player.getWorld().playSound(player.getLocation(), Sound.ITEM_SHIELD_BREAK, SoundCategory.PLAYERS, 1f, 0.7f);
-            SpellbookFeedback.send(player, "<red>Ultimate interrupted");
+            SpellbookFeedback.send(player, "<lang:hecate.combat.ultimate_interrupted>");
             finish();
             return;
         }

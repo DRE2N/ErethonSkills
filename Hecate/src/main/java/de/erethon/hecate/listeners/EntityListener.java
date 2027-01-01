@@ -265,7 +265,7 @@ public class EntityListener implements Listener {
         }
         displayManager.getStatusDisplay(entity).updateStatusDisplay();
         if (event.wasInterrupted()) {
-            displayManager.getStatusDisplay(entity).showText(Component.text("Interrupted!", NamedTextColor.RED), 60);
+            displayManager.getStatusDisplay(entity).showText(Component.translatable("hecate.combat.interrupted", "Interrupted!").color(NamedTextColor.RED), 60);
             entity.playSound(Sound.sound(org.bukkit.Sound.ENTITY_VILLAGER_NO, Sound.Source.RECORD, 1, 1));
         }
     }

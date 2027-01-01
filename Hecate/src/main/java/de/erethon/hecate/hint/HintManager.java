@@ -100,13 +100,13 @@ public final class HintManager {
     private static Component message(Player player, Hint hint) {
         boolean german = player.locale().getLanguage().equals("de");
         Component hover = hint.title(player.locale()).colorIfAbsent(NamedTextColor.GOLD);
-        for (Component line : hint.details(player.locale())) {
+        for (Component line : hint.details(player)) {
             hover = hover.append(Component.newline()).append(line.colorIfAbsent(NamedTextColor.GRAY));
         }
         return Component.text()
                 .append(Component.text("? ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD))
                 .append(Component.text("| ", NamedTextColor.DARK_GRAY))
-                .append(hint.summary(player.locale()).colorIfAbsent(NamedTextColor.WHITE))
+                .append(hint.summary(player).colorIfAbsent(NamedTextColor.WHITE))
                 .append(Component.text(german ? " [mehr]" : " [more]", NamedTextColor.LIGHT_PURPLE))
                 .hoverEvent(HoverEvent.showText(hover))
                 .clickEvent(ClickEvent.runCommand("/hints " + hint.id()))

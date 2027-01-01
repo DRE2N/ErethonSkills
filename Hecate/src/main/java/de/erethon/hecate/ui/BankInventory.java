@@ -2,6 +2,7 @@ package de.erethon.hecate.ui;
 
 import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.Bank;
+import de.erethon.papyrus.events.PlayerDataSaveEvent;
 import de.erethon.rhea.Rhea;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.translation.GlobalTranslator;
@@ -21,6 +22,10 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /**
  * Paginated inventory UI for player banks
  */
@@ -38,6 +43,7 @@ public class BankInventory implements InventoryHolder, Listener {
     private static final int NEXT_PAGE_SLOT = 50;
 
     private static Rhea rhea;
+    private static final Set<BankInventory> OPEN = new HashSet<>();
 
     public BankInventory(Bank bank, Player viewer, boolean isOwner) {
         this.bank = bank;
@@ -47,6 +53,7 @@ public class BankInventory implements InventoryHolder, Listener {
         this.inventory = Bukkit.createInventory(this, 54, BankStyle.title(text("title")));
 
         Bukkit.getPluginManager().registerEvents(this, Hecate.getInstance());
+        OPEN.add(this);
         loadPage(0);
         viewer.closeDialog();
         if (!viewer.isOnline() || viewer.openInventory(inventory) == null) { // Left while the bank was loading, or not allowed to open it
@@ -146,10 +153,6 @@ public class BankInventory implements InventoryHolder, Listener {
             event.setCancelled(true);
             moveIntoPage(event);
         }
-        if (bank.getOwner().getPlayerId().equals(viewer.getUniqueId()) || isOwner) {
-            // Save to ensure data consistency if the owner is the viewer
-            Hecate.getInstance().getDatabaseManager().savePlayerData(bank.getOwner());
-        }
     }
 
     /** Left to itself, a shift-clicked stack also goes into the free slots between the buttons, which are never saved. */
@@ -191,9 +194,14 @@ public class BankInventory implements InventoryHolder, Listener {
                 return;
             }
         }
-        if (bank.getOwner().getPlayerId().equals(viewer.getUniqueId()) || isOwner) {
-            // Save to ensure data consistency if the owner is the viewer
-            Hecate.getInstance().getDatabaseManager().savePlayerData(bank.getOwner());
+    }
+
+    // The viewer's inventory is saved now. Without the bank, a crash would bring back what was taken out since it
+    // was opened, and lose what was put in.
+    @EventHandler
+    public void onPlayerDataSave(PlayerDataSaveEvent event) {
+        if (event.getPlayer() == viewer) {
+            save();
         }
     }
 
@@ -203,12 +211,7 @@ public class BankInventory implements InventoryHolder, Listener {
             return;
         }
 
-        saveCurrentPage();
-        Hecate.getInstance().getDatabaseManager().saveBankData(
-            bank.getOwner().getPlayerId(),
-            bank.serialize(),
-            bank.getUnlockedPages()
-        );
+        save();
         if (bank.getOwner().getPlayerId().equals(viewer.getUniqueId()) || isOwner) {
             // Save to ensure data consistency if the owner is the viewer
             Hecate.getInstance().getDatabaseManager().savePlayerData(bank.getOwner());
@@ -219,10 +222,45 @@ public class BankInventory implements InventoryHolder, Listener {
 
     /** Frees the bank for others. Whatever changed has to be handed over for saving before this. */
     private void release() {
+        OPEN.remove(this);
         Hecate.getInstance().getDatabaseManager().closeBank(bank.getOwner().getPlayerId());
         InventoryClickEvent.getHandlerList().unregister(this);
         InventoryCloseEvent.getHandlerList().unregister(this);
         InventoryDragEvent.getHandlerList().unregister(this);
+        PlayerDataSaveEvent.getHandlerList().unregister(this);
+    }
+
+    /**
+     * Closes every bank window, for a shutdown. They only write when they close, and nothing tells them once the
+     * listeners are gone. Closing also returns an item on the cursor before the inventories are saved.
+     */
+    public static void closeAll() {
+        for (BankInventory open : List.copyOf(OPEN)) {
+            try {
+                open.viewer.closeInventory();
+            } catch (RuntimeException e) {
+                Hecate.log("Could not close the bank window of " + open.viewer.getName() + ": " + e);
+            }
+            if (OPEN.contains(open)) { // Closing did not reach this window
+                open.save();
+                open.release();
+            }
+        }
+    }
+
+    /** Hands over what the window holds for saving. */
+    private void save() {
+        saveCurrentPage();
+        try {
+            Hecate.getInstance().getDatabaseManager().saveBankData(
+                bank.getOwner().getPlayerId(),
+                bank.serialize(),
+                bank.getUnlockedPages()
+            );
+        } catch (RuntimeException e) { // What was saved before stays
+            Hecate.log("The bank of " + bank.getOwner().getPlayerId() + " was not saved: " + e);
+            e.printStackTrace();
+        }
     }
 
     private void saveCurrentPage() {

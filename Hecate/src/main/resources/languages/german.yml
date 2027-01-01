@@ -35,6 +35,7 @@ character:
     error_starting: "<red>Die Charakterauswahl konnte nicht geöffnet werden. Bitte versuche es erneut."
     error_restoring: "<red>Deine Charakterdaten konnten nicht wiederhergestellt werden. Bitte verbinde dich erneut."
     no_lobby: "<red>Die Charakterlobby ist momentan nicht verfügbar. Bitte versuche es später erneut."
+    switched_last: "<green>Zu deinem letzten Charakter gewechselt."
 
   deletion:
     failed: "<red>Der Charakter konnte nicht gelöscht werden. Bitte versuche es erneut."
@@ -172,6 +173,9 @@ data:
   player_not_found: "<red>Spieler nicht gefunden."
   error_loading: "<red>Fehler beim Laden der Daten: <arg:0>"
   error_saving: "<red>Fehler beim Speichern der Daten: <arg:0>"
+  already_connected: "<red>Dieser Account ist bereits verbunden. Bitte versuche es erneut."
+  login_failed: "<red>Die Charakterdaten konnten nicht geladen werden. Bitte verbinde dich erneut."
+  server_starting: "<dark_red>Der Server startet...<newline><gray>Bitte warte noch einen Moment."
 
 # Kampf und Zaubern
 combat:
@@ -181,6 +185,13 @@ combat:
   mob_level: "Lv."
   weapon_broken: "<red>Waffe zerbrochen, kein Ersatz vorhanden"
   weapon_replaced: "<yellow>Waffe zerbrochen, Ersatz: <arg:0>"
+  interrupted: "Unterbrochen!"
+  ultimate_interrupted: "<red>Ultimative Fähigkeit unterbrochen"
+
+# Stufenaufstiege
+level:
+  up: "<gold><st>          </st> <yellow>Stufenaufstieg! <gold><st>          "
+  progress: "<yellow>Stufe <gold><arg:0><dark_gray> | <gold><arg:1><dark_gray>/<gold><arg:2><gray> XP"
 
 # Verschiedenes
 misc:
@@ -279,6 +290,7 @@ bank:
   slots: "<arg:0> Plätze insgesamt"
   locked: "<arg:0> weitere Seiten können freigeschaltet werden"
   complete: "Alle Seiten freigeschaltet"
+  load_failed: "<red>Deine Bank konnte nicht geladen werden. Bitte versuche es erneut."
 
 # Karten unter der Spielerliste im Kampfmodus. Name und Beschreibung in der Datei des Effekts haben Vorrang.
 effects:

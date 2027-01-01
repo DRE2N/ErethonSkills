@@ -1,7 +1,6 @@
 package de.erethon.hecate.data;
 
 import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent;
-import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.bedrock.database.BedrockDBConnection;
 import de.erethon.bedrock.database.EDatabaseManager;
 import de.erethon.hecate.Hecate;
@@ -18,6 +17,7 @@ import de.erethon.hecate.data.dao.CharacterDao;
 import de.erethon.hecate.data.dao.PlayerDao;
 import de.erethon.hecate.progression.CombatProgress;
 import de.erethon.hecate.progression.CombatProgression;
+import de.erethon.hecate.translations.TranslationManager;
 import de.erethon.papyrus.events.PlayerDataRequestEvent;
 import de.erethon.papyrus.events.PlayerDataSaveEvent;
 import net.kyori.adventure.text.Component;
@@ -678,7 +678,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         UUID uuid = event.getUniqueId();
         HPlayer active = getHPlayer(uuid);
         if (active != null && active.getPlayer() != null) {
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("This account is already connected. Please try again."));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, TranslationManager.inBothLanguages("hecate.data.already_connected"));
             return;
         }
 
@@ -694,10 +694,10 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
             }))).get(10, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Character data could not be loaded. Please reconnect."));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, TranslationManager.inBothLanguages("hecate.data.login_failed"));
         } catch (Exception e) {
             Hecate.log("Error loading player " + uuid + ": " + e);
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Component.text("Character data could not be loaded. Please reconnect."));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, TranslationManager.inBothLanguages("hecate.data.login_failed"));
         }
     }
 
@@ -724,7 +724,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         Player player = event.getPlayer();
         HPlayer hPlayer = getHPlayer(player);
         if (hPlayer == null || hPlayer.getPlayer() != null) {
-            player.kick(Component.text("Character data could not be loaded. Please reconnect."));
+            player.kick(TranslationManager.inBothLanguages("hecate.data.login_failed"));
             return;
         }
 
@@ -745,7 +745,7 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 openCharacterLobby(hPlayer, player);
                 return;
             }
-            MessageUtil.sendMessage(player, "<green>Switched to last selected character.");
+            player.sendMessage(Component.translatable("hecate.character.selection.switched_last"));
             hPlayer.openClassSelectionIfNeeded();
         });
     }
@@ -880,7 +880,14 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
                 if (taken.isEmpty()) {
                     return CompletableFuture.completedFuture(taken);
                 }
-                return writeBank(playerId, bank.serialize(), bank.getUnlockedPages())
+                byte[] contents;
+                try {
+                    contents = bank.serialize();
+                } catch (IllegalStateException e) { // Not saved, so nothing was taken
+                    Hecate.log("Error saving bank data for " + playerId + ": " + e);
+                    return CompletableFuture.completedFuture(Optional.<T>empty());
+                }
+                return writeBank(playerId, contents, bank.getUnlockedPages())
                         .thenApply(saved -> saved ? taken : Optional.<T>empty());
             });
         });

@@ -28,6 +28,7 @@ import de.erethon.hecate.progression.LevelMessages;
 import de.erethon.hecate.progression.CombatProgression;
 import de.erethon.hecate.progression.LevelUtil;
 import de.erethon.hecate.translations.TranslationManager;
+import de.erethon.hecate.ui.BankInventory;
 import de.erethon.hecate.ui.EntityStatusDisplayManager;
 import de.erethon.hecate.ui.ClassDialog;
 import de.erethon.hecate.ui.DamageNumbers;
@@ -52,6 +53,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Pig;
 import org.bukkit.event.HandlerList;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -102,6 +104,7 @@ public final class Hecate extends EPlugin {
     private ResourcePackServer resourcePackServer;
     private final Set<Traitline> traitlines = new HashSet<>();
     private final Set<HClass> hClasses = new HashSet<>();
+    private CharacterLobby lobby;
 
     private CombatAlpha combatAlpha = CombatAlpha.OFF;
     private CombatProgression combatProgression;
@@ -228,12 +231,8 @@ public final class Hecate extends EPlugin {
                 }
                 for (String key : nameSection.getKeys(false)) {
                     String value = nameSection.getString(key, "<no translation>");
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = contentLocale(key, "the name of spell " + data.getId());
+                    if (locale == null) continue;
                     reg.registerTranslation("hecate.spellbook.spell.name." + data.getId(), value, locale);
                 }
             }
@@ -246,12 +245,8 @@ public final class Hecate extends EPlugin {
                 int maxLineCount = 0;  // We need to know this for lore rendering
                 for (String key : descriptionSection.getKeys(false)) {
                     List<String> value = descriptionSection.getStringList(key);
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = contentLocale(key, "the description of spell " + data.getId());
+                    if (locale == null) continue;
                     int i = 0;
                     for (String line : ControlLine.add(value, ControlLine.of("spells", data.getString("class")), locale == Locale.GERMANY)) {
                         reg.registerTranslation("hecate.spellbook.spell.description." + data.getId() + "." + i, line, locale);
@@ -271,12 +266,8 @@ public final class Hecate extends EPlugin {
                 }
                 for (String key : nameSection.getKeys(false)) {
                     String value = nameSection.getString(key, "<no translation>");
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = contentLocale(key, "the name of trait " + data.getId());
+                    if (locale == null) continue;
                     reg.registerTranslation("hecate.spellbook.trait.name." + data.getId(), value, locale);
                 }
             }
@@ -289,12 +280,8 @@ public final class Hecate extends EPlugin {
                 int maxLineCount = 0;
                 for (String key : descriptionSection.getKeys(false)) {
                     List<String> value = descriptionSection.getStringList(key);
-                    Locale locale;
-                    if (key.contains("de")) {
-                        locale = Locale.GERMANY;
-                    } else {
-                        locale = Locale.US;
-                    }
+                    Locale locale = contentLocale(key, "the description of trait " + data.getId());
+                    if (locale == null) continue;
                     int i = 0;
                     for (String line : ControlLine.add(value, ControlLine.of("traits", data.getString("class")), locale == Locale.GERMANY)) {
                         reg.registerTranslation("hecate.spellbook.trait.description." + data.getId() + "." + i, line, locale);
@@ -368,6 +355,7 @@ public final class Hecate extends EPlugin {
     }
 
     private void stopFeatures() {
+        BankInventory.closeAll(); // While their listeners are still there, and before the inventories are saved
         if (statusDisplayManager != null) statusDisplayManager.close();
         if (damageNumbers != null) damageNumbers.close();
         if (masteryListener != null) masteryListener.dismissAll();
@@ -405,6 +393,7 @@ public final class Hecate extends EPlugin {
         loadTravelLooks();
         travelPlaces.load();
         loadTrialConfig();
+        reloadLobby();
         traitlines.clear();
         hClasses.clear();
         SpellbookLookup.reloadLibrary();
@@ -652,7 +641,16 @@ public final class Hecate extends EPlugin {
     }
 
     public CharacterLobby getLobbyInUse() {
-        return new CharacterLobby("default");
+        // Kept, as creating one reads its file. One that cannot be used is read again: it may just have been set up.
+        if (lobby == null || !lobby.isUsable()) {
+            lobby = new CharacterLobby("default");
+        }
+        return lobby;
+    }
+
+    /** Has the lobby read from its file again the next time it is needed. */
+    public void reloadLobby() {
+        lobby = null;
     }
 
     public HecateCommandCache getCommands() {
@@ -727,6 +725,22 @@ public final class Hecate extends EPlugin {
 
     public static void log(String message) {
         Hecate.getInstance().getLogger().info(message);
+    }
+
+    /**
+     * @param key the language of a text in a content file, such as "de" or "en_US"
+     * @param where what the text belongs to, for the log
+     * @return the locale its texts are registered for, or null for a language there are no texts in
+     */
+    public static @Nullable Locale contentLocale(String key, String where) {
+        return switch (Locale.forLanguageTag(key.replace('_', '-')).getLanguage()) {
+            case "de" -> Locale.GERMANY;
+            case "en" -> Locale.US;
+            default -> {
+                log("Unknown language '" + key + "' in " + where + ". Texts are read from 'de' and 'en'.");
+                yield null;
+            }
+        };
     }
 
 }

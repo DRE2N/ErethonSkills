@@ -71,8 +71,20 @@ public class CharacterLobby {
         }
         for (String s : pedestalStrings) {
             String[] split = s.split(",");
-            Location location = new Location(plugin.getServer().getWorld(split[0]), Double.parseDouble(split[1]), Double.parseDouble(split[2]), Double.parseDouble(split[3]), Float.parseFloat(split[4]), Float.parseFloat(split[5]));
-            pedestalLocations.add(location);
+            if (split.length < 6) {
+                Hecate.log("Character lobby " + id + ": pedestal '" + s + "' is left out. It has to be world,x,y,z,yaw,pitch.");
+                continue;
+            }
+            try {
+                Location location = new Location(plugin.getServer().getWorld(split[0]), Double.parseDouble(split[1]), Double.parseDouble(split[2]), Double.parseDouble(split[3]), Float.parseFloat(split[4]), Float.parseFloat(split[5]));
+                // Stays in the list: without its world the lobby is not used, instead of opening with a pedestal less
+                if (location.getWorld() == null) {
+                    Hecate.log("Character lobby " + id + ": the world '" + split[0] + "' of pedestal '" + s + "' is not loaded.");
+                }
+                pedestalLocations.add(location);
+            } catch (NumberFormatException e) {
+                Hecate.log("Character lobby " + id + ": pedestal '" + s + "' is left out. Its coordinates have to be numbers.");
+            }
         }
     }
 
