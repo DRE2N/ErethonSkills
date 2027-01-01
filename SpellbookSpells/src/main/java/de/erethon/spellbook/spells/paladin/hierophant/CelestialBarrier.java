@@ -44,6 +44,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
     private final double explosionRadius = data.getDouble("explosionRadius", 5.5);
     private final double reflected = data.getDouble("reflectDamageMultiplier", 0.7);
     private final double kindledReflected = data.getDouble("bonusReflectDamageMultiplier", 1.0);
+    private final double magicalShare = data.getDouble("magicalShare", 0.2);
     private final double baseHealing = data.getDouble("baseHealing", 14);
     private final double healingPowerCoefficient = data.getDouble("healingPowerCoefficient", 0.3);
     private final double baseAbsorb = data.getDouble("baseAbsorb", 24);
@@ -143,7 +144,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
                 || remaining <= 0 || event.getDamage() <= 0) return;
         double prevented = Math.min(remaining, event.getDamage());
         remaining -= prevented;
-        taken += prevented;
+        taken += HealingContext.withoutPlayerFactor(event, prevented);
         event.setDamage(Math.max(0, event.getDamage() - prevented));
         flash = 1;
         SkillModel.scatter(look, middle(damaged), null, THEME, "shard", 6, 1.5, 1, 0.4f, 8);
@@ -165,7 +166,7 @@ public class CelestialBarrier extends HierophantBaseSpell implements Listener, R
         SkillSound.play(center, "hierophant/barrier_burst", 1.4f, 1f);
         double magical = Math.max(0, caster.getAttribute(Attribute.ADVANTAGE_MAGICAL).getValue());
         double damage = Math.min(caster.getMaxHealth() * 0.45,
-                taken * (kindled ? kindledReflected : reflected) + magical * 0.2);
+                taken * (kindled ? kindledReflected : reflected) + magical * magicalShare);
         Set<LivingEntity> struck = new HashSet<>(enemies(center, explosionRadius, 4));
         for (LivingEntity enemy : struck) {
             if (damage > 0) CombatSourceContext.runSpell(this, () -> enemy.damage(damage, caster, PDamageType.MAGIC));

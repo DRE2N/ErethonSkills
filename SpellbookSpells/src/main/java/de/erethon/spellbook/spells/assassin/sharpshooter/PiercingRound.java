@@ -27,7 +27,6 @@ import java.util.List;
  */
 public class PiercingRound extends SharpshooterBaseSpell {
 
-    private static final int MOST_TARGETS = 5;
 
     private final double lanceRange = data.getDouble("lanceRange", 40);
     private final double lanceWidth = data.getDouble("lanceWidth", 0.7);
@@ -35,6 +34,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
     private final double headshotMultiplier = data.getDouble("headshotMultiplier", 1.5);
     private final double focusRefundPercentage = data.getDouble("focusRefundPercentage", 0.5);
     private final double aimBonus = data.getDouble("aimBonus", 0.5);
+    private final int maxTargets = data.getInt("maxTargets", 5);
 
     public PiercingRound(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -50,7 +50,7 @@ public class PiercingRound extends SharpshooterBaseSpell {
         ShotPath path = ShotPath.trace(eye, eye.getDirection(), lanceRange);
         boolean headshot = false;
         List<Vector> corners = path.corners();
-        int left = MOST_TARGETS;
+        int left = maxTargets;
         SkillField.Crossing fire = null;
         for (int i = 1; i < corners.size() && left > 0; i++) {
             Location from = corners.get(i - 1).toLocation(eye.getWorld());

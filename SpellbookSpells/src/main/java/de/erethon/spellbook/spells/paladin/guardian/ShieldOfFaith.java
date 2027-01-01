@@ -48,6 +48,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
     private final double healAmount = data.getDouble("healAmount", 8.0);
     private final double healRange = data.getDouble("healRange", 12.0);
     private final double counterRange = data.getDouble("counterRange", 3.2);
+    private final double perfectMultiplier = data.getDouble("perfectMultiplier", 1.6);
     private final int maximumHoldTicks = data.getInt("maximumHoldTicks", 40);
     private final AttributeModifier movementSpeedModifier = new AttributeModifier(
             NamespacedKey.fromString("spellbook:shield_faith"),
@@ -225,7 +226,7 @@ public class ShieldOfFaith extends GuardianBaseSpell implements Listener {
                 Vector toward = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
                 if (!isInCounter(toward, facing, wave) || !caster.hasLineOfSight(target)) continue;
                 double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true,
-                        Attribute.ADVANTAGE_PHYSICAL, "bash") * (perfect ? 1.6 : 1.0)
+                        Attribute.ADVANTAGE_PHYSICAL, "bash") * (perfect ? perfectMultiplier : 1.0)
                         + (target instanceof Player ? returned * 0.6 : returned);
                 CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.PHYSICAL));
                 boolean boss = BossControl.apply(caster, target, perfect ? 55 : 30);

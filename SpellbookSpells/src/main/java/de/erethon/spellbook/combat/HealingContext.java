@@ -9,22 +9,51 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.persistence.PersistentDataType;
 
-/** Records recent player combat for targetless and ally healing. */
+/**
+ * What is different when players fight each other: their damage is multiplied with one factor, and who fought a player
+ * recently is known to targetless and ally healing.
+ */
 public final class HealingContext implements Listener {
 
     private static final NamespacedKey LAST_PLAYER_COMBAT = new NamespacedKey("spellbook", "last_player_combat_at");
     private static final long PLAYER_COMBAT_MILLIS = 10_000L;
 
+    private static double playerDamageMultiplier = 1;
+
+    /** Set from the combat config of Hecate. */
+    public static void setPlayerDamageMultiplier(double multiplier) {
+        playerDamageMultiplier = multiplier;
+    }
+
+    /** First of all listeners, so that shields, bonds and bonuses already count with the reduced hit. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void scalePlayerDamage(EntityDamageByEntityEvent event) {
+        double factor = playerFactor(event);
+        if (factor != 1) event.setDamage(event.getDamage() * factor);
+    }
+
+    /** @return what the damage of this hit was multiplied with because a player hit another one, otherwise 1 */
+    public static double playerFactor(EntityDamageEvent event) {
+        if (!(event instanceof EntityDamageByEntityEvent hit) || !(hit.getEntity() instanceof Player victim)) return 1;
+        Player attacker = findPlayer(hit.getDamager());
+        // The hit of a mob stays one, even if it answers the skill of a player.
+        if (attacker == null && !isLiving(hit.getDamager())) attacker = actingPlayer();
+        return attacker == null || attacker == victim ? 1 : playerDamageMultiplier;
+    }
+
+    /** For damage that is derived from this hit and dealt with a hit of its own, which is scaled again if it meets a player. */
+    public static double withoutPlayerFactor(EntityDamageEvent event, double damage) {
+        return damage / playerFactor(event);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDamage(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player victim) || event.getFinalDamage() <= 0) return;
         Player attacker = findPlayer(event.getDamager());
-        if (attacker == null || attacker == victim) {
-            CombatSourceContext.Source source = CombatSourceContext.current();
-            attacker = source == null || !(source.actor() instanceof Player player) ? null : player;
-        }
+        if (attacker == null || attacker == victim) attacker = actingPlayer();
         if (attacker == null || attacker == victim) return;
         long now = System.currentTimeMillis();
         attacker.getPersistentDataContainer().set(LAST_PLAYER_COMBAT, PersistentDataType.LONG, now);
@@ -42,7 +71,17 @@ public final class HealingContext implements Listener {
         return isPlayerCombat(caster) || isPlayerCombat(healed);
     }
 
-    private Player findPlayer(Entity damager) {
+    private static Player actingPlayer() {
+        CombatSourceContext.Source source = CombatSourceContext.current();
+        return source != null && source.actor() instanceof Player player ? player : null;
+    }
+
+    private static boolean isLiving(Entity damager) {
+        return damager instanceof LivingEntity
+                || damager instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity;
+    }
+
+    private static Player findPlayer(Entity damager) {
         if (damager instanceof Player player) return player;
         if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Player player) return player;
         return null;

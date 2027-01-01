@@ -7,6 +7,7 @@ import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
 import de.erethon.spellbook.combat.CombatSourceContext;
+import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -157,7 +158,7 @@ public class SealOfDeath extends ShadowBaseSpell implements Listener, Recastable
     public void onDamage(EntityDamageByEntityEvent event) {
         if (striking || event.getEntity() != target || event.getDamager() != caster || event.getFinalDamage() <= 0) return;
         double before = stored;
-        stored = Math.min(limit(), stored + event.getFinalDamage() * storedShare);
+        stored = Math.min(limit(), stored + HealingContext.withoutPlayerFactor(event, event.getFinalDamage()) * storedShare);
         if (stored > before) SkillSound.playTo(caster, "shadow/ready", 0.5f, 0.8f + 0.7f * (float) (stored / limit()));
     }
 

@@ -29,6 +29,9 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
     private final int longestLeap = Math.max(4, data.getInt("leapTicks", 12));
     private final double executionThreshold = data.getDouble("executionThreshold", 0.25);
     private final double executionMultiplier = data.getDouble("executionMultiplier", 1.5);
+    private final double woundBonus = data.getDouble("woundBonus", 0.4);
+    private final double playerWoundBonus = data.getDouble("playerWoundBonus", 0.2);
+    private final int maximumWounds = data.getInt("maximumWounds", 3);
     private final int again = data.getInt("againTicks", 80);
     private int leapsLeft = data.getInt("leaps", 3);
     private int leapEnd;
@@ -138,7 +141,7 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
         int wounds = wounds(target);
         double bonus = wounds * Spellbook.getScaledValue(data, caster, target, Attribute.ADVANTAGE_MAGICAL, "bleedingBonus");
         double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_PHYSICAL)
-                * (1 + Math.min(3, wounds) * (target instanceof Player ? 0.2 : 0.4)) + bonus;
+                * (1 + Math.min(maximumWounds, wounds) * (target instanceof Player ? playerWoundBonus : woundBonus)) + bonus;
         if (!(target instanceof Player) && target.getHealth() < target.getMaxHealth() * executionThreshold) damage *= executionMultiplier;
         double before = target.getHealth() + target.getAbsorptionAmount();
         double whole = damage;

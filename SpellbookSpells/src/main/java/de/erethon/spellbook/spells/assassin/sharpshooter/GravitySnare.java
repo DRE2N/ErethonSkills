@@ -45,6 +45,7 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
     private final int snareTicks = (int) Math.round(data.getDouble("snareDuration", 3.5) * 20);
     private final double pullStrength = data.getDouble("pullStrength", 0.2);
     private final double burstMultiplier = data.getDouble("burstMultiplier", 1.5);
+    private final double fullBurstMultiplier = data.getDouble("fullBurstMultiplier", 2 * burstMultiplier);
     private final double burstYank = data.getDouble("burstYank", 0.7);
     private final EffectData slow = Spellbook.getEffectData("Slow");
     private final Set<UUID> caught = new HashSet<>();
@@ -157,7 +158,7 @@ public class GravitySnare extends SharpshooterBaseSpell implements Recastable {
         if (openTicks >= snareTicks) return;
         Location center = well.center();
         for (LivingEntity target : well.targets()) {
-            if (!damage(target, burstMultiplier * (1 + charge))) continue;
+            if (!damage(target, burstMultiplier + (fullBurstMultiplier - burstMultiplier) * charge)) continue;
             if (BossControl.apply(caster, target, 20 + 20 * charge)) continue;
             Vector way = center.toVector().subtract(target.getLocation().toVector()).setY(0);
             double distance = way.length();

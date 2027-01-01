@@ -38,3 +38,7 @@ flow:
   swingCancelGapTicks: 40
   # Ticks the readied hit stays available.
   swingCancelWindowTicks: 20
+pvp:
+  # What a player deals to another player is multiplied with this: weapon, skills, projectiles and bleeding.
+  # Mobs are not affected, not even by the skills of players they cast.
+  damageMultiplier: 0.7

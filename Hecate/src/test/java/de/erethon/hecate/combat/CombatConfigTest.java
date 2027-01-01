@@ -22,6 +22,24 @@ class CombatConfigTest {
         assertEquals(60, config.ultimate().getCooldownSeconds());
         assertEquals(50, config.dodge().getCost());
         assertEquals(FlowConfig.defaults(), config.flow());
+        assertEquals(PvpConfig.defaults(), config.pvp());
+    }
+
+    @Test
+    void thePvpSectionIsOptionalAndChecked() throws Exception {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString("dodge:\n  key: STRAFE\n");
+        assertEquals(0.7, CombatConfig.load(yaml).pvp().damageMultiplier());
+        yaml.set("pvp.damageMultiplier", 1);
+        assertEquals(1, CombatConfig.load(yaml).pvp().damageMultiplier());
+        assertTrue(CombatConfig.validate(yaml).stream().noneMatch(error -> error.contains("pvp")));
+        yaml.set("pvp.damageMultiplier", 0);
+        assertTrue(CombatConfig.validate(yaml).contains("pvp: damageMultiplier must be between 0.1 and 2."));
+        assertEquals(0.1, CombatConfig.load(yaml).pvp().damageMultiplier());
+        yaml.set("pvp.damageMultiplier", "half");
+        assertTrue(CombatConfig.validate(yaml).contains("pvp: damageMultiplier must be a number."));
+        yaml.set("pvp", 3);
+        assertTrue(CombatConfig.validate(yaml).contains("'pvp' must be a section."));
     }
 
     @Test

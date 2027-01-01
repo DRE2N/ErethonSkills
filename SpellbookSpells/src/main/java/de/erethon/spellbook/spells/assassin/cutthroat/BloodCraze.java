@@ -150,7 +150,7 @@ public class BloodCraze extends CutthroatBaseSpell implements Listener {
             caster.heal(healingAmount);
             SkillModel.flash(look, middle(target), middle(caster).toVector(), THEME, "beam_twist", 0.35f, 7);
         }
-        double cleavingDamage = event.getDamage() * cleavingDamageMultiplier;
+        double cleavingDamage = HealingContext.withoutPlayerFactor(event, event.getDamage()) * cleavingDamageMultiplier;
         dealingCleaveDamage = true;
         try {
             for (LivingEntity entity : target.getLocation().getNearbyLivingEntities(cleavingRange)) {

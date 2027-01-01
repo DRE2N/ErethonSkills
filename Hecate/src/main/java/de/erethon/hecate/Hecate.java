@@ -42,6 +42,7 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Bukkit;
@@ -460,6 +461,7 @@ public final class Hecate extends EPlugin {
             Hecate.log("combat.yml: " + problem);
         }
         combatConfig = CombatConfig.load(yaml);
+        HealingContext.setPlayerDamageMultiplier(combatConfig.pvp().damageMultiplier());
     }
 
     /** plugins/Hecate/masteries.yml, created from the bundled defaults if missing. */

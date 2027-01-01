@@ -3,6 +3,7 @@ package de.erethon.spellbook.spells.paladin.guardian;
 import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
+import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -53,6 +54,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
     private double absorbed;
     private boolean collapsed;
     private Telegraph sanctuary;
+    private final double absorbedShare = data.getDouble("absorbedShare", 0.35);
     private final double projectileCharge = data.getDouble("projectileCharge", 6);
     private ItemDisplay dome;
     private double capacity;
@@ -99,7 +101,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
                 || event.getDamage() <= 0 || remainingAbsorb <= 0) return;
         double blocked = Math.min(remainingAbsorb, event.getDamage());
         remainingAbsorb -= blocked;
-        absorbed += blocked;
+        absorbed += HealingContext.withoutPlayerFactor(event, blocked);
         event.setDamage(Math.max(0, event.getDamage() - blocked));
         struck(ally.getEyeLocation());
         if (remainingAbsorb <= 0) collapse();
@@ -184,7 +186,7 @@ public class BastionOfResolve extends GuardianBaseSpell implements Listener, Rec
                     || !caster.hasLineOfSight(target)) continue;
             double damage = Math.min(caster.getMaxHealth() * 0.3,
                     Spellbook.getVariedAttributeBasedDamage(data, caster, target, false,
-                            Attribute.ADVANTAGE_MAGICAL, "collapseDamage") + absorbed * 0.35);
+                            Attribute.ADVANTAGE_MAGICAL, "collapseDamage") + absorbed * absorbedShare);
             double before = target.getHealth() + target.getAbsorptionAmount();
             CombatSourceContext.runSpell(this, () -> target.damage(damage, caster, PDamageType.MAGIC));
             if (target.getHealth() + target.getAbsorptionAmount() < before) {
