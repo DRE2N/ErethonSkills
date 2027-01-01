@@ -1,6 +1,10 @@
 package de.erethon.hecate.mastery;
 
 import de.erethon.hecate.mastery.MasteryConfig.Effect;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Color;
@@ -10,11 +14,13 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,6 +35,10 @@ final class Grapple {
     static final double ARRIVED = 1.9;
     static final int MAX_TICKS = 80;
     private static final int STALL_TICKS = 10;
+    /** Ticks between two calls of {@link #showAim} and of {@link #showAnchors}. */
+    static final int AIM_GAP = 5;
+    static final int ANCHOR_GAP = 20;
+    private static final float ROPE_WIDTH = 0.18f;
     private static final Particle.DustOptions ROPE = new Particle.DustOptions(Color.fromRGB(0xB08D57), 0.7f);
 
     private static final class Pull {
@@ -39,6 +49,8 @@ final class Grapple {
         double nearest = Double.MAX_VALUE;
         int ticks;
         int stalled;
+        /** For those with the resource pack. */
+        ItemDisplay rope;
 
         Pull(Location anchor, boolean swing, Vector from) {
             this.anchor = anchor;
@@ -95,14 +107,15 @@ final class Grapple {
     void release(@NotNull Player player) {
         Pull pull = pulls.get(player.getUniqueId());
         if (pull != null && pull.swing && pull.ticks > 2) {
-            pulls.remove(player.getUniqueId());
+            cancel(player.getUniqueId());
             player.setVelocity(pull.velocity.clone().multiply(1.1).add(new Vector(0, 0.3, 0)));
             player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, SoundCategory.PLAYERS, 0.4f, 1.5f);
         }
     }
 
     void cancel(@NotNull UUID player) {
-        pulls.remove(player);
+        Pull pull = pulls.remove(player);
+        if (pull != null && pull.rope != null) pull.rope.remove();
     }
 
     void landed(@NotNull UUID player) {
@@ -112,7 +125,7 @@ final class Grapple {
     }
 
     void forget(@NotNull UUID player) {
-        pulls.remove(player);
+        cancel(player);
         used.remove(player);
     }
 
@@ -155,7 +168,7 @@ final class Grapple {
         }
         pull.velocity = pullVelocity(pull.velocity, rope.multiply(1 / distance), pull.swing, pull.ticks);
         player.setVelocity(pull.velocity);
-        drawRope(player.getWorld(), at.add(0, 1.1, 0), pull.anchor);
+        drawRope(player, pull, at.add(0, 1.1, 0));
     }
 
     /** Without Swing the rope goes straight to the anchor. With it, the speed you bring bends the path into an arc. */
@@ -164,12 +177,16 @@ final class Grapple {
                 : direction.clone().multiply(Math.min(1.1, 0.4 + ticks * 0.08));
     }
 
-    private static void drawRope(World world, Location from, Location to) {
-        Vector path = to.toVector().subtract(from.toVector());
-        int points = Math.max(2, (int) (path.length() * 1.5));
-        for (int i = 1; i <= points; i++) {
-            world.spawnParticle(Particle.DUST, from.clone().add(path.clone().multiply(i / (double) points)), 1, 0, 0, 0, 0, ROPE);
-        }
+    private static void drawRope(Player player, Pull pull, Location from) {
+        if (pull.rope == null) pull.rope = SkillModel.beam(SkillLook.painted(player), from, pull.anchor.toVector(), "vanguard", "beam", ROPE_WIDTH);
+        else SkillModel.stretch(pull.rope, from.toVector(), pull.anchor.toVector(), ROPE_WIDTH);
+        PlainParticles.show(player, from, viewer -> {
+            Vector path = pull.anchor.toVector().subtract(from.toVector());
+            int points = Math.max(2, (int) (path.length() * 1.5));
+            for (int i = 1; i <= points; i++) {
+                viewer.spawnParticle(Particle.DUST, from.clone().add(path.clone().multiply(i / (double) points)), 1, 0, 0, 0, 0, ROPE);
+            }
+        });
     }
 
     /** Shows the player which anchor the next jump would reach. */
@@ -186,6 +203,12 @@ final class Grapple {
                 : direction.clone().crossProduct(new Vector(0, 1, 0)).normalize();
         Vector up = side.clone().crossProduct(direction);
         Location front = anchor.clone().add(direction.multiply(0.9));
+        if (!PlainParticles.wantedBy(player)) {
+            ItemDisplay mark = SkillModel.spawn(SkillLook.painted(player), front, "hierophant", "reticle", new Vector3f(2.1f), SkillVfx.projectileRotation(direction));
+            SkillVfx.showOnlyTo(mark, player);
+            SkillVfx.removeAfter(mark, AIM_GAP + 1);
+            return;
+        }
         for (int i = 0; i < 12; i++) {
             double angle = Math.PI * i / 6;
             player.spawnParticle(Particle.WAX_ON, front.clone().add(side.clone().multiply(Math.cos(angle) * 0.9))
@@ -201,7 +224,10 @@ final class Grapple {
             }
             for (TravelPlaces.Anchor anchor : places.anchors()) {
                 if (anchor.world().equals(world.getName()) && world.isChunkLoaded(anchor.x() >> 4, anchor.z() >> 4)) {
-                    world.spawnParticle(Particle.WAX_ON, anchor.center(world), 3, 0.45, 0.45, 0.45, 0);
+                    Location center = anchor.center(world);
+                    PlainParticles.show(null, center, viewer -> viewer.spawnParticle(Particle.WAX_ON, center, 3, 0.45, 0.45, 0.45, 0));
+                    // Large enough to stand around the whole block.
+                    SkillVfx.removeAfter(SkillModel.spawn(SkillLook.painted(null), center, "hierophant", "shell", 1.8f), ANCHOR_GAP + 1);
                 }
             }
         }

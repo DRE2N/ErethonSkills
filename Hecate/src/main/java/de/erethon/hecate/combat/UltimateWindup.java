@@ -1,10 +1,10 @@
 package de.erethon.hecate.combat;
 
-import com.destroystokyo.paper.ParticleBuilder;
 import de.erethon.hecate.Hecate;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Color;
@@ -15,7 +15,6 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.Collection;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -24,7 +23,6 @@ import java.util.function.BooleanSupplier;
  */
 public final class UltimateWindup extends BukkitRunnable {
 
-    private static final double SPARK_RANGE = 32;
     private static final Color RING_COLOR = Color.fromRGB(0xFFC24A);
 
     private final Player player;
@@ -87,12 +85,14 @@ public final class UltimateWindup extends BukkitRunnable {
         double progress = (double) tick / total;
         Location center = player.getLocation();
         double radius = 1.4 - progress * 0.6;
-        Collection<Player> viewers = center.getNearbyPlayers(SPARK_RANGE, viewer -> forAllies || !Spellbook.isAlly(player, viewer));
-        for (int i = 0; i < 4; i++) {
-            double angle = (Math.PI * 2 / 4) * i + tick * 0.3;
-            Location point = center.clone().add(Math.cos(angle) * radius, 0.1 + progress * 1.8, Math.sin(angle) * radius);
-            new ParticleBuilder(Particle.ELECTRIC_SPARK).location(point).count(1).extra(0).receivers(viewers).spawn();
-        }
+        // All others see the ring.
+        PlainParticles.show(player, center, viewer -> {
+            if (!forAllies && Spellbook.isAlly(player, viewer)) return;
+            for (int i = 0; i < 4; i++) {
+                double angle = (Math.PI * 2 / 4) * i + tick * 0.3;
+                viewer.spawnParticle(Particle.ELECTRIC_SPARK, center.clone().add(Math.cos(angle) * radius, 0.1 + progress * 1.8, Math.sin(angle) * radius), 1, 0, 0, 0, 0);
+            }
+        });
         tick++;
     }
 

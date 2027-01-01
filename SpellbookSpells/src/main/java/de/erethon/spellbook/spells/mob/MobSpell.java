@@ -5,6 +5,11 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
+import de.erethon.spellbook.spells.vfx.BlockBurst;
+import de.erethon.spellbook.spells.vfx.PaintedParticles;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -15,6 +20,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.List;
@@ -88,26 +94,59 @@ public abstract class MobSpell extends SpellbookBaseSpell {
         }
     }
 
+    /** One line of particles from the file. */
+    private record Puff(Particle particle, int count, double speed, Material block, Color color) {
+
+        private static Puff parse(String line, Location place) {
+            String[] parts = line.split(";"), kind = parts[0].toLowerCase(Locale.ROOT).split("/");
+            Material block = switch (kind[0]) {
+                case "ground" -> ground(place);
+                case "block" -> Material.valueOf(kind[1].toUpperCase(Locale.ROOT));
+                default -> null;
+            };
+            return new Puff(block != null ? Particle.BLOCK : Particle.valueOf(kind[0].toUpperCase(Locale.ROOT)), (int) number(parts, 1, 10),
+                    number(parts, 2, 0), block, kind[0].equals("dust") ? Color.fromRGB(Integer.parseInt(kind[1], 16)) : null);
+        }
+
+        private void send(Player viewer, Location place, double wide, double high) {
+            Object extra = block != null ? block.createBlockData() : color != null ? new Particle.DustOptions(color, 1.2f) : null;
+            viewer.spawnParticle(particle, place, count, wide / 2, high, wide / 2, speed, extra);
+        }
+    }
+
     /**
+     * Those with the resource pack see models that come close to the particles.
+     *
      * @param wide      how far they are from the middle at most
      * @param particles as {@code particle;count;speed}. {@code ground} is what lies there, {@code block/stone} are crumbs
      *                  of that block and {@code dust/ff0000} is dust in that colour.
      */
-    protected static void burst(Location place, double wide, double high, List<String> particles) {
+    protected void burst(Location place, double wide, double high, List<String> particles) {
         for (String line : particles) {
-            String[] parts = line.split(";"), kind = parts[0].toLowerCase(Locale.ROOT).split("/");
-            Particle particle = switch (kind[0]) {
-                case "ground", "block" -> Particle.BLOCK;
-                default -> Particle.valueOf(kind[0].toUpperCase(Locale.ROOT));
-            };
-            Object extra = switch (kind[0]) {
-                case "ground" -> ground(place).createBlockData();
-                case "block" -> Material.valueOf(kind[1].toUpperCase(Locale.ROOT)).createBlockData();
-                case "dust" -> new Particle.DustOptions(Color.fromRGB(Integer.parseInt(kind[1], 16)), 1.2f);
-                default -> null;
-            };
-            place.getWorld().spawnParticle(particle, place, (int) number(parts, 1, 10), wide / 2, high, wide / 2, number(parts, 2, 0), extra);
+            Puff puff = Puff.parse(line, place);
+            if (puff.block() != null) {
+                BlockBurst.show(caster, place, puff.block(), puff.count(), wide / 2, high);
+                continue;
+            }
+            PlainParticles.show(caster, place, viewer -> puff.send(viewer, place, wide, high));
+            PaintedParticles.show(caster, place, puff.particle(), puff.color(), puff.count(), wide / 2);
         }
+    }
+
+    /** The same particles along a line. Those with the resource pack see one ray in the colours of the first of them. */
+    protected void ray(Location from, Location to, List<String> particles) {
+        if (particles.isEmpty()) return;
+        List<Puff> puffs = particles.stream().map(line -> Puff.parse(line, from)).toList();
+        Vector way = to.toVector().subtract(from.toVector());
+        int steps = Math.max(1, (int) Math.ceil(way.length() * 2));
+        PlainParticles.show(caster, from, viewer -> {
+            for (int i = 0; i <= steps; i++) {
+                Location place = from.clone().add(way.clone().multiply((double) i / steps));
+                for (Puff puff : puffs) puff.send(viewer, place, 0.1, 0.05);
+            }
+        });
+        String theme = PaintedParticles.theme(puffs.getFirst().particle());
+        SkillModel.flash(SkillLook.painted(caster), from, to.toVector(), theme == null ? "guardian" : theme, "beam_glow", 0.45f, 9);
     }
 
     private static Material ground(Location place) {

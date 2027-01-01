@@ -53,6 +53,8 @@ public final class SkillDisplays implements Listener {
     private static final int LOOK_AGAIN_TICKS = 20;
     /** How much farther than the range somebody may be before a display is taken from them again. */
     private static final double LEAVE_MARGIN = 8;
+    /** What is meant for a single player may show them something far away. */
+    private static final double GUIDE_RANGE = 200;
 
     /** Something that moves its displays every tick until it cancels itself. */
     abstract static class Scene implements Runnable {
@@ -71,9 +73,10 @@ public final class SkillDisplays implements Listener {
         private int goneCount;
         private boolean waiting;
         private int mark;
-        /** The last answer about allies. One effect asks the same for each of its pieces. */
+        /** The last answers about a caster. One effect asks the same for each of its pieces. */
         private LivingEntity askedCaster;
         private boolean askedAlly;
+        private boolean askedSeen;
         private int askedTick = -1;
 
         private Viewer(Player player) {
@@ -232,8 +235,8 @@ public final class SkillDisplays implements Listener {
         for (Viewer viewer : display.viewers) viewer.mark = known;
         Packet<? super ClientGamePacketListener> spawn = null;
         Packet<? super ClientGamePacketListener> data = null;
-        for (Viewer viewer : near(display.getWorld(), x, z)) {
-            if (viewer.mark == known || !isWithin(viewer, x, y, z, range) || !shows(display, viewer)
+        for (Viewer viewer : display.only == null ? near(display.getWorld(), x, z) : onlyViewer(display)) {
+            if (viewer.mark == known || !isWithin(viewer, x, y, z, range(display)) || !shows(display, viewer)
                     || !viewer.budget.admit(limits, display.decoration)) {
                 continue;
             }
@@ -255,12 +258,22 @@ public final class SkillDisplays implements Listener {
         for (int i = display.viewers.size() - 1; i >= 0; i--) {
             Viewer viewer = display.viewers.get(i);
             if (viewer.player.getWorld() != world || !shows(display, viewer)
-                    || !isWithin(viewer, entity.getX(), entity.getY(), entity.getZ(), range + LEAVE_MARGIN)) {
+                    || !isWithin(viewer, entity.getX(), entity.getY(), entity.getZ(), range(display) + LEAVE_MARGIN)) {
                 display.viewers.remove(i);
                 take(entity.getId(), viewer);
             }
         }
         addViewers(display);
+    }
+
+    private double range(PacketDisplay display) {
+        return display.only == null ? range : Math.max(range, GUIDE_RANGE);
+    }
+
+    private List<Viewer> onlyViewer(PacketDisplay display) {
+        Player player = display.only;
+        if (!player.isOnline() || player.getWorld() != display.getWorld()) return List.of();
+        return List.of(viewers.computeIfAbsent(player.getUniqueId(), id -> new Viewer(player)));
     }
 
     /** The players of a world are sorted once per pass, not for every display. */
@@ -289,13 +302,16 @@ public final class SkillDisplays implements Listener {
         if (display.except == player) return false;
         if (display.decoration && !VisualSettings.isUnchanged() && !VisualSettings.of(player).extras()) return false;
         SkillLook look = display.look;
-        if (look.forAllies() || look.caster() == null) return true;
+        if (look.packOnly() && PlainParticles.wantedBy(player)) return false;
+        if (look.caster() == null || look.caster() == player) return true;
         if (viewer.askedTick != tick || viewer.askedCaster != look.caster()) {
             viewer.askedTick = tick;
             viewer.askedCaster = look.caster();
             viewer.askedAlly = Spellbook.isAlly(look.caster(), player);
+            // Whoever is in another instance does not see the caster, and nothing of what they do either.
+            viewer.askedSeen = player.canSee(look.caster());
         }
-        return !viewer.askedAlly;
+        return viewer.askedSeen && (look.forAllies() || !viewer.askedAlly);
     }
 
     private void takeFromAll(PacketDisplay display) {

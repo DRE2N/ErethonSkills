@@ -5,6 +5,10 @@ import de.erethon.hecate.Hecate;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.hecate.combat.DodgeState;
 import de.erethon.hecate.mastery.MasteryConfig.Effect;
+import de.erethon.spellbook.spells.vfx.PaintedParticles;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Campfire;
 import net.kyori.adventure.text.Component;
@@ -16,9 +20,11 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.AbstractHorse;
 import org.bukkit.entity.Camel;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.boat.BambooRaft;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
@@ -37,8 +43,6 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -63,6 +67,12 @@ import java.util.function.ToDoubleFunction;
  */
 public class MasteryListener implements Listener {
 
+    /** Share of its speed that a mount loses after a hit. */
+    private static final double HIT_SLOW = -.45;
+    private static final int SWIFT_TICKS = 160;
+    /** Blocks per tick, as fast as somebody gets with the grace of a dolphin. */
+    private static final double SWIFT_SPEED = .48;
+
     private final Hecate plugin;
     private final MasteryManager manager;
     private final NamespacedKey mountKey;
@@ -77,6 +87,10 @@ public class MasteryListener implements Listener {
     private final Set<UUID> windStepUsed = new HashSet<>();
     private final Map<UUID, Long> windStepReady = new HashMap<>();
     private final Map<UUID, UUID> mounts = new HashMap<>();
+    /** Mounts that were hit, and the players who just left a ray. Both with the tick until which it lasts. */
+    private final Map<UUID, Integer> slowed = new HashMap<>();
+    private final Map<UUID, Integer> swiftSwimmers = new HashMap<>();
+    private final NamespacedKey slowKey;
     /** Players gliding through the mastery without an elytra. */
     private final Set<UUID> virtualGliders = new HashSet<>();
     private final TravelPlaces places;
@@ -95,6 +109,7 @@ public class MasteryListener implements Listener {
                         ? Component.text(player.locale().getLanguage().equals("de") ? "Hier trägt dich der Wind nicht." : "The wind does not carry you here.")
                         : null);
         this.mountKey = new NamespacedKey(plugin, "mastery_mount");
+        this.slowKey = new NamespacedKey(plugin, "mastery_mount_slow");
         plugin.getServer().getPluginManager().registerEvents(cobwebs, plugin);
     }
 
@@ -134,7 +149,9 @@ public class MasteryListener implements Listener {
                 bounds.put(id, rank == 2 ? 18 : 14);
                 stamina.put(id, stamina.getOrDefault(id, 200) - cost);
                 horse.getWorld().playSound(horse.getLocation(), Sound.ENTITY_PHANTOM_FLAP, .8f, .8f);
-                horse.getWorld().spawnParticle(Particle.CHERRY_LEAVES, horse.getLocation().add(0, .7, 0), 9, .45, .2, .45, .02);
+                Location body = horse.getLocation().add(0, .7, 0);
+                PlainParticles.show(player, body, viewer -> viewer.spawnParticle(Particle.CHERRY_LEAVES, body, 9, .45, .2, .45, .02));
+                PaintedParticles.show(player, body, Particle.CHERRY_LEAVES, null, 50, .45);
             }
             return;
         }
@@ -203,7 +220,8 @@ public class MasteryListener implements Listener {
         }
         windStepUsed.add(id);
         windStepReady.put(id, now + config.cooldownTicks());
-        player.getWorld().spawnParticle(Particle.GUST, player.getLocation(), 1);
+        PlainParticles.show(player, player.getLocation(), viewer -> viewer.spawnParticle(Particle.GUST, player.getLocation(), 1));
+        wave(player, player.getLocation());
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_BREEZE_JUMP, 0.6f, 1.2f);
         return true;
     }
@@ -381,12 +399,19 @@ public class MasteryListener implements Listener {
         if (!isMount(mount) || Steed.of(mount) != Steed.GEODE || event.getPower() < .75f) return;
         Location feet = mount.getLocation();
         mount.getWorld().playSound(feet, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, .9f, .65f);
-        for (int i = 0; i < 16; i++) {
-            double angle = i * Math.PI / 8;
-            mount.getWorld().spawnParticle(Particle.END_ROD, feet.getX() + Math.cos(angle) * .8,
-                    feet.getY() + .12, feet.getZ() + Math.sin(angle) * .8, 0,
-                    Math.cos(angle), .35, Math.sin(angle), .08);
-        }
+        PlainParticles.show(mount, feet, viewer -> {
+            for (int i = 0; i < 16; i++) {
+                double angle = i * Math.PI / 8;
+                viewer.spawnParticle(Particle.END_ROD, feet.getX() + Math.cos(angle) * .8,
+                        feet.getY() + .12, feet.getZ() + Math.sin(angle) * .8, 0,
+                        Math.cos(angle), .35, Math.sin(angle), .08);
+            }
+        });
+        wave(mount, feet);
+    }
+
+    private static void wave(LivingEntity source, Location feet) {
+        SkillModel.ring(SkillLook.painted(source), feet.clone().add(0, .15, 0), new Vector(0, 1, 0), "swordstorm", .8f, 4, 9);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -448,7 +473,8 @@ public class MasteryListener implements Listener {
         if (gliding && manager.hasEffect(player, Effect.UPDRAFTS) && aboveFire(player)) {
             state.adjust(max / 60, config);
             player.setVelocity(player.getVelocity().setY(0.65));
-            player.getWorld().spawnParticle(Particle.CLOUD, player.getLocation(), 3);
+            PlainParticles.show(player, player.getLocation(), viewer -> viewer.spawnParticle(Particle.CLOUD, player.getLocation(), 3));
+            if (player.getTicksLived() % 4 == 0) PaintedParticles.show(player, player.getLocation(), Particle.CLOUD, null, 10, .4);
         } else if (gliding && !manager.hasEffect(player, Effect.FREE_FLIGHT)) {
             state.adjust(-max / (manager.hasEffect(player, Effect.LONG_BREATH) ? 700 : 400), config);
             if (state.getEndurance() < 1e-8) endGlide(player);
@@ -509,7 +535,7 @@ public class MasteryListener implements Listener {
 
     /** Sends mounts away and ends glides when the player enters combat or a blocked area. */
     public void checkMovement() {
-        if (plugin.getServer().getCurrentTick() % 20 == 0) {
+        if (plugin.getServer().getCurrentTick() % Grapple.ANCHOR_GAP == 0) {
             grapple.showAnchors(plugin.getServer().getWorlds());
         }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
@@ -521,7 +547,7 @@ public class MasteryListener implements Listener {
                 } else {
                     grapple.tick(player);
                 }
-            } else if (player.getTicksLived() % 5 == 0 && survival(player) && !inCombat(player)) {
+            } else if (player.getTicksLived() % Grapple.AIM_GAP == 0 && survival(player) && !inCombat(player)) {
                 grapple.showAim(player);
             }
             if (player.isOnGround()) {
@@ -554,6 +580,32 @@ public class MasteryListener implements Listener {
             }
         }
         if (!mounts.isEmpty()) checkMounts();
+        if (!slowed.isEmpty()) endSlows();
+        if (!swiftSwimmers.isEmpty()) swimSwiftly();
+    }
+
+    private void endSlows() {
+        int now = plugin.getServer().getCurrentTick();
+        slowed.entrySet().removeIf(entry -> {
+            if (!(plugin.getServer().getEntity(entry.getKey()) instanceof AbstractHorse horse)) return true;
+            if (now < entry.getValue()) return false;
+            AttributeInstance speed = horse.getAttribute(Attribute.MOVEMENT_SPEED);
+            if (speed != null) speed.removeModifier(slowKey);
+            return true;
+        });
+    }
+
+    /** No attribute lowers the drag of water for somebody who swims, so they are pushed to that speed instead. */
+    private void swimSwiftly() {
+        int now = plugin.getServer().getCurrentTick();
+        swiftSwimmers.entrySet().removeIf(entry -> {
+            Player player = plugin.getServer().getPlayer(entry.getKey());
+            if (player == null || now >= entry.getValue() || inCombat(player)) return true;
+            if (now % 2 == 0 && player.isSwimming() && player.isInWater() && player.getCurrentInput().isForward()) {
+                player.setVelocity(player.getLocation().getDirection().multiply(SWIFT_SPEED));
+            }
+            return false;
+        });
     }
 
     /** Turns a glide around at the edge of a no-fly area instead of dropping the player into it. */
@@ -614,7 +666,7 @@ public class MasteryListener implements Listener {
         if (isMount(event.getDismounted()) && event.getEntity() instanceof Player player) {
             if (event.getDismounted() instanceof BambooRaft && mounts.containsKey(player.getUniqueId())
                     && manager.training.rank(manager.profile(player.getUniqueId()), Steed.RAY) == 2 && !inCombat(player)) {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, 160, 0, false, false));
+                swiftSwimmers.put(player.getUniqueId(), plugin.getServer().getCurrentTick() + SWIFT_TICKS);
             }
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (event.getDismounted().getUniqueId().equals(mounts.get(player.getUniqueId()))) dismissMount(player);
@@ -638,7 +690,12 @@ public class MasteryListener implements Listener {
         }
         int seconds = manager.getConfig().mount().slowSecondsOnHit();
         if (horse instanceof AbstractHorse living && seconds > 0) {
-            living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, seconds * 20, 2, false, false));
+            AttributeInstance speed = living.getAttribute(Attribute.MOVEMENT_SPEED);
+            if (speed == null) return;
+            if (speed.getModifier(slowKey) == null) {
+                speed.addTransientModifier(new AttributeModifier(slowKey, HIT_SLOW, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+            }
+            slowed.put(living.getUniqueId(), plugin.getServer().getCurrentTick() + seconds * 20);
         }
     }
 

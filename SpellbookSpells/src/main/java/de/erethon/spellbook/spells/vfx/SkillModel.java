@@ -111,6 +111,15 @@ public final class SkillModel {
         later(ticks + 1, display::remove);
     }
 
+    /** A model that flies as far as its way is long, changes its size meanwhile and is gone at the end. */
+    public static void fly(SkillLook look, Location from, Vector way, String theme, String shape, float size, float endSize, int ticks) {
+        Quaternionf rotation = SkillVfx.projectileRotation(way);
+        Vector3f end = way.toVector3f();
+        ItemDisplay display = spawn(look, from, theme, shape, new Vector3f(size), rotation);
+        later(1, () -> pose(display, end, new Vector3f(endSize), rotation, ticks));
+        later(ticks + 1, display::remove);
+    }
+
     /**
      * A cut that opens along its way and thins out.
      *

@@ -75,6 +75,11 @@ public final class SkillVfx {
         player.hideEntity(Spellbook.getInstance().getImplementer(), display);
     }
 
+    /** For something that nobody takes away themselves. */
+    public static void removeAfter(ItemDisplay display, int ticks) {
+        SkillDisplays.later(ticks, display::remove);
+    }
+
     public static ItemStack item(String effectId) {
         return ITEMS.computeIfAbsent(effectId, id -> {
             NamespacedKey key = Objects.requireNonNull(NamespacedKey.fromString("erethon:vfx/" + id),

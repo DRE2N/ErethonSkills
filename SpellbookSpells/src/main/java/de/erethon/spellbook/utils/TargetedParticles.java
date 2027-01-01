@@ -1,12 +1,12 @@
 package de.erethon.spellbook.utils;
 
 import com.destroystokyo.paper.ParticleBuilder;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 
-/** Particle effects attached to an entity should be visible to others, but not to that player. */
+/** Particles attached to an entity, for those without the resource pack. That entity itself does not see them. */
 public final class TargetedParticles {
 
     private TargetedParticles() {
@@ -33,7 +33,7 @@ public final class TargetedParticles {
             builder.data(data);
         }
         builder.receivers(location.getWorld().getNearbyPlayers(location, 48,
-                player -> !(subject instanceof Player) || player != subject));
+                player -> player != subject && PlainParticles.wantedBy(player) && player.canSee(subject)));
         builder.spawn();
     }
 }

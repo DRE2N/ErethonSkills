@@ -5,6 +5,8 @@ import de.erethon.hecate.mastery.TravelLookConfig.Kind;
 import de.erethon.hecate.mastery.TravelLookConfig.Look;
 import de.erethon.rhea.Rhea;
 import de.erethon.rhea.RheaPrompt;
+import de.erethon.spellbook.spells.vfx.PaintedParticles;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -20,6 +22,9 @@ import java.util.List;
 
 /** Horse looks and travel trails: who owns which, which one is worn, and the window to pick them. */
 public final class TravelLooks {
+
+    /** As particles, for those who see models in their place. */
+    private static final int PIECES = 10;
 
     private final MasteryManager manager;
     private TravelLookConfig config = TravelLookConfig.defaults();
@@ -84,11 +89,11 @@ public final class TravelLooks {
         if (!gliding) back.setY(0);
         if (back.lengthSquared() > 0) back.normalize().multiply(gliding ? -1.2 : -1.4);
         at.add(back).add(0, gliding ? 0.3 : -0.6, 0);
-        if (look.particle() == Particle.DUST) {
-            player.getWorld().spawnParticle(Particle.DUST, at, 3, 0.2, 0.1, 0.2, 0, new Particle.DustOptions(look.color(), 1.1f));
-        } else {
-            player.getWorld().spawnParticle(look.particle(), at, 2, 0.2, 0.1, 0.2, 0.01);
-        }
+        PlainParticles.show(player, at, viewer -> {
+            if (look.particle() == Particle.DUST) viewer.spawnParticle(Particle.DUST, at, 3, 0.2, 0.1, 0.2, 0, new Particle.DustOptions(look.color(), 1.1f));
+            else viewer.spawnParticle(look.particle(), at, 2, 0.2, 0.1, 0.2, 0.01);
+        });
+        PaintedParticles.show(player, at, look.particle(), look.color(), PIECES, 0.2);
     }
 
     // Window

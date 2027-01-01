@@ -12,6 +12,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Input;
 import de.erethon.hecate.combat.DodgeState.Tap;
+import de.erethon.spellbook.spells.vfx.PlainParticles;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -90,8 +93,9 @@ public final class DodgeListener implements Listener {
         for (DisciplineTrait trait : traits) {
             trait.onDodge(direction.clone());
         }
-        Location feet = player.getLocation();
-        player.getWorld().spawnParticle(Particle.CLOUD, feet.add(0, 0.1, 0), 6, 0.25, 0.05, 0.25, 0.02);
+        Location feet = player.getLocation().add(0, 0.1, 0);
+        PlainParticles.show(player, feet, viewer -> viewer.spawnParticle(Particle.CLOUD, feet, 6, 0.25, 0.05, 0.25, 0.02));
+        SkillModel.scatter(SkillLook.painted(player), feet, direction.clone().multiply(-1), "swordstorm", "shard", 3, 1, 0.5, 0.5f, 7);
         player.getWorld().playSound(feet, Sound.ENTITY_PHANTOM_FLAP, 0.6f, 1.6f);
     }
 
@@ -218,6 +222,8 @@ public final class DodgeListener implements Listener {
                 0.5f, random.nextFloat(1.3f, 1.6f));
         // Only the dodging player hears that it worked.
         player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, random.nextFloat(1.4f, 1.8f));
-        player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, location.add(0, 1, 0), 1, 0, 0, 0, 0);
+        location.add(0, 1, 0);
+        PlainParticles.show(player, location, viewer -> viewer.spawnParticle(Particle.SWEEP_ATTACK, location, 1, 0, 0, 0, 0));
+        SkillModel.pop(SkillLook.painted(player), location, "swordstorm", "star", 0.4f, 1.3f, 6);
     }
 }
