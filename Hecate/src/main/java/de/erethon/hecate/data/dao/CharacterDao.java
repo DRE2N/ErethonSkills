@@ -84,6 +84,10 @@ public interface CharacterDao {
             "FROM Characters WHERE player_id = :playerId AND deleted_at IS NULL ORDER BY created_at, character_id")
     List<FlatData> findCharactersByPlayerId(@Bind("playerId") UUID playerId);
 
+    /** Every character there is, but only who plays it and as what. */
+    @SqlQuery("SELECT character_id, player_id, class_id, traitline FROM Characters WHERE deleted_at IS NULL")
+    List<FlatData> findAllRoles();
+
     @SqlQuery("SELECT character_id, player_id, level, class_id, created_at, locked_by, skills, traitline, selected_traits, deleted_at, deleted_by, gamemode " +
             "FROM Characters WHERE character_id = :characterId AND deleted_at IS NULL")
     Optional<FlatData> findCharacterById(@Bind("characterId") UUID characterId);

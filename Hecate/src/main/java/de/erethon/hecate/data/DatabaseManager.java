@@ -225,6 +225,11 @@ public class DatabaseManager extends EDatabaseManager implements Listener {
         return queryAsync(work::apply);
     }
 
+    /** Every character there is, also of players who are offline. Only the ids, the class and the discipline are filled in. */
+    public CompletableFuture<List<CharacterDao.FlatData>> loadAllRoles() {
+        return queryAsync(handle -> handle.attach(CharacterDao.class).findAllRoles());
+    }
+
     private static HPlayer newPlayer(UUID playerId) {
         HPlayer hPlayer = new HPlayer(playerId);
         if (Hecate.getInstance().getCombatAlpha().enabled()) hPlayer.setCombatProgress(Hecate.getInstance().getCombatProgression().empty());
