@@ -19,6 +19,7 @@ import de.erethon.spellbook.spells.vfx.SkillChain;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.traits.warrior.bladeweaver.BladeweaverBasicAttack;
+import de.erethon.spellbook.utils.Facing;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -159,7 +160,7 @@ public class BladeChains extends BladeweaverBaseSpell implements Recastable {
         return eye.getWorld().getNearbyLivingEntities(eye, chainRange, entity -> entity != caster
                         && Spellbook.canAttack(caster, entity)
                         && caster.hasLineOfSight(entity)
-                        && entity.getBoundingBox().getCenter().subtract(eye.toVector()).angle(direction) <= half)
+                        && Facing.lookingPast(eye.toVector(), direction, entity.getBoundingBox(), entity.getWidth()) <= half)
                 .stream().sorted(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(eye)))
                 .limit(maxTargets).toList();
     }

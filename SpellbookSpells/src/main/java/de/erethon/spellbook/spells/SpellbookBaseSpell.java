@@ -32,6 +32,7 @@ import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.events.MovementSkillEvent;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.Targeted;
+import de.erethon.spellbook.utils.Facing;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -713,11 +714,10 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         for (LivingEntity entity : eye.getNearbyLivingEntities(reach + 1)) {
             // The dead stay around while they fall over.
             if (entity == caster || entity.isDead() || !filter.test(entity) || !caster.hasLineOfSight(entity)) continue;
-            Vector way = seen(entity).toVector().subtract(eye.toVector());
-            way.setY(way.getY() + entity.getHeight() / 2);
-            // Large and close creatures cover more of the view.
-            double angle = way.angle(direction) - Math.atan2(entity.getWidth() / 2, way.length());
-            if (way.length() > reach + entity.getWidth() / 2 || !(angle < smallest)) continue;
+            // Where the caster saw them. Large and close creatures cover more of the view.
+            BoundingBox body = entity.getBoundingBox().shift(seen(entity).subtract(entity.getLocation()));
+            double angle = Facing.lookingPast(eye.toVector(), direction, body, entity.getWidth());
+            if (Facing.distance(eye.toVector(), body) > reach || !(angle < smallest)) continue;
             smallest = angle;
             best = entity;
         }

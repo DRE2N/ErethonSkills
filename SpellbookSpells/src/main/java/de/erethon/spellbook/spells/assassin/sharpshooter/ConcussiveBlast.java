@@ -17,6 +17,7 @@ import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.traits.assassin.sharpshooter.SharpshooterBasicAttack;
 import de.erethon.spellbook.utils.SafeLanding;
+import de.erethon.spellbook.utils.Facing;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -24,6 +25,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
@@ -76,10 +78,10 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
     }
 
     private boolean isInBlast(LivingEntity target, Location eye, Vector direction) {
-        Vector way = target.getBoundingBox().getCenter().subtract(eye.toVector());
-        double distance = way.length();
-        if (distance - target.getWidth() / 2 > coneRange || !caster.hasLineOfSight(target)) return false;
-        return distance < 1.8 || Math.toDegrees(way.angle(direction)) <= coneAngle / 2;
+        BoundingBox body = target.getBoundingBox();
+        double distance = Facing.distance(eye.toVector(), body);
+        if (distance > coneRange || !caster.hasLineOfSight(target)) return false;
+        return distance < 1.4 || Math.toDegrees(Facing.lookingPast(eye.toVector(), direction, body, target.getWidth())) <= coneAngle / 2;
     }
 
     private void hit(LivingEntity target, Vector direction) {

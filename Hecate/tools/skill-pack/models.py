@@ -19,7 +19,7 @@ RAMPS = {
     "guardian": ["#0E5F86", "#2FB4E0", "#A5ECFF", "#FFFFFF"],
     "hierophant": ["#8A5208", "#EFA92C", "#FFE49A", "#FFFEF6"],
     "inquisitor": ["#7A1226", "#E0364E", "#FFB08A", "#FFFBEA"],
-    "cutthroat": ["#5A0714", "#C4142C", "#FF6A72", "#FFF0EE"],
+    "cutthroat": ["#5E0A44", "#F032A2", "#FF9AD6", "#FFF3FA"],
     "shadow": ["#1B1430", "#5B4A9C", "#B9A8F2", "#F8F4FF"],
     "sharpshooter": ["#0B4F8A", "#1FA9E8", "#9CEBFF", "#FFFFFF"],
     "bladeweaver": ["#7A1C06", "#F0641A", "#FFC45A", "#FFFBE4"],

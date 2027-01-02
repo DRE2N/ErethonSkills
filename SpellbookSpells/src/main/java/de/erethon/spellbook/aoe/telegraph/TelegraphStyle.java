@@ -12,7 +12,8 @@ public enum TelegraphStyle {
     FROST(0x66C8FF, 0xF0FBFF),
     FIRE(0xFF6A1E, 0xFFD860),
     STEEL(0xC8D2DC, 0xFFFFFF),
-    BLOOD(0x8A0410, 0xE01C1C),
+    /** Runs down like blood, but not in red: that is how enemies warn, and a Cutthroat would not know whose it is. */
+    BLOOD(0xC21A80, 0xFF8ACC),
     SCOPE(0x35D6E6, 0xE4FFFF),
     BULWARK(0x4A94FF, 0xDDEEFF),
     PYRE(0xF0A020, 0xFFF0B4),
