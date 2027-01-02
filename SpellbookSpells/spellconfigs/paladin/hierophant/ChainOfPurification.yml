@@ -13,6 +13,7 @@ baseHealing: 14
 healingPowerCoefficient: 0.3
 playerCombatMultiplier: 0.65
 relayRange: 10
+gearShare: 0.3
 coefficients:
   players:
     damage:
@@ -24,31 +25,35 @@ description:
   en:
   - '<!i><#757575>Hierophant'
   - ' '
-  - '<!i><#C8C8BF>Throw a chain that pulls the first enemy to you.'
-  - '<!i><#C8C8BF>Kindled: aim at an ally to pull and heal them, or at an enemy'
-  - '<!i><#C8C8BF>to take <arg:5> more along and burn them all.'
+  - '<!i><#C8C8BF>Throw a chain that pulls the first enemy to the edge of your'
+  - '<!i><#C8C8BF>glaive. Press again to swing them where you look. Bosses pull'
+  - '<!i><#C8C8BF>you to them instead.'
+  - '<!i><#C8C8BF>Kindled: aim exactly at an ally to pull and heal them, or at an'
+  - '<!i><#C8C8BF>enemy to take <arg:5> more along and burn them all.'
   - '<!i><#C8C8BF>Together: on the planted spear of an Inquisitor it takes hold'
   - '<!i><#C8C8BF>and flies up to <arg:10> blocks further, at the closest enemy.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:11> / players <arg:13>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:12> / players <arg:14>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×1.1 players'
-  - '<!i><#C8C8BF>Heal: <arg:12> (14–44 <#2ECC71>✚<#C8C8BF>); at most 25% health'
+  - '<!i><#C8C8BF>Heal: <arg:13> (14–44 <#2ECC71>✚<#C8C8BF>), at most 25% health'
   - '<!i><#C8C8BF>Range: <arg:1> blocks; allies who sneak stay where they are'
   de:
   - '<!i><#757575>Hierophant'
   - ' '
-  - '<!i><#C8C8BF>Wirf eine Kette, die den ersten Feind zu dir zieht.'
-  - '<!i><#C8C8BF>Entfacht: Ziele auf einen Verbündeten, um ihn zu dir zu'
+  - '<!i><#C8C8BF>Wirf eine Kette, die den ersten Feind vor deine Glevenklinge'
+  - '<!i><#C8C8BF>zieht. Drücke erneut, um ihn in Blickrichtung zu schleudern.'
+  - '<!i><#C8C8BF>Bosse ziehen stattdessen dich heran.'
+  - '<!i><#C8C8BF>Entfacht: Ziele genau auf einen Verbündeten, um ihn zu dir zu'
   - '<!i><#C8C8BF>ziehen und zu heilen, oder auf einen Feind, um <arg:5> weitere'
   - '<!i><#C8C8BF>mitzureißen und alle zu verbrennen.'
   - '<!i><#C8C8BF>Gemeinsam: Am Speer eines Inquisitors greift sie und fliegt'
   - '<!i><#C8C8BF>bis zu <arg:10> Blöcke weiter, auf den nächsten Feind.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:11> / Spieler <arg:13>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:12> / Spieler <arg:14>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×1.1 Spieler'
-  - '<!i><#C8C8BF>Heilung: <arg:12> (14–44 <#2ECC71>✚<#C8C8BF>); höchstens 25% Leben'
+  - '<!i><#C8C8BF>Heilung: <arg:13> (14–44 <#2ECC71>✚<#C8C8BF>), höchstens 25% Leben'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; wer schleicht, bleibt stehen'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -65,25 +70,26 @@ availablePlaceholders:
   '8': healingPowerCoefficient
   '9': playerCombatMultiplier
   '10': relayRange
-  '11': coefficients.entities.damage.minecraft:advantage_magical
-  '12': allyHeal
-  '13': coefficients.players.damage.minecraft:advantage_magical
-  '14': tooltip.physical
-  '15': tooltip.magical
-  '16': tooltip.heal
-  '17': tooltip.castHeal
-  '18': tooltip.hitHeal
-  '19': tooltip.shieldHeal
-  '20': tooltip.holyFireImmediate
-  '21': tooltip.holyFireFinish
-  '22': tooltip.absorb
-  '23': tooltip.guard
-  '24': tooltip.prevented
-  '25': tooltip.flankBonus
-  '26': tooltip.shadowBuffer
-  '27': tooltip.shieldBash
-  '28': tooltip.echoPhysicalGuard
-  '29': tooltip.echoMagicalGuard
-  '30': tooltip.launchPhysicalGuard
-  '31': tooltip.launchMagicalGuard
-  '32': tooltip.celestialMagicBonus
+  '11': gearShare
+  '12': coefficients.entities.damage.minecraft:advantage_magical
+  '13': allyHeal
+  '14': coefficients.players.damage.minecraft:advantage_magical
+  '15': tooltip.physical
+  '16': tooltip.magical
+  '17': tooltip.heal
+  '18': tooltip.castHeal
+  '19': tooltip.hitHeal
+  '20': tooltip.shieldHeal
+  '21': tooltip.holyFireImmediate
+  '22': tooltip.holyFireFinish
+  '23': tooltip.absorb
+  '24': tooltip.guard
+  '25': tooltip.prevented
+  '26': tooltip.flankBonus
+  '27': tooltip.shadowBuffer
+  '28': tooltip.shieldBash
+  '29': tooltip.echoPhysicalGuard
+  '30': tooltip.echoMagicalGuard
+  '31': tooltip.launchPhysicalGuard
+  '32': tooltip.launchMagicalGuard
+  '33': tooltip.celestialMagicBonus

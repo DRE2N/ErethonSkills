@@ -25,6 +25,7 @@ public final class DodgeState {
     private long sneakPress = Long.MIN_VALUE;
     private long lastDodgeTick = Long.MIN_VALUE;
     private long evadeUntilTick = Long.MIN_VALUE;
+    private long lastSkillTick = Long.MIN_VALUE;
     private boolean evaded;
 
     public void reset(@NotNull DodgeConfig config) {
@@ -142,9 +143,20 @@ public final class DodgeState {
         evaded = false;
     }
 
-    /** Opens the evade window for a skill, which costs no endurance. */
-    void evadeBySkill(long tick, @NotNull DodgeConfig config) {
-        evadeUntilTick = Math.max(evadeUntilTick, tick + config.getEvadeTicks());
+    /**
+     * Opens the evade window for a skill, which costs no endurance. It is shorter, and skills in quick succession only
+     * open it once.
+     *
+     * @param earned whether it opens in any case, for example after a kill
+     */
+    void evadeBySkill(long tick, boolean earned, @NotNull DodgeConfig config) {
+        if (!earned && lastSkillTick != Long.MIN_VALUE && tick - lastSkillTick < config.getSkillGapTicks()) return;
+        lastSkillTick = tick;
+        if (isEvading(tick)) {
+            evadeUntilTick = Math.max(evadeUntilTick, tick + config.getSkillEvadeTicks());
+            return;
+        }
+        evadeUntilTick = tick + config.getSkillEvadeTicks();
         evaded = false;
     }
 

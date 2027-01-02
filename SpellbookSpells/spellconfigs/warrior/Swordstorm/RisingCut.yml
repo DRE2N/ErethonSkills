@@ -5,11 +5,14 @@ name:
 cooldown: 14
 energyCost: 40
 range: 4.5
-ticksForFollowUp: 24
+ticksForFollowUp: 60
 upwardLaunchVelocityMin: 0.5
 upwardLaunchVelocityMax: 0.8
 followUpDamageMultiplierMin: 1.5
 followUpDamageMultiplierMax: 2.0
+windupTicks: 4
+playerFollowUpHits: 2
+playerFollowUpMultiplier: 1.25
 coefficients:
   players:
     damage:
@@ -27,30 +30,36 @@ coefficients:
       minecraft:advantage_physical: 0.02
 description:
   en:
-  - '<!i><#757575>Swordstorm'
+  - <!i><#757575>Swordstorm
   - ' '
-  - '<!i><#C8C8BF>An upward cut that stops a cast and throws the enemy up.'
-  - '<!i><#C8C8BF>Hit them before they land for ×<arg:11> damage.'
+  - <!i><#C8C8BF>Crouch into a low stance, then cut upwards. It stops a cast and
+  - <!i><#C8C8BF>throws the enemy up. Hold jump to go up with them.
+  - <!i><#C8C8BF>Your next four hits up there are stronger and keep you both in the
+  - <!i><#C8C8BF>air, two against players. The last one, or pressing again, strikes
+  - <!i><#C8C8BF>them down.
   - ' '
   - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:12>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:11> / players <arg:15>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.6 mobs / ×1.1 players'
   - '<!i><#C8C8BF>Reach: <arg:2> blocks'
-  - '<!i><#C8C8BF>Sword hits in the air: ×1.5–2 <#95A5A6>⚔<#C8C8BF>'
+  - '<!i><#C8C8BF>Hits in the air: mobs ×<arg:14>; players ×1.25'
   de:
-  - '<!i><#757575>Schwertsturm'
+  - <!i><#757575>Schwertsturm
   - ' '
-  - '<!i><#C8C8BF>Ein Schnitt nach oben, der einen Zauber unterbricht und den Feind'
-  - '<!i><#C8C8BF>hochwirft.'
-  - '<!i><#C8C8BF>Triff ihn, bevor er landet, für ×<arg:11> Schaden.'
+  - <!i><#C8C8BF>Geh kurz in die Hocke und schneide nach oben. Das unterbricht
+  - <!i><#C8C8BF>einen Zauber und wirft den Feind hoch. Halte Springen, um mit
+  - <!i><#C8C8BF>aufzusteigen.
+  - <!i><#C8C8BF>Deine nächsten vier Treffer oben sind stärker und halten euch in
+  - <!i><#C8C8BF>der Luft, gegen Spieler zwei. Der letzte, oder ein erneuter Druck,
+  - <!i><#C8C8BF>schmettert den Feind zu Boden.
   - ' '
   - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:12>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:11> / Spieler <arg:15>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.6 Kreaturen / ×1.1 Spieler'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Schwerttreffer in der Luft: ×1.5–2 <#95A5A6>⚔<#C8C8BF>'
+  - '<!i><#C8C8BF>Treffer in der Luft: Kreaturen ×<arg:14>; Spieler ×1.25'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -63,29 +72,32 @@ availablePlaceholders:
   '5': upwardLaunchVelocityMax
   '6': followUpDamageMultiplierMin
   '7': followUpDamageMultiplierMax
-  '8': coefficients.entities.damage.minecraft:advantage_physical
-  '9': coefficients.entities.upwardLaunchVelocity.minecraft:advantage_magical
-  '10': coefficients.entities.followUpDamageMultiplier.minecraft:advantage_physical
-  '11': followUpDamageMultiplier
-  '12': coefficients.players.damage.minecraft:advantage_physical
-  '13': coefficients.players.upwardLaunchVelocity.minecraft:advantage_magical
-  '14': coefficients.players.followUpDamageMultiplier.minecraft:advantage_physical
-  '15': tooltip.physical
-  '16': tooltip.magical
-  '17': tooltip.heal
-  '18': tooltip.castHeal
-  '19': tooltip.hitHeal
-  '20': tooltip.shieldHeal
-  '21': tooltip.holyFireImmediate
-  '22': tooltip.holyFireFinish
-  '23': tooltip.absorb
-  '24': tooltip.guard
-  '25': tooltip.prevented
-  '26': tooltip.flankBonus
-  '27': tooltip.shadowBuffer
-  '28': tooltip.shieldBash
-  '29': tooltip.echoPhysicalGuard
-  '30': tooltip.echoMagicalGuard
-  '31': tooltip.launchPhysicalGuard
-  '32': tooltip.launchMagicalGuard
-  '33': tooltip.celestialMagicBonus
+  '8': windupTicks
+  '9': playerFollowUpHits
+  '10': playerFollowUpMultiplier
+  '11': coefficients.entities.damage.minecraft:advantage_physical
+  '12': coefficients.entities.upwardLaunchVelocity.minecraft:advantage_magical
+  '13': coefficients.entities.followUpDamageMultiplier.minecraft:advantage_physical
+  '14': followUpDamageMultiplier
+  '15': coefficients.players.damage.minecraft:advantage_physical
+  '16': coefficients.players.upwardLaunchVelocity.minecraft:advantage_magical
+  '17': coefficients.players.followUpDamageMultiplier.minecraft:advantage_physical
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

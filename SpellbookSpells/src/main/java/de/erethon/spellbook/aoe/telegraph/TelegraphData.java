@@ -9,6 +9,8 @@ final class TelegraphData {
     static final int ANCHOR_HEIGHT = 4096;
 
     static final int CIRCLE = 0, RECTANGLE = 1, CONE = 2;
+    /** No area at all: it moves the view of the player. */
+    static final int NUDGE = 3;
     static final int DANGER = 1, STRIKE = 2, TIMER = 4, DIRECTIONAL = 8, GATHER = 16;
 
     static final int NONE = 0xFFFFFF;
@@ -78,6 +80,14 @@ final class TelegraphData {
     /** The shader clock only counts one day. */
     private static int clock(long gameTime) {
         return (int) Math.floorMod(gameTime, 24000L);
+    }
+
+    /**
+     * @param side from -1 for left to 1 for right, as the player looks
+     * @param size the share of the view by which it moves, which is far smaller than a block
+     */
+    static int[] encodeNudge(int block, double side, double size, long start, int ticks) {
+        return encode(block, NUDGE, 0, 0, start, 0, ticks, size * 1000, 0, 0, 0, Math.asin(Math.clamp(side, -1, 1)), 0, 0, 0, -1, 0);
     }
 
     private static int fixed(double blocks) {

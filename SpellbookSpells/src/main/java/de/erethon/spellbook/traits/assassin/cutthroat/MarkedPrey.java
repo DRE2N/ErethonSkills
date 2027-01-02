@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import de.erethon.spellbook.spells.vfx.FlatSign;
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.HealingContext;
 import org.bukkit.util.Vector;
@@ -18,7 +20,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
-/** Precise Stab hits less hard, but shows allies the prey. Their next hits on it hurt more and wound. */
+/** Precise Stab hits less hard, but shows allies the prey. Their next hits on it hurt more and wound, and the last one throws it off balance. */
 @AllySupport
 public class MarkedPrey extends DisciplineTrait implements Listener {
 
@@ -26,6 +28,9 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
     private int until;
     private int left;
     private Telegraph sign;
+    private FlatSign claws;
+    /** The picture has this many claws. */
+    private static final int MOST_CLAWS = 3;
 
     public MarkedPrey(TraitData data, LivingEntity caster) {
         super(data, caster);
@@ -43,7 +48,13 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
         left = data.getInt("hits", 3);
         sign = sign(target, 1.3, duration);
         int end = until;
-        carry(target, CutthroatBaseSpell.THEME, "reticle_full", 1f, duration, () -> prey == target && until == end && left > 0);
+        claws = FlatSign.carry(look, target, CutthroatBaseSpell.THEME, picture(), 0.8f, 1.1, duration,
+                () -> usable() && prey == target && until == end && left > 0);
+    }
+
+    /** As many claws as hits are left. */
+    private String picture() {
+        return "prey_" + Math.clamp(left, 1, MOST_CLAWS);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -54,9 +65,15 @@ public class MarkedPrey extends DisciplineTrait implements Listener {
         event.setDamage(event.getDamage() + (prey instanceof Player ? bonus * 0.6 : bonus));
         effect(prey, "Bleeding", data.getInt("woundTicks", 100), 1);
         Vector way = chest(prey).toVector().subtract(event.getDamager().getLocation().toVector()).setY(0.3);
-        SkillModel.cut(look, chest(prey), way, CutthroatBaseSpell.THEME, "rake", 2f, 0.6f, 7);
+        SkillModel.cut(look, chest(prey), way, CutthroatBaseSpell.THEME, "rake", 1.8f, left % 2 == 0 ? 0.7f : -0.7f, 6);
         SkillModel.scatter(look, chest(prey), way, CutthroatBaseSpell.THEME, "shard", 6, 1.6, 0.7, 0.4f, 8);
         SkillSound.play(prey, "cutthroat/deep", 0.8f, 1.1f);
-        if (--left == 0 && sign != null) sign.close();
+        if (--left > 0) {
+            claws.show(picture());
+            return;
+        }
+        if (sign != null) sign.close();
+        LivingEntity caught = prey;
+        later(1, () -> Spellbook.getInstance().getOpenings().throwOff(caster, caught));
     }
 }

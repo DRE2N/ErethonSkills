@@ -239,7 +239,7 @@ public final class SkillDisplays implements Listener {
         Packet<? super ClientGamePacketListener> data = null;
         for (Viewer viewer : display.only == null ? near(display.getWorld(), x, z) : onlyViewer(display)) {
             if (viewer.mark == known || !isWithin(viewer, x, y, z, range(display)) || !shows(display, viewer)
-                    || !viewer.budget.admit(limits, display.decoration)) {
+                    || !viewer.budget.admit(limits, DisplayBudget.Rank.of(isAllied(display, viewer), display.decoration))) {
                 continue;
             }
             if (spawn == null) {
@@ -312,9 +312,15 @@ public final class SkillDisplays implements Listener {
             viewer.askedCaster = look.caster();
             viewer.askedAlly = Spellbook.isAlly(look.caster(), player);
             // Whoever is in another instance does not see the caster, and nothing of what they do either.
-            viewer.askedSeen = player.canSee(look.caster());
+            viewer.askedSeen = Hidden.seesSkillsOf(look.caster(), player);
         }
         return viewer.askedSeen && (look.forAllies() || !viewer.askedAlly);
+    }
+
+    /** Only right after {@link #shows}, which asked for the caster of this display. */
+    private boolean isAllied(PacketDisplay display, Viewer viewer) {
+        LivingEntity caster = display.look.caster();
+        return caster != null && caster != viewer.player && display.only == null && viewer.askedCaster == caster && viewer.askedAlly;
     }
 
     private void takeFromAll(PacketDisplay display) {

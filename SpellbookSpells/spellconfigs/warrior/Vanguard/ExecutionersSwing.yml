@@ -12,6 +12,10 @@ momentumPerStack: 10
 mostDamage: 3.0
 mostPlayerDamage: 1.8
 momentumOnKill: 50
+firstShare: 0.4
+playerMissingHealthMultiplier: 0.8
+playerMomentumPerStack: 0.05
+playerMomentumMost: 0.4
 coefficients:
   players:
     damage:
@@ -21,31 +25,42 @@ coefficients:
       minecraft:advantage_physical: 3.0
 description:
   en:
-  - '<!i><#757575>Vanguard'
+  - <!i><#757575>Vanguard
   - ' '
-  - '<!i><#C8C8BF>Lift a great axe over an enemy and bring it down after 0.7 s.'
-  - '<!i><#C8C8BF>Missing health and all your Momentum make it heavier.'
-  - '<!i><#C8C8BF>A kill gives <arg:9> Momentum back.'
+  - <!i><#C8C8BF>Lift your axe, then press again to let it fall. It gets heavier in
+  - <!i><#C8C8BF>three steps you can hear and never falls before the first. Right
+  - <!i><#C8C8BF>on the third it hits hardest.
+  - <!i><#C8C8BF>Missing health and all your Momentum add to it. You can dodge
+  - <!i><#C8C8BF>with the axe up.
+  - <!i><#C8C8BF>A kill gives <arg:9> Momentum back and sends the blow on through
+  - <!i><#C8C8BF>the ground to the next enemy.
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:11>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:14> / players <arg:15>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×3.0 mobs / ×2.0 players'
-  - '<!i><#C8C8BF>Missing health: up to +200%; each 10 Momentum: +15%'
-  - '<!i><#C8C8BF>At most triple damage, ×1.8 against players'
+  - '<!i><#C8C8BF>Mobs: missing health up to +200%; each 10 Momentum +15%; at most ×3'
+  - '<!i><#C8C8BF>Players: missing health up to +80%; each 10 Momentum +5%, up to'
+  - <!i><#C8C8BF>+40%; at most ×1.8
+  - '<!i><#C8C8BF>First step: 40% damage; right on the third: +30%'
   - '<!i><#C8C8BF>Reach: <arg:2> blocks'
   de:
-  - '<!i><#757575>Vorhut'
+  - <!i><#757575>Vorhut
   - ' '
-  - '<!i><#C8C8BF>Hebe eine große Axt über einen Feind und lass sie nach 0,7 s'
-  - '<!i><#C8C8BF>fallen. Fehlendes Leben und dein ganzes Momentum machen sie'
-  - '<!i><#C8C8BF>schwerer.'
-  - '<!i><#C8C8BF>Tötet sie, bekommst du <arg:9> Momentum zurück.'
+  - <!i><#C8C8BF>Hebe deine Axt und drücke erneut, um sie fallen zu lassen. In drei
+  - <!i><#C8C8BF>hörbaren Stufen wird sie schwerer, vor der ersten fällt sie nicht.
+  - <!i><#C8C8BF>Genau auf der dritten trifft sie am härtesten. Fehlendes Leben
+  - <!i><#C8C8BF>und dein ganzes Momentum kommen dazu. Mit erhobener Axt kannst
+  - <!i><#C8C8BF>du ausweichen.
+  - <!i><#C8C8BF>Tötet sie, bekommst du <arg:9> Momentum zurück und der Schlag läuft
+  - <!i><#C8C8BF>durch den Boden zum nächsten Feind.
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:14> / Spieler <arg:15>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×3.0 Kreaturen / ×2.0 Spieler'
-  - '<!i><#C8C8BF>Fehlendes Leben: bis zu +200%; je 10 Momentum: +15%'
-  - '<!i><#C8C8BF>Höchstens dreifacher Schaden, ×1.8 gegen Spieler'
+  - '<!i><#C8C8BF>Kreaturen: fehlendes Leben bis +200%; je 10 Momentum +15%; max. ×3'
+  - '<!i><#C8C8BF>Spieler: fehlendes Leben bis +80%; je 10 Momentum +5%, bis +40%;'
+  - <!i><#C8C8BF>max. ×1.8
+  - '<!i><#C8C8BF>Erste Stufe: 40% Schaden; genau auf der dritten: +30%'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -61,24 +76,28 @@ availablePlaceholders:
   '7': mostDamage
   '8': mostPlayerDamage
   '9': momentumOnKill
-  '10': coefficients.entities.damage.minecraft:advantage_physical
-  '11': coefficients.players.damage.minecraft:advantage_physical
-  '12': tooltip.physical
-  '13': tooltip.magical
-  '14': tooltip.heal
-  '15': tooltip.castHeal
-  '16': tooltip.hitHeal
-  '17': tooltip.shieldHeal
-  '18': tooltip.holyFireImmediate
-  '19': tooltip.holyFireFinish
-  '20': tooltip.absorb
-  '21': tooltip.guard
-  '22': tooltip.prevented
-  '23': tooltip.flankBonus
-  '24': tooltip.shadowBuffer
-  '25': tooltip.shieldBash
-  '26': tooltip.echoPhysicalGuard
-  '27': tooltip.echoMagicalGuard
-  '28': tooltip.launchPhysicalGuard
-  '29': tooltip.launchMagicalGuard
-  '30': tooltip.celestialMagicBonus
+  '10': firstShare
+  '11': playerMissingHealthMultiplier
+  '12': playerMomentumPerStack
+  '13': playerMomentumMost
+  '14': coefficients.entities.damage.minecraft:advantage_physical
+  '15': coefficients.players.damage.minecraft:advantage_physical
+  '16': tooltip.physical
+  '17': tooltip.magical
+  '18': tooltip.heal
+  '19': tooltip.castHeal
+  '20': tooltip.hitHeal
+  '21': tooltip.shieldHeal
+  '22': tooltip.holyFireImmediate
+  '23': tooltip.holyFireFinish
+  '24': tooltip.absorb
+  '25': tooltip.guard
+  '26': tooltip.prevented
+  '27': tooltip.flankBonus
+  '28': tooltip.shadowBuffer
+  '29': tooltip.shieldBash
+  '30': tooltip.echoPhysicalGuard
+  '31': tooltip.echoMagicalGuard
+  '32': tooltip.launchPhysicalGuard
+  '33': tooltip.launchMagicalGuard
+  '34': tooltip.celestialMagicBonus

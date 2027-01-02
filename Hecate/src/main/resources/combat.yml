@@ -15,6 +15,10 @@ dodge:
   cost: 50
   # Ticks after the dodge in which entity damage and negative effects are ignored.
   evadeTicks: 12
+  # Dashes that count as a dodge cost no endurance. They protect for a shorter time, and again only after the gap.
+  skill:
+    evadeTicks: 6
+    gapTicks: 40
   # Minimum ticks between two dodges.
   cooldownTicks: 8
   # Horizontal speed and upward lift of the roll.
@@ -44,3 +48,24 @@ pvp:
   # A single traitline can hit players less or more with playerDamageMultiplier in its own file.
   # Mobs are not affected, not even by the skills of players they cast.
   damageMultiplier: 0.6
+feel:
+  # Strong hits hold both sides for 1 to 3 ticks.
+  hitStop: true
+  # The strongest hits slow the client of the caster down for 2 ticks.
+  slowMotion: true
+  # Short sounds only the caster hears: hit, strong hit, kill.
+  confirmSounds: true
+  # Blocks a melee skill steps towards an enemy just out of reach. Half of it against players.
+  aimStep: 1.5
+  # How far a blow turns towards an enemy it would just miss. A third of it against players.
+  aimTurnDegrees: 15
+  # Skills hit other players where the caster saw them, up to this far back. 0 turns it off.
+  rewindMillis: 150
+  # A dodge ends a long windup. This share of the cooldown stays. 1 = all of it.
+  windupDodgeCost: 0.5
+  # Extra damage of finishers against enemies that are off balance. 0.3 = 30%
+  finisherBonus: 0.3
+  finisherBonusPlayers: 0.15
+  # How many hits hold somebody in the air after a launch.
+  airHolds: 6
+  airHoldsPlayers: 2

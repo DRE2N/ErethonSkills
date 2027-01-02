@@ -43,10 +43,16 @@ public record SkillLook(@Nullable LivingEntity caster, boolean forAllies, boolea
     }
 
     public static boolean isSupport(SpellData skill) {
+        Class<?> type = typeOf(skill);
+        return type != null && isSupport(type);
+    }
+
+    /** @return the class of a skill, or null if it has none of ours */
+    public static @Nullable Class<?> typeOf(SpellData skill) {
         try {
-            return isSupport(Class.forName(SKILLS + skill.getString("class"), false, SkillLook.class.getClassLoader()));
+            return Class.forName(SKILLS + skill.getString("class"), false, SkillLook.class.getClassLoader());
         } catch (ClassNotFoundException e) {
-            return false;
+            return null;
         }
     }
 
@@ -55,10 +61,10 @@ public record SkillLook(@Nullable LivingEntity caster, boolean forAllies, boolea
         return forAllies ? this : new SkillLook(caster, true, packOnly);
     }
 
-    private boolean isFor(Player viewer) {
+    boolean isFor(Player viewer) {
         if (packOnly && PlainParticles.wantedBy(viewer)) return false;
         if (caster == null || caster == viewer) return true;
-        return viewer.canSee(caster) && (forAllies || !Spellbook.isAlly(caster, viewer));
+        return Hidden.seesSkillsOf(caster, viewer) && (forAllies || !Spellbook.isAlly(caster, viewer));
     }
 
     /** Best called before the entity is in the world, then nothing about it is sent to them. */

@@ -3,12 +3,19 @@ package de.erethon.spellbook.spells;
 import de.erethon.spellbook.utils.SpellListeners;
 import org.bukkit.event.Listener;
 import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillProp;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import de.erethon.spellbook.spells.vfx.SkillSignatureVfx;
 import de.erethon.spellbook.spells.assassin.shadow.ShadowCloak;
 
 import de.erethon.papyrus.PDamageType;
+import de.erethon.spellbook.combat.AimHelp;
+import de.erethon.spellbook.combat.CombatFeel;
+import de.erethon.spellbook.combat.Combo;
+import de.erethon.spellbook.combat.Openings;
 import de.erethon.spellbook.combat.CombatSourceContext;
+import de.erethon.spellbook.combat.Footing;
+import de.erethon.spellbook.combat.Impact;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.entity.Mob;
 import org.bukkit.util.BoundingBox;
@@ -36,6 +43,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.ArrayList;
@@ -51,7 +59,13 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     /** How allies see what this skill shows. */
     protected SkillLook look = SkillLook.of(caster, getClass());
 
+    private static final int LONG_WINDUP = 8;
+
+    private final List<SkillProp> models = new ArrayList<>();
+
     private boolean ticking;
+    /** Ticks for which the skill and its models stand still. */
+    private int paused;
 
     public static final int CD_PLACEHOLDER = 0;
     public static TextColor VALUE_COLOR = TextColor.fromCSSHexString("#F1ECDD");
@@ -117,6 +131,26 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
             animation.tick();
             return false;
         });
+        models.removeIf(model -> !model.tick());
+    }
+
+    /** Shows a model of Daedalus until it is ended, or until this skill is over. */
+    protected SkillProp model(String id, Location place, double size) {
+        return model(id, place, size, null);
+    }
+
+    /** @param hiddenFrom somebody whose view it would block, usually the caster */
+    protected SkillProp model(String id, Location place, double size, @Nullable LivingEntity hiddenFrom) {
+        SkillProp model = SkillProp.show(look, id, place, size, hiddenFrom);
+        models.add(model);
+        return model;
+    }
+
+    @Override
+    protected void cleanup() {
+        models.forEach(SkillProp::end);
+        models.clear();
+        super.cleanup();
     }
 
     @Override
@@ -126,6 +160,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
 
     /** Skills that are ready by other rules, such as charges, leave this out of their own precast. */
     protected boolean isOffCooldown() {
+        if (Spellbook.hasNoCooldowns(caster)) return true;
         if (onCooldown(caster.getUsedSpells().get(data), System.currentTimeMillis(), caster.getCooldownMillis(data))) {
             SpellbookFeedback.send(caster, SpellbookCommonMessages.ON_COOLDOWN);
             return false;
@@ -143,6 +178,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         // The use is noted here for every skill, so that no discipline can leave its cooldowns out.
         caster.getUsedSpells().put(data, System.currentTimeMillis());
         boolean cast = super.onCast();
+        if (cast) Combo.note(caster, getClass());
         if (cast) SkillSignatureVfx.cast(look, caster, target, getClass());
         if (cast && this instanceof MovementSkill && caster instanceof Player player) {
             new MovementSkillEvent(player, this).callEvent();
@@ -203,6 +239,10 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     @Override
     public void tick() {
         boolean stopped = interrupted;
+        if (paused > 0 && !stopped) {
+            paused--;
+            return;
+        }
         ticking = true;
         try {
             super.tick();
@@ -214,6 +254,42 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         // An interrupted spell is cleaned up now, but the queue would keep it forever.
         cancel();
         caster.getActiveSpells().remove(this);
+    }
+
+    /** Holds the skill and its models for a moment. {@link Impact} does this when a strong hit lands. */
+    public final void pause(int ticks) {
+        paused = Math.max(paused, ticks);
+    }
+
+    /**
+     * Shows how hard a hit was, see {@link Impact}. Call it once for each target that lost health.
+     *
+     * @param way the direction of the blow
+     */
+    protected void impact(LivingEntity target, Vector way, Impact impact) {
+        impact.land(caster, target, way, this);
+    }
+
+    /**
+     * Whether this comes right after another skill, which makes it a combo. Uses the link up, and the caster hears it.
+     * For a mere question without the sound use {@link Combo#follows}.
+     */
+    protected boolean linked(Class<? extends SpellbookBaseSpell> skill, int ticks) {
+        return Combo.link(caster, skill, ticks);
+    }
+
+    protected Openings openings() {
+        return Spellbook.getInstance().getOpenings();
+    }
+
+    /** For blows that end a combo: what their damage is multiplied with, see {@link Openings#finish}. */
+    protected double finisher(LivingEntity target) {
+        return openings().finish(caster, target);
+    }
+
+    /** Takes time off the cooldown of a skill. */
+    protected static void hasten(LivingEntity caster, SpellData skill, long millis) {
+        caster.getUsedSpells().computeIfPresent(skill, (data, used) -> used - millis);
     }
 
     /** How long an interrupted skill still needs its events, for whatever it already threw. */
@@ -275,6 +351,15 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         addTooltipValue(path, value, color);
     }
 
+    /** Heals and shields of this skill. {@code gearShare} in its config says how much of the health from gear counts. */
+    protected double byHealth(double amount) {
+        return byHealth(caster, amount);
+    }
+
+    private double byHealth(LivingEntity whose, double amount) {
+        return Spellbook.byHealth(whose, amount, data.getDouble("gearShare", 0));
+    }
+
     private void addTooltipValuePlaceholders(SpellCaster caster) {
         LivingEntity living = (LivingEntity) caster;
         double physical = living.getAttribute(Attribute.ADVANTAGE_PHYSICAL).getValue();
@@ -285,23 +370,23 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         double resistance = Spellbook.toughness(living);
         addTooltipValue("tooltip.physical", physical, ATTR_PHYSICAL_COLOR);
         addTooltipValue("tooltip.magical", magical, ATTR_MAGIC_COLOR);
-        addTooltipValue("tooltip.heal", Spellbook.byHealth(living, data.getDouble("baseHealing")
+        addTooltipValue("tooltip.heal", byHealth(living, data.getDouble("baseHealing")
                 + data.getDouble("healingPowerCoefficient") * healingPower), ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.castHeal", Spellbook.byHealth(living, data.getDouble("castHealBase") + 0.3 * healingPower),
+        addTooltipValue("tooltip.castHeal", byHealth(living, data.getDouble("castHealBase") + 0.3 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.hitHeal", Spellbook.byHealth(living, data.getDouble("hitHealBase") + 0.1 * healingPower),
+        addTooltipValue("tooltip.hitHeal", byHealth(living, data.getDouble("hitHealBase") + 0.1 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.shieldHeal", Spellbook.byHealth(living, data.getDouble("healAmount") + 0.12 * healingPower),
+        addTooltipValue("tooltip.shieldHeal", byHealth(living, data.getDouble("healAmount") + 0.12 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.holyFireImmediate", Spellbook.byHealth(living, 8 + 0.2 * healingPower),
+        addTooltipValue("tooltip.holyFireImmediate", byHealth(living, 8 + 0.2 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.holyFireFinish", Spellbook.byHealth(living, data.getDouble("baseFinishHeal") + 0.25 * healingPower),
+        addTooltipValue("tooltip.holyFireFinish", byHealth(living, data.getDouble("baseFinishHeal") + 0.25 * healingPower),
                 ATTR_HEALING_POWER_COLOR);
-        addTooltipValue("tooltip.absorb", Spellbook.byHealth(living, data.getDouble("baseAbsorb")
+        addTooltipValue("tooltip.absorb", byHealth(living, data.getDouble("baseAbsorb")
                 + data.getDouble("resistanceCoefficient") * resistance), VALUE_COLOR);
-        addTooltipValue("tooltip.guard", Spellbook.byHealth(living, data.getDouble("baseGuard")
+        addTooltipValue("tooltip.guard", byHealth(living, data.getDouble("baseGuard")
                 + data.getDouble("resistanceCoefficient") * resistance), VALUE_COLOR);
-        addTooltipValue("tooltip.prevented", Spellbook.byHealth(living, data.getDouble("basePrevented")
+        addTooltipValue("tooltip.prevented", byHealth(living, data.getDouble("basePrevented")
                 + data.getDouble("resistanceCoefficient") * resistance), VALUE_COLOR);
         addTooltipValue("tooltip.flankBonus", Math.min(data.getDouble("flankBonusMax"),
                 data.getDouble("flankBonusMin") + Math.max(0, magical)
@@ -498,7 +583,8 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         return inStyle(Telegraph.lane(from, direction, length, width));
     }
 
-    private Telegraph inStyle(Telegraph telegraph) {
+    /** Gives an area the look of the discipline. */
+    protected Telegraph inStyle(Telegraph telegraph) {
         return telegraph.by(caster).style(TelegraphStyle.of(getClass())).shared(look.forAllies());
     }
 
@@ -575,6 +661,38 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         return closestToCrosshair(reach, degrees, entity -> Spellbook.canAttack(caster, entity));
     }
 
+    /**
+     * Like {@link #aimed}, for blows with the weapon. It also finds enemies that are just out of reach, and carries the
+     * caster towards them.
+     */
+    protected LivingEntity aimedStep(double reach, double degrees) {
+        if (!(caster instanceof Player)) return aimed(reach, degrees);
+        LivingEntity enemy = aimed(reach, degrees);
+        if (enemy == null) {
+            enemy = closestToCrosshair(reach + AimHelp.step(null), degrees, entity -> Spellbook.canAttack(caster, entity)
+                    && distance(entity) <= reach + AimHelp.step(entity));
+        }
+        if (enemy != null) AimHelp.stepTo(caster, enemy, Math.max(1.2, reach * 0.5));
+        return enemy;
+    }
+
+    /** Between the eyes of the caster and the side of a body that faces them. */
+    private double distance(LivingEntity entity) {
+        return caster.getEyeLocation().distance(middle(entity)) - entity.getWidth() / 2;
+    }
+
+    /** A level blow, turned a little towards the enemy it would just miss. */
+    protected Vector helped(Vector blow, double reach) {
+        if (!(caster instanceof Player)) return blow;
+        LivingEntity enemy = aimed(reach, 35);
+        return enemy == null ? blow : AimHelp.turn(caster, blow, enemy);
+    }
+
+    /** The feet of somebody where the caster saw them when they pressed the key. */
+    protected Location seen(LivingEntity entity) {
+        return Spellbook.getInstance().getPositionHistory().seenBy(caster, entity);
+    }
+
     /** The visible ally closest to the crosshair: players, or creatures that fight on their side. */
     protected LivingEntity aimedAlly(double reach, double degrees) {
         return closestToCrosshair(reach, degrees, entity -> isAlly(entity) && entity != caster);
@@ -592,10 +710,11 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         Vector direction = eye.getDirection();
         LivingEntity best = null;
         double smallest = Math.toRadians(degrees);
-        for (LivingEntity entity : eye.getNearbyLivingEntities(reach)) {
+        for (LivingEntity entity : eye.getNearbyLivingEntities(reach + 1)) {
             // The dead stay around while they fall over.
             if (entity == caster || entity.isDead() || !filter.test(entity) || !caster.hasLineOfSight(entity)) continue;
-            Vector way = entity.getBoundingBox().getCenter().subtract(eye.toVector());
+            Vector way = seen(entity).toVector().subtract(eye.toVector());
+            way.setY(way.getY() + entity.getHeight() / 2);
             // Large and close creatures cover more of the view.
             double angle = way.angle(direction) - Math.atan2(entity.getWidth() / 2, way.length());
             if (way.length() > reach + entity.getWidth() / 2 || !(angle < smallest)) continue;
@@ -618,6 +737,26 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
     /** Whether the skill is still winding up or channeled. Buffs, areas and forms it left behind are no cast. */
     public boolean isCasting() {
         return !interrupted && !shouldRemove() && (isChanneling || currentTicks < castTicks());
+    }
+
+    /** How many ticks are left until the blow, or 0 if it already fell. */
+    public int windupLeft() {
+        return interrupted || shouldRemove() ? 0 : Math.max(0, castTicks() - currentTicks);
+    }
+
+    /** Whether a dodge ends the windup. Blows that fall within a moment go on, so that a dodge can be part of them. */
+    protected boolean endsWithDodge() {
+        return castTicks() >= LONG_WINDUP;
+    }
+
+    /** Leaves all windups that a dodge ends. They only cost a share of their cooldown. */
+    public static void leaveWindups(LivingEntity caster, @Nullable SpellData except) {
+        for (SpellbookSpell spell : caster.getActiveSpells().toArray(SpellbookSpell[]::new)) {
+            if (!(spell instanceof SpellbookBaseSpell skill) || skill.data == except || skill.windupLeft() == 0 || !skill.endsWithDodge()) continue;
+            skill.interrupt();
+            long saved = Math.round(caster.getCooldownMillis(skill.data) * (1 - CombatFeel.current().windupDodgeCost()));
+            if (caster.getUsedSpells().containsKey(skill.data)) caster.getUsedSpells().merge(skill.data, -saved, Long::sum);
+        }
     }
 
     /** Whether the skill needs its caster to act: a cast, a leap, a spin or a raised guard. A stun ends it. */
@@ -656,6 +795,7 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         boolean stopped = false;
         for (SpellbookSpell spell : target.getActiveSpells().toArray(SpellbookSpell[]::new)) {
             if (!(spell instanceof SpellbookBaseSpell cast ? cast.isCasting() : spell.isChanneling)) continue;
+            if (!stopped && Footing.withstands(caster, target)) return false;
             spell.interrupt();
             stopped = true;
         }
@@ -685,8 +825,22 @@ public abstract class SpellbookBaseSpell extends SpellbookSpell implements Targe
         return center.getWorld().getNearbyLivingEntities(center, radius + 1, height, radius + 1, entity -> {
             if (entity == caster || !Spellbook.canAttack(caster, entity)) return false;
             Vector way = entity.getLocation().toVector().subtract(center.toVector()).setY(0);
-            return way.length() - entity.getWidth() / 2 <= radius;
+            return way.length() - entity.getWidth() / 2 <= radius && (!(caster instanceof Player) || reaches(center, entity));
         });
+    }
+
+    /** Whether no wall is between a place and a body. A place inside of a block, such as the floor, counts from a bit above. */
+    public static boolean reaches(Location center, LivingEntity entity) {
+        Location from = center.clone().add(0, 1, 0);
+        if (!from.getBlock().isPassable()) from = center;
+        if (!from.getBlock().isPassable()) return true;
+        return isFree(from, middle(entity)) || isFree(from, entity.getEyeLocation());
+    }
+
+    private static boolean isFree(Location from, Location to) {
+        Vector way = to.toVector().subtract(from.toVector());
+        double distance = way.length();
+        return distance < 0.1 || from.getWorld().rayTraceBlocks(from, way, distance, FluidCollisionMode.NEVER, true) == null;
     }
 
     protected static Location middle(LivingEntity entity) {

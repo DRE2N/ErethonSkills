@@ -13,7 +13,11 @@ impactRadius: 6
 magicDamageBonus: 0.25
 attackRangeBonus: 1
 cleaveDamage: 0.15
-cleaveRange: 4
+cleaveRange: 5
+mostWrath: 6
+burstDamage: 0.3
+burstDamagePerWrath: 0.09
+burstTicks: 9
 coefficients:
   players:
     damage:
@@ -30,12 +34,15 @@ description:
   - '<!i><#C8C8BF>All your other skills are ready again at once.'
   - '<!i><#C8C8BF>Then, for <arg:1> s, every skill is kindled for free and weapon'
   - '<!i><#C8C8BF>hits cut through everyone in front of you.'
+  - '<!i><#C8C8BF>Hits feed the sun behind you. Press again to let it burst, which'
+  - '<!i><#C8C8BF>also ends this form.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Impact: mobs <arg:12> / players <arg:13>'
+  - '<!i><#C8C8BF>Impact: mobs <arg:16> / players <arg:17>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×4.0 mobs / ×2.4 players'
   - '<!i><#C8C8BF>Impact radius: <arg:7> blocks; flight: up to 2.5 s'
   - '<!i><#C8C8BF>Afterwards: +25% magic damage, +<arg:9> reach'
+  - '<!i><#C8C8BF>Sun: 30% of the impact, +9% per hit, up to <arg:12> hits'
   de:
   - '<!i><#757575>Hierophant | Ultimative Fähigkeit'
   - ' '
@@ -45,12 +52,15 @@ description:
   - '<!i><#C8C8BF>Alle deine anderen Fähigkeiten sind sofort wieder bereit.'
   - '<!i><#C8C8BF>Danach ist <arg:1> s lang jede Fähigkeit kostenlos entfacht und deine'
   - '<!i><#C8C8BF>Waffentreffer schneiden durch alle vor dir.'
+  - '<!i><#C8C8BF>Treffer nähren die Sonne hinter dir. Drücke erneut, damit sie'
+  - '<!i><#C8C8BF>zerbirst. Damit endet auch diese Form.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Einschlag: Kreaturen <arg:12> / Spieler <arg:13>'
+  - '<!i><#C8C8BF>Einschlag: Kreaturen <arg:16> / Spieler <arg:17>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×4.0 Kreaturen / ×2.4 Spieler'
   - '<!i><#C8C8BF>Radius: <arg:7> Blöcke; Flug: bis zu 2,5 s'
   - '<!i><#C8C8BF>Danach: +25% magischer Schaden, +<arg:9> Reichweite'
+  - '<!i><#C8C8BF>Sonne: 30% des Einschlags, +9% je Treffer, bis zu <arg:12> Treffer'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -67,24 +77,28 @@ availablePlaceholders:
   '9': attackRangeBonus
   '10': cleaveDamage
   '11': cleaveRange
-  '12': coefficients.entities.damage.minecraft:advantage_magical
-  '13': coefficients.players.damage.minecraft:advantage_magical
-  '14': tooltip.physical
-  '15': tooltip.magical
-  '16': tooltip.heal
-  '17': tooltip.castHeal
-  '18': tooltip.hitHeal
-  '19': tooltip.shieldHeal
-  '20': tooltip.holyFireImmediate
-  '21': tooltip.holyFireFinish
-  '22': tooltip.absorb
-  '23': tooltip.guard
-  '24': tooltip.prevented
-  '25': tooltip.flankBonus
-  '26': tooltip.shadowBuffer
-  '27': tooltip.shieldBash
-  '28': tooltip.echoPhysicalGuard
-  '29': tooltip.echoMagicalGuard
-  '30': tooltip.launchPhysicalGuard
-  '31': tooltip.launchMagicalGuard
-  '32': tooltip.celestialMagicBonus
+  '12': mostWrath
+  '13': burstDamage
+  '14': burstDamagePerWrath
+  '15': burstTicks
+  '16': coefficients.entities.damage.minecraft:advantage_magical
+  '17': coefficients.players.damage.minecraft:advantage_magical
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

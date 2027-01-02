@@ -111,6 +111,18 @@ public final class SkillModel {
         later(ticks + 1, display::remove);
     }
 
+    /**
+     * A level picture that turns around the middle while it opens, for what goes in all directions.
+     *
+     * @param turn how far it turns meanwhile in radians, at most half around
+     */
+    public static void whirl(SkillLook look, Location center, String theme, String shape, float from, float to, float turn, int ticks) {
+        Quaternionf start = new Quaternionf().rotateY((float) (ThreadLocalRandom.current().nextDouble() * Math.PI * 2));
+        ItemDisplay display = spawn(look, center, theme, shape, new Vector3f(from), start);
+        later(1, () -> pose(display, new Vector3f(), new Vector3f(to), new Quaternionf(start).rotateY(turn), ticks));
+        later(ticks + 1, display::remove);
+    }
+
     /** A model that flies as far as its way is long, changes its size meanwhile and is gone at the end. */
     public static void fly(SkillLook look, Location from, Vector way, String theme, String shape, float size, float endSize, int ticks) {
         Quaternionf rotation = SkillVfx.projectileRotation(way);

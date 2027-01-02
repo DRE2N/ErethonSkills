@@ -5,7 +5,7 @@ name:
 cooldown: 0
 energyCost: 25
 range: 4
-strikeDelay: 4
+strikeDelay: 2
 rearDegrees: 70
 rearMultiplier: 1.3
 woundDuration: 7
@@ -18,20 +18,22 @@ coefficients:
       minecraft:advantage_physical: 1.5
 description:
   en:
-  - '<!i><#757575>Cutthroat'
+  - <!i><#757575>Cutthroat
   - ' '
-  - '<!i><#C8C8BF>Step in and stab. It opens a Wound.'
-  - '<!i><#C8C8BF>From behind: two Wounds and ×<arg:5> damage.'
+  - <!i><#C8C8BF>Step in and stab. It opens a Wound.
+  - '<!i><#C8C8BF>From behind: two Wounds, ×<arg:5> damage and off balance.'
+  - <!i><#C8C8BF>Right after a Blade Dash you lunge twice as far.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:7> / players <arg:8>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.5 mobs / ×1.3 players'
   - '<!i><#C8C8BF>Wound: <arg:6> s; reach: <arg:2> blocks'
   de:
-  - '<!i><#757575>Halsabschneider'
+  - <!i><#757575>Halsabschneider
   - ' '
-  - '<!i><#C8C8BF>Tritt heran und stich zu. Das öffnet eine Wunde.'
-  - '<!i><#C8C8BF>Von hinten: zwei Wunden und ×<arg:5> Schaden.'
+  - <!i><#C8C8BF>Tritt heran und stich zu. Das öffnet eine Wunde.
+  - '<!i><#C8C8BF>Von hinten: zwei Wunden, ×<arg:5> Schaden und aus dem Gleichgewicht.'
+  - <!i><#C8C8BF>Direkt nach einem Klingensprung stürmst du doppelt so weit.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:7> / Spieler <arg:8>'

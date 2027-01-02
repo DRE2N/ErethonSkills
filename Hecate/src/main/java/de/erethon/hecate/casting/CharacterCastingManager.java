@@ -25,6 +25,7 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.spells.MovementSkill;
 import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.spells.warrior.swordstorm.Blocking;
@@ -67,6 +68,9 @@ import java.util.function.LongSupplier;
 
 // This class manages the casting mode of a character. It exists per character and is responsible for setting up the player's UI, updating it, and handling the player's attributes.
 public class CharacterCastingManager implements Listener {
+
+    /** An ultimate without a target gave its windup away, but not the whole cooldown. */
+    private static final long FAILED_ULTIMATE_MILLIS = 5000;
 
     private final Hecate plugin = Hecate.getInstance();
     private final HCharacter character;
@@ -196,7 +200,7 @@ public class CharacterCastingManager implements Listener {
             return;
         }
         boolean ultimate = traitline != null && slot == traitline.getUltimateSlot() && spell.equals(traitline.getUltimate());
-        if (remember(() -> Math.max(remainingCooldownMillis(spell), ultimate ? getUltimateCooldownMillis() : 0),
+        if (remember(spell, () -> Math.max(remainingCooldownMillis(spell), ultimate ? getUltimateCooldownMillis() : 0),
                 () -> castSlot(slot))) {
             return;
         }
@@ -218,7 +222,7 @@ public class CharacterCastingManager implements Listener {
     public void castRightClick() {
         Traitline traitline = character.getTraitline();
         SpellData spell = traitline == null ? null : traitline.getSpecialAction(SpecialActionKey.RIGHT_CLICK);
-        if (spell == null || recast(spell) || remember(() -> remainingCooldownMillis(spell), this::castRightClick)) {
+        if (spell == null || recast(spell) || remember(spell, () -> remainingCooldownMillis(spell), this::castRightClick)) {
             return;
         }
         spell.queue(player);
@@ -258,9 +262,24 @@ public class CharacterCastingManager implements Listener {
         return Key.key("erethon", "spellbook_icon_" + spell.getId().toLowerCase(Locale.ROOT) + (highlighted ? "_recast" : ""));
     }
 
-    /** Keeps a press that came just before the skill is ready. */
-    private boolean remember(LongSupplier remaining, Runnable cast) {
-        return inputBuffer.offer(System.currentTimeMillis(), plugin.getFlowConfig().inputBufferMillis(), remaining, cast);
+    /** Keeps a press that came just before the skill is ready, or during the windup of another one. */
+    private boolean remember(SpellData spell, LongSupplier remaining, Runnable cast) {
+        // A dash is a way out of everything.
+        int windup = MovementSkill.is(spell) ? 0 : windupLeftMillis();
+        return inputBuffer.offer(System.currentTimeMillis(), Math.max(plugin.getFlowConfig().inputBufferMillis(), windup),
+                windup == 0 ? remaining : () -> Math.max(remaining.getAsLong(), windupLeftMillis()), cast);
+    }
+
+    /** The blow of the running skill comes first, and the pressed one right after it. Ultimates do not hold others up. */
+    private int windupLeftMillis() {
+        Traitline traitline = character.getTraitline();
+        int ticks = 0;
+        for (SpellbookSpell active : player.getActiveSpells()) {
+            if (active instanceof SpellbookBaseSpell skill && (traitline == null || skill.getData() != traitline.getUltimate())) {
+                ticks = Math.max(ticks, skill.windupLeft());
+            }
+        }
+        return ticks * 50;
     }
 
     /** 0 exactly when {@link Player#canCast} allows the skill. */
@@ -292,7 +311,13 @@ public class CharacterCastingManager implements Listener {
             fired[0] = true;
             spell.queue(player);
             updateCastingItemName(spell);
-            ultimateReadyAtMillis = System.currentTimeMillis() + config.getCooldownSeconds() * 1000L;
+            long firedAt = System.currentTimeMillis();
+            ultimateReadyAtMillis = firedAt + config.getCooldownSeconds() * 1000L;
+            // Skills are cast in the next tick. One that found no target never notes its use.
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                Long used = player.getUsedSpells().get(spell);
+                if (used == null || used < firedAt) ultimateReadyAtMillis = firedAt + FAILED_ULTIMATE_MILLIS;
+            }, 3);
             Bukkit.getPluginManager().callEvent(new PlayerCastSkillEvent(player, spell, slot, true));
         };
         if (config.getWindupTicks() <= 0) {
@@ -460,6 +485,11 @@ public class CharacterCastingManager implements Listener {
         player.getInventory().setItem(8, castingItem);
     }
 
+    private void clearCooldowns() {
+        player.getUsedSpells().clear();
+        ultimateReadyAtMillis = 0;
+    }
+
     private void startCastMode() {
         int level = character.getLevel();
         character.ensureUnlockedTraitline(level);
@@ -467,6 +497,7 @@ public class CharacterCastingManager implements Listener {
         BukkitRunnable task = new BukkitRunnable() {
             @Override
             public void run() {
+                if (Spellbook.hasNoCooldowns(player)) clearCooldowns();
                 dodgeState.tick(plugin.getDodgeConfig());
                 inputBuffer.tick(System.currentTimeMillis());
                 updateHud();

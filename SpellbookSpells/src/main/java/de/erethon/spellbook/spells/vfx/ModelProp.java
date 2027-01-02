@@ -4,8 +4,12 @@ import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
 import de.erethon.spellbook.Spellbook;
 import org.bukkit.Location;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionfc;
+
+import java.util.function.Supplier;
 
 /** A model of Daedalus that moves but has no body, so that nobody can touch it. Somebody has to tick it. */
 public final class ModelProp {
@@ -22,11 +26,15 @@ public final class ModelProp {
 
     /** @return null if there is no such model */
     public static @Nullable ModelProp show(@NotNull String id, @NotNull Location place, double size) {
+        return show(id, place, size, () -> new ModeledEntity(id, place.clone()));
+    }
+
+    static @Nullable ModelProp show(String id, Location place, double size, Supplier<ModeledEntity> maker) {
         if (!FileModelConverter.getConvertedFileModels().containsKey(id)) {
             Spellbook.log("There is no model " + id + ", so it is missing from a fight.");
             return null;
         }
-        ModeledEntity model = new ModeledEntity(id, place.clone());
+        ModeledEntity model = maker.get();
         model.setTickedByOwner(true);
         model.setIntangible(true);
         model.setScaleModifier(size);
@@ -79,6 +87,15 @@ public final class ModelProp {
 
     public void move(@NotNull Location place) {
         model.setSpawnLocation(place.clone());
+    }
+
+    void showItem(String bone, @Nullable ItemStack item, double size) {
+        model.showItem(bone::equals, item, size);
+    }
+
+    /** Turns it freely from now on, in place of the yaw of its place. */
+    void turn(Quaternionfc rotation) {
+        model.setRotation(rotation);
     }
 
     public @NotNull Location place() {

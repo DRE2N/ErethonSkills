@@ -15,7 +15,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 
-/** A Mangle that uses up wounds gives energy to allies nearby. Some of it is yours. */
+/** Each Wound that Mangle rips out gives energy to allies nearby. Some of it is yours. */
 @AllySupport
 public class SharedHunt extends DisciplineTrait {
 
@@ -23,16 +23,19 @@ public class SharedHunt extends DisciplineTrait {
         super(data, caster);
     }
 
-    public void share(LivingEntity target) {
+    /** @param ripped which Wound of this Mangle it is, starting with 1 */
+    public void share(LivingEntity target, int ripped, int most) {
         Collection<Player> allies = allies(caster.getLocation(), data.getDouble("radius", 10));
         if (allies.isEmpty()) return;
-        caster.removeEnergy(Math.min(caster.getEnergy(), data.getInt("cost", 10)));
+        if (ripped == 1) caster.removeEnergy(Math.min(caster.getEnergy(), data.getInt("cost", 10)));
+        int energy = data.getInt("energy", 15);
+        int part = Math.round((float) energy * ripped / most) - Math.round((float) energy * (ripped - 1) / most);
         for (Player ally : allies) {
-            ally.addEnergy(data.getInt("energy", 15));
+            ally.addEnergy(part);
             SkillModel.flash(look, chest(target), chest(ally).toVector(), CutthroatBaseSpell.THEME, "beam_twist", 0.5f, 11);
-            SkillModel.scatter(look, chest(ally), new Vector(0, 1, 0), CutthroatBaseSpell.THEME, "star", 5, 1.4, 0.7, 0.35f, 12);
-            SkillSound.playTo(ally, "cutthroat/heart", 0.9f, 1.2f);
+            SkillModel.scatter(look, chest(ally), new Vector(0, 1, 0), CutthroatBaseSpell.THEME, "star", 2, 1.4, 0.7, 0.35f, 12);
+            SkillSound.playTo(ally, "cutthroat/heart", 0.9f, 1 + 0.1f * ripped);
         }
-        show(Telegraph.circle(target.getLocation(), 2.5).volume(TelegraphVolume.WAVE).strike(10).aura());
+        if (ripped == 1) show(Telegraph.circle(target.getLocation(), 2.5).volume(TelegraphVolume.WAVE).strike(10).aura());
     }
 }

@@ -12,7 +12,7 @@ import de.erethon.spellbook.traits.DisciplineTrait;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
-/** Whirling Blades reaches further and draws enemies in. It needs longer to start and no longer spreads wounds. */
+/** Whirling Blades reaches further and draws enemies in, already while it winds up. It starts later, throws nobody back and no longer spreads wounds. */
 @Controls(Control.PULL)
 public class DrawingBlades extends DisciplineTrait {
 

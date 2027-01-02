@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin.inquisitor;
 
+import de.erethon.spellbook.combat.Impact;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -44,16 +45,20 @@ public class InquisitorBaseSpell extends PaladinBaseSpell {
         if (data == null || target.isDead()) return;
         int before = 0;
         for (SpellEffect effect : target.getEffects()) {
-            if (effect.data == data) before = effect.getStacks();
+            if (effect.data != data) continue;
+            before = effect.getStacks();
+            // Whoever keeps hitting does not lose what they have built up.
+            if (effect.getTicksLeft() < JUDGEMENT_TICKS) effect.setTicksLeft(JUDGEMENT_TICKS);
         }
+        HolyFire.light(caster, target, stacks);
         int added = Math.min(stacks, MOST_JUDGEMENT - before);
         if (added <= 0) return;
         target.addEffect(caster, data, JUDGEMENT_TICKS, added);
+        JudgementMarks.show(caster, target, data);
         if (before + added < MOST_JUDGEMENT) return;
         SkillLook look = SkillLook.of(caster, InquisitorBaseSpell.class);
         Location above = target.getLocation().add(0, target.getHeight() + 0.5, 0);
-        SkillModel.pop(look, above, THEME, "halo", 0.4f, 1.8f, 12);
-        SkillModel.scatter(look, above, new Vector(0, -1, 0), THEME, "star", 6, 1.4, 0.9, 0.4f, 11);
+        SkillModel.pop(look, above, THEME, "halo", 0.4f, 1.3f, 9);
         SkillSound.play(target, "inquisitor/judged", 0.8f, 1f);
     }
 
@@ -73,7 +78,12 @@ public class InquisitorBaseSpell extends PaladinBaseSpell {
     }
 
     protected void showHit(LivingEntity target, Vector way, float size) {
-        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
-        SkillModel.scatter(look, middle(target), way, THEME, "shard", 5, 1.5 * size, 0.6, 0.4f * size, 8);
+        showHit(target, way, size, Impact.ofSize(size));
+    }
+
+    protected void showHit(LivingEntity target, Vector way, float size, Impact impact) {
+        impact(target, way, impact);
+        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.3f, 0, 6);
+        SkillModel.scatter(look, middle(target), way, THEME, "shard", 3, 1.3 * size, 0.6, 0.35f * size, 8);
     }
 }

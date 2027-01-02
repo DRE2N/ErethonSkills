@@ -23,9 +23,15 @@ RAMPS = {
     "shadow": ["#1B1430", "#5B4A9C", "#B9A8F2", "#F8F4FF"],
     "sharpshooter": ["#0B4F8A", "#1FA9E8", "#9CEBFF", "#FFFFFF"],
     "bladeweaver": ["#7A1C06", "#F0641A", "#FFC45A", "#FFFBE4"],
+    # While the caster is a demon: black smoke with a blood red edge instead of fire.
+    "bladeweaver_demon": ["#080102", "#6A0309", "#B0060E", "#DC120C"],
     "swordstorm": ["#3E5866", "#8FB4C4", "#DDF2F7", "#FFFFFF"],
     "vanguard": ["#5C2A16", "#C8713A", "#FFC890", "#FFF7E8"],
 }
+
+
+# Themes whose faint light is rather smoke, so it covers more of what is behind it.
+SMOKE = {"bladeweaver_demon": 0.55}
 
 
 def write(path, value):
@@ -38,12 +44,12 @@ def smooth(low, high, value):
     return share * share * (3 - 2 * share)
 
 
-def colour(light, ramp):
+def colour(light, ramp, cover=0.8):
     stops = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in ramp], float)
     light = np.clip(light, 0, 1)
     rgb = np.stack([np.interp(light, [0.05, 0.4, 0.72, 0.95], stops[:, i]) for i in range(3)], -1)
     # Slightly wider than the light itself, so that edges glow instead of turning grey.
-    alpha = 255 * light ** 0.8
+    alpha = 255 * light ** cover
     return Image.fromarray(np.dstack([rgb, alpha]).round().astype(np.uint8), "RGBA")
 
 
@@ -157,11 +163,17 @@ def elements(surfaces):
     return result
 
 
-def define(name, surfaces, *lights, only=None):
+HEAD = {}
+
+
+def define(name, surfaces, *lights, only=None, head=False):
     """
     lights: what is painted on texture 0, 1, ... as brightness, or as brightness with its own colours.
     only: the disciplines that use the shape, all of them if there are none named.
+    head: whether it is worn. Then a block is ten pixels of the skin and its middle is the middle of the head.
     """
+    if head:
+        HEAD[name] = {"head": {"rotation": [0, 90, 0]}}
     SHAPES[name] = (elements(surfaces), lights, only or tuple(RAMPS))
 
 
@@ -224,6 +236,12 @@ for frame in range(4):
     band = ridge(np.abs(width + (torn - 0.5) * 0.7 * age), 0.2 - 0.09 * age, 0.24 - 0.1 * age) * (1 - smooth(0.75, 1, np.abs(width)))
     band = band * smooth(0.62 * age - 0.05, 0.62 * age + 0.16, torn)
     define(f"ring_{frame}", hoop(0.42, 0.16), band.T)
+
+# The weights of a lifted axe: the same hoop, hotter with every step.
+locks = (ridge(np.abs(width), 0.34, 0.3) * (1 - smooth(0.8, 1, np.abs(width)))).T * np.ones((512, 1))
+for step, heat in enumerate((["#2A1602", "#8A4E08", "#F0A020", "#FFE08A"], ["#2A0A02", "#B03404", "#FF5A0A", "#FFB070"],
+                             ["#8A7A70", "#E0D4C8", "#FFF8EC", "#FFFFFF"])):
+    define(f"lock_{step}", hoop(0.42, 0.2), lambda theme, heat=heat: colour(locks, heat), only=("vanguard",))
 
 # --- A cone of pressure that opens along +X. ---------------------------------------------------------------------------
 streaks = clouds((256, 128), 9, 51).mean(1, keepdims=True) * 0.4 + 0.6 * clouds((256, 128), 12, 52)
@@ -331,7 +349,7 @@ guard = tube([(-0.17, 0.15, 0), (-0.195, 0.1, 0), (-0.205, 0.0, 0), (-0.195, -0.
 blade.append((guard, 0))
 EMBER = ["#17100F", "#4A2A22", "#A8694A", "#F2D3B0"]
 grip = 0.25 + 0.2 * (np.sin(field(64, 64)[0] * 40) > 0)
-define("greatsword", blade, (steel, EMBER, True), np.full((8, 8), 0.82), (grip, EMBER, True), only=("bladeweaver",))
+define("greatsword", blade, (steel, EMBER, True), np.full((8, 8), 0.82), (grip, EMBER, True), only=("bladeweaver", "bladeweaver_demon"))
 
 # A cut that flies along +X: a bent lens, so that it has a body from above and from the front.
 arc = np.linspace(-1.25, 1.25, 23)
@@ -363,6 +381,10 @@ define("sweep", [(sweep_band(0.16, 0.5, 0.035, 0.85), 0), (sweep_band(0.16, 0.5,
                  (lathe([(-0.02, 0.485), (0.02, 0.485)], 34, 0, 0.85 * 2 * np.pi)[..., [1, 0, 2]], 1)],
        np.clip(trail, 0, 1).T[::-1, ::-1], (np.clip(u ** 2, 0, 1) * ridge(np.abs(v * 2 - 1), 0.2, 0.4)).T[::-1, ::-1])
 
+# For the last and widest turn: its edge glows white.
+hot_edge = np.clip(trail + 0.9 * ridge(np.abs(v - 0.9), 0.05, 0.08) * smooth(0.15, 0.9, u) * (1 - smooth(0.985, 1, u)), 0, 1)
+define("sweep_hot", [(sweep_band(0.16, 0.5, 0.0, 0.85), 0)], hot_edge.T[::-1, ::-1], only=("bladeweaver", "bladeweaver_demon"))
+
 # A gate across +X: a burning rim and a funnel that sinks away behind it on both sides.
 spin = np.stack([np.roll(clouds((128, 512), 7, 71, True)[i], int(i * 2.6)) for i in range(128)])
 depth = np.linspace(0, 1, 128)[:, None]
@@ -384,7 +406,7 @@ for k in range(5):
     links.append((ribbon(flat, np.array(normal) * 0.018), 0))
     widen = (flat - [x0, 0, 0]) * [0.16, 0.36, 0.36]
     links.append((ribbon(flat, widen), 1))
-define("chain", links, (steel, EMBER, True), np.full((8, 8), 0.62), only=("bladeweaver", "inquisitor", "hierophant"))
+define("chain", links, (steel, EMBER, True), np.full((8, 8), 0.62), only=("bladeweaver", "bladeweaver_demon", "inquisitor", "hierophant"))
 
 # The head of the demon: horns, brow and eyes. It looks along +X.
 horn = tube([(0.02, 0.05, 0.15), (-0.02, 0.17, 0.27), (0.0, 0.32, 0.36), (0.09, 0.44, 0.36), (0.21, 0.5, 0.28)],
@@ -512,7 +534,7 @@ lick = clouds((128, 256), 6, 84, True).T
 rise = np.linspace(0, 1, 128)[None, :]
 define("flame", [(flame(0.22, 0.4), 0), (flame(0.09, 2.4), 1)],
        np.clip((0.2 + 0.8 * smooth(0.35, 0.75, lick)) * smooth(0, 0.18, rise) * (1.05 - rise) ** 0.7, 0, 1),
-       np.repeat(0.95 * smooth(0, 0.2, rise) * (1 - smooth(0.6, 1, rise)), 32, 0), only=("inquisitor", "hierophant", "bladeweaver"))
+       np.repeat(0.95 * smooth(0, 0.2, rise) * (1 - smooth(0.6, 1, rise)), 32, 0), only=("inquisitor", "hierophant", "bladeweaver", "bladeweaver_demon"))
 
 # One wing for the left shoulder: feathers that fan out and bend back. It opens to +Z and hangs behind at -X.
 feathers = []
@@ -555,9 +577,310 @@ define("rake", [(skin_[0] * [1, 1, 0.9] + [0, offset, -0.0], skin_[1]) for offse
        only=("cutthroat", "shadow"))
 
 
+# --- Flat pictures: a skill that needs no body is one plane with a good painting on it. ----------------------------------
+# What a dash leaves behind: wide and hot at its head, nothing at its tail. Stretched between two places like a ray.
+along, across = field(256, 64)
+share = (along + 1) / 2
+strands = np.repeat(clouds((64, 64), 9, 101), 4, 1)
+half = 0.04 + 0.86 * share ** 1.3
+inside = np.abs(across) / half
+streak = np.clip(np.exp(-(inside / 0.2) ** 2) + 0.75 * np.exp(-(inside / 0.55) ** 2) * (0.35 + 0.9 * smooth(0.35, 0.7, strands)), 0, 1)
+define("streak", star_planes(1, 1, (0, 90)), streak * smooth(0, 0.5, share) * (1 - smooth(0.93, 1, share)) * (1 - smooth(0.85, 1, inside)))
+
+# The line of a dash in blood: as the streak of the others, but red to its core instead of white.
+define("bloodline", star_planes(1, 1, (0, 90)), np.clip(0.52 * np.exp(-(inside / 0.34) ** 4) + 0.3 * np.exp(-(inside / 0.6) ** 2)
+       * (0.5 + 0.8 * smooth(0.35, 0.7, strands)), 0, 1) * smooth(0, 0.3, share) * (1 - smooth(0.93, 1, share)) * (1 - smooth(0.85, 1, inside)),
+       only=("cutthroat",))
+
+# The cut of a blade: a level arc across +X with a hard outer edge. SkillModel.cut turns it.
+x, y = field(256)
+r, turn = np.hypot(x, y), np.arctan2(y, x)
+wide = np.clip(np.cos(turn / 1.38 * np.pi / 2), 0, 1) * (np.abs(turn) < 1.38)
+deep = (0.97 - r) / np.maximum(0.46 * wide ** 0.8, 1e-3)
+inked = (deep > 0) & (deep < 1)
+deep = np.clip(deep, 0, 1)
+torn_ = clouds((512, 64), 12, 102)[(np.clip(r, 0, 0.999) * 511).astype(int), np.clip((turn + np.pi) / (2 * np.pi) * 63, 0, 63).astype(int)]
+slash = np.where(inked, (1 - deep) ** 1.1 * (0.35 + 0.95 * smooth(0.3, 0.75, torn_)) + 1.1 * np.exp(-deep * 9), 0)
+define("slash", [(sheet(1, 1, v=(0, 0, -1)), 0)], np.clip(slash, 0, 1) * smooth(0, 0.12, deep) * smooth(0, 0.25, wide),
+       only=("bladeweaver", "bladeweaver_demon", "swordstorm", "vanguard", "cutthroat", "shadow", "hierophant", "inquisitor", "guardian"))
+
+# Portals: a burning rim around a dark place that turns. They are upright planes across +X with an edge that can be seen from the side.
+DEPTHS = {"bladeweaver": ["#080203", "#3A0F05", "#9A3208", "#F08A30"], "bladeweaver_demon": ["#020001", "#1E0307", "#5E0810", "#C8141C"]}
+
+
+HOT = {"bladeweaver_demon": ["#B0060E", "#DC120C", "#FF3A18", "#FF6A30"]}
+
+
+def over(top, below):
+    """One picture on top of another."""
+    a, b = np.asarray(top, float) / 255, np.asarray(below, float) / 255
+    alpha = a[..., 3:] + b[..., 3:] * (1 - a[..., 3:])
+    rgb = (a[..., :3] * a[..., 3:] + b[..., :3] * b[..., 3:] * (1 - a[..., 3:])) / np.maximum(alpha, 1e-4)
+    return Image.fromarray((np.dstack([rgb, alpha]) * 255).round().astype(np.uint8), "RGBA")
+
+
+def portal(width, height, phase=0.0, heat=0.0):
+    """heat: how far it is from its own colours to a white glow."""
+    x, y = field(width, height)
+    r, turn = np.hypot(x, y) / 0.8, np.arctan2(y, x)
+    lick = polar(clouds((128, 512), 15, 103, True), np.clip(r * 0.16, 0, 1), turn + phase * 0.35)
+    ragged = r + (lick - 0.5) * 0.16
+    swirl = polar(clouds((128, 512), 5, 104, True), np.clip(r * 0.5, 0, 1), turn + 2.6 * np.log(np.maximum(r, 0.06)) + phase)
+    arms = 0.5 + 0.5 * np.sin(3 * (turn + 2.6 * np.log(np.maximum(r, 0.06)) + phase) + (swirl - 0.5) * 9)
+    inner = (arms ** 2.5 * 0.75 + 0.35 * smooth(0.45, 0.7, swirl)) * smooth(0.08, 0.6, r)
+    inner = np.clip(inner * (0.35 + 0.35 * r) + 0.45 * smooth(0.7, 1, r) ** 2, 0, 1)
+    flames = np.clip(smooth(0.3, 0.7, lick) * 1.25 - (r - 0.97) / 0.22, 0, 1) * smooth(0.94, 1.02, r)
+    core = ridge(np.abs(ragged - 0.97), 0.014, 0.008)
+    rim = np.clip(0.9 * ridge(np.abs(ragged - 0.97), 0.026, 0.05) + 0.62 * flames, 0, 1) * (1 - smooth(1.12, 1.25, r))
+    cover = 1 - smooth(0.96, 1.0, ragged)
+
+    def paint(theme):
+        back = colour(np.clip(inner + heat * 0.35 * smooth(0.2, 1, r), 0, 1), DEPTHS[theme])
+        back.putalpha(Image.fromarray((cover * 245).astype(np.uint8)))
+        picture_ = over(colour(np.clip(rim * (1 + heat) + heat * 0.5 * smooth(0.55, 1, r) * cover, 0, 1), RAMPS[theme], 0.7), back)
+        # A dark theme has no white to glow in, so only a thin line gets hot.
+        return over(colour(core, HOT[theme]), picture_) if heat and theme in HOT else picture_
+    return paint
+
+
+def rim_edge(high, wide, depth=0.05, segments=28):
+    """A narrow band around a portal, so that it does not vanish when somebody stands beside it."""
+    turn = np.linspace(0, 2 * np.pi, segments + 1)
+    path = np.stack([0 * turn, np.sin(turn) * high * 0.39, np.cos(turn) * wide * 0.39], -1)
+    return ribbon(path, [depth / 2, 0, 0])
+
+
+glow = ridge(np.abs(np.linspace(-1, 1, 32)), 0.3, 0.3)[None, :] * np.ones((32, 1)) * 0.9
+PORTALS = ("bladeweaver", "bladeweaver_demon")
+# The narrow one is as large as a body and only lives for a moment, so three pictures are enough for it to turn.
+for frame in range(3):
+    define(f"rift_{frame}", [(sheet(0.5, 1, u=(0, 0, -1)), 0), (rim_edge(1, 0.5), 1)], portal(128, 256, frame * 0.45), glow, only=PORTALS)
+define("gate", [(sheet(1, 1, u=(0, 0, -1)), 0), (rim_edge(1, 1), 1)], portal(256, 256), glow, only=PORTALS)
+define("gate_hot", [(sheet(1, 1, u=(0, 0, -1)), 0), (rim_edge(1, 1), 1)], portal(256, 256, 0, 1), np.clip(glow * 1.3, 0, 1), only=PORTALS)
+
+# Where the demon stepped: burnt ground that still glows. It lies flat and looks up.
+x, y = field(64)
+burnt = np.hypot(x / 0.9, y / 0.62) + (clouds((64, 64), 4, 106) - 0.5) * 0.7
+seams = 1 - np.abs(clouds((64, 64), 5, 107) * 2 - 1) * 5
+define("scorch", [(sheet(1, 1, v=(0, 0, -1)), 0)], lambda theme: over(
+    colour(np.clip(seams, 0, 1) * (1 - smooth(0.35, 0.75, burnt)), RAMPS[theme], 0.7),
+    Image.fromarray(np.dstack([np.full((64, 64, 3), (12, 5, 5), np.uint8), (200 * (1 - smooth(0.5, 0.85, burnt))).astype(np.uint8)]), "RGBA")),
+       only=("bladeweaver_demon",))
+
+# Five strokes of light in a half circle around +X, open to below.
+x, y = field(256)
+strokes = np.zeros((256, 256))
+for angle in np.radians((-72, -36, 0, 36, 72)):
+    out = np.array([np.sin(angle), np.cos(angle)])
+    far, off = x * out[0] + y * out[1], np.abs(x * out[1] - y * out[0])
+    slim = 0.06 * np.clip(np.sin(np.clip((far - 0.38) / 0.58, 0, 1) * np.pi), 1e-3, 1) ** 0.6
+    strokes = np.maximum(strokes, np.clip(np.exp(-(off / slim / 0.5) ** 2) + 0.4 * np.exp(-off / slim), 0, 1) * (far > 0.38) * (far < 0.96))
+define("fan", [(sheet(1, 1, u=(0, 0, -1)), 0)], strokes, only=("swordstorm",))
+
+# A shield of light that breaks: two halves that fit together along a torn edge.
+x, y = field(128)
+half = np.where(y > 0.1, 0.72, 0.72 * np.sqrt(np.clip(1 - ((0.1 - y) / 1.04) ** 2, 0, 1)))
+inside = np.minimum(half - np.abs(x), 0.86 - 0.1 * np.abs(x) - y)
+tear = x - 0.16 * (np.abs(((y * 2.4) % 1) - 0.5) * 4 - 1) - 0.12 * y
+guarded = np.clip(ridge(np.abs(inside - 0.07), 0.035, 0.05) + 0.16, 0, 1) * smooth(0, 0.03, inside)
+for name, side in (("guard_left", -1), ("guard_right", 1)):
+    part = smooth(0, 0.03, tear * side)
+    define(name, [(sheet(1, 1, u=(0, 0, -1)), 0)], np.clip(guarded + 0.9 * ridge(np.abs(tear * side - 0.04), 0.03, 0.05) * smooth(0, 0.03, inside), 0, 1) * part,
+           only=("vanguard",))
+
+
+# --- Flat signs and planes of the assassins. -----------------------------------------------------------------------------
+def stroke(x, y, start, end, width):
+    """Light of a cut between two points: thick in its middle and pointed at both ends."""
+    a, b = np.array(start, float), np.array(end, float)
+    way = (b - a) / np.hypot(*(b - a))
+    far = ((x - a[0]) * way[0] + (y - a[1]) * way[1]) / np.hypot(*(b - a))
+    off = np.abs((x - a[0]) * way[1] - (y - a[1]) * way[0])
+    slim = width * np.clip(np.sin(np.clip(far, 0, 1) * np.pi), 1e-3, 1) ** 0.7
+    return np.clip(np.exp(-(off / slim / 0.62) ** 4) + 0.35 * np.exp(-off / slim), 0, 1) * (far > 0) * (far < 1)
+
+
+def strongest(*lights):
+    return np.maximum.reduce(lights)
+
+
+def dark_body(cover, rim):
+    """A dark shape whose edge glows."""
+    def paint(theme):
+        cover_ = Image.fromarray((np.clip(cover, 0, 1) * 225).astype(np.uint8))
+        body = Image.new("RGB", cover_.size, "#07050D")
+        body.putalpha(cover_)
+        return over(colour(np.clip(rim, 0, 1), RAMPS[theme], 0.8), body)
+    return paint
+
+
+FLAT, UPRIGHT = [(sheet(1, 1), 0)], [(sheet(1, 1, u=(0, 0, -1)), 0)]
+HUNTERS = ("cutthroat",)
+x, y = field(128)
+# A taut thread of blood with a knot where it is hooked in, so that several of them can be counted.
+along, across = field(256, 64)
+knot = 0.2 + 0.5 * np.exp(-((along - 0.93) / 0.035) ** 2)
+define("thread", star_planes(1, 1, (0, 45, 90, 135)), 0.66 * ridge(np.abs(across), knot, 0.16) * (1 - smooth(0.8, 1, np.abs(across)))
+       * (1 - smooth(0.97, 1, along)) * smooth(-1, -0.9, along), only=("cutthroat",))
+
+# A blast that one sees through: only its thin edge and some streaks along its skin.
+_, rim_ = field(8, 64)
+define("wave", hoop(0.47, 0.06, 48), ridge(np.abs(rim_), 0.3, 0.25).T * (1 - smooth(0.75, 1, np.abs(rim_))).T, only=("sharpshooter",))
+u_ = np.linspace(0, 1, 128)[None, :]
+grain_ = clouds((256, 128), 9, 51).mean(1, keepdims=True) * 0.4 + 0.6 * clouds((256, 128), 12, 52)
+define("gust", [(lathe([(-0.5, 0.34), (0, 0.42), (0.5, 0.5)], 26), 0)],
+       0.7 * smooth(0.55, 0.8, grain_) * smooth(0, 0.4, u_) * (1 - smooth(0.7, 1, u_)), only=("sharpshooter",))
+
+# How many hits are still missing until the strong one. The last cut glows.
+cut_ = [stroke(x, y, (0.30 + o, 0.72), (-0.30 + o, -0.72), 0.13) for o in (-0.26, 0.26, 0)]
+define("hunt_1", FLAT, cut_[2] * 0.72, only=HUNTERS)
+define("hunt_2", FLAT, np.clip(strongest(cut_[0], cut_[1]) * 1.25 + 0.3 * np.exp(-(np.hypot(x, y) / 0.5) ** 2), 0, 1) * EDGE, only=HUNTERS)
+# A ring around as many claws as allies may still strike.
+hunted = np.where(np.abs((np.degrees(np.arctan2(y, x)) + 60) % 120 - 60) > 14, ridge(np.abs(np.hypot(x, y) - 0.84), 0.05, 0.05), 0) * 0.85
+for left, places in ((1, (0,)), (2, (-0.22, 0.22)), (3, (-0.38, 0, 0.38))):
+    claws = strongest(*[stroke(x, y, (o + 0.2, 0.56 - 0.1 * abs(o)), (o - 0.2, -0.56 + 0.1 * abs(o)), 0.14) for o in places])
+    define(f"prey_{left}", FLAT, strongest(hunted, claws) * (1 - smooth(0.94, 1, np.hypot(x, y))), only=("cutthroat",))
+
+# A dagger that points at an open back.
+blade_ = np.clip(1 - np.abs(x) / (0.15 * np.clip((y + 0.86) / 0.5, 0, 1) + 1e-3), 0, 1) * (y > -0.86) * (y < 0.22)
+hilt = np.maximum((np.abs(x) < 0.36) * (np.abs(y - 0.27) < 0.055), (np.abs(x) < 0.06) * (y > 0.27) * (y < 0.66))
+wings = strongest(*[stroke(x, y, (side * 0.80, 0.34), (side * 0.26, -0.62), 0.09) for side in (1, -1)])
+define("rear", FLAT, np.clip(strongest(0.55 * (blade_ > 0) + 0.5 * blade_, 0.8 * hilt, 0.75 * wings), 0, 1), only=("shadow",))
+
+# The beats of a heart as marks that stand around the hips. The first one is in front, the next ones beside it.
+mark_x, mark_y = field(64)
+thorn = stroke(mark_x, mark_y, (0, 0.95), (0, -0.95), 0.42)
+order = [0, 45, -45, 90, -90, 135, -135, 180]
+for count in range(9):
+    ring_ = []
+    for place, angle in enumerate(np.radians(order)):
+        out, side = np.array([np.cos(angle), 0, np.sin(angle)]), np.array([-np.sin(angle), 0, np.cos(angle)])
+        lit = place < count
+        ring_.append((sheet(0.16 if lit else 0.07, 0.34 if lit else 0.14, out * 0.5, u=side), 0 if lit else 1))
+    define(f"beats_{count}", ring_, np.clip(thorn * 1.1, 0, 1), thorn * 0.35, only=("cutthroat",))
+
+# Two blades that jerk half around: a flat trail each, and the same again when it goes out.
+for frame, gone in enumerate((0, 1)):
+    light = np.clip(hot_edge * (1 - 0.3 * gone), 0, 1) * (1 - gone * smooth(0.35, 0.6, clouds(hot_edge.shape, 8, 120)))
+    bands_ = [(sweep_band(0.14, 0.5, 0.0, 0.42) * [way, 1, way], 0) for way in (1, -1)]
+    define(f"swipe_{frame}", bands_, light.T[::-1, ::-1], only=("cutthroat",))
+
+# A cut that stays open in the air, along +X: white where it is deepest, dark around it.
+x, y = field(256, 64)
+ragged_ = np.repeat(clouds((64, 64), 9, 121)[32][None, :], 64, 0).repeat(4, 1)
+open_ = np.clip(1 - np.abs(x) ** 2.2, 0, 1) * (0.42 + 0.5 * ragged_)
+deep_ = np.abs(y) / np.maximum(open_, 1e-3)
+define("gash", [(sheet(1, 1), 0)], dark_body(1 - smooth(0.82, 0.95, deep_), np.clip(
+    1.05 * np.exp(-(deep_ / 0.22) ** 2) + 0.85 * np.exp(-((deep_ - 0.86) / 0.11) ** 2), 0, 1) * (deep_ < 1.05) * smooth(0, 0.12, open_)), only=("cutthroat",))
+
+# A body of shadow, two blocks high if it is two blocks large. It faces along z and tears in the second picture.
+x, y = field(64, 128)
+blocks_ = [((0, 0.75), (0.5, 0.25)), ((0, 0.125), (0.5, 0.375)), ((-0.72, 0.125), (0.22, 0.375)), ((0.72, 0.125), (0.22, 0.375)),
+           ((-0.25, -0.625), (0.24, 0.375)), ((0.25, -0.625), (0.24, 0.375))]
+depth_ = np.maximum.reduce([np.minimum((w - np.abs(x - a)) * 0.5, h - np.abs(y - b)) for (a, b), (w, h) in blocks_])
+wisps = clouds((128, 64), 7, 122)
+for frame, gone in enumerate((0.0, 0.52)):
+    left_ = smooth(gone - 0.02, gone + 0.05, wisps) if gone else np.ones_like(wisps)
+    tear_ = np.exp(-((wisps - gone - 0.03) / 0.035) ** 2) if gone else 0
+    eyes = ((np.abs(np.abs(x) - 0.24) < 0.11) & (np.abs(y - 0.76) < 0.035)) * 1.0
+    define(f"silhouette_{frame}", [(sheet(0.5, 1), 0)], dark_body(
+        (depth_ > 0) * left_, ((np.exp(-np.abs(depth_) / 0.028) * 0.85 + tear_ * 0.7) * left_ + eyes * (gone == 0)) * (depth_ > 0)), only=("shadow",))
+
+# Flat rims that a shot goes through.
+x, y = field(128)
+for corners in (3, 4, 6):
+    turn_ = np.arctan2(x, y)
+    half_ = np.pi / corners
+    flat_ = np.hypot(x, y) * np.cos((turn_ + half_) % (2 * half_) - half_) / np.cos(half_)
+    define(f"frame_{corners}", UPRIGHT, np.clip(ridge(np.abs(flat_ - 0.78), 0.04, 0.05) + 0.4 * ridge(np.abs(flat_ - 0.64), 0.014, 0.02), 0, 1)
+           * (1 - smooth(0.92, 1, np.maximum(np.abs(x), np.abs(y)))), only=("sharpshooter",))
+
+# Souls that wait in a half circle and light up one after the other. Alone they fly along +X.
+x, y = field(128, 64)
+lick_ = clouds((64, 128), 7, 123)
+
+
+def soul(x, y, lick):
+    """A flame that points along +x."""
+    wide_ = 0.62 * np.clip((x + 0.95) / 0.5, 0, 1) ** 0.6 * np.clip((0.97 - x) / 1.35, 0, 1) ** 0.9
+    inside_ = np.abs(y + 0.16 * np.sin(x * 4) * (x + 1) / 2) / np.maximum(wide_ * (0.75 + 0.5 * lick), 1e-3)
+    return np.clip(1.1 * np.exp(-(inside_ / 0.36) ** 2) + 0.55 * np.exp(-(inside_ / 0.8) ** 2), 0, 1) * (wide_ > 0) * (1 - smooth(0.9, 1.2, inside_))
+
+
+define("soul", [(sheet(1, 0.5), 0), (sheet(1, 0.5, v=(0, 0, 1)), 0)], soul(x, y, lick_), only=("shadow",))
+x, y = field(256)
+for count in range(7):
+    light = np.zeros((256, 256))
+    for place in range(6):
+        angle = np.radians(-10 + 40 * place)
+        out, side = x * np.cos(angle) + y * np.sin(angle), -x * np.sin(angle) + y * np.cos(angle)
+        one = soul((out - 0.68) / 0.28, side / 0.20, clouds((256, 256), 20, 124))
+        light = np.maximum(light, one * (1 if place < count else 0.42))
+    define(f"souls_{count}", UPRIGHT, light, only=("shadow",))
+
+
+# What the caster of Weave wears: horns, a brow and burning eyes out of plain boxes, like everything else people wear.
+def box(middle, size, tilt=0.0, lean=0.0):
+    """tilt: around +X, lean: around +Z, both in degrees."""
+    a, b = np.radians(tilt), np.radians(lean)
+    turned = np.array([[np.cos(b), -np.sin(b), 0], [np.sin(b), np.cos(b), 0], [0, 0, 1]]) @ np.array(
+        [[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+    result = []
+    for axis in range(3):
+        u, v = np.eye(3)[(axis + 1) % 3], np.eye(3)[(axis + 2) % 3]
+        for way in (1, -1):
+            corner = np.array(middle, float) + turned @ (np.eye(3)[axis] * size[axis] / 2 * way)
+            result.append(sheet(size[(axis + 1) % 3], size[(axis + 2) % 3] / 1.03, corner, turned @ u, turned @ v * way))
+    return result
+
+
+CHAR = ["#0B0708", "#241416", "#4A2A2A", "#8C5A50"]
+pixels = np.random.default_rng(12).uniform(0.1, 0.55, (8, 8))
+tips = np.random.default_rng(13).uniform(0.45, 0.9, (8, 8))
+worn = []
+for side in (1, -1):
+    for middle, size, tilt, lean, light in (
+            ((0.08, 0.46, 0.34), (0.24, 0.20, 0.22), 20, 0, 0), ((0.06, 0.58, 0.50), (0.20, 0.18, 0.24), -35, 0, 0),
+            ((0.05, 0.75, 0.61), (0.16, 0.26, 0.16), 8, 4, 0), ((0.08, 0.96, 0.60), (0.12, 0.22, 0.12), -14, -14, 0),
+            ((0.16, 1.11, 0.55), (0.08, 0.16, 0.08), -18, -34, 1),
+            ((0.45, 0.16, 0.20), (0.10, 0.11, 0.40), -16, 0, 0), ((0.46, 0.03, 0.19), (0.03, 0.07, 0.20), -16, 0, 1)):
+        worn += [(p * [1, 1, side], light) for p in box(middle, size, tilt, lean)]
+define("horns", worn, (pixels, CHAR, True), lambda theme: colour(tips, RAMPS[theme], 0), only=("bladeweaver_demon",), head=True)
+
+
+# A painted tongue of fire along +X, licking to both sides.
+along, across = field(256, 128)
+rise = (along + 1) / 2
+sway = np.abs(across + 0.22 * np.sin(rise * 5) * rise) / (0.9 * smooth(-0.05, 0.3, rise) * (1 - rise) ** 0.7 + 0.02)
+# Long streaks eat into it, more and more towards the tip.
+eaten = clouds((128, 640), 8, 115)[:, :256]
+eaten = (eaten - eaten.min()) / np.ptp(eaten)
+burning = 1 - sway ** 1.6 - 2.3 * rise * np.clip(0.75 - eaten, 0, 1)
+define("tongue", star_planes(1, 0.55, (0, 90)), np.clip(0.36 * smooth(0, 0.16, burning) + 0.64 * smooth(0.2, 1, burning) * (1 - 0.45 * rise), 0, 1)
+       * smooth(0, 0.16, rise) * (1 - smooth(0.93, 1, rise)) * (1 - smooth(0.9, 1, np.abs(across))), only=("hierophant", "inquisitor"))
+
+# The judgement over a head: one spear of light for each level, and a sun around the last one.
+x, y = field(128)
+for level in (1, 2, 3):
+    sign = np.zeros_like(x)
+    for k in range(level):
+        beside = x - (k - (level - 1) / 2) * 0.34
+        tall = 0.50 if level < 3 or k == 1 else 0.38
+        edge = np.abs(beside) / np.maximum(0.095 * np.clip(1 - (np.abs(y + 0.04) / tall) ** 1.6, 0, 1), 1e-3)
+        sign = np.maximum(sign, np.where(np.abs(y + 0.04) < tall, np.clip(1.25 - 0.55 * edge, 0, 1) * (1 - smooth(0.85, 1.05, edge)), 0))
+        sign = np.maximum(sign, 0.42 * np.exp(-(beside / 0.15) ** 2 - ((y + 0.04) / (tall * 0.8)) ** 4))
+    if level == 3:
+        wheel = np.abs(((ANGLE / (2 * np.pi) * 16) + 0.5) % 1 - 0.5) * 2 * np.pi / 16 * R
+        spokes = (1 - smooth(0.5, 1, wheel / np.maximum(0.075 * (0.97 - R) / 0.25, 1e-3))) * (R > 0.72) * (R < 0.97)
+        sign = np.maximum(sign, np.maximum(ridge(np.abs(R - 0.66), 0.03, 0.05), spokes))
+    define(f"judgement_{level}", [(sheet(1, 1), 0)], np.clip(sign, 0, 1) * EDGE, only=("inquisitor",))
+
+
 def picture(light, theme):
+    if callable(light):
+        return light(theme)
     if not isinstance(light, tuple):
-        return colour(light, RAMPS[theme])
+        return colour(light, RAMPS[theme], SMOKE.get(theme, 0.8))
     image = colour(light[0], light[1])
     # Solid things have an outline instead of a transparency that follows the light.
     cover = np.asarray(light[2], float) * np.ones(light[0].shape)
@@ -571,7 +894,7 @@ if __name__ == "__main__":
     for name, (parts, lights, themes) in SHAPES.items():
         write(OUT / f"models/skill/shape/{name}.json", {"textures": {"particle": "#t0"}, "elements": parts, "display": {
             # The client turns every item display half around, so this lets +X stay +X.
-            "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}}})
+            "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}, **HEAD.get(name, {})}})
         for theme in themes:
             textures = {}
             for number, light in enumerate(lights):

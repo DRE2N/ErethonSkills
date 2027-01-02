@@ -35,24 +35,56 @@ public enum TelegraphVolume {
     /** Bolts from above that strike the area again and again. */
     LIGHTNING,
 
-    // One for the ultimate of every discipline.
+    // The light around the ultimate of every discipline. Whatever is solid in it is a model of Daedalus.
 
-    /** Threads woven around a creature, with daggers that circle outside of them. */
+    /** Threads woven around a creature. */
     LOOM,
     /** Wind and jumping sparks around a creature. */
     TEMPEST,
-    /** A cathedral of coloured glass along the edge of a circle. */
+    /** A shield of honeycombs along the edge of a circle, with veils of light. */
     SANCTUM,
-    /** A skull above a creature. Its jaw drops while the time of the area runs out. */
-    SKULL,
-    /** One huge sword that hangs in the air during the charge and falls with it. */
-    SWORD,
+    /** Smoke and souls that wind around a creature and close in while the time of the area runs out. */
+    SOULS,
+    /** A shaft of light with rings of letters that sink during the charge and hit the ground with it. */
+    VERDICT,
     /** A black ray along a rectangle or lane. Its source grows at the start during the charge. */
     SINGULARITY,
-    /** Slabs, lava and flying stones, thrown out from the middle. */
+    /** Lava, dust and glowing stones, thrown out from the middle. */
     ERUPTION,
-    /** Six wings of fire and a halo behind a creature. */
+    /**
+     * Burning wings on the back of a creature and a sun behind its head, without any mark on the ground. For floating
+     * circles. Its stages are 0 rise and fly, 1 dive, 2 beat down and spread, 3 a short beat. What it is filled with lights
+     * the rays of the sun.
+     */
     SERAPH,
-    /** Fangs around the edge that grow during the charge and snap shut with it. */
-    MAW
+    /** Blood that is drawn in during the charge and bursts with it. */
+    BLOODTIDE,
+    /**
+     * The burning trail of a blade that is swung in front of a creature, without any mark on the ground. For cones: the angle
+     * says how the swing is tilted, with 0 for a level one from right to left and 90 for one from above, and the inner
+     * radius is its height above the ground.
+     */
+    SWING,
+    /**
+     * A scythe of shadow that goes level through the middle of a circle and lands with the charge, and the souls it tears
+     * out. The reaper stands behind the middle and looks along the direction of the area.
+     */
+    REAP,
+    /**
+     * A ray out of a dark sphere: light is drawn in during the charge, then the ray runs for as long as the area stays.
+     * Without any mark on the ground. Only for cones that are aimed with {@link Telegraph#aim}.
+     */
+    FOCUS,
+    /** A sun that bursts out of the middle with the charge, or at once without one: a shell of light, rays along the ground, sparks. */
+    SUNBURST,
+    /** Black fire close around a creature that only glows at its edges. It gets higher with the radius, from 1.65 to 2.3. */
+    DARKFIRE,
+    /** The ground tears open, glows and cools down, without any other mark. See {@link Telegraph#crack} and {@link Telegraph#cracks}. */
+    CRACK,
+    /** A thread of fire that hangs over the middle during the charge, then a crown of black fire that bursts to the edge. */
+    HELLFIRE,
+    /** Dark smoke that lies low over a circle and can be looked over. It puffs out at once and gets patchy before its time is over. */
+    SMOKE,
+    /** A wall of fire: across the middle of a rectangle without any mark on the ground, to be moved along, or around a circle. */
+    CURTAIN
 }

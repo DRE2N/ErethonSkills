@@ -37,7 +37,7 @@ public final class PlainParticles {
         for (Player viewer : at.getWorld().getPlayers()) {
             double dx = viewer.getX() - x, dy = viewer.getY() - y, dz = viewer.getZ() - z;
             if (dx * dx + dy * dy + dz * dz > range * range || !wantedBy(viewer)) continue;
-            if (source == null || source == viewer || viewer.canSee(source)) draw.accept(viewer);
+            if (source == null || source == viewer || Hidden.seesSkillsOf(source, viewer)) draw.accept(viewer);
         }
     }
 }

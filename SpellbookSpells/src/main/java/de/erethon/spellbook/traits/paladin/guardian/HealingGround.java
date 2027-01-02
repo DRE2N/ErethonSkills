@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+
 import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import org.bukkit.util.Vector;
@@ -14,9 +15,14 @@ import de.erethon.spellbook.traits.DisciplineTrait;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
-/** Wave of Healing heals a little at once and leaves the rest on the ground, for whoever stays there. */
+/**
+ * Wave of Healing heals a little at once and leaves the rest on the ground where it turns around, for whoever stays
+ * there.
+ */
 @AllySupport
 public class HealingGround extends DisciplineTrait {
+
+
 
     public HealingGround(TraitData data, LivingEntity caster) {
         super(data, caster);

@@ -26,11 +26,12 @@ coefficients:
       minecraft:advantage_physical: 4.5
 description:
   en:
-  - '<!i><#757575>Bladeweaver'
+  - <!i><#757575>Bladeweaver
   - ' '
-  - '<!i><#C8C8BF>Chain up to <arg:4> enemies in front of you and drag them to you.'
-  - '<!i><#C8C8BF>After Blade Step, the demon’s blade falls on the place'
-  - '<!i><#C8C8BF>they are dragged to.'
+  - <!i><#C8C8BF>Chain up to <arg:4> enemies in front of you. Press again to pull
+  - '<!i><#C8C8BF>them to where you look: to your feet, to a side or up.'
+  - <!i><#C8C8BF>Enemies who crash into each other are off balance.
+  - <!i><#C8C8BF>After Blade Step, the demon’s blade falls where they land.
   - ' '
   - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
@@ -41,11 +42,12 @@ description:
   - '<!i><#C8C8BF>Range: <arg:2> blocks; blade: <arg:8> blocks'
   - '<!i><#C8C8BF>Demon form: always calls the blade'
   de:
-  - '<!i><#757575>Klingenweber'
+  - <!i><#757575>Klingenweber
   - ' '
-  - '<!i><#C8C8BF>Kette bis zu <arg:4> Feinde vor dir an und ziehe sie zu dir.'
-  - '<!i><#C8C8BF>Nach Klingenschritt fällt die Dämonenklinge auf den Ort,'
-  - '<!i><#C8C8BF>an den sie gezogen werden.'
+  - <!i><#C8C8BF>Kette bis zu <arg:4> Feinde vor dir an. Drücke erneut, um sie dorthin
+  - '<!i><#C8C8BF>zu reißen, wohin du schaust: vor dich, zur Seite oder hoch.'
+  - <!i><#C8C8BF>Wer dabei zusammenstößt, gerät aus dem Gleichgewicht.
+  - <!i><#C8C8BF>Nach Klingenschritt fällt dort die Dämonenklinge herab.
   - ' '
   - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'

@@ -15,7 +15,7 @@ uniform sampler2D MainDepthSampler;
 #include <hecate:telegraph_volumes.glsl>
 #include <hecate:telegraph_ultimates.glsl>
 
-layout(location = 0) in vec2 texCoord;
+layout(location = 0) in vec2 pane;
 layout(location = 0) out vec4 fragColor;
 
 // What is the same for the whole frame, see telegraphs.vsh.
@@ -27,6 +27,10 @@ layout(location = 5) flat in vec4 view2;
 layout(location = 6) flat in vec4 view3;
 layout(location = 7) flat in vec4 water;
 layout(location = 8) flat in vec2 waterBox;
+layout(location = 9) flat in vec3 nudge;
+
+// The place in the frame this pixel shows. Only a nudge makes it differ from the pane.
+vec2 texCoord;
 
 mat4 inverseView;
 
@@ -249,6 +253,12 @@ vec3 groundPaint(Telegraph t, vec3 p, float facing, float distance, float beat, 
 
 // Whoever stands inside a volume has to see through it: it gets faint, and fainter still around the crosshair.
 vec3 clarity(Telegraph t, ivec2 size) {
+    // It is over in a moment, and whoever swings wants to see it.
+    if (t.volume == VOLUME_SWING) return vec3(0.75, 0.75, 0.3);
+    // A thin ray hides nobody, and its area is as wide as the ray is long.
+    if (t.volume == VOLUME_FOCUS) return vec3(1.0);
+    // It lies low on the ground.
+    if (t.volume == VOLUME_CRACK) return vec3(0.8);
     float reach = t.shape == SHAPE_RECTANGLE ? t.size.y : t.size.x;
     float inside = 1.0 - smoothstep(0.0, clamp(reach * 0.4, 0.6, 1.5), shapeDistance(t, toLocal(-t.center.xz, t.yaw)));
     vec2 aim = (texCoord - 0.5) * vec2(float(size.x) / float(size.y), 1.0);
@@ -258,8 +268,10 @@ vec3 clarity(Telegraph t, ivec2 size) {
     float most = 0.05 + 0.48 * open;
     // These surround their caster for as long as they last.
     if (t.volume == VOLUME_TEMPEST) most *= 0.4;
-    if (t.volume == VOLUME_BLADES || t.volume == VOLUME_FLAMES) most *= 0.55;
+    if (t.volume == VOLUME_BLADES || t.volume == VOLUME_FLAMES || t.volume == VOLUME_DARKFIRE) most *= 0.55;
     float light = mix(1.0, most, inside);
+    // Without its dark half it would be a bright haze from inside.
+    if (t.volume == VOLUME_SMOKE) return vec3(light);
     if (t.volume == VOLUME_SINGULARITY) {
         // The shooter stands in the lane and should see what they fire. It is over in a moment.
         return vec3(max(light, 0.62), max(light, 0.62), 1.0);
@@ -277,7 +289,31 @@ float clearWater(vec3 direction, float limit) {
     return inside ? reach : 0.0;
 }
 
+// How bright the scene is around a pixel, for what only reflects light.
+float daylight(ivec2 pixel, ivec2 size) {
+    float sum = 0.0;
+    for (int i = 0; i < 9; i++) {
+        ivec2 spot = pixel + ivec2(i % 3 - 1, i / 3 - 1) * (size.y / 14);
+        sum += dot(texelFetch(MainSampler, clamp(spot, ivec2(0), size - LAST_ROW - 2), 0).rgb, vec3(0.3, 0.55, 0.15));
+    }
+    return clamp(0.10 + sum / 9.0 * 2.2, 0.0, 1.0);
+}
+
+// Between pixels, so that the moved picture does not flicker.
+vec3 moved(ivec2 size, int top) {
+    vec2 spot = texCoord * vec2(size) - 0.5;
+    ivec2 corner = ivec2(floor(spot));
+    vec2 part = spot - vec2(corner);
+    ivec2 most = ivec2(size.x - 1, top);
+    vec3 below = mix(texelFetch(MainSampler, clamp(corner, ivec2(0), most), 0).rgb,
+            texelFetch(MainSampler, clamp(corner + ivec2(1, 0), ivec2(0), most), 0).rgb, part.x);
+    vec3 above = mix(texelFetch(MainSampler, clamp(corner + ivec2(0, 1), ivec2(0), most), 0).rgb,
+            texelFetch(MainSampler, clamp(corner + ivec2(1, 1), ivec2(0), most), 0).rgb, part.x);
+    return mix(below, above, part.y);
+}
+
 void main() {
+    texCoord = pane;
     ivec2 size = textureSize(MainSampler, 0);
     ivec2 pixel = min(ivec2(texCoord * vec2(size)), size - 1);
     if (size.x < 256) {
@@ -290,6 +326,11 @@ void main() {
     }
     // The data rows at the top edge repeat the first clean row below them.
     vec3 color = texelFetch(MainSampler, ivec2(pixel.x, min(pixel.y, size.y - LAST_ROW - 2)), 0).rgb;
+    if (nudge.z > 0.0) {
+        texCoord = 0.5 + (pane - 0.5) * (1.0 - 2.0 * nudge.z) + nudge.xy;
+        pixel = clamp(ivec2(texCoord * vec2(size)), ivec2(0), size - 1);
+        color = moved(size, size.y - LAST_ROW - 2);
+    }
 
     if (blocks == 0u) {
         fragColor = vec4(color, 1.0);
@@ -351,7 +392,10 @@ void main() {
         float shown = t.visible * world;
 
         vec3 p = offset - t.center;
-        if (ground && abs(p.y) < t.halfHeight + 0.5) {
+        // These only hang in the air.
+        bool airborne = t.volume == VOLUME_SWING || t.volume == VOLUME_FOCUS || t.volume == VOLUME_REAP || t.volume == VOLUME_SERAPH
+                || t.volume == VOLUME_CURTAIN && t.shape == SHAPE_RECTANGLE;
+        if (ground && !airborne && abs(p.y) < t.halfHeight + 0.5) {
             if (normal == vec3(0.0)) {
                 normal = normalAt(pixel, size, offset);
             }
@@ -359,14 +403,25 @@ void main() {
             float upward = smoothstep(0.35, 0.75, normal.y);
             float catching = mix(mix(0.62, 0.10, smoothstep(0.2, 1.7, p.y)), 1.0, upward);
             catching *= 1.0 - smoothstep(t.halfHeight - 0.1, t.halfHeight + 0.5, abs(p.y));
-            vec3 paint = groundPaint(t, p, abs(dot(normal, direction)), limit, beat, charging, seconds) * catching * shown;
+            float facing = abs(dot(normal, direction));
+            vec3 paint = (t.volume == VOLUME_CRACK ? crackPaint(t, toLocal(p.xz, t.yaw), limit * 0.0016 / max(facing, 0.12))
+                    : groundPaint(t, p, facing, limit, beat, charging, seconds)) * catching * shown;
+            // Skills that are used often keep their mark dark.
+            if (t.volume == VOLUME_SOULS || t.volume == VOLUME_BLOODTIDE) paint.xy *= 0.45;
+            // Only its edge stays, which shows the time that is left.
+            if (t.volume == VOLUME_DARKFIRE) paint *= 0.08 + 0.42 * smoothstep(0.16, 0.06, abs(length(p.xz) - t.size.x));
+            // Its fire is black, so the ground is burnt rather than lit.
+            if (t.volume == VOLUME_HELLFIRE) paint *= vec3(0.45, 0.5, 2.2);
+            // Smoke hides its middle. What counts is where it ends.
+            if (t.volume == VOLUME_SMOKE) paint *= mix(0.10, 0.60, smoothstep(-0.45, -0.10, length(p.xz) - t.size.x));
+            if (t.volume == VOLUME_BLOODTIDE) paint *= 1.0 - smoothstep(3.0, 10.0, since);
             light += t.primary * paint.x + t.secondary * paint.y;
             shade = max(shade, paint.z);
         }
 
         float strength = strike ? exp(-t.age * 0.22) * 0.5
                 : (0.55 + 0.35 * beat) * smoothstep(0.0, 4.0, t.age) + (since >= 0.0 ? exp(-since * 0.28) * 0.9 : 0.0);
-        light += mix(t.primary, t.secondary, 0.18) * curtain(t, direction, limit, seconds) * strength * shown;
+        if (!airborne && t.volume != VOLUME_CRACK) light += mix(t.primary, t.secondary, 0.18) * curtain(t, direction, limit, seconds) * strength * shown * (t.volume == VOLUME_SMOKE ? 0.35 : t.volume == VOLUME_DARKFIRE ? 0.0 : t.volume == VOLUME_HELLFIRE ? 0.3 : 1.0);
         if (t.volume == 0) {
             continue;
         }
@@ -379,6 +434,14 @@ void main() {
             float solidity = smoothstep(0.75, 0.85, standing.z);
             light *= 1.0 - 0.94 * solidity;
             cover = max(cover, solidity);
+        }
+        if (t.volume == VOLUME_SMOKE) {
+            // Only its edge warns. Smoke has the same colour for everybody, and no light of its own in the night.
+            float day = daylight(pixel, size);
+            t.primary = vec3(0.10, 0.09, 0.14) * day;
+            t.secondary = vec3(0.48, 0.44, 0.58) * day;
+            light *= 1.0 - 0.6 * standing.z;
+            cover = max(cover, 0.95 * standing.z);
         }
         light += t.primary * standing.x + t.secondary * standing.y;
         shade = max(shade, min(standing.z, 1.0));

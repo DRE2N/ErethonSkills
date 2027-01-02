@@ -77,6 +77,12 @@ public final class CombatSourceContext {
         return sources == null ? null : sources.peek();
     }
 
+    /** Whether the running damage is a tick of an effect, such as Bleeding or Burning. Nobody can block or parry that. */
+    public static boolean isOverTime() {
+        Source source = current();
+        return source != null && source.kind() == Kind.EFFECT;
+    }
+
     private static String humanize(String id) {
         String normalized = id.replace('\\', '/');
         int separator = normalized.lastIndexOf('/');

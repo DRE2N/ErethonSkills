@@ -1,35 +1,32 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import de.erethon.papyrus.PDamageType;
+import de.erethon.spellbook.spells.vfx.Portal;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
+import de.erethon.spellbook.combat.Impact;
 import de.erethon.spellbook.spells.MovementSkill;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.traits.warrior.bladeweaver.BladeweaverBasicAttack;
 import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /**
- * Goes through a portal in the direction the caster walks and cannot be hurt for a moment. Two charges.
+ * Goes through a portal in the direction the caster walks, keeps the speed and cannot be hurt for a moment. Two charges.
+ * With {@link BladeGate} open it leads to the enemy in the crosshair, if one of its blades is stuck in them.
  * For a while afterwards an attack becomes Blade Whirl and Blade Chains call the demon's blade.
  * In demon form the portal left behind bursts.
  */
@@ -37,8 +34,9 @@ import org.joml.Vector3f;
 public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
     private static final NamespacedKey FULL_AT_KEY = new NamespacedKey("spellbook", "bladeweaver_step_full_at");
-    private static final NamespacedKey UNTOUCHABLE_KEY = new NamespacedKey("spellbook", "bladeweaver_bladestep_invincible");
     private static final int PORTAL_TICKS = 12;
+    /** From the press until a portal begins to shut. */
+    private static final int RIFT_TICKS = 7;
     private static final double STRIDE = 0.4;
 
     private final double teleportDistance = data.getDouble("teleportDistance", 6);
@@ -47,6 +45,9 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
     private final double demonRechargeMultiplier = Math.clamp(data.getDouble("demonRechargeMultiplier", 0.5), 0.1, 1);
     private final double afterimageDamageRadius = data.getDouble("afterimageDamageRadius", 3.0);
     private final int afterimageDelay = data.getInt("afterimageDelay", 12);
+
+    private final double exitSpeed = data.getDouble("exitSpeed", 0.62);
+    private final double gateReach = data.getDouble("gateReach", 16);
 
     private Location start;
     private Telegraph afterimage;
@@ -62,6 +63,7 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
     }
 
     private static long fullAt(LivingEntity caster) {
+        if (Spellbook.hasNoCooldowns(caster)) return 0;
         return caster.getPersistentDataContainer().getOrDefault(FULL_AT_KEY, PersistentDataType.LONG, 0L);
     }
 
@@ -80,6 +82,23 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
     }
 
     @Override
+    public boolean isDodge() {
+        return true;
+    }
+
+    /** Every charge was paid for, so the second step right after the first protects as well. */
+    @Override
+    public boolean isEarned() {
+        return true;
+    }
+
+    /** Only players dodge. This protects creatures, and everyone for as long as the config says. */
+    @Override
+    public double onDamage(LivingEntity attacker, double damage, PDamageType type) {
+        return start != null && currentTicks < invincibilityTicks ? 0 : super.onDamage(attacker, damage, type);
+    }
+
+    @Override
     protected boolean onPrecast() {
         return charges.available(fullAt(caster), System.currentTimeMillis()) > 0;
     }
@@ -90,22 +109,28 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
         long fullAt = charges.spend(fullAt(caster), now);
         start = caster.getLocation();
         Vector direction = direction();
-        Location end = destination(start, direction);
+        Location end = besideMarked();
+        if (end == null) {
+            end = destination(start, direction);
+        } else {
+            direction = end.toVector().subtract(start.toVector()).setY(0);
+            direction = direction.lengthSquared() < 0.01 ? facing() : direction.normalize();
+        }
         if (!super.onCast()) return false;
         if (isInDemonForm()) fullAt -= (long) (charges.rechargeMillis() * (1 - demonRechargeMultiplier));
         setFullAt(caster, data, fullAt);
-        setUntouchable(true);
-        Vector momentum = direction.clone().multiply(0.35).setY(Math.max(0, caster.getVelocity().getY() * 0.3));
+        Vector momentum = direction.clone().multiply(exitSpeed).setY(Math.max(0, caster.getVelocity().getY() * 0.3));
         caster.teleport(end, PlayerTeleportEvent.TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS);
         caster.setVelocity(momentum);
         caster.setFallDistance(0);
 
         portal(start, direction);
-        portal(end, direction);
+        // Behind the caster, so that it closes at their back and not in their face.
+        portal(end.clone().subtract(direction.clone().multiply(0.9)), direction);
+        caster.swingMainHand();
         Location middle = start.clone().add(0, 1, 0);
         if (end.distanceSquared(start) > 1) {
-            SkillModel.flash(look, middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_glow", 1.6f, 6);
-            SkillModel.flash(look, middle, end.toVector().add(new Vector(0, 1, 0)), THEME, "beam_twist", 0.9f, 7);
+            SkillModel.flash(look, middle, end.toVector().add(new Vector(0, 1, 0)), theme(), "beam_glow", 1.6f, 6);
         }
         SkillSound.play(start, "bladeweaver/step", 0.9f, 0.9f);
         SkillSound.play(end, "bladeweaver/step", 1f, 1.1f);
@@ -121,15 +146,32 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
     /** Where the caster walks, or where they look while they stand. */
     private Vector direction() {
-        Vector forward = caster.getLocation().getDirection().setY(0);
-        if (forward.lengthSquared() < 1.0E-4) forward = new Vector(0, 0, 1);
-        forward.normalize();
+        Vector forward = facing();
         if (!(caster instanceof Player player)) return forward;
         Input input = player.getCurrentInput();
         Vector right = new Vector(-forward.getZ(), 0, forward.getX());
         Vector way = forward.clone().multiply((input.isForward() ? 1 : 0) - (input.isBackward() ? 1 : 0))
                 .add(right.multiply((input.isRight() ? 1 : 0) - (input.isLeft() ? 1 : 0)));
         return way.lengthSquared() < 0.01 ? forward : way.normalize();
+    }
+
+    /** @return a place in front of the enemy in the crosshair who carries a blade, or null. Whoever walks back wants to get away */
+    private Location besideMarked() {
+        BladeGate gate = BladeGate.of(caster);
+        if (gate == null || caster instanceof Player player && player.getCurrentInput().isBackward()) return null;
+        LivingEntity enemy = aimed(gateReach, 20);
+        if (enemy == null || !gate.marks(enemy)) return null;
+        Vector back = caster.getLocation().toVector().subtract(enemy.getLocation().toVector()).setY(0);
+        back = back.lengthSquared() < 0.01 ? facing().multiply(-1) : back.normalize();
+        for (int degrees : new int[]{0, 45, -45, 90, -90}) {
+            Location at = enemy.getLocation().add(back.clone().rotateAroundY(Math.toRadians(degrees)).multiply(1.5 + enemy.getWidth() / 2));
+            // Next to somebody in the air it is fine to come out in the air.
+            if (!openings().isAirborne(enemy)) at = floor(at);
+            at.setYaw(caster.getLocation().getYaw());
+            at.setPitch(caster.getLocation().getPitch());
+            if (fits(at)) return at;
+        }
+        return null;
     }
 
     /** Goes along the way as long as the body fits. Single steps are climbed. */
@@ -152,25 +194,14 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
     }
 
     private void portal(Location feet, Vector direction) {
-        Location center = feet.clone().add(0, 1.05, 0);
-        Quaternionf rotation = SkillVfx.projectileRotation(direction);
-        ItemDisplay portal = trackVfx(SkillModel.spawn(look, center, THEME, "portal", new Vector3f(0.4f, 0.1f, 0.1f), rotation));
-        later(1, () -> SkillModel.pose(portal, new Vector3f(), new Vector3f(1.6f, 2.7f, 2f),
-                new Quaternionf(rotation).rotateX(1.2f), 4));
-        later(6, () -> SkillModel.pose(portal, new Vector3f(), new Vector3f(0.2f, 0.01f, 0.01f),
-                new Quaternionf(rotation).rotateX(3.4f), PORTAL_TICKS - 6));
-        SkillModel.scatter(look, center, null, THEME, "shard", 8, 1.6, 1, 0.45f, 9);
-    }
-
-    private void later(int ticks, Runnable action) {
-        var plugin = Spellbook.getInstance().getImplementer();
-        trackVfxTask(plugin.getServer().getScheduler().runTaskLater(plugin, action, ticks));
+        Location center = feet.clone().add(0, caster.getHeight() * 0.58, 0);
+        Portal.rift(look, center, direction, theme(), (float) caster.getHeight() * 1.5f, RIFT_TICKS);
+        SkillModel.scatter(look, center, null, theme(), "shard", 8, 1.6, 1, 0.45f, 9);
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-        if (currentTicks == invincibilityTicks) setUntouchable(false);
         if (bursts && currentTicks >= afterimageDelay) {
             bursts = false;
             burst();
@@ -179,27 +210,17 @@ public class BladeStep extends BladeweaverBaseSpell implements MovementSkill {
 
     private void burst() {
         Location center = start.clone().add(0, 1, 0);
-        SkillModel.ring(look, center, new Vector(0, 1, 0), THEME, 0.6f, (float) afterimageDamageRadius * 2.4f, 9);
-        SkillModel.scatter(look, center, null, THEME, "shard", 12, afterimageDamageRadius, 1, 0.7f, 10);
+        SkillModel.ring(look, center, new Vector(0, 1, 0), theme(), 0.6f, (float) afterimageDamageRadius * 2.4f, 9);
+        SkillModel.scatter(look, center, null, theme(), "shard", 12, afterimageDamageRadius, 1, 0.7f, 10);
         SkillSound.play(center, "bladeweaver/finisher", 1f, 1.2f);
-        for (LivingEntity target : enemies(start, afterimageDamageRadius, 2.5)) hit(target, 1, "afterimageDamage");
-    }
-
-    private void setUntouchable(boolean untouchable) {
-        for (Attribute attribute : new Attribute[]{Attribute.RESISTANCE_PHYSICAL, Attribute.RESISTANCE_MAGICAL}) {
-            AttributeInstance instance = caster.getAttribute(attribute);
-            if (instance == null) continue;
-            instance.removeModifier(UNTOUCHABLE_KEY);
-            if (untouchable) {
-                instance.addTransientModifier(new AttributeModifier(UNTOUCHABLE_KEY, 9999, AttributeModifier.Operation.ADD_NUMBER));
-            }
+        for (LivingEntity target : enemies(start, afterimageDamageRadius, 2.5)) {
+            if (hit(target, 1, "afterimageDamage")) impact(target, target.getLocation().subtract(start).toVector(), Impact.MEDIUM);
         }
     }
 
     @Override
     protected void cleanup() {
         if (afterimage != null) afterimage.close();
-        setUntouchable(false);
         super.cleanup();
     }
 }

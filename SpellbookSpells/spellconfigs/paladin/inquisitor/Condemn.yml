@@ -8,6 +8,9 @@ speed: 2.2
 width: 1.1
 stayTicks: 100
 drag: 0.7
+catchDamage: 0.7
+catchCooldown: 3
+spinDistance: 5
 coefficients:
   players:
     damage:
@@ -19,26 +22,32 @@ description:
   en:
   - '<!i><#757575>Inquisitor'
   - ' '
-  - '<!i><#C8C8BF>Throw a spear of light through everyone in its way.'
-  - '<!i><#C8C8BF>Press again to call it back. It hits everyone on that way too'
-  - '<!i><#C8C8BF>and drags them with it. Each hit gives 1 Judgement.'
+  - '<!i><#C8C8BF>Throw your weapon through everyone in its way. It stays where it'
+  - '<!i><#C8C8BF>lands. Press again to call it back: it hits everyone once more and'
+  - '<!i><#C8C8BF>drags them to you. Each hit gives 1 Judgement.'
+  - '<!i><#C8C8BF>Press as it arrives to catch it: you can throw again after'
+  - '<!i><#C8C8BF><arg:7> s, and from far enough away it spins around you.'
   - '<!i><#C8C8BF>Together: the chain of a Hierophant takes hold on the spear.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.4 mobs / ×0.9 players'
+  - '<!i><#C8C8BF>Spin: 70%, if it flew back at least <arg:8> blocks'
   - '<!i><#C8C8BF>Range: <arg:1> blocks; comes back by itself after 5 s'
   de:
   - '<!i><#757575>Inquisitor'
   - ' '
-  - '<!i><#C8C8BF>Wirf einen Speer aus Licht durch alle auf seinem Weg.'
-  - '<!i><#C8C8BF>Drücke erneut, um ihn zurückzurufen. Er trifft auch auf dem'
-  - '<!i><#C8C8BF>Rückweg und reißt alle mit. Jeder Treffer gibt 1 Urteil.'
+  - '<!i><#C8C8BF>Wirf deine Waffe durch alle auf ihrem Weg. Sie bleibt stecken.'
+  - '<!i><#C8C8BF>Drücke erneut, um sie zurückzurufen: Sie trifft alle noch einmal'
+  - '<!i><#C8C8BF>und reißt sie zu dir. Jeder Treffer gibt 1 Urteil.'
+  - '<!i><#C8C8BF>Drücke, wenn sie ankommt, um sie zu fangen: Du kannst nach'
+  - '<!i><#C8C8BF><arg:7> s wieder werfen, und von weit genug her wirbelt sie um dich.'
   - '<!i><#C8C8BF>Gemeinsam: Die Kette eines Hierophanten greift am Speer.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.4 Kreaturen / ×0.9 Spieler'
+  - '<!i><#C8C8BF>Wirbel: 70%, ab <arg:8> Blöcken Rückflug'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; kehrt nach 5 s selbst zurück'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -50,24 +59,27 @@ availablePlaceholders:
   '3': width
   '4': stayTicks
   '5': drag
-  '6': coefficients.entities.damage.minecraft:advantage_magical
-  '7': coefficients.players.damage.minecraft:advantage_magical
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '6': catchDamage
+  '7': catchCooldown
+  '8': spinDistance
+  '9': coefficients.entities.damage.minecraft:advantage_magical
+  '10': coefficients.players.damage.minecraft:advantage_magical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

@@ -19,13 +19,15 @@ coefficients:
       minecraft:advantage_magical: 1.0
 description:
   en:
-  - '<!i><#757575>Sharpshooter'
+  - <!i><#757575>Sharpshooter
   - ' '
-  - '<!i><#C8C8BF>Fire an orb that opens a gravity field. It slows enemies'
-  - '<!i><#C8C8BF>and pulls them in. Press again to open it in flight.'
-  - '<!i><#C8C8BF>Shoot the orb to burst it: a full shot doubles the'
-  - '<!i><#C8C8BF>burst. Allied shots count too.'
+  - <!i><#C8C8BF>Fire a core that opens a gravity field. It slows enemies and
+  - <!i><#C8C8BF>pulls them in, harder over time. Press again to open it in
+  - '<!i><#C8C8BF>flight. Shoot the core to burst it: a full shot doubles the'
+  - <!i><#C8C8BF>burst. Once it glows brightly, a full shot throws everyone up.
+  - <!i><#C8C8BF>Allied shots count too.
   - '<!i><#C8C8BF>Together: stabs hit enemies in the field from behind.'
+  - <!i><#C8C8BF>Dodging enemies are not pulled.
   - ' '
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
   - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
@@ -33,14 +35,16 @@ description:
   - '<!i><#C8C8BF>Burst: ×<arg:6>; full shot ×3'
   - '<!i><#C8C8BF>Field: <arg:3> blocks for <arg:4> s'
   de:
-  - '<!i><#757575>Scharfschütze'
+  - <!i><#757575>Scharfschütze
   - ' '
-  - '<!i><#C8C8BF>Schieße eine Kugel, die ein Gravitationsfeld öffnet.'
-  - '<!i><#C8C8BF>Es verlangsamt Feinde und zieht sie zur Mitte. Drücke'
-  - '<!i><#C8C8BF>erneut, um es im Flug zu öffnen.'
-  - '<!i><#C8C8BF>Schieße auf die Kugel, um sie zu sprengen: Ein voller'
-  - '<!i><#C8C8BF>Schuss verdoppelt den Schaden. Verbündete können das auch.'
+  - <!i><#C8C8BF>Schieße einen Kern, der ein Gravitationsfeld öffnet. Es
+  - <!i><#C8C8BF>verlangsamt Feinde und zieht sie immer stärker zur Mitte.
+  - <!i><#C8C8BF>Drücke erneut, um es im Flug zu öffnen.
+  - '<!i><#C8C8BF>Schieße auf den Kern, um ihn zu sprengen: Ein voller Schuss'
+  - <!i><#C8C8BF>verdoppelt den Schaden. Leuchtet der Kern hell, wirft ein
+  - <!i><#C8C8BF>voller Schuss alle in die Luft. Verbündete können das auch.
   - '<!i><#C8C8BF>Gemeinsam: Stiche treffen Feinde im Feld von hinten.'
+  - <!i><#C8C8BF>Wer ausweicht, wird nicht gezogen.
   - ' '
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'

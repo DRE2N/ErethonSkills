@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.mob;
 
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
 import de.erethon.spellbook.api.SpellData;
@@ -180,7 +181,7 @@ public class Strike extends MobSpell {
         if (!data.contains("pull")) return;
         Vector there = caster.getLocation().toVector().subtract(victim.getLocation().toVector()).setY(0);
         double far = there.length() - data.getDouble("pull") * size;
-        if (far > 0) victim.setVelocity(there.normalize().multiply(Math.min(STRONGEST_PULL, far * PULL)).setY(PULL_UP));
+        if (far > 0) Spellbook.push(caster, victim, there.normalize().multiply(Math.min(STRONGEST_PULL, far * PULL)).setY(PULL_UP));
     }
 
     @Override

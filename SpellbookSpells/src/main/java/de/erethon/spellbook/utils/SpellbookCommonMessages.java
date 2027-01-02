@@ -15,7 +15,9 @@ public class SpellbookCommonMessages {
     public static final String NOT_FRIENDLY = "<lang:spellbook.casting.not_friendly>";
     public static final String NO_ENERGY = "<lang:spellbook.casting.no_energy>";
     public static final String ON_COOLDOWN = "<lang:spellbook.casting.on_cooldown>";
+    public static final String NO_ROOM = "<lang:spellbook.casting.no_room>";
     public static final String TARGET_IMMUNE = "<lang:spellbook.casting.target_immune>";
+    public static final String TARGET_STEADY = "<lang:spellbook.casting.target_steady>";
     public static final String CONTROL_IMMUNE = "<lang:spellbook.control.immune>";
 
     public SpellbookCommonMessages() {
@@ -33,8 +35,12 @@ public class SpellbookCommonMessages {
         translator.registerTranslation("spellbook.casting.no_energy", "<color:#ff0000>Not enough energy!", Locale.US);
         translator.registerTranslation("spellbook.casting.on_cooldown", "<color:#ff0000>Noch auf Cooldown!", Locale.GERMANY);
         translator.registerTranslation("spellbook.casting.on_cooldown", "<color:#ff0000>Still on cooldown!", Locale.US);
+        translator.registerTranslation("spellbook.casting.no_room", "<color:#ff0000>Dort ist kein Platz!", Locale.GERMANY);
+        translator.registerTranslation("spellbook.casting.no_room", "<color:#ff0000>No room there!", Locale.US);
         translator.registerTranslation("spellbook.casting.target_immune", "<color:#ff0000>Ziel ist immun gegen Kontrolle!", Locale.GERMANY);
         translator.registerTranslation("spellbook.casting.target_immune", "<color:#ff0000>Target is immune to control!", Locale.US);
+        translator.registerTranslation("spellbook.casting.target_steady", "<color:#ffb86b>Stabilität hält dagegen", Locale.GERMANY);
+        translator.registerTranslation("spellbook.casting.target_steady", "<color:#ffb86b>Stability holds", Locale.US);
         translator.registerTranslation("spellbook.control.immune", "<color:#7fd67f>Immun gegen Kontrolle", Locale.GERMANY);
         translator.registerTranslation("spellbook.control.immune", "<color:#7fd67f>Immune to control", Locale.US);
     }

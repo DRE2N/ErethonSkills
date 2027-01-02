@@ -4,15 +4,16 @@ import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
-import de.erethon.spellbook.aoe.telegraph.TelegraphVolume;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.BossControl;
+import de.erethon.spellbook.combat.Impact;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.traits.DisciplineTrait;
 import de.erethon.spellbook.traits.assassin.cutthroat.DrawingBlades;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
@@ -22,34 +23,48 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
-/** Three quick turns that move with the caster. They tear Wounds open, and those splash onto enemies without any. */
+/**
+ * Three turns, each faster and wider than the one before. They go wherever the caster goes, also through a dash. The last one
+ * throws back whoever has no Wound, and tears the Wounds of the others open: what they would still bleed comes at once.
+ */
 public class WhirlingBlades extends CutthroatBaseSpell {
 
     private static final int TURNS = 3;
+    private static final double[] REACH = {0.75, 0.9, 1.1};
+    /** What part of the damage each turn deals. */
+    private static final double[] SHARE = {0.25, 0.25, 0.5};
+    private static final double STEP = 0.45;
+    private static final int DRAW_INTERVAL = 6;
+    /** Each turn is a short jerk, then the blades stand still and go out. So all three can be told apart. */
+    private static final int JERK_TICKS = 2;
+    private static final int FADE_TICKS = 3;
+    /** A display takes the shorter way around if it is told to turn by half a circle or more. */
+    private static final float HALF_TURN = 2.9f;
 
     private final DrawingBlades drawing = DisciplineTrait.find(caster, DrawingBlades.class);
     private final double radius = drawing == null ? data.getDouble("radius", 3.5) : drawing.radius();
     private final int charge = drawing == null ? data.getInt("charge", 3) : drawing.charge();
     private final int hitInterval = Math.max(3, data.getInt("hitInterval", 5));
-    private final double bonusDamageMultiplier = data.getDouble("bonusDamageMultiplier", 1.8);
-    private final double playerWoundMultiplier = data.getDouble("playerWoundMultiplier", 1.25);
+    private final double bleedingShare = data.getDouble("bleedingShare", 1);
+    private final double playerBleedingShare = data.getDouble("playerBleedingShare", 1);
     private final double spreadRadius = data.getDouble("bleedingSpreadRadius", 3);
     private final int minimumWound = data.getInt("bleedingMinDuration", 5) * 20;
     private final int maximumWound = data.getInt("bleedingMaxDuration", 10) * 20;
     private final Set<LivingEntity> struck = new HashSet<>();
-    private final Set<LivingEntity> torn = new HashSet<>();
-    private final Set<LivingEntity> splashed = new HashSet<>();
     private int spreadLeft = data.getInt("maxWoundSpread", 3);
     private int turn;
+    private int nextTurn = charge;
     private Telegraph area;
-    private ItemDisplay sweep;
+    private final List<ItemDisplay> arcs = new ArrayList<>();
 
     public WhirlingBlades(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = charge + hitInterval * TURNS + 3;
+        keepAliveTicks = charge + hitInterval * TURNS + 4;
     }
 
     @Override
@@ -65,16 +80,28 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        area = telegraphCircle(caster.getLocation(), radius).charge(charge).follow(caster).show();
-        if (charge > 5) SkillSound.play(caster, "cutthroat/windup", 0.9f, 0.8f);
+        area = telegraphCircle(caster.getLocation(), radius * REACH[TURNS - 1]).charge(charge).follow(caster).show();
+        caster.swingMainHand();
+        SkillSound.play(caster, "cutthroat/windup", charge > 5 ? 0.9f : 0.4f, charge > 5 ? 0.8f : 1.5f);
+        SkillModel.ring(look, waist(), new Vector(0, 1, 0), THEME, (float) radius * 1.4f, 1, Math.max(4, charge));
         return true;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
-        if (turn < TURNS && currentTicks >= charge + turn * hitInterval) turn();
-        if (sweep != null && sweep.isValid()) SkillVfx.move(sweep, waist());
+        if (turn < TURNS && currentTicks >= nextTurn) turn();
+        else if (turn == 0 && drawing != null && currentTicks % DRAW_INTERVAL == 1) {
+            // From the rim to the hips, like the enemies.
+            float start = currentTicks * 0.9f;
+            ItemDisplay pull = arc((float) radius * 2, start);
+            pose(pull, 1, 1.2f, start - 2.4f, DRAW_INTERVAL - 1);
+            removeArc(pull, DRAW_INTERVAL);
+            for (LivingEntity enemy : enemies(caster.getLocation(), radius, 2.5)) {
+                if (caster.hasLineOfSight(enemy)) drawing.draw(enemy);
+            }
+        }
+        for (ItemDisplay arc : arcs) SkillVfx.move(arc, waist());
     }
 
     /** Below the eyes, so that the caster looks over the blades. */
@@ -85,64 +112,92 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     private void turn() {
         if (turn == 0) {
             area.close();
-            area = telegraphCircle(caster.getLocation(), radius).volume(TelegraphVolume.BLADES).follow(caster)
+            area = telegraphCircle(caster.getLocation(), radius).follow(caster)
                     .strike(hitInterval * TURNS).show();
         }
+        double reach = radius * REACH[turn];
+        double share = SHARE[turn];
         turn++;
-        show();
+        boolean last = turn == TURNS;
+        // 7, 5 and 3 ticks as it is configured usually.
+        int length = Math.max(2, hitInterval + 4 - 2 * turn);
+        nextTurn = currentTicks + length;
+        area.radius(reach);
+        show(reach);
+        // The blades pull the caster along, but never against a dash.
+        if (caster.isOnGround() && !walkInput().isZero() && !BladeDash.isDashing(caster)) dash(walkInput(), STEP);
         SkillField light = SkillField.around(SkillField.Kind.LIGHT, caster, caster.getLocation());
         if (light != null) light.combine(caster, caster);
-        for (LivingEntity enemy : enemies(caster.getLocation(), radius, 2.5)) {
+        List<LivingEntity> torn = new ArrayList<>();
+        for (LivingEntity enemy : enemies(caster.getLocation(), reach, 2.5)) {
             if (!caster.hasLineOfSight(enemy)) continue;
-            // Wounds that this whirl made itself are not torn open again.
-            boolean wounded = !splashed.contains(enemy) && !torn.contains(enemy) && wounds(enemy) > 0;
-            boolean strong = wounded || torn.contains(enemy);
-            double factor = !strong ? 1 : enemy instanceof Player ? playerWoundMultiplier : bonusDamageMultiplier;
-            // The turns share the damage of the skill.
-            if (!hit(enemy, factor / TURNS, Attribute.ADVANTAGE_PHYSICAL, PDamageType.PHYSICAL)) continue;
+            int wounds = last ? wounds(enemy) : 0;
+            boolean rip = wounds > 0;
+            double damage = share * Spellbook.getVariedAttributeBasedDamage(data, caster, enemy, true, Attribute.ADVANTAGE_PHYSICAL);
+            if (rip) damage += woundDamage(enemy, wounds) * (enemy instanceof Player ? playerBleedingShare : bleedingShare);
+            if (!deal(enemy, damage, PDamageType.PHYSICAL)) continue;
             Vector out = enemy.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
-            showHit(enemy, out.lengthSquared() < 0.01 ? new Vector(0, 1, 0) : out.rotateAroundY(-Math.PI / 2), strong ? 1.2f : 0.7f);
+            if (out.lengthSquared() < 0.01) out = forward();
+            boolean thrown = last && !rip && drawing == null;
+            showHit(enemy, thrown ? out : out.clone().rotateAroundY(-Math.PI / 2), rip ? 1.5f : last ? 1.1f : 0.7f,
+                    thrown ? Impact.HEAVY : last ? Impact.MEDIUM : Impact.LIGHT);
             if (struck.add(enemy)) BossControl.apply(caster, enemy, 10);
-            if (wounded) {
-                torn.add(enemy);
+            if (rip) {
                 closeWounds(enemy);
-                if (drawing == null) splash(enemy);
+                torn.add(enemy);
+                SkillModel.scatter(look, middle(enemy), out, THEME, "shard", 8, 2, 0.8, 0.5f, 9);
+                SkillSound.play(enemy, "cutthroat/deep", 0.9f, 1f);
             }
             if (drawing != null) drawing.draw(enemy);
         }
-        if (turn == TURNS) triggerTraits(struck);
+        if (!last) return;
+        if (drawing == null) torn.forEach(enemy -> splash(enemy, torn));
+        triggerTraits(struck);
     }
 
-    private void splash(LivingEntity source) {
+    private void splash(LivingEntity source, List<LivingEntity> torn) {
         SkillModel.pop(look, middle(source), THEME, "shell", 0.4f, 2f, 7);
         int ticks = (int) Spellbook.getGrowingValue(data, caster, null, Attribute.ADVANTAGE_MAGICAL, minimumWound, maximumWound, "bleedingDuration");
         for (LivingEntity enemy : enemies(source.getLocation(), spreadRadius, 2.5)) {
             if (spreadLeft <= 0) return;
             if (enemy == source || torn.contains(enemy) || wounds(enemy) > 0) continue;
             spreadLeft--;
-            splashed.add(enemy);
             SkillModel.flash(look, middle(source), middle(enemy).toVector(), THEME, "beam", 0.3f, 8);
             wound(enemy, ticks, 1);
         }
     }
 
-    private void show() {
-        if (sweep != null) sweep.remove();
-        float size = (float) radius * 2.1f;
-        float start = (float) Math.toRadians(-caster.getLocation().getYaw()) + turn * 2.1f;
-        Quaternionf tilt = new Quaternionf().rotateZ(turn % 2 == 0 ? 0.12f : -0.12f);
-        ItemDisplay display = trackVfx(SkillModel.spawn(look, waist(), THEME, "sweep", new Vector3f(size * 0.8f),
-                new Quaternionf(tilt).rotateY(start)));
-        sweep = display;
-        var plugin = Spellbook.getInstance().getImplementer();
-        var scheduler = plugin.getServer().getScheduler();
-        // Two parts, because a display takes the shorter way around if it is told to turn by more than half a circle.
-        trackVfxTask(scheduler.runTaskLater(plugin, () -> SkillModel.pose(display, new Vector3f(),
-                new Vector3f(size, size * 0.8f, size), new Quaternionf(tilt).rotateY(start - 2.6f), 2), 1));
-        trackVfxTask(scheduler.runTaskLater(plugin, () -> SkillModel.pose(display, new Vector3f(),
-                new Vector3f(size * 1.05f, 0.01f, size * 1.05f), new Quaternionf(tilt).rotateY(start - 5.2f), 3), 3));
+    private ItemDisplay arc(float size, float angle) {
+        ItemDisplay arc = trackVfx(SkillModel.spawn(look, waist(), THEME, "swipe_0", new Vector3f(size, 1, size), new Quaternionf().rotateY(angle)));
+        arcs.add(arc);
+        return arc;
+    }
+
+    private void pose(ItemDisplay arc, int delay, float size, float angle, int ticks) {
+        trackVfxTask(Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () ->
+                SkillModel.pose(arc, new Vector3f(), new Vector3f(size, 1, size), new Quaternionf().rotateY(angle), ticks), delay));
+    }
+
+    private void removeArc(ItemDisplay arc, int delay) {
+        trackVfxTask(Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), () -> {
+            arcs.remove(arc);
+            arc.remove();
+        }, delay));
+    }
+
+    /** Two blades, half a turn each, so that together they reach everybody around. */
+    private void show(double reach) {
+        float size = (float) reach * 2;
+        float start = turn * 1.1f;
+        ItemDisplay arc = arc(size * 0.85f, start);
+        pose(arc, 1, size, start - HALF_TURN, JERK_TICKS);
+        trackVfxTask(Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),
+                () -> arc.setItemStack(SkillModel.item(THEME, "swipe_1")), 2 + JERK_TICKS));
+        removeArc(arc, 2 + JERK_TICKS + FADE_TICKS);
+        // The last one is the hard one.
+        if (turn == TURNS) SkillModel.ring(look, waist(), new Vector(0, 1, 0), THEME, size * 0.5f, size * 1.15f, 6);
         caster.swingMainHand();
-        SkillSound.play(caster, "cutthroat/whirl", 0.9f, 0.9f + 0.12f * turn);
+        SkillSound.play(caster, "cutthroat/whirl", turn == TURNS ? 1.1f : 0.8f, 0.8f + 0.17f * turn);
     }
 
     @Override

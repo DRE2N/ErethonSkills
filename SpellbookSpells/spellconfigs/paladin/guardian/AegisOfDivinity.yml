@@ -14,6 +14,7 @@ chargePerStop: 0.12
 maximumCharge: 1.2
 whirlHealing: 2.5
 whirlHealingPowerCoefficient: 0.05
+gearShare: 0.3
 coefficients:
   players:
     blast:
@@ -30,32 +31,35 @@ description:
   - '<!i><#757575>Guardian | Ultimate'
   - ' '
   - '<!i><#C8C8BF>Raise a sanctuary for 8 s. It throws enemies out, stops all'
-  - '<!i><#C8C8BF>projectiles, heals allies and saves one from death.'
-  - '<!i><#C8C8BF>All it stops charges a final blast. Press again to end it early.'
+  - '<!i><#C8C8BF>projectiles and heals allies. As long as the halo hangs in the'
+  - '<!i><#C8C8BF>middle, it saves one ally from death.'
+  - '<!i><#C8C8BF>All it stops charges a final blast that throws enemies back.'
+  - '<!i><#C8C8BF>Press again to end it early.'
   - '<!i><#C8C8BF>Together: allies who whirl in here heal everyone near them.'
   - ' '
   - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Blast: mobs <arg:12> / players <arg:14>'
+  - '<!i><#C8C8BF>Blast: mobs <arg:13> / players <arg:16>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×1.5 players'
   - '<!i><#C8C8BF>Each stop: +12%, up to +120%'
-  - '<!i><#C8C8BF>Heal: <arg:13> (40–100 <#2ECC71>✚<#C8C8BF>); a quarter again every 2 s'
+  - '<!i><#C8C8BF>Heal: <arg:15> (40–100 <#2ECC71>✚<#C8C8BF>); a quarter again every 2 s'
   - '<!i><#C8C8BF>Healing within <arg:2> blocks, dome <arg:3> blocks'
   de:
   - '<!i><#757575>Wächter | Ultimative Fähigkeit'
   - ' '
   - '<!i><#C8C8BF>Errichte 8 s lang ein Heiligtum. Es wirft Feinde hinaus, stoppt'
-  - '<!i><#C8C8BF>alle Geschosse, heilt Verbündete und rettet einen vor dem Tod.'
-  - '<!i><#C8C8BF>Alles, was es stoppt, lädt eine Explosion am Ende auf. Drücke'
-  - '<!i><#C8C8BF>erneut, um es früher zu beenden.'
+  - '<!i><#C8C8BF>alle Geschosse und heilt Verbündete. Solange der Lichtkranz in'
+  - '<!i><#C8C8BF>der Mitte hängt, rettet es einen Verbündeten vor dem Tod.'
+  - '<!i><#C8C8BF>Alles, was es stoppt, lädt eine Explosion am Ende auf, die'
+  - '<!i><#C8C8BF>Feinde zurückwirft. Drücke erneut, um es früher zu beenden.'
   - '<!i><#C8C8BF>Gemeinsam: Wirbel von Verbündeten heilen hier alle um sie.'
   - ' '
   - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:12> / Spieler <arg:14>'
+  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:13> / Spieler <arg:16>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×1.5 Spieler'
   - '<!i><#C8C8BF>Je Stopp: +12%, bis zu +120%'
-  - '<!i><#C8C8BF>Heilung: <arg:13> (40–100 <#2ECC71>✚<#C8C8BF>); alle 2 s erneut ein Viertel'
+  - '<!i><#C8C8BF>Heilung: <arg:15> (40–100 <#2ECC71>✚<#C8C8BF>); alle 2 s erneut ein Viertel'
   - '<!i><#C8C8BF>Heilung in <arg:2> Blöcken, Kuppel <arg:3> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -73,25 +77,28 @@ availablePlaceholders:
   '9': maximumCharge
   '10': whirlHealing
   '11': whirlHealingPowerCoefficient
-  '12': coefficients.entities.blast.minecraft:advantage_magical
-  '13': heal
-  '14': coefficients.players.blast.minecraft:advantage_magical
-  '15': tooltip.physical
-  '16': tooltip.magical
-  '17': tooltip.heal
-  '18': tooltip.castHeal
-  '19': tooltip.hitHeal
-  '20': tooltip.shieldHeal
-  '21': tooltip.holyFireImmediate
-  '22': tooltip.holyFireFinish
-  '23': tooltip.absorb
-  '24': tooltip.guard
-  '25': tooltip.prevented
-  '26': tooltip.flankBonus
-  '27': tooltip.shadowBuffer
-  '28': tooltip.shieldBash
-  '29': tooltip.echoPhysicalGuard
-  '30': tooltip.echoMagicalGuard
-  '31': tooltip.launchPhysicalGuard
-  '32': tooltip.launchMagicalGuard
-  '33': tooltip.celestialMagicBonus
+  '12': gearShare
+  '13': coefficients.entities.blast.minecraft:advantage_magical
+  '14': coefficients.entities.heal.minecraft:stat_healingpower
+  '15': heal
+  '16': coefficients.players.blast.minecraft:advantage_magical
+  '17': coefficients.players.heal.minecraft:stat_healingpower
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

@@ -1,9 +1,12 @@
 package de.erethon.hecate.combat;
 
+import de.erethon.spellbook.combat.Footing;
 import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.events.MovementSkillEvent;
 import de.erethon.hecate.events.PlayerDodgeEvent;
 import de.erethon.hecate.Hecate;
+import de.erethon.hecate.classes.Traitline;
 import de.erethon.hecate.data.HCharacter;
 import de.erethon.spellbook.api.SpellEffectAddEvent;
 import de.erethon.spellbook.api.SpellTrait;
@@ -46,6 +49,12 @@ public final class DodgeListener implements Listener {
     public DodgeListener(Hecate plugin) {
         this.plugin = plugin;
         edges = new EdgeRelease(plugin);
+        // Pulls, pushes and launches are no damage and no effect, so they ask on their own.
+        Footing.dodgedBy((target, avoided) -> {
+            if (!isEvading(target)) return false;
+            if (avoided) showEvade((Player) target);
+            return true;
+        });
     }
 
     private @Nullable HCharacter combatCharacter(Player player) {
@@ -80,6 +89,9 @@ public final class DodgeListener implements Listener {
             return;
         }
         state.dodge(tick, config);
+        // Ultimates are too much to lose for a dodge.
+        Traitline traitline = character.getTraitline();
+        SpellbookBaseSpell.leaveWindups(player, traitline == null ? null : traitline.getUltimate());
         new PlayerDodgeEvent(player, false).callEvent();
         Vector direction = direction(player.getLocation().getYaw(), event.getInput(), tap);
         List<DisciplineTrait> traits = traits(player);
@@ -112,7 +124,7 @@ public final class DodgeListener implements Listener {
         if (!config.isEnabled() || !(event.getSpell() instanceof MovementSkill skill) || !skill.isDodge()) return;
         HCharacter character = combatCharacter(player);
         if (character == null) return;
-        character.getCastingManager().getDodgeState().evadeBySkill(Bukkit.getCurrentTick(), config);
+        character.getCastingManager().getDodgeState().evadeBySkill(Bukkit.getCurrentTick(), skill.isEarned(), config);
         new PlayerDodgeEvent(player, true).callEvent();
         Vector direction = player.getVelocity().setY(0);
         direction = direction.lengthSquared() < 0.01 ? player.getLocation().getDirection().setY(0) : direction;

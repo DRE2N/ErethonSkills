@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.assassin.sharpshooter;
 
+import de.erethon.spellbook.spells.vfx.FlatSign;
+import de.erethon.spellbook.combat.Impact;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
@@ -34,6 +36,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -52,7 +55,8 @@ import org.joml.Vector3f;
 
 /**
  * Left click fires a quick shot at once. Holding right click aims: the shot gets stronger, letting go fires it.
- * It never fires on its own. Aiming in the air slows the fall for a moment. Hits give Focus, headshots also heal.
+ * It never fires on its own. Letting go in the very moment it is full makes the next quick shot ready at once.
+ * Aiming in the air slows the fall for a moment. Hits give Focus, headshots also heal.
  */
 public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
@@ -65,6 +69,12 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
     /** The client lets go of the weapon when a skill key is pressed and takes it up again by itself. */
     private static final int REGRIP_TICKS = 8;
     private static final float AIM_USE_SECONDS = 3600;
+    /** The shot rings at these parts of the charge, higher each time. */
+    private static final double[] TONES = {0.35, 0.7};
+    private static final int NEXT_AFTER_PERFECT = 3;
+    private static final int BOLT_TICKS = 2;
+    /** Nobody moves further than this, in blocks, while a shot is on its way to the server. */
+    public static final double MOST_LAG = 2;
 
     private final int quickShotInterval = Math.max(1, data.getInt("quickShotInterval", 10));
     private final ShotCharge charge = new ShotCharge(data.getInt("aimTicks", 20),
@@ -82,6 +92,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
     private final int focusPerBodyshot = data.getInt("focusPerBodyshot", 10);
     private final int focusPerHeadshot = data.getInt("focusPerHeadshot", 25);
 
+    private final int perfectTicks = data.getInt("perfectTicks", 5);
+
     private int focusTicks;
     private int readyAt;
     private int lastClick = -1;
@@ -92,6 +104,11 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
     private float zoom = 1;
     private ItemDisplay reticle;
     private ItemDisplay laser;
+    /** A ring that closes around the tip of the seeker, and a star once the shot is full. */
+    private ItemDisplay glow;
+    private static final float[] RING_SIZES = {0.26f, 0.19f, 0.13f};
+    private static final float STAR_SIZE = 0.26f;
+    private boolean glowsFull;
 
     public SharpshooterBasicAttack(TraitData data, LivingEntity caster) {
         super(data, caster);
@@ -120,6 +137,11 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         double share = charge.share(aimTicks);
         aimTicks = 0;
         return share;
+    }
+
+    /** Aiming can slow the fall once more, as if the caster had just left the ground. */
+    public void refreshGlide() {
+        airTicks = 0;
     }
 
     /* Input */
@@ -192,6 +214,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         if (laser != null) laser.remove();
         reticle = null;
         laser = null;
+        if (glow != null) glow.remove();
+        glow = null;
         setZoom(1);
     }
 
@@ -220,9 +244,13 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         }
         aimTicks++;
         setGlide(!caster.isOnGround() && airTicks <= glideTicks);
+        for (int i = 0; i < TONES.length; i++) {
+            if (aimTicks == (int) Math.round(TONES[i] * charge.fullTicks())) SkillSound.playTo(caster, "sharpshooter/ready", 0.35f, 0.6f + 0.15f * i);
+        }
         if (aimTicks == charge.fullTicks()) SkillSound.playTo(caster, "sharpshooter/ready", 0.8f, 1f);
         if (aimTicks % 3 == 0) setZoom(1 - 0.24f * (float) charge.share(aimTicks));
         showAim();
+        showCharge();
     }
 
     private boolean isHoldingAim() {
@@ -256,14 +284,31 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         if (reticle == null) {
             reticle = SkillModel.spawn(look, end.toLocation(eye.getWorld()), THEME, "reticle", new Vector3f(size), rotation);
             SkillVfx.showOnlyTo(reticle, player);
-            laser = SkillModel.beam(look, muzzle(), end, THEME, "beam", 0.03f);
+            laser = SkillModel.beam(look, seekerTip(), end, THEME, "beam", 0.03f);
             SkillVfx.hideFrom(laser, player);
         }
         if (aimTicks == charge.fullTicks()) reticle.setItemStack(SkillModel.item(THEME, "reticle_full"));
         if (aimTicks < charge.fullTicks() && aimTicks <= 1) reticle.setItemStack(SkillModel.item(THEME, "reticle"));
         SkillVfx.move(reticle, end.toLocation(eye.getWorld()));
         SkillModel.pose(reticle, new Vector3f(), new Vector3f(size), rotation, 1);
-        SkillModel.stretch(laser, muzzle().toVector(), end, full ? 0.09f : 0.03f);
+        SkillModel.stretch(laser, seekerTip().toVector(), end, full ? 0.09f : 0.03f);
+    }
+
+    private void showCharge() {
+        Location tip = seekerTip();
+        boolean full = charge.isFull(aimTicks);
+        if (glow == null || !glow.isValid() || glowsFull != full) {
+            if (glow != null) glow.remove();
+            glow = SkillModel.spawn(look, tip, THEME, full ? "star" : "ring_0", RING_SIZES[0]);
+            if (full) glow.setBillboard(Display.Billboard.CENTER);
+            glowsFull = full;
+        }
+        // It closes in steps, together with the tones.
+        int step = 0;
+        for (double tone : TONES) if (aimTicks >= Math.round(tone * charge.fullTicks())) step++;
+        Quaternionf turn = full ? new Quaternionf().rotateZ(aimTicks * 0.05f) : SkillVfx.projectileRotation(caster.getEyeLocation().getDirection());
+        SkillVfx.move(glow, tip);
+        SkillModel.pose(glow, new Vector3f(), new Vector3f(full ? STAR_SIZE : RING_SIZES[Math.min(step, RING_SIZES.length - 1)]), turn, 2);
     }
 
     /** The field of view follows the ratio of movement speed and this walking speed, which does nothing else. */
@@ -288,12 +333,12 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     /* Shooting */
 
-    private Location muzzle() {
-        return muzzle(caster);
+    private Location seekerTip() {
+        return seekerTip(caster);
     }
 
     /** Where the right hand holds the seeker. */
-    public static Location muzzle(LivingEntity shooter) {
+    public static Location seekerTip(LivingEntity shooter) {
         Location eye = shooter.getEyeLocation();
         Vector forward = eye.getDirection();
         double yaw = Math.toRadians(eye.getYaw());
@@ -304,9 +349,25 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
     private RayTraceResult trace(Location eye, Vector direction) {
         RayTraceResult block = eye.getWorld().rayTraceBlocks(eye, direction, attackRange, FluidCollisionMode.NEVER, true);
         double reach = block == null ? attackRange : block.getHitPosition().distance(eye.toVector());
-        RayTraceResult creature = eye.getWorld().rayTraceEntities(eye, direction, Math.max(0.1, reach), attackRaySize,
-                entity -> entity instanceof LivingEntity living && Spellbook.canAttack(caster, living));
-        return creature != null ? creature : block;
+        Vector from = eye.toVector();
+        BoundingBox around = BoundingBox.of(from, from.clone().add(direction.clone().multiply(reach))).expand(attackRaySize + MOST_LAG);
+        RayTraceResult nearest = null;
+        for (Entity entity : eye.getWorld().getNearbyEntities(around, entity -> entity instanceof LivingEntity living && Spellbook.canAttack(caster, living))) {
+            RayTraceResult hit = seenBody(caster, (LivingEntity) entity).expand(attackRaySize).rayTrace(from, direction, Math.max(0.1, reach));
+            if (hit == null || nearest != null && hit.getHitPosition().distanceSquared(from) >= nearest.getHitPosition().distanceSquared(from)) continue;
+            nearest = new RayTraceResult(hit.getHitPosition(), entity);
+        }
+        return nearest != null ? nearest : block;
+    }
+
+    /** How far somebody has moved since the shooter saw them where they aimed. */
+    private static Vector lag(LivingEntity shooter, LivingEntity target) {
+        return Spellbook.getInstance().getPositionHistory().seenBy(shooter, target).toVector().subtract(target.getLocation().toVector());
+    }
+
+    /** The body of a target where the shooter saw it. */
+    public static BoundingBox seenBody(LivingEntity shooter, LivingEntity target) {
+        return target.getBoundingBox().shift(lag(shooter, target));
     }
 
     private void fire(int ticks) {
@@ -316,7 +377,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
             if (readyAt - now <= EARLY_CLICK_TICKS) fireWhenReady = true;
             return;
         }
-        readyAt = now + quickShotInterval;
+        boolean perfect = charge.isFull(ticks) && ticks <= charge.fullTicks() + perfectTicks;
+        readyAt = now + (perfect ? NEXT_AFTER_PERFECT : quickShotInterval);
         fireWhenReady = false;
         double share = charge.share(ticks);
         boolean full = charge.isFull(ticks);
@@ -328,6 +390,10 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         if (caught != null) length = caught.distance();
         Location end = eye.clone().add(direction.clone().multiply(length));
         showShot(end, direction, share, full);
+        if (perfect) {
+            SkillSound.playTo(caster, "impact/link", 0.9f, 1.3f);
+            SkillModel.ring(look, seekerTip(), direction, THEME, 1.6f, 0.2f, 6);
+        }
         if (caught != null) {
             caught.catcher().caught(caster, share);
         } else if (hit != null && hit.getHitEntity() instanceof LivingEntity target) {
@@ -345,7 +411,7 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
 
     /** @return whether the target lost health */
     private boolean strike(LivingEntity target, Location eye, Vector direction, Location end, int ticks) {
-        boolean headshot = isHeadshot(target, eye, direction, headshotRangeFromEye, attackRange + 1);
+        boolean headshot = isHeadshot(caster, target, eye, direction, headshotRangeFromEye, attackRange + 1);
         double share = charge.share(ticks);
         double damage = Spellbook.getVariedAttributeBasedDamage(data, caster, target, true, Attribute.ADVANTAGE_MAGICAL)
                 * charge.power(ticks) * (headshot ? headshotMultiplier : 1);
@@ -356,6 +422,9 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
             target.damage(damage, caster, PDamageType.MAGIC);
         }
         if (target.getHealth() + target.getAbsorptionAmount() >= before) return false;
+        // A shot to the body does not hold a player, or they could never get away.
+        boolean heavy = charge.isFull(ticks) && (headshot || !(target instanceof Player));
+        (heavy ? Impact.HEAVY : share >= 0.5 ? Impact.MEDIUM : Impact.LIGHT).land(caster, target, direction, null);
         BossControl.apply(caster, target, 4 + 11 * share + (headshot ? 5 : 0));
         double worth = 0.5 + 0.5 * share;
         caster.addEnergy((int) Math.round((headshot ? focusPerHeadshot : focusPerBodyshot) * worth));
@@ -375,8 +444,8 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         caster.heal(HealingContext.isPlayerCombat(caster) ? amount * playerCombatHealingMultiplier : amount);
     }
 
-    public static boolean isHeadshot(LivingEntity target, Location from, Vector direction, double size, double length) {
-        Vector head = target.getEyeLocation().toVector();
+    public static boolean isHeadshot(LivingEntity shooter, LivingEntity target, Location from, Vector direction, double size, double length) {
+        Vector head = target.getEyeLocation().toVector().add(lag(shooter, target));
         return BoundingBox.of(head, size, size, size).rayTrace(from.toVector(), direction, length) != null;
     }
 
@@ -392,18 +461,32 @@ public class SharpshooterBasicAttack extends SpellTrait implements Listener {
         SkillModel.scatter(look, at, direction, THEME, "shard", 9, 2.2 * scale, 0.6, 0.5f, 10);
     }
 
+    /** A light shot is a bolt that flies. A full one is a wide ray at once, with a flash at the tip. */
+    private void showBolt(Location tip, Location end, double share, boolean full) {
+        Vector way = end.toVector().subtract(tip.toVector());
+        if (way.lengthSquared() < 0.25) return;
+        if (!full) {
+            float size = 1.1f + 0.7f * (float) share;
+            SkillModel.fly(look, tip, way, THEME, "bolt", size, size, BOLT_TICKS);
+            return;
+        }
+        SkillModel.flash(look, tip, end.toVector(), THEME, "beam_glow", 1.3f, 8);
+        SkillModel.ring(look, tip.clone().add(way.clone().normalize().multiply(0.8)), way, THEME, 0.2f, 1.2f, 5);
+        FlatSign.flare(look, tip, THEME, "flare", 0.6f, 3);
+    }
+
     private void showShot(Location end, Vector direction, double share, boolean full) {
-        Location muzzle = muzzle();
+        Location tip = seekerTip();
         float width = 0.12f + 0.3f * (float) share;
-        SkillModel.flash(look, muzzle, end.toVector(), THEME, "beam", width, full ? 7 : 4);
-        SkillModel.ring(look, muzzle, direction, THEME, 0.1f, 0.5f + 0.9f * (float) share, 5);
+        SkillModel.flash(look, tip, end.toVector(), THEME, "beam", width, full ? 7 : 4);
+        showBolt(tip, end, share, full);
         SkillSound.play(caster.getEyeLocation(), full ? "sharpshooter/full" : "sharpshooter/light",
                 full ? 1.6f : 0.9f, full ? 1f : 1.04f - 0.1f * (float) share);
         if (!full) return;
         // Air that the shot pushes aside on its way.
-        double length = end.distance(muzzle);
+        double length = end.distance(tip);
         for (double distance = 3; distance < length - 1; distance += 6) {
-            SkillModel.ring(look, muzzle.clone().add(end.toVector().subtract(muzzle.toVector()).multiply(distance / length)),
+            SkillModel.ring(look, tip.clone().add(end.toVector().subtract(tip.toVector()).multiply(distance / length)),
                     direction, THEME, 0.2f, 1.3f, 8);
         }
         SkillModel.ring(look, end, direction, THEME, 0.2f, 1.6f, 7);

@@ -6,12 +6,11 @@ cooldown: 8
 energyBuildUpFromUse: 10
 range: 4.5
 halfWidth: 1
-windupTicks: 9
+windupTicks: 6
 stunTicks: 40
 playerStunTicks: 16
 shieldDownTicks: 100
 slowDuration: 4
-slowStacks: 2
 coefficients:
   players:
     damage:
@@ -21,33 +20,37 @@ coefficients:
       minecraft:advantage_physical: 2.0
 description:
   en:
-  - '<!i><#757575>Vanguard'
+  - <!i><#757575>Vanguard
   - ' '
-  - '<!i><#C8C8BF>An overhead blow on the ground ahead that slows.'
-  - '<!i><#C8C8BF>Hit a block, Stability or Resistance to break it and stun'
-  - '<!i><#C8C8BF>instead.'
+  - <!i><#C8C8BF>Step into an overhead blow that slows.
+  - <!i><#C8C8BF>Hit a shield, sword block, Stability or Resistance to break
+  - '<!i><#C8C8BF>it: the enemy is stunned and off balance instead.'
+  - <!i><#C8C8BF>If you hit nobody, the axe sticks in the ground and your next
+  - <!i><#C8C8BF>skill rips it out faster.
   - ' '
   - '<!i><#C8C8BF>⚡ Momentum gained: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:11>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.3 players'
-  - '<!i><#C8C8BF>Reach: <arg:2> blocks; strikes after 0.45 s'
+  - '<!i><#C8C8BF>Reach: <arg:2> blocks; strikes after 0.3 s'
   - '<!i><#C8C8BF>Slow: <arg:8> s; stun: 2 s, players 0.8 s'
-  - '<!i><#C8C8BF>Broken shields stay down for 5 s'
+  - <!i><#C8C8BF>Broken shields and swords stay down for 5 s
   de:
-  - '<!i><#757575>Vorhut'
+  - <!i><#757575>Vorhut
   - ' '
-  - '<!i><#C8C8BF>Ein Überkopfhieb auf den Boden vor dir, der verlangsamt.'
-  - '<!i><#C8C8BF>Triff einen Block, Stabilität oder Resistenz, um sie zu brechen'
-  - '<!i><#C8C8BF>und stattdessen zu betäuben.'
+  - <!i><#C8C8BF>Ein schwerer Schritt und Überkopfhieb, der verlangsamt.
+  - '<!i><#C8C8BF>Triffst du Schild, Schwertblock, Stabilität oder Resistenz, bricht'
+  - '<!i><#C8C8BF>das: Der Feind ist betäubt und aus dem Gleichgewicht.'
+  - <!i><#C8C8BF>Triffst du niemanden, steckt die Axt im Boden und deine nächste
+  - <!i><#C8C8BF>Fähigkeit reißt sie schneller heraus.
   - ' '
   - '<!i><#C8C8BF>⚡ Momentum erhalten: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.3 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; trifft nach 0,45 s'
+  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; trifft nach 0,3 s'
   - '<!i><#C8C8BF>Verlangsamung: <arg:8> s; Betäubung: 2 s, Spieler 0,8 s'
-  - '<!i><#C8C8BF>Zerbrochene Schilde bleiben 5 s unten'
+  - <!i><#C8C8BF>Gebrochene Schilde und Schwerter bleiben 5 s unten
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -61,25 +64,24 @@ availablePlaceholders:
   '6': playerStunTicks
   '7': shieldDownTicks
   '8': slowDuration
-  '9': slowStacks
-  '10': coefficients.entities.damage.minecraft:advantage_physical
-  '11': coefficients.players.damage.minecraft:advantage_physical
-  '12': tooltip.physical
-  '13': tooltip.magical
-  '14': tooltip.heal
-  '15': tooltip.castHeal
-  '16': tooltip.hitHeal
-  '17': tooltip.shieldHeal
-  '18': tooltip.holyFireImmediate
-  '19': tooltip.holyFireFinish
-  '20': tooltip.absorb
-  '21': tooltip.guard
-  '22': tooltip.prevented
-  '23': tooltip.flankBonus
-  '24': tooltip.shadowBuffer
-  '25': tooltip.shieldBash
-  '26': tooltip.echoPhysicalGuard
-  '27': tooltip.echoMagicalGuard
-  '28': tooltip.launchPhysicalGuard
-  '29': tooltip.launchMagicalGuard
-  '30': tooltip.celestialMagicBonus
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.players.damage.minecraft:advantage_physical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

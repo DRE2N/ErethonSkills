@@ -11,6 +11,9 @@ resistanceCoefficient: 1.0
 projectileCharge: 6
 whirlHealing: 2.5
 whirlHealingPowerCoefficient: 0.05
+breakTicks: 7
+steadyPause: 40
+gearShare: 0.3
 coefficients:
   players:
     collapseDamage:
@@ -22,33 +25,40 @@ description:
   en:
   - '<!i><#757575>Guardian'
   - ' '
-  - '<!i><#C8C8BF>Raise a dome that takes hits for everyone inside and stops enemy'
-  - '<!i><#C8C8BF>projectiles.'
-  - '<!i><#C8C8BF>Press again or sneak to burst it. The more it took, the harder.'
+  - '<!i><#C8C8BF>Raise a ring of shields that takes hits for everyone inside and'
+  - '<!i><#C8C8BF>stops enemy projectiles. Whoever is inside keeps 1 Stability,'
+  - '<!i><#C8C8BF>which stops one control skill.'
+  - '<!i><#C8C8BF>Press again to send it off as a wall where you look. It carries'
+  - '<!i><#C8C8BF>enemies away, further and harder the more it took.'
+  - '<!i><#C8C8BF>When it breaks or its time is up, it glows and falls outwards.'
   - '<!i><#C8C8BF>Together: allies who whirl in here heal everyone near them.'
   - ' '
   - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Burst: mobs <arg:9> / players <arg:10>'
+  - '<!i><#C8C8BF>Impact: mobs <arg:12> / players <arg:13>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×0.9 players'
-  - '<!i><#C8C8BF>Plus 35% of what the dome took'
-  - '<!i><#C8C8BF>Takes <arg:19> damage (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); at most 70% of your health'
+  - '<!i><#C8C8BF>Plus 35% of what it took'
+  - '<!i><#C8C8BF>Takes <arg:22> damage (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), at most 70% health'
+  - '<!i><#C8C8BF>Used up Stability comes back after 2 s'
   - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s'
   de:
   - '<!i><#757575>Wächter'
   - ' '
-  - '<!i><#C8C8BF>Errichte eine Kuppel, die Treffer für alle darin abfängt und'
-  - '<!i><#C8C8BF>feindliche Geschosse stoppt.'
-  - '<!i><#C8C8BF>Drücke erneut oder schleiche, um sie zu sprengen. Je mehr sie'
-  - '<!i><#C8C8BF>abfing, desto härter.'
+  - '<!i><#C8C8BF>Errichte einen Ring aus Schilden, der Treffer für alle darin'
+  - '<!i><#C8C8BF>abfängt und feindliche Geschosse stoppt. Wer darin steht, hat'
+  - '<!i><#C8C8BF>1 Stabilität, die eine Kontrollfähigkeit aufhält.'
+  - '<!i><#C8C8BF>Drücke erneut, um ihn als Wall in Blickrichtung loszuschicken.'
+  - '<!i><#C8C8BF>Er reißt Feinde mit, weiter und härter, je mehr er abfing.'
+  - '<!i><#C8C8BF>Zerbricht er oder läuft er ab, glüht er auf und fällt um.'
   - '<!i><#C8C8BF>Gemeinsam: Wirbel von Verbündeten heilen hier alle um sie.'
   - ' '
   - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:9> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Aufprall: Kreaturen <arg:12> / Spieler <arg:13>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×0.9 Spieler'
-  - '<!i><#C8C8BF>Dazu 35% dessen, was die Kuppel abfing'
-  - '<!i><#C8C8BF>Fängt <arg:19> Schaden ab (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); max. 70% deiner LP'
+  - '<!i><#C8C8BF>Dazu 35% dessen, was er abfing'
+  - '<!i><#C8C8BF>Fängt <arg:22> Schaden ab (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), max. 70% Leben'
+  - '<!i><#C8C8BF>Verbrauchte Stabilität kommt nach 2 s wieder'
   - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -63,24 +73,27 @@ availablePlaceholders:
   '6': projectileCharge
   '7': whirlHealing
   '8': whirlHealingPowerCoefficient
-  '9': coefficients.entities.collapseDamage.minecraft:advantage_magical
-  '10': coefficients.players.collapseDamage.minecraft:advantage_magical
-  '11': tooltip.physical
-  '12': tooltip.magical
-  '13': tooltip.heal
-  '14': tooltip.castHeal
-  '15': tooltip.hitHeal
-  '16': tooltip.shieldHeal
-  '17': tooltip.holyFireImmediate
-  '18': tooltip.holyFireFinish
-  '19': tooltip.absorb
-  '20': tooltip.guard
-  '21': tooltip.prevented
-  '22': tooltip.flankBonus
-  '23': tooltip.shadowBuffer
-  '24': tooltip.shieldBash
-  '25': tooltip.echoPhysicalGuard
-  '26': tooltip.echoMagicalGuard
-  '27': tooltip.launchPhysicalGuard
-  '28': tooltip.launchMagicalGuard
-  '29': tooltip.celestialMagicBonus
+  '9': breakTicks
+  '10': steadyPause
+  '11': gearShare
+  '12': coefficients.entities.collapseDamage.minecraft:advantage_magical
+  '13': coefficients.players.collapseDamage.minecraft:advantage_magical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

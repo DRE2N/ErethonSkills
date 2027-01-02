@@ -16,29 +16,33 @@ coefficients:
       minecraft:advantage_physical: 0.7
 description:
   en:
-  - '<!i><#757575>Shadow'
+  - <!i><#757575>Shadow
   - ' '
-  - '<!i><#C8C8BF>Send your echo to where you aim. It strikes when you do and'
-  - '<!i><#C8C8BF>copies Dagger Throw and Backstab.'
-  - '<!i><#C8C8BF>Press again to swap places, as often as you like.'
+  - <!i><#C8C8BF>Send your echo to where you aim, or behind an enemy. It
+  - <!i><#C8C8BF>strikes when you do and copies Dagger Throw and Backstab.
+  - <!i><#C8C8BF>Press again to swap places, as often as you like. Swap right
+  - '<!i><#C8C8BF>before or after a hit: you both cut through the enemy. The'
+  - <!i><#C8C8BF>first time, they are thrown off balance.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Echo hits: mobs <arg:5> / players <arg:6>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.7 mobs / ×0.35 players'
-  - '<!i><#C8C8BF>Lasts <arg:2> s; swap within <arg:4> blocks'
-  - '<!i><#C8C8BF>Enemies destroy it with two hits'
+  - <!i><#C8C8BF>Lasts <arg:2> s; swap within <arg:4> blocks
+  - <!i><#C8C8BF>Enemies destroy it with two hits
   de:
-  - '<!i><#757575>Schatten'
+  - <!i><#757575>Schatten
   - ' '
-  - '<!i><#C8C8BF>Sende dein Echo an den anvisierten Ort. Es schlägt zu, wenn'
-  - '<!i><#C8C8BF>du es tust, und kopiert Dolchwurf und Hinterhalt.'
-  - '<!i><#C8C8BF>Drücke erneut, um zu tauschen, so oft du willst.'
+  - <!i><#C8C8BF>Sende dein Echo an den anvisierten Ort oder hinter einen
+  - <!i><#C8C8BF>Feind. Es schlägt mit dir zu und kopiert Dolchwurf und
+  - <!i><#C8C8BF>Hinterhalt. Drücke erneut, um zu tauschen, so oft du willst.
+  - '<!i><#C8C8BF>Tausche kurz vor oder nach einem Treffer: Ihr schneidet beide'
+  - <!i><#C8C8BF>durch den Feind. Beim ersten Mal verliert er das Gleichgewicht.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Echotreffer: Kreaturen <arg:5> / Spieler <arg:6>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.7 Kreaturen / ×0.35 Spieler'
-  - '<!i><#C8C8BF>Hält <arg:2> s; Tausch bis <arg:4> Blöcke'
-  - '<!i><#C8C8BF>Feinde zerstören es mit zwei Treffern'
+  - <!i><#C8C8BF>Hält <arg:2> s; Tausch bis <arg:4> Blöcke
+  - <!i><#C8C8BF>Feinde zerstören es mit zwei Treffern
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.

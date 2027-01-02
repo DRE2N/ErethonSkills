@@ -38,6 +38,15 @@ class TelegraphDataTest {
     }
 
     @Test
+    void packsANudge() {
+        Map<Integer, Integer> slots = slots(TelegraphData.encodeNudge(0, 1, 0.004, 100, 6));
+        assertEquals(TelegraphData.NUDGE, slots.get(512 + 6) >> 12 & 3);
+        assertEquals(4 * 32 << 12, slots.get(512 + 9));
+        // A quarter turn is all the way to the right.
+        assertEquals(1024, slots.get(512 + 11) >> 12);
+    }
+
+    @Test
     void everyVolumeFitsIntoTheFlags() {
         int others = TelegraphData.DANGER | TelegraphData.STRIKE | TelegraphData.TIMER | TelegraphData.DIRECTIONAL | TelegraphData.GATHER;
         for (TelegraphVolume volume : TelegraphVolume.values()) {

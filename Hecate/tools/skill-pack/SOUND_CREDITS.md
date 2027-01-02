@@ -16,6 +16,5 @@ Unpack each pack into the folder named here and pass their parent folder to the 
 | `misc` | 100 CC0 SFX | rubberduck | https://opengameart.org/content/100-cc0-sfx |
 | `metal` | 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 | `breaking` | 75 CC0 breaking / falling / hit SFX | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
-| `bang` | 25 CC0 bang / firework SFX | rubberduck | https://opengameart.org/content/25-cc0-bang-firework-sfx |
 | `loops` | 30 CC0 SFX loops | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops |
 | `magical` | Magic Spell SFX | JaggedStone | https://opengameart.org/content/magic-spell-sfx |

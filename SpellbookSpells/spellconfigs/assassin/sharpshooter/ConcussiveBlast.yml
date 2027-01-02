@@ -7,6 +7,7 @@ coneRange: 5.5
 coneAngle: 75
 knockback: 1.1
 wallDistance: 4
+slamReach: 1.5
 wallDamageMultiplier: 0.75
 wallSlowTicks: 30
 selfLaunch: 1.15
@@ -20,26 +21,29 @@ coefficients:
       minecraft:advantage_physical: 2.0
 description:
   en:
-  - '<!i><#757575>Sharpshooter'
+  - <!i><#757575>Sharpshooter
   - ' '
-  - '<!i><#C8C8BF>Blast enemies away. Enemies thrown against a wall take'
-  - '<!i><#C8C8BF>damage again and are slowed. Fire at the ground or in'
-  - '<!i><#C8C8BF>the air to launch yourself.'
+  - <!i><#C8C8BF>Blast enemies away in a line, and yourself the other way.
+  - <!i><#C8C8BF>Sneak to stand firm. Enemies thrown against a wall take
+  - <!i><#C8C8BF>damage again, are slowed and off balance. Fire at the ground
+  - <!i><#C8C8BF>or in the air to launch yourself. Also throws your Gravity
+  - <!i><#C8C8BF>Snare.
   - ' '
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:11>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.4 players'
   - '<!i><#C8C8BF>Cone: <arg:1> blocks; wall hit: 75% damage'
   de:
-  - '<!i><#757575>Scharfschütze'
+  - <!i><#757575>Scharfschütze
   - ' '
-  - '<!i><#C8C8BF>Schleudere Feinde weg. Prallen sie gegen eine Wand,'
-  - '<!i><#C8C8BF>erleiden sie erneut Schaden und werden verlangsamt.'
-  - '<!i><#C8C8BF>Schieße auf den Boden oder in der Luft, um dich'
-  - '<!i><#C8C8BF>selbst zu schleudern.'
+  - <!i><#C8C8BF>Schleudere Feinde geradeaus weg und dich selbst zurück.
+  - <!i><#C8C8BF>Schleiche, um stehen zu bleiben. Prallen Feinde gegen eine
+  - <!i><#C8C8BF>Wand, erleiden sie erneut Schaden, werden langsamer und
+  - <!i><#C8C8BF>verlieren das Gleichgewicht. Auf den Boden oder in der Luft
+  - <!i><#C8C8BF>schleuderst du dich weit. Wirft auch deine Gravitationsfalle.
   - ' '
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:11>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.4 Spieler'
   - '<!i><#C8C8BF>Kegel: <arg:1> Blöcke; Aufprall: 75% Schaden'
 # This list contains all placeholders that can be used in this spell.
@@ -51,28 +55,29 @@ availablePlaceholders:
   '2': coneAngle
   '3': knockback
   '4': wallDistance
-  '5': wallDamageMultiplier
-  '6': wallSlowTicks
-  '7': selfLaunch
-  '8': groundReach
-  '9': coefficients.entities.damage.minecraft:advantage_physical
-  '10': coefficients.players.damage.minecraft:advantage_physical
-  '11': tooltip.physical
-  '12': tooltip.magical
-  '13': tooltip.heal
-  '14': tooltip.castHeal
-  '15': tooltip.hitHeal
-  '16': tooltip.shieldHeal
-  '17': tooltip.holyFireImmediate
-  '18': tooltip.holyFireFinish
-  '19': tooltip.absorb
-  '20': tooltip.guard
-  '21': tooltip.prevented
-  '22': tooltip.flankBonus
-  '23': tooltip.shadowBuffer
-  '24': tooltip.shieldBash
-  '25': tooltip.echoPhysicalGuard
-  '26': tooltip.echoMagicalGuard
-  '27': tooltip.launchPhysicalGuard
-  '28': tooltip.launchMagicalGuard
-  '29': tooltip.celestialMagicBonus
+  '5': slamReach
+  '6': wallDamageMultiplier
+  '7': wallSlowTicks
+  '8': selfLaunch
+  '9': groundReach
+  '10': coefficients.entities.damage.minecraft:advantage_physical
+  '11': coefficients.players.damage.minecraft:advantage_physical
+  '12': tooltip.physical
+  '13': tooltip.magical
+  '14': tooltip.heal
+  '15': tooltip.castHeal
+  '16': tooltip.hitHeal
+  '17': tooltip.shieldHeal
+  '18': tooltip.holyFireImmediate
+  '19': tooltip.holyFireFinish
+  '20': tooltip.absorb
+  '21': tooltip.guard
+  '22': tooltip.prevented
+  '23': tooltip.flankBonus
+  '24': tooltip.shadowBuffer
+  '25': tooltip.shieldBash
+  '26': tooltip.echoPhysicalGuard
+  '27': tooltip.echoMagicalGuard
+  '28': tooltip.launchPhysicalGuard
+  '29': tooltip.launchMagicalGuard
+  '30': tooltip.celestialMagicBonus

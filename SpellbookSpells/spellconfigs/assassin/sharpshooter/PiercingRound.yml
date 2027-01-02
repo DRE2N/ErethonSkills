@@ -19,11 +19,13 @@ coefficients:
       minecraft:advantage_magical: 3.0
 description:
   en:
-  - '<!i><#757575>Sharpshooter'
+  - <!i><#757575>Sharpshooter
   - ' '
-  - '<!i><#C8C8BF>Fire a lance of light through up to 5 enemies at once.'
-  - '<!i><#C8C8BF>Cast it while aiming to add your charge.'
-  - '<!i><#C8C8BF>A headshot returns part of the Focus.'
+  - <!i><#C8C8BF>Fire a lance of light through up to 5 enemies at once.
+  - <!i><#C8C8BF>Cast it while aiming to add your charge.
+  - <!i><#C8C8BF>A headshot returns part of the Focus, a kill all of it. Enemies
+  - <!i><#C8C8BF>in the air or off balance are always hit in the head.
+  - <!i><#C8C8BF>Bursts a Gravity Snare like a full shot.
   - ' '
   - '<!i><#C8C8BF>⚡ Focus: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
@@ -32,11 +34,14 @@ description:
   - '<!i><#C8C8BF>Full charge: +<arg:10>% damage'
   - '<!i><#C8C8BF>Headshot: ×<arg:5>, returns <arg:9>% Focus'
   de:
-  - '<!i><#757575>Scharfschütze'
+  - <!i><#757575>Scharfschütze
   - ' '
-  - '<!i><#C8C8BF>Schieße eine Lichtlanze durch bis zu 5 Feinde zugleich.'
-  - '<!i><#C8C8BF>Beim Zielen gewirkt nutzt sie deine Aufladung.'
-  - '<!i><#C8C8BF>Ein Kopftreffer gibt einen Teil des Fokus zurück.'
+  - <!i><#C8C8BF>Schieße eine Lichtlanze durch bis zu 5 Feinde zugleich.
+  - <!i><#C8C8BF>Beim Zielen gewirkt nutzt sie deine Aufladung.
+  - <!i><#C8C8BF>Ein Kopftreffer gibt einen Teil des Fokus zurück, ein Kill
+  - <!i><#C8C8BF>den ganzen. Feinde in der Luft oder ohne Gleichgewicht
+  - <!i><#C8C8BF>triffst du immer am Kopf.
+  - <!i><#C8C8BF>Sprengt eine Gravitationsfalle wie ein voller Schuss.
   - ' '
   - '<!i><#C8C8BF>⚡ Fokus: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'

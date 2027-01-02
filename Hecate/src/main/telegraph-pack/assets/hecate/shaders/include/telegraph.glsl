@@ -131,6 +131,11 @@ void readLook(int index, inout Telegraph t) {
     t.seed = float(pixelValue(x + 15, row) & 255);
 }
 
+// No area at all: it moves the view of the player.
+bool isNudge(int index) {
+    return ((pixelValue((index % 16) * 16 + 6, 3 + index / 16) >> 12) & 3) == 3;
+}
+
 // Whether a block holds an area that can be seen.
 bool isActive(int index) {
     int x = (index % 16) * 16;

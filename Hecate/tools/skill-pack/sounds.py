@@ -1,8 +1,9 @@
-"""Mixes the skill sounds from recorded samples. Run: blender -b --factory-startup --python sounds.py -- <folder>
+"""Mixes the skill sounds from recorded samples. Run: blender -b --factory-startup --python sounds.py -- <folder> [<group> ...]
 
 The folder holds the unpacked sample packs, one folder each. SOUND_CREDITS.md names them, where they come from and what
 the folders are called. Blender is only used to read and write the audio files. Every sound has several variants of
 different samples, and sounds.json lets the client pick one. They are mono, so that Minecraft places them in the world.
+With groups such as "impact" only their sounds are made again.
 """
 import json
 import shutil
@@ -16,6 +17,7 @@ import numpy as np
 RATE = 44100
 OUT = Path(__file__).resolve().parents[2] / "src/main/skill-pack/assets/hecate"
 PACKS = Path(sys.argv[sys.argv.index("--") + 1])
+GROUPS = sys.argv[sys.argv.index("--") + 2:]
 
 
 def numbered(pack, name, numbers, digits=2):
@@ -43,7 +45,8 @@ POOLS = {
     "body": numbered("impact", "impact.", (1, 3, 7, 9, 6), 1),
     "thud": ["breaking/bfh1_hit_08", "breaking/bfh1_hit_06", "metal/wood_hit_08", "metal/wood_hit_09", "misc/slam_06"],
     "deep": ["breaking/bfh1_hit_02", "misc/slam_02", "misc/metal_09", "breaking/bfh1_hit_07"],
-    "boom": numbered("bang", "bang_", (1, 3, 9)) + ["bang/cannon_01", "bang/cannon_04"],
+    # Falling weight and breaking stone. There is no gunpowder in Erethon, so nothing here comes from shots or explosions.
+    "boom": ["misc/slam_02", "breaking/bfh1_rock_breaking_02", "breaking/bfh1_hit_02", "breaking/bfh1_rock_hit_01", "breaking/bfh1_hit_07"],
     "crack": ["breaking/bfh1_rock_breaking_01", "breaking/bfh1_hit_03", "breaking/bfh1_breaking_02", "breaking/bfh1_rock_falling_02"],
     "rubble": numbered("breaking", "bfh1_rock_falling_", (1, 3, 9)) + numbered("rpg", "stones_", (2, 3)),
     "pebble": numbered("rpg", "stones_", (1, 4)) + numbered("breaking", "bfh1_rock_falling_", (4, 8)),
@@ -138,19 +141,19 @@ SOUNDS = {
     "shadow/seal": (BIG, 2, .35, [(0, .9, "ghost", .65, {}), (0, .8, "deep", .7, {}), (0, .3, "deepgong", .7, {})]),
     "shadow/burst": (BIG, 2, .35, [(0, 1, "boom", .65, {}), (0, .7, "ghost", .75, {}), (0, .4, "shatter", .6, dict(high=5000))]),
     # --- Sharpshooter: a mechanism, a shot and stones that are drawn in. ---
-    "sharpshooter/light": (.4, 5, 0, [(0, 1, "flick", .8, {}), (0, .5, "thud", 1.5, dict(long=.12)), (0, .25, "pebble", 1.3, dict(high=6000, long=.1))]),
-    "sharpshooter/full": (CAST, 4, .12, [(0, 1, "boom", 1.35, dict(long=.35)), (0, .7, "swish", 1, {}), (0, .3, "clash", .9, dict(high=6000, long=.2))]),
+    "sharpshooter/light": (.4, 5, 0, [(0, 1, "flick", .95, {}), (0, .55, "swell", 2.1, dict(long=.16)), (0, .3, "ding", 1.7, dict(high=7000, long=.12))]),
+    "sharpshooter/full": (CAST, 4, .15, [(0, 1, "swell", 1.5, dict(long=.4)), (0, .8, "swish", .9, {}), (0, .45, "ding", .85, dict(high=6000, long=.35)), (0, .5, "deep", 1.2, dict(long=.2))]),
     "sharpshooter/hit": (.3, 5, 0, [(0, 1, "body", 1.25, dict(long=.15))]),
     "sharpshooter/headshot": (.4, 3, .08, [(0, 1, "ding", 1.05, dict(high=6000, long=.35)), (0, .7, "body", 1.1, {})]),
     "sharpshooter/ready": (.22, 2, 0, [(0, 1, "ding", 1.5, dict(high=6500, long=.18))]),
-    "sharpshooter/pierce": (BIG, 3, .2, [(0, 1, "boom", 1.1, dict(long=.5)), (0, .8, "heavy", .93, {}), (0, .35, "slide", .8, dict(high=6500))]),
-    "sharpshooter/blast": (BIG, 3, .18, [(0, 1, "boom", .9, {}), (0, .5, "crack", 1, {}), (.05, .3, "pebble", 1, {})]),
-    "sharpshooter/hook": (CAST, 3, .05, [(0, 1, "swish", 1.02, {}), (0, .5, "chain", 1.1, dict(high=8000)), (0, .5, "thud", 1.2, {})]),
+    "sharpshooter/pierce": (BIG, 3, .25, [(0, 1, "swell", 1.15, dict(long=.6)), (0, .9, "heavy", .93, {}), (0, .6, "ding", .6, dict(high=6000, long=.5)), (0, .7, "deep", .9, dict(long=.35))]),
+    "sharpshooter/blast": (BIG, 3, .2, [(0, 1, "heavy", .8, {}), (0, .8, "deep", .8, {}), (0, .7, "swell", .8, dict(high=5000, long=.5)), (.03, .5, "wind", 1.1, dict(long=.4))]),
+    "sharpshooter/hook": (CAST, 3, .05, [(0, 1, "swish", 1.02, {}), (0, .6, "chain", 1.1, dict(high=8000)), (0, .4, "swell", 1.8, dict(long=.2))]),
     "sharpshooter/latch": (CAST, 3, .05, [(0, 1, "thud", 1.1, {}), (0, .6, "clash", .9, dict(high=6000, long=.2))]),
     "sharpshooter/fling": (CAST, 3, .08, [(0, 1, "heavy", .92, {}), (0, .6, "cloth", 1, {})]),
     "sharpshooter/slam": (BIG, 3, .15, [(0, 1, "deep", .9, {}), (0, .6, "crack", .95, {}), (.05, .3, "rubble", 1.1, dict(long=.5))]),
     "sharpshooter/snare": (CAST, 2, .3, [(0, .8, "deep", .7, {}), (0, .6, "rumble", .9, dict(long=.7, slow=.05)), (0, .4, "rubble", .7, dict(back=True, long=.6))]),
-    "sharpshooter/burst": (BIG, 3, .25, [(0, 1, "boom", .8, {}), (0, .6, "rubble", .9, {})]),
+    "sharpshooter/burst": (BIG, 3, .3, [(0, 1, "deep", .7, {}), (0, .8, "ghost", .9, {}), (0, .7, "swell", .7, dict(high=4500, long=.6)), (.04, .4, "rubble", .9, {})]),
     "sharpshooter/charge": (BIG, 1, .1, [(0, 1, "rumble", 1.1, dict(long=1.1, slow=.9)), (0, .7, "swell", 1, dict(long=1.1, slow=.8)), (0, .5, "wind", 1.3, dict(long=1.1, slow=.9))]),
     "sharpshooter/hole": (BIG, 2, .4, [(0, 1, "boom", .5, {}), (0, .7, "rumble", .6, dict(long=1.6)), (0, .5, "flame", .55, dict(high=1800))]),
     "sharpshooter/collapse": (HUGE, 2, .4, [(0, .7, "rubble", .7, dict(back=True, long=.35)), (.3, 1, "boom", .55, {}), (.32, .6, "crack", .65, {}), (.35, .5, "rubble", .75, {})]),
@@ -214,6 +217,13 @@ SOUNDS = {
     "inquisitor/verdict": (HUGE, 2, .45, [(0, 1, "boom", .55, {}), (0, .8, "crack", .65, {}), (0, .5, "gong", .5, dict(high=3000)), (.08, .5, "rubble", .75, {})]),
     # --- Two players did something together. ---
     "combo/link": (.5, 2, .3, [(0, 1, "ding", .75, dict(high=5000)), (.09, .8, "ding", 1, dict(high=5500)), (0, .4, "light", 1, dict(high=3000, long=.8))]),
+    # --- What a hit did, only for whoever dealt it. Short and dry, below the sound of the skill. ---
+    "impact/hit": (.3, 4, 0, [(0, 1, "body", 1.5, dict(low=150, high=5000, long=.07))]),
+    "impact/strong": (.45, 4, 0, [(0, 1, "thud", 1.1, dict(long=.14)), (0, .7, "body", 1.1, dict(high=6000, long=.1))]),
+    "impact/opening": (.5, 3, .1, [(0, 1, "clash", 1.25, dict(high=7000, long=.2)), (.04, .6, "ding", .8, dict(high=5000, long=.5))]),
+    "impact/finisher": (.7, 3, .15, [(0, 1, "thud", .7, dict(long=.3)), (0, .8, "crack", .8, dict(long=.3)), (.02, .6, "clash", .8, dict(high=6000, long=.4))]),
+    "impact/link": (.25, 2, 0, [(0, 1, "ding", 1.2, dict(high=6000, long=.15))]),
+    "impact/kill": (.5, 3, .08, [(0, 1, "thud", .8, dict(long=.22)), (0, .7, "crack", 1.3, dict(long=.15)), (.03, .35, "ding", .6, dict(high=3500, long=.35))]),
 }
 
 
@@ -333,10 +343,16 @@ def beam():
     return result / np.abs(result).max()
 
 
-shutil.rmtree(OUT / "sounds/skill", ignore_errors=True)
-events = {}
-for pool in POOLS.values():
-    for name in pool:
+WANTED = [name for name in SOUNDS if not GROUPS or name.split("/")[0] in GROUPS]
+if GROUPS:
+    events = json.loads((OUT / "sounds.json").read_text("utf-8"))
+    for group in GROUPS:
+        shutil.rmtree(OUT / "sounds/skill" / group, ignore_errors=True)
+else:
+    events = {}
+    shutil.rmtree(OUT / "sounds/skill", ignore_errors=True)
+for pool in {layer[2] for name in WANTED for layer in SOUNDS[name][3]} if GROUPS else POOLS:
+    for name in POOLS[pool]:
         sample(name)
 
 
@@ -354,9 +370,10 @@ def build(number, name):
 
 
 with ThreadPoolExecutor(6) as pool:
-    list(pool.map(build, range(len(SOUNDS)), SOUNDS))
-loop = beam()
-save("sharpshooter/beam_loop", loop * min(.95, .5 * .38 / loudness(loop)))
-events["skill.sharpshooter.beam_loop"] = {"sounds": [{"name": "hecate:skill/sharpshooter/beam_loop"}]}
+    list(pool.map(build, [list(SOUNDS).index(name) for name in WANTED], WANTED))
+if not GROUPS or "sharpshooter" in GROUPS:
+    loop = beam()
+    save("sharpshooter/beam_loop", loop * min(.95, .5 * .38 / loudness(loop)))
+    events["skill.sharpshooter.beam_loop"] = {"sounds": [{"name": "hecate:skill/sharpshooter/beam_loop"}]}
 (OUT / "sounds.json").write_text(json.dumps(dict(sorted(events.items())), indent=1) + "\n", encoding="utf-8", newline="\n")
 print(len(events), "sounds,", sum(len(e["sounds"]) for e in events.values()), "files")

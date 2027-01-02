@@ -791,6 +791,87 @@
    }
   ]
  },
+ "skill.impact.finisher": {
+  "sounds": [
+   {
+    "name": "hecate:skill/impact/finisher_1"
+   },
+   {
+    "name": "hecate:skill/impact/finisher_2"
+   },
+   {
+    "name": "hecate:skill/impact/finisher_3"
+   }
+  ]
+ },
+ "skill.impact.hit": {
+  "sounds": [
+   {
+    "name": "hecate:skill/impact/hit_1"
+   },
+   {
+    "name": "hecate:skill/impact/hit_2"
+   },
+   {
+    "name": "hecate:skill/impact/hit_3"
+   },
+   {
+    "name": "hecate:skill/impact/hit_4"
+   }
+  ]
+ },
+ "skill.impact.kill": {
+  "sounds": [
+   {
+    "name": "hecate:skill/impact/kill_1"
+   },
+   {
+    "name": "hecate:skill/impact/kill_2"
+   },
+   {
+    "name": "hecate:skill/impact/kill_3"
+   }
+  ]
+ },
+ "skill.impact.link": {
+  "sounds": [
+   {
+    "name": "hecate:skill/impact/link_1"
+   },
+   {
+    "name": "hecate:skill/impact/link_2"
+   }
+  ]
+ },
+ "skill.impact.opening": {
+  "sounds": [
+   {
+    "name": "hecate:skill/impact/opening_1"
+   },
+   {
+    "name": "hecate:skill/impact/opening_2"
+   },
+   {
+    "name": "hecate:skill/impact/opening_3"
+   }
+  ]
+ },
+ "skill.impact.strong": {
+  "sounds": [
+   {
+    "name": "hecate:skill/impact/strong_1"
+   },
+   {
+    "name": "hecate:skill/impact/strong_2"
+   },
+   {
+    "name": "hecate:skill/impact/strong_3"
+   },
+   {
+    "name": "hecate:skill/impact/strong_4"
+   }
+  ]
+ },
  "skill.inquisitor.burst": {
   "sounds": [
    {

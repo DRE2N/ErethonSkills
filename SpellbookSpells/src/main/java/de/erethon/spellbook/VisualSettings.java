@@ -14,8 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param painted     whether areas are painted by the shader instead of outlined with particles
  * @param alliedAreas whether areas of allies are shown
  * @param warning     the colour of dangerous areas
+ * @param nudge       whether the view gives way a little on the own heaviest hits
  */
-public record VisualSettings(boolean extras, boolean painted, boolean alliedAreas, @NotNull WarningColor warning) {
+public record VisualSettings(boolean extras, boolean painted, boolean alliedAreas, @NotNull WarningColor warning, boolean nudge) {
 
     public enum WarningColor {
         RED(0xFF2A1C, 0xFF7A4A),
@@ -40,7 +41,7 @@ public record VisualSettings(boolean extras, boolean painted, boolean alliedArea
         }
     }
 
-    public static final VisualSettings DEFAULT = new VisualSettings(true, true, true, WarningColor.RED);
+    public static final VisualSettings DEFAULT = new VisualSettings(true, true, true, WarningColor.RED, true);
 
     /** Only players who changed something. */
     private static final Map<UUID, VisualSettings> CHANGED = new ConcurrentHashMap<>();

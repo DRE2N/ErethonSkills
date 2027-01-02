@@ -1,6 +1,8 @@
 package de.erethon.spellbook.aoe.telegraph;
 
+import de.erethon.spellbook.spells.vfx.SkillVfx;
 import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.VisualSettings;
 import de.erethon.spellbook.VisualSettings.WarningColor;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -30,6 +32,7 @@ public final class Telegraph implements AutoCloseable {
     private static final int FADE_TICKS = 11;
     private static final int BURST_TICKS = 10;
     private static final int MIN_STRIKE_TICKS = 10;
+    private static final int NUDGE_TICKS = 6;
     /** After that many ticks the start of an endless area no longer matters. */
     private static final int SETTLED_TICKS = 100;
     private static final double MIN_HEIGHT = 5;
@@ -40,21 +43,24 @@ public final class Telegraph implements AutoCloseable {
     private Location center;
     private double sizeA;
     private final double sizeB;
-    private final double halfAngle;
+    private double halfAngle;
     private double yaw;
     private double height = MIN_HEIGHT;
     private double inner;
+    private double side;
 
     private @Nullable LivingEntity caster;
     private TelegraphStyle style = TelegraphStyle.PLAIN;
     private TelegraphVolume volume = TelegraphVolume.NONE;
     private @Nullable Color color;
+    private @Nullable Color bright;
     private int flags;
     private int charge;
     private int active = -1;
     private boolean aura;
     private boolean alliesOnly;
     private boolean shared;
+    private boolean floating;
     private @Nullable Predicate<Player> viewers;
     private @Nullable LivingEntity followed;
     private Vector offset = new Vector();
@@ -101,6 +107,38 @@ public final class Telegraph implements AutoCloseable {
         return telegraph;
     }
 
+    /**
+     * A crack that runs along the ground, glows and cools down. It warns of nothing, so everybody sees its own colours, and
+     * players who would only get an outline of it do not.
+     *
+     * @param width     how wide it gapes where it begins
+     * @param runTicks  until it has reached its end
+     * @param coolTicks how long it stays after that
+     */
+    public static Telegraph crack(@NotNull Location from, @NotNull Vector direction, double length, double width, int runTicks, int coolTicks) {
+        return lane(from, direction, length, width).volume(TelegraphVolume.CRACK).onlyFor(SkillVfx::availableTo).aura().charge(runTicks).lasting(coolTicks);
+    }
+
+    /** The same from the middle of a circle in all directions. */
+    public static Telegraph cracks(@NotNull Location center, double radius, int runTicks, int coolTicks) {
+        return circle(center, radius).volume(TelegraphVolume.CRACK).onlyFor(SkillVfx::availableTo).aura().charge(runTicks).lasting(coolTicks);
+    }
+
+    /**
+     * Lets the view of a player give way in the direction of their own blow and come back at once. It only moves the
+     * picture, never the aim, and it does not shake.
+     *
+     * @param size the share of the view by which it moves
+     */
+    public static void nudge(@NotNull Player player, @NotNull Vector way, double size) {
+        VisualSettings settings = VisualSettings.of(player);
+        if (!settings.nudge() || !TelegraphView.isSupported(player, settings)) return;
+        Vector right = player.getLocation().getDirection().setY(0).crossProduct(new Vector(0, 1, 0));
+        Telegraph nudge = new Telegraph(TelegraphData.NUDGE, player.getLocation(), size, 0, 0, null);
+        nudge.side = right.lengthSquared() < 1e-4 || way.lengthSquared() < 1e-4 ? 0 : right.normalize().dot(way.clone().normalize());
+        nudge.onlyFor(viewer -> viewer == player).lasting(NUDGE_TICKS).show();
+    }
+
     /* Settings, to be made before show() */
 
     public Telegraph by(@Nullable LivingEntity caster) {
@@ -123,6 +161,14 @@ public final class Telegraph implements AutoCloseable {
     /** Replaces the colours of the style. Enemies still see their warning colour. */
     public Telegraph color(@Nullable Color color) {
         this.color = color;
+        this.bright = null;
+        return this;
+    }
+
+    /** @param bright for the lines and cores that shine through the colour */
+    public Telegraph color(@NotNull Color color, @NotNull Color bright) {
+        this.color = color;
+        this.bright = bright;
         return this;
     }
 
@@ -210,12 +256,18 @@ public final class Telegraph implements AutoCloseable {
         return this;
     }
 
+    /** It does not lie on the ground but stays exactly where it is put, for light on the body of a creature. */
+    public Telegraph floating() {
+        this.floating = true;
+        return this;
+    }
+
     public Telegraph show() {
         if (start >= 0) {
             return this;
         }
         start = now();
-        center = settle(center);
+        center = floating ? center : settle(center);
         Spellbook.getInstance().getTelegraphManager().add(this);
         return this;
     }
@@ -229,6 +281,26 @@ public final class Telegraph implements AutoCloseable {
         }
     }
 
+    /**
+     * For volumes of circles that act something out: what they do from now on, from 0 to 7. Their time starts again, also
+     * when it is the same as before.
+     */
+    public Telegraph stage(int stage) {
+        halfAngle = Math.PI * stage / 8;
+        if (start >= 0) start = now();
+        settled = false;
+        version++;
+        return this;
+    }
+
+    /** For the same volumes: how much of something they show, from 0 to 1. */
+    public void filled(double share) {
+        if (Math.abs(share - inner) > 0.01) {
+            inner = share;
+            version++;
+        }
+    }
+
     public void face(@NotNull Vector direction) {
         double turned = yawOf(direction);
         if (turned != yaw) {
@@ -237,8 +309,21 @@ public final class Telegraph implements AutoCloseable {
         }
     }
 
+    /**
+     * Points a cone freely through the air, for volumes that are not bound to the ground. Its angle then carries the slope
+     * and its inner radius the height of the origin.
+     */
+    public Telegraph aim(@NotNull Location origin, @NotNull Vector direction) {
+        center = settle(origin);
+        yaw = yawOf(direction);
+        halfAngle = Math.PI / 2 + Math.atan2(direction.getY(), Math.hypot(direction.getX(), direction.getZ()));
+        inner = Math.max(0, origin.getY() - center.getY());
+        version++;
+        return this;
+    }
+
     public void move(@NotNull Location center) {
-        this.center = settle(center);
+        this.center = floating ? center.clone() : settle(center);
     }
 
     /** Fades the area out. A blow that already landed finishes on its own. */
@@ -298,7 +383,7 @@ public final class Telegraph implements AutoCloseable {
             followed = null;
         } else {
             Location here = followed.getLocation().add(offset);
-            center = followed.isOnGround() && offset.isZero() ? here : settle(here);
+            center = floating || followed.isOnGround() && offset.isZero() ? here : settle(here);
         }
     }
 
@@ -365,7 +450,10 @@ public final class Telegraph implements AutoCloseable {
 
     int[] encodeFaint(int block, WarningColor warning) {
         int kept = flags & (TelegraphData.DIRECTIONAL | TelegraphData.GATHER);
-        return TelegraphData.encode(block, shape, TelegraphStyle.PLAIN.ordinal(), kept,
+        // Without their volume these would leave an area on the ground that means nothing.
+        boolean bare = volume == TelegraphVolume.CRACK || volume == TelegraphVolume.SWING || volume == TelegraphVolume.SERAPH;
+        if (bare) kept |= flags & TelegraphData.STRIKE | TelegraphData.volumeFlags(volume);
+        return TelegraphData.encode(block, bare ? shape | TelegraphData.volumeShape(volume) : shape, TelegraphStyle.PLAIN.ordinal(), kept,
                 settled ? -1 : start, charge, isEndless() ? -1 : charge + active, sizeA, sizeB, height, inner, yaw, halfAngle,
                 faint(primary(false, warning)), faint(secondary(false, warning)), end, seed);
     }
@@ -380,6 +468,7 @@ public final class Telegraph implements AutoCloseable {
     }
 
     int[] encode(int block, boolean danger, WarningColor warning) {
+        if (shape == TelegraphData.NUDGE) return TelegraphData.encodeNudge(block, side, sizeA, start, active);
         return TelegraphData.encode(block, shape | TelegraphData.volumeShape(volume), style.ordinal(),
                 flags | TelegraphData.volumeFlags(volume) | (danger ? TelegraphData.DANGER : 0),
                 settled ? -1 : start, charge, isEndless() ? -1 : charge + active, sizeA, sizeB, height, inner, yaw, halfAngle,
@@ -391,7 +480,7 @@ public final class Telegraph implements AutoCloseable {
     }
 
     private int secondary(boolean danger, WarningColor warning) {
-        return danger && !style.isUnmistakable() ? warning.secondary() : color != null ? color.mixColors(Color.WHITE).asRGB() : style.secondary();
+        return danger && !style.isUnmistakable() ? warning.secondary() : bright != null ? bright.asRGB() : color != null ? color.mixColors(Color.WHITE).asRGB() : style.secondary();
     }
 
     /** Points of the outline around the centre, for players the shader cannot reach. */

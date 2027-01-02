@@ -62,6 +62,7 @@
     "flankBonusMagicalCoefficient": {"hint": "Only feeds the tooltip number tooltip.flankBonus: the amount added per point of Magical Advantage. No current skill uses it in play.", "kind": "coefficient", "default": 0, "appliesTo": ["spells"]},
     "whirlHealing": {"hint": "Heal that an ally's whirling skill spreads inside a Guardian dome. Only Aegis of Divinity and Bastion of Resolve leave such a dome; for other skills the value changes nothing.", "kind": "health", "default": 2.5, "appliesTo": ["spells"]},
     "whirlHealingPowerCoefficient": {"hint": "Health added to whirlHealing per point of the caster's Healing Power. Only Aegis of Divinity and Bastion of Resolve use it; for other skills the value changes nothing.", "kind": "coefficient", "default": 0.05, "appliesTo": ["spells"]},
+    "gearShare": {"hint": "Share of the health from gear that counts for heals and shields, 0 to 1. 0 = they only grow with level, 0.3 = 30% of the caster's extra health from gear counts as well. Default: 0.", "kind": "share", "default": 0, "appliesTo": ["spells", "traits", "effects"]},
     "baseBufferReduction": {"hint": "Base share of damage held back. Where a skill has no own hint it only feeds the tooltip number tooltip.shadowBuffer, which is capped at 0.25.", "kind": "share", "appliesTo": ["spells"]},
     "affectedSpells": {"hint": "List of skill IDs this trait reacts to. An empty or missing list means all skills; an unknown ID is skipped with a warning. Only traits that react to skill triggers use it.", "kind": "list", "appliesTo": ["traits"]},
     "affectedTraits": {"hint": "List of trait IDs whose triggers this trait reacts to. An empty or missing list means all traits; an unknown ID is skipped with a warning. Only traits that react to trait triggers use it.", "kind": "list", "appliesTo": ["traits"]},
@@ -242,7 +243,9 @@
       "woundDurationMin": {"hint": "Shortest time the wound on each hit enemy lasts, in seconds (whole number), for a caster without Magical Advantage. No wound with the Open Cut trait.", "kind": "seconds"},
       "woundDurationMax": {"hint": "Longest time the wound lasts, in seconds (whole number). Reached with enough Magical Advantage, see the woundDuration coefficient.", "kind": "seconds"},
       "coefficients.damage": {"hint": "Damage to each enemy in the lane per point of Physical Advantage. Each enemy is hit once. Varies by about 10% and can crit.", "kind": "coefficient"},
-      "coefficients.woundDuration": {"hint": "Share of the way from woundDurationMin to woundDurationMax per point of Magical Advantage; 0.08 reaches the maximum at 12.5 points.", "kind": "coefficient"}
+      "coefficients.woundDuration": {"hint": "Share of the way from woundDurationMin to woundDurationMax per point of Magical Advantage; 0.08 reaches the maximum at 12.5 points.", "kind": "coefficient"},
+      "turnDistance": {"hint": "Length in blocks of the free second dash when the caster turns. Default: 4.", "kind": "blocks", "default": 4},
+      "turnWindow": {"hint": "How long after the dash the caster can still turn by pressing again, in ticks (20 ticks = 1 second). Default: 10.", "kind": "ticks", "default": 10}
     },
     "assassin.cutthroat.BloodCraze": {
       "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the cast starts.", "kind": "energy"},
@@ -250,14 +253,24 @@
       "cleavingRange": {"hint": "Radius in blocks around the enemy hit by a weapon hit in which other enemies are cut as well.", "kind": "blocks"},
       "cleavingDamageMultiplier": {"hint": "Share of the weapon hit's damage that every enemy beside the target takes, 1 = the same damage as the hit.", "kind": "multiplier"},
       "castHealBase": {"hint": "Healing at the moment of the cast, written for a caster with 100 health; it grows with the health the caster's level gives. 0.3 per point of Healing Power (at most 80 points) is added, and the result is capped at 20% of maximum health. No cast heal with the Pack Frenzy trait.", "kind": "health"},
-      "hitHealBase": {"hint": "Healing per weapon hit during the frenzy, written for a caster with 100 health; 0.1 per point of Healing Power (at most 80) is added. All hits of one frenzy together heal at most a fixed budget of 12 plus 0.5 per Healing Power on the same scale, capped at 25% of maximum health.", "kind": "health"},
+      "hitHealBase": {"hint": "Health each beat gives back, before the bonus from Healing Power, written for a caster with 100 health. All beats together are capped at 25% of maximum health.", "kind": "health"},
       "playerHealingMultiplier": {"hint": "Multiplier on the healing when players are involved, 1 = unchanged. Applies to the cast heal if the caster fought a player in the last 10 seconds, and to the hit heal also when the enemy hit is a player.", "kind": "multiplier"},
-      "bloodAuraRadius": {"hint": "Radius in blocks of the ring shown on the ground around the caster while the frenzy lasts. Display only, it changes nothing in the fight.", "kind": "blocks"},
+      "bloodAuraRadius": {"hint": "Radius of the burst in blocks, and of the area shown around the caster. A burst before the last beat reaches 80% of it.", "kind": "blocks"},
       "speedDurationMin": {"hint": "Shortest time the frenzy and its Speed effect last, in seconds, for a caster without Magical Advantage.", "kind": "seconds"},
       "speedDurationMax": {"hint": "Longest time the frenzy and its Speed effect last, in seconds. Reached with enough Magical Advantage, see the speedDuration coefficient.", "kind": "seconds"},
-      "coefficients.speedDuration": {"hint": "Share of the way from speedDurationMin to speedDurationMax per point of Magical Advantage; 0.5 already reaches the maximum at 2 points. Only the value under entities is used, the one under players is ignored.", "kind": "coefficient"}
+      "coefficients.speedDuration": {"hint": "Share of the way from speedDurationMin to speedDurationMax per point of Magical Advantage; 0.5 already reaches the maximum at 2 points. Only the value under entities is used, the one under players is ignored.", "kind": "coefficient"},
+      "maximumBeats": {"hint": "How many hits it takes until the heart is full (whole number). Several hits in the same tick count once. Default: 8.", "kind": "count", "default": 8},
+      "fullHeartTicks": {"hint": "How long a full heart waits for the key before it bursts by itself, in ticks (20 ticks = 1 second). The frenzy lasts at least that long. Default: 40.", "kind": "ticks", "default": 40},
+      "burstWindup": {"hint": "Time between the key and the burst, in ticks (20 ticks = 1 second). Enemies see the area and hear it. At least 1. Default: 4.", "kind": "ticks", "default": 4},
+      "speedPerBeat": {"hint": "How much faster the caster runs with each beat, as a share: 0.02 means +2%. Default: 0.02.", "kind": "share", "default": 0.02},
+      "attackSpeedPerBeat": {"hint": "How much faster the weapon is ready again with each beat, as a share: 0.05 means +5%. Default: 0.05.", "kind": "share", "default": 0.05},
+      "burstDamagePerBeat": {"hint": "Damage of the burst for each beat per point of Physical Advantage. If the time runs out, the burst deals half. Default: 0.14.", "kind": "coefficient", "default": 0.14},
+      "burstHealPerWound": {"hint": "Health the burst gives back for each wound it opens, written for a caster with 100 health. Capped at 20% of maximum health. Default: 2.", "kind": "health", "default": 2},
+      "bleedingShare": {"hint": "Share of the damage the opened wounds would still have dealt that a mob takes at once, 1 = all of it. Default: 1.", "kind": "share", "default": 1},
+      "playerBleedingShare": {"hint": "Share of the damage the opened wounds would still have dealt that a player takes at once. Default: 1.", "kind": "share", "default": 1}
     },
     "assassin.cutthroat.CoupDeGrace": {
+      "killBounce": {"hint": "How hard a kill throws the caster up, so that the next leap starts in the air. 0 = not at all. Default: 0.55.", "kind": "number", "default": 0.55},
       "energyCost": {"hint": "Energy needed to cast (whole number). It is taken at the first leap; further leaps after a kill cost nothing.", "kind": "energy"},
       "range": {"hint": "How far away the enemy may be, in blocks (whole number). The enemy must be close to the crosshair and in sight. Also the reach of each further leap.", "kind": "blocks"},
       "leapTicks": {"hint": "Longest time one leap may take, in ticks (20 ticks = 1 second). If the caster is not next to the enemy by then, the leap ends without a hit. At least 4.", "kind": "ticks"},
@@ -274,48 +287,52 @@
       "maximumWounds": {"hint": "Most wounds that add to the damage with woundBonus or playerWoundBonus. The bleedingBonus coefficient counts all of them.", "kind": "count", "default": 3}
     },
     "assassin.cutthroat.Mangle": {
-      "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the wind-up starts, also if the hit then misses.", "kind": "energy"},
+      "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the hooks go in. A kill gives all of it back. A cast without an enemy, or one who gets away before the first rip, gives half.", "kind": "energy"},
       "range": {"hint": "How far away the enemy may be when the skill starts, in blocks (whole number). The enemy must be near the crosshair. When the hit comes they may be about 1 block further away.", "kind": "blocks"},
-      "strikeDelay": {"hint": "Wind-up before the hit, in ticks (20 ticks = 1 second). The skill can be interrupted during it. At least 1.", "kind": "ticks"},
-      "maximumWounds": {"hint": "Most wounds one cast tears open and uses up, oldest first. Further wounds stay on the enemy.", "kind": "count"},
-      "bonusDamagePerStack": {"hint": "Extra damage for each wound used, as a share of the base damage: 0.35 means +35% per wound.", "kind": "share"},
-      "bleedingShare": {"hint": "Share of the damage the used wounds would still have dealt that a mob takes at once on top of the hit, 1 = all of it. Default: 1.", "kind": "share", "default": 1},
-      "playerBleedingShare": {"hint": "Share of the damage the used wounds would still have dealt that a player takes at once on top of the hit. Default: 0.5.", "kind": "share", "default": 0.5},
-      "coefficients.damage": {"hint": "Damage of the hit per point of Physical Advantage, before the bonus per wound and the damage of the torn wounds. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "strikeDelay": {"hint": "Time until the first rip, in ticks (20 ticks = 1 second). The others follow every 2 ticks. The skill can be interrupted during it. At least 1.", "kind": "ticks"},
+      "maximumWounds": {"hint": "Most wounds one cast tears open and uses up, oldest first, with one rip for each. With that many the caster kicks off the enemy. Further wounds stay on the enemy.", "kind": "count"},
+      "bonusDamagePerStack": {"hint": "Extra damage of the last rip against mobs for each wound used, as a share of the base damage: 0.35 means +35% per wound.", "kind": "share"},
+      "playerBonusPerStack": {"hint": "The same against players. Default: 0.1.", "kind": "share", "default": 0.1},
+      "bleedingShare": {"hint": "Share of the damage the used wounds would still have dealt that a mob takes at once, each with its own rip, 1 = all of it. Default: 1.", "kind": "share", "default": 1},
+      "playerBleedingShare": {"hint": "Share of the damage the used wounds would still have dealt that a player takes at once, each with its own rip. Default: 1.", "kind": "share", "default": 1},
+      "coefficients.damage": {"hint": "Damage of the last rip per point of Physical Advantage, before the bonus per wound and the damage of the torn wounds. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "assassin.cutthroat.PreciseStab": {
-      "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the step starts, also if the stab then misses.", "kind": "energy"},
+      "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the step starts. A stab into the air gives half of it back.", "kind": "energy"},
       "range": {"hint": "How far away the enemy may be when the skill starts, in blocks (whole number). The enemy must be near the crosshair. With the Ghostly Riposte trait a marked attacker can be reached from that trait's own range.", "kind": "blocks"},
-      "strikeDelay": {"hint": "Time between the step forward and the stab, in ticks (20 ticks = 1 second). The skill can be interrupted during it. At least 1.", "kind": "ticks"},
+      "strikeDelay": {"hint": "Time between the step forward and the stab, in ticks (20 ticks = 1 second). A lunge after a Blade Dash may take up to 7. The skill can be interrupted during it. At least 1.", "kind": "ticks"},
       "rearDegrees": {"hint": "How far to the side of the enemy's back still counts as from behind, in degrees to each side; 90 would be the whole rear half.", "kind": "degrees"},
-      "rearMultiplier": {"hint": "Damage multiplier for a stab from behind, 1 = unchanged. Bosses and enemies held in an ally's gravity field always count as hit from behind.", "kind": "multiplier"},
+      "rearMultiplier": {"hint": "Damage multiplier for a stab from behind, 1 = unchanged. Bosses, enemies held in an ally's gravity field and enemies in the smoke of Smoke Step always count as hit from behind.", "kind": "multiplier"},
       "woundDuration": {"hint": "How long the wounds from the stab last, in seconds (whole number). The stab opens one wound, two from behind.", "kind": "seconds"},
-      "coefficients.damage": {"hint": "Damage of the stab per point of Physical Advantage. Multiplied by rearMultiplier from behind and by the factor of the Marked Prey trait. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage of the stab per point of Physical Advantage. Multiplied by rearMultiplier from behind and by the factor of the Marked Prey trait. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "lungeMultiplier": {"hint": "Reach of the stab right after a Blade Dash, times range. At least 1. Default: 2.", "kind": "multiplier", "default": 2}
     },
     "assassin.cutthroat.WhirlingBlades": {
       "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the wind-up starts.", "kind": "energy"},
-      "radius": {"hint": "Radius of the whirl around the caster in blocks. With the Drawing Blades trait that trait's radius is used instead.", "kind": "blocks"},
+      "radius": {"hint": "Radius of the whirl around the caster in blocks. The turns reach 75%, 90% and 110% of it. With the Drawing Blades trait that trait's radius is used instead.", "kind": "blocks"},
       "charge": {"hint": "Wind-up before the first turn, in ticks (20 ticks = 1 second). The skill can be interrupted during it. With the Drawing Blades trait that trait's value is used instead.", "kind": "ticks"},
-      "hitInterval": {"hint": "Time between the three turns, in ticks (20 ticks = 1 second). At least 3.", "kind": "ticks"},
-      "bonusDamageMultiplier": {"hint": "Damage multiplier against mobs that carried wounds when the whirl first hit them, 1 = unchanged. It holds for all turns; their wounds are closed.", "kind": "multiplier"},
-      "playerWoundMultiplier": {"hint": "Damage multiplier against players that carried wounds when the whirl first hit them, 1 = unchanged. Used instead of bonusDamageMultiplier.", "kind": "multiplier"},
-      "maxWoundSpread": {"hint": "Most enemies that get a new wound from one cast, all turns together.", "kind": "count"},
+      "hitInterval": {"hint": "Middle time between the turns, in ticks (20 ticks = 1 second). The first one lasts 2 ticks longer, the last one 2 shorter. At least 3.", "kind": "ticks"},
+      "bleedingShare": {"hint": "Share of the damage all wounds of a mob would still have dealt that it takes at once with the last turn, 1 = all of it. The turn closes the wounds. Default: 1.", "kind": "share", "default": 1},
+      "playerBleedingShare": {"hint": "The same for players. Default: 1.", "kind": "share", "default": 1},
+      "maxWoundSpread": {"hint": "Most enemies that get a new wound from one cast.", "kind": "count"},
       "bleedingSpreadRadius": {"hint": "Radius in blocks around an enemy whose wounds were torn open, in which enemies without wounds get a new one. No spreading with the Drawing Blades trait.", "kind": "blocks"},
       "bleedingMinDuration": {"hint": "Shortest time a spread wound lasts, in seconds (whole number), for a caster without Magical Advantage.", "kind": "seconds"},
       "bleedingMaxDuration": {"hint": "Longest time a spread wound lasts, in seconds (whole number). Reached with enough Magical Advantage, see the bleedingDuration coefficient.", "kind": "seconds"},
-      "coefficients.damage": {"hint": "Damage of all three turns together per point of Physical Advantage; each turn deals a third of it. Wounded enemies take it times bonusDamageMultiplier or playerWoundMultiplier. Each hit varies by about 10% and can crit.", "kind": "coefficient"},
+      "coefficients.damage": {"hint": "Damage of all three turns together per point of Physical Advantage; the first two deal a quarter of it each, the last one half. The last one also deals what the wounds of the enemy would still have bled. Each hit varies by about 10% and can crit.", "kind": "coefficient"},
       "coefficients.bleedingDuration": {"hint": "Share of the way from bleedingMinDuration to bleedingMaxDuration per point of Magical Advantage; 0.08 reaches the maximum at 12.5 points. Only the value under entities is used, the one under players is ignored.", "kind": "coefficient"}
     },
     "assassin.shadow.Backstab": {
-      "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the caster slips through the enemy, also if the stab then misses.", "kind": "energy"},
-      "range": {"hint": "How far away the enemy may be, in blocks (whole number). The enemy must be close to the crosshair; the caster then appears on the far side of them.", "kind": "blocks"},
+      "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the caster slips through the enemy. If the stab then misses, half of it comes back.", "kind": "energy"},
+      "range": {"hint": "How far away the enemy may be, in blocks (whole number). The enemy must be close to the crosshair; the caster then appears at their back.", "kind": "blocks"},
       "strikeDelay": {"hint": "Time between appearing behind the enemy and the stab, in ticks (20 ticks = 1 second). This is the time the enemy has to turn around or get away. At least 1.", "kind": "ticks"},
       "rearDegrees": {"hint": "How far to the side of the enemy's back still counts as from behind when the stab lands, in degrees to each side; 90 would be the whole rear half.", "kind": "degrees"},
-      "rearMultiplier": {"hint": "Damage multiplier for a stab from behind, 1 = unchanged. Bosses and enemies held in an ally's gravity field always count as hit from behind.", "kind": "multiplier"},
+      "rearMultiplier": {"hint": "Damage multiplier for a stab from behind, 1 = unchanged. Bosses and enemies held in an ally's gravity field always count as hit from behind, and so does a stab out of Shadow Cloak or after a Shadow Jump through the enemy.", "kind": "multiplier"},
       "markMultiplier": {"hint": "Damage multiplier against an enemy that carries the caster's dagger mark from Dagger Throw, 1 = unchanged. The mark is used up if the stab lands.", "kind": "multiplier"},
       "rearEnergy": {"hint": "Energy given back when a stab from behind lands (whole number).", "kind": "energy"},
       "echoDamageMultiplier": {"hint": "Share of the stab's damage that the echo deals with a second stab, if it stands within 12 blocks of the enemy. The rear and mark multipliers count for it too.", "kind": "multiplier"},
-      "coefficients.damage": {"hint": "Damage of the stab per point of Physical Advantage. Multiplied by rearMultiplier and markMultiplier when they apply. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage of the stab per point of Physical Advantage. Multiplied by rearMultiplier and markMultiplier when they apply. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "killEnergy": {"hint": "Energy given back if the stab kills (whole number). Default: 30.", "kind": "energy", "default": 30},
+      "unseenTicks": {"hint": "How long after a kill the next blow on anybody counts as from behind, in ticks (20 ticks = 1 second). Default: 60.", "kind": "ticks", "default": 60}
     },
     "assassin.shadow.DaggerThrow": {
       "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the dagger is thrown.", "kind": "energy"},
@@ -323,7 +340,10 @@
       "range": {"hint": "How far the dagger flies, in blocks (whole number).", "kind": "blocks"},
       "speed": {"hint": "Flight speed of the dagger in blocks per tick. At least 0.3.", "kind": "speed"},
       "echoDamageMultiplier": {"hint": "Share of the dagger damage that the echo's own dagger deals, 1 = the same damage. The echo throws at the point the caster aims at.", "kind": "multiplier"},
-      "coefficients.damage": {"hint": "Damage of the dagger per point of Physical Advantage. Varies by about 10% and can crit. The mark is only set if the hit takes health.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage of the dagger per point of Physical Advantage. Varies by about 10% and can crit. The mark is only set if the hit takes health.", "kind": "coefficient"},
+      "blinkWindow": {"hint": "How long after the dagger struck the caster can follow it by pressing again, in ticks (20 ticks = 1 second). Default: 30.", "kind": "ticks", "default": 30},
+      "blinkEnergy": {"hint": "Energy it costs to follow the dagger. Default: 10.", "kind": "energy", "default": 10},
+      "blinkMultiplier": {"hint": "Damage of the slash when the caster appears at an enemy, as a share of the dagger damage. Default: 0.5.", "kind": "multiplier", "default": 0.5}
     },
     "assassin.shadow.SealOfDeath": {
       "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the seal is placed.", "kind": "energy"},
@@ -342,33 +362,41 @@
       "healingPowerCoefficient": {"hint": "Healing added to baseHealing per point of Healing Power, on the same 100-health scale. At most 80 points count.", "kind": "coefficient"},
       "playerCombatHealingMultiplier": {"hint": "Multiplier on the healing if the caster fought a player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier"},
       "decoyRadius": {"hint": "Radius in blocks around the caster in which mobs that target the caster turn to the echo left behind.", "kind": "blocks"},
-      "speedLevel": {"hint": "Strength of the speed boost while cloaked (whole number): 0 = 20% faster, 1 = 40% faster, every further level another 20%.", "kind": "number"}
+      "glimmerRange": {"hint": "How close an enemy player must be to see the hidden caster shimmer, in blocks. Default: 4.", "kind": "blocks", "default": 4},
+      "outlineTicks": {"hint": "How long everybody sees the outline of the hidden caster after a hit, in ticks (20 ticks = 1 second). Bleeding and similar damage does not show it. Default: 10.", "kind": "ticks", "default": 10},
+      "lungeReach": {"hint": "How far away an enemy may be for the first blow out of the cloak to become a lunge, in blocks. Default: 5.5.", "kind": "blocks", "default": 5.5},
+      "lungeDamage": {"hint": "Damage of that lunge per point of Physical Advantage. An enemy within reach of the weapon takes the normal weapon hit instead. Default: 1.2.", "kind": "coefficient", "default": 1.2}
     },
     "assassin.shadow.ShadowEcho": {
       "energyCost": {"hint": "Energy needed to send out the echo (whole number). Swapping places with it afterwards costs nothing.", "kind": "energy"},
       "duration": {"hint": "How long the echo stays, in seconds (whole number). Enemies can destroy it earlier with two hits.", "kind": "seconds"},
-      "sendRange": {"hint": "How far the echo is sent in the direction the caster looks, in blocks. It stops in front of walls.", "kind": "blocks"},
+      "sendRange": {"hint": "How far the echo is sent in the direction the caster looks, in blocks. It stops in front of walls. With an enemy at the crosshair within this range it appears behind them.", "kind": "blocks"},
       "maxReturnRange": {"hint": "Largest distance in blocks between caster and echo at which they can still swap places.", "kind": "blocks"},
-      "coefficients.damage": {"hint": "Damage of the echo's own strike per point of Physical Advantage. It strikes the nearest enemy within 3.4 blocks of itself whenever a weapon hit of the caster lands, at most every 6 ticks. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage of the echo's own strike per point of Physical Advantage. It strikes the nearest enemy within 3.4 blocks of itself whenever a weapon hit of the caster lands, at most every 6 ticks. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "crossWindow": {"hint": "How many ticks may lie between a hit and a swap so that both become a cross cut (20 ticks = 1 second). Default: 10.", "kind": "ticks", "default": 10},
+      "crossMultiplier": {"hint": "Damage of the cross cut, times the damage of the echo's own strike. Default: 2.", "kind": "multiplier", "default": 2}
     },
     "assassin.shadow.ShadowJump": {
       "energyCost": {"hint": "Energy needed to cast (whole number). It is taken when the dash starts.", "kind": "energy"},
-      "dashMultiplier": {"hint": "Speed of the dash in blocks per tick, not a multiplier. The dash lasts 4 ticks, so 1.25 is about 5 blocks.", "kind": "speed"},
+      "dashMultiplier": {"hint": "Speed of the dash, not a multiplier. The dash lasts 3 ticks and goes about four times this value far, so 1.25 is a bit more than 5 blocks.", "kind": "speed"},
       "bufferTicks": {"hint": "How long the caster takes less damage after dashing through an enemy, in ticks (20 ticks = 1 second).", "kind": "ticks"},
       "baseBufferReduction": {"hint": "Share (0 to 1) of every hit that is taken away during bufferTicks, before the bonus from resistance. Together with that bonus at most 0.25.", "kind": "share"},
-      "resistanceCoefficient": {"hint": "Extra share of damage taken away per 10 points of the caster's higher resistance (physical or magical); at most 1000 resistance count. The total with baseBufferReduction is capped at 0.25.", "kind": "number"}
+      "resistanceCoefficient": {"hint": "Extra share of damage taken away per 10 points of the caster's higher resistance (physical or magical); at most 1000 resistance count. The total with baseBufferReduction is capped at 0.25.", "kind": "number"},
+      "unseenTicks": {"hint": "How long after a jump through an enemy the next blow on them counts as from behind, in ticks (20 ticks = 1 second). Default: 20.", "kind": "ticks", "default": 20}
     },
     "assassin.sharpshooter.ConcussiveBlast": {
       "coneRange": {"hint": "Reach of the blast from the caster's eyes, in blocks. Enemies behind cover are not hit.", "kind": "blocks"},
       "coneAngle": {"hint": "Full opening angle of the blast in degrees. Enemies closer than 1.8 blocks are hit at any angle.", "kind": "degrees"},
-      "knockback": {"hint": "Strength with which enemies that were hit are thrown away from the caster (velocity; a fixed small lift is added). Bosses are not moved.", "kind": "number"},
+      "knockback": {"hint": "Strength with which enemies that were hit are thrown along the blast (velocity; a fixed small lift is added). Bosses are not moved.", "kind": "number"},
       "wallDistance": {"hint": "How far behind a thrown enemy a wall may be, in blocks, for the enemy to slam into it.", "kind": "blocks"},
+      "slamReach": {"hint": "How close to the wall a thrown enemy must get within half a second to slam into it, in blocks. Default: 1.5.", "kind": "blocks", "default": 1.5},
       "wallDamageMultiplier": {"hint": "Share of the blast damage that is dealt a second time when an enemy slams into a wall, 1 = the full damage again.", "kind": "multiplier"},
       "wallSlowTicks": {"hint": "How long an enemy that slammed into a wall is slowed, in ticks (20 ticks = 1 second). Shortened by the target's tenacity.", "kind": "ticks"},
       "selfLaunch": {"hint": "Strength with which the caster is thrown against the direction they look (velocity). Only happens in the air, or when firing steeply at ground within groundReach.", "kind": "number"},
       "groundReach": {"hint": "How far away the ground may be, in blocks, for a shot aimed steeply down to launch a caster who stands on the ground.", "kind": "blocks"},
       "energyCost": {"hint": "Focus needed to cast (whole number), taken when the blast goes off. Default: 0.", "kind": "energy", "default": 0},
-      "coefficients.damage": {"hint": "Damage of the blast to each enemy in the cone per point of Physical Advantage. The wall slam deals this again times wallDamageMultiplier. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage of the blast to each enemy in the cone per point of Physical Advantage. The wall slam deals this again times wallDamageMultiplier. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "kickback": {"hint": "Strength with which the blast pushes back a caster who stands on the ground (velocity). Not while sneaking. Default: 0.55.", "kind": "number", "default": 0.55}
     },
     "assassin.sharpshooter.FieldDressing": {
       "energyCost": {"hint": "Focus needed to cast (whole number), taken when the treatment starts. Sneaking spends more on top, see maximumFocusSpend.", "kind": "energy"},
@@ -384,33 +412,43 @@
       "projectileSpeed": {"hint": "Flight speed of the orb in blocks per tick.", "kind": "speed"},
       "snareRadius": {"hint": "Radius of the gravity field in blocks.", "kind": "blocks"},
       "snareDuration": {"hint": "How long the field stays open, in seconds. Enemies that enter are slowed for the rest of that time, at least half a second, shortened by their tenacity.", "kind": "seconds"},
-      "pullStrength": {"hint": "Strength of the pull to the middle of the field (velocity, applied every 2 ticks). Enemies at the edge feel all of it, those near the middle about a third. Bosses are not moved.", "kind": "number"},
+      "pullStrength": {"hint": "Strength of the pull to the middle of the field (velocity, applied every 2 ticks). It grows from half of this to one and a half times this. Enemies at the edge feel all of it, those near the middle about a third. Bosses are not moved.", "kind": "number"},
       "burstMultiplier": {"hint": "Damage multiplier of the burst when a shot hits the field, compared with the damage on entering. A charged shot takes more, see fullBurstMultiplier.", "kind": "multiplier"},
       "burstYank": {"hint": "Largest strength with which the burst throws enemies to the middle of the field (velocity). Enemies close to the middle are thrown less. Bosses are not moved.", "kind": "number"},
       "energyCost": {"hint": "Focus needed to cast (whole number), taken when the orb is fired. Default: 0.", "kind": "energy", "default": 0},
       "coefficients.damage": {"hint": "Magic damage an enemy takes once when it enters the field, per point of Magical Advantage. The burst deals this times burstMultiplier. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "ripeShare": {"hint": "Share of snareDuration after which the core is ripe, 0 to 1. From then on a fully charged shot throws everyone high into the air. Default: 0.5.", "kind": "share", "default": 0.5},
+      "ripeLift": {"hint": "Upward push of a full shot into a ripe core (velocity). Other bursts lift with 0.42. Default: 0.8.", "kind": "number", "default": 0.8},
+      "collapseMultiplier": {"hint": "Damage multiplier if nobody shot the field until its time is over, compared with the damage on entering. Default: 0.5.", "kind": "multiplier", "default": 0.5},
       "fullBurstMultiplier": {"hint": "Damage multiplier of the burst for a fully charged shot, compared with the damage on entering. A partly charged shot lies between burstMultiplier and this. Without it, twice burstMultiplier.", "kind": "multiplier"}
     },
     "assassin.sharpshooter.KineticLauncher": {
-      "range": {"hint": "How far away the block may be that the hook grabs, in blocks (whole number). Without a block in reach the skill does not start.", "kind": "blocks"},
-      "pullSpeed": {"hint": "Top speed of the pull in blocks per tick. The pull starts at 0.6 and gains 0.18 every tick until it reaches this.", "kind": "speed"},
-      "steering": {"hint": "How strongly looking to the side bends the flight: this share of the pull speed is added in the direction the caster looks.", "kind": "share"},
+      "range": {"hint": "How far away the block or enemy may be that the anchor grabs, in blocks (whole number). Without one in reach the skill does not start.", "kind": "blocks"},
+      "pullSpeed": {"hint": "Top speed of the swing in blocks per tick. The cable adds 0.16 every tick until it reaches this.", "kind": "speed"},
+      "steering": {"hint": "How strongly looking to the side bends the flight: this share of the pull of the cable is added in the direction the caster looks.", "kind": "share"},
       "arrivalDistance": {"hint": "Distance to the hook point in blocks at which the pull ends and the caster is let go.", "kind": "blocks"},
       "arrivalHop": {"hint": "Upward push the caster gets on arrival, to get over the edge (velocity).", "kind": "number"},
-      "energyCost": {"hint": "Focus needed to cast (whole number), taken when the hook is shot. Default: 0.", "kind": "energy", "default": 0}
+      "energyCost": {"hint": "Focus needed to cast (whole number), taken when the hook is shot. Default: 0.", "kind": "energy", "default": 0},
+      "releaseBoost": {"hint": "Multiplier on the speed if the caster lets go within 5 ticks after the lowest point of the swing. At other moments it is 1.05. Default: 1.35.", "kind": "multiplier", "default": 1.35},
+      "kickDamage": {"hint": "Damage of the kick per point of Physical Advantage. Default: 1.", "kind": "coefficient", "default": 1},
+      "kickBounce": {"hint": "Upward push the caster gets from a kick (velocity). Default: 0.75.", "kind": "number", "default": 0.75}
     },
     "assassin.sharpshooter.PiercingRound": {
-      "energyCost": {"hint": "Focus needed to cast (whole number), taken when the shot is fired. The headshot refund is a share of this value.", "kind": "energy"},
+      "energyCost": {"hint": "Focus needed to cast (whole number), taken when the rings line up. A kill gives all of it back, a headshot a share.", "kind": "energy"},
       "lanceRange": {"hint": "Length of the shot in blocks. It ends at walls; a shot that meets the floor runs on along it.", "kind": "blocks"},
       "lanceWidth": {"hint": "Width of the shot in blocks: enemies up to half of it beside the line are still hit.", "kind": "blocks"},
       "headshotRangeFromEye": {"hint": "Size of the head zone: how far from the enemy's eye height the shot may pass, in blocks in every direction, to count as a headshot.", "kind": "blocks"},
-      "headshotMultiplier": {"hint": "Damage multiplier for an enemy hit in the head, 1 = unchanged.", "kind": "multiplier"},
+      "headshotMultiplier": {"hint": "Damage multiplier for an enemy hit in the head, 1 = unchanged. Enemies in the air or off balance always count as hit in the head.", "kind": "multiplier"},
       "focusRefundPercentage": {"hint": "Share of energyCost (written 0 to 1, not as percent) given back if at least one enemy was hit in the head. Given once per shot.", "kind": "share"},
       "aimBonus": {"hint": "Extra damage for a shot cast with a fully charged aim, as a share: 0.5 means +50%. A partly charged aim gives part of it.", "kind": "share"},
       "coefficients.damage": {"hint": "Magic damage to each enemy in the line, at most maxTargets, per point of Magical Advantage. Multiplied by the aim bonus and by headshotMultiplier. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "windup": {"hint": "Time between the key and the shot, in ticks (20 ticks = 1 second). At least 1. Default: 3.", "kind": "ticks", "default": 3},
       "maxTargets": {"hint": "Most enemies that one shot hits, the closest ones first.", "kind": "count", "default": 5}
     },
     "assassin.sharpshooter.SingularityCannon": {
+      "shortestBeamTicks": {"hint": "How long the beam lasts at least before a second press can end it, in ticks (20 ticks = 1 second). Default: 10.", "kind": "ticks", "default": 10},
+      "shortestHoleTicks": {"hint": "How long the black hole stays at least before another press makes it collapse, in ticks (20 ticks = 1 second). Default: 15.", "kind": "ticks", "default": 15},
+      "collapsePull": {"hint": "How many times stronger the black hole pulls while it collapses. Default: 2.", "kind": "number", "default": 2},
       "energyCost": {"hint": "Focus needed to cast (whole number), taken when the wind-up starts.", "kind": "energy"},
       "chargeTicks": {"hint": "Wind-up before the beam fires, in ticks (20 ticks = 1 second). The skill can be interrupted during it. At least 1.", "kind": "ticks"},
       "beamTicks": {"hint": "How long the beam fires, in ticks (20 ticks = 1 second). The black hole opens where it ends. At least 5.", "kind": "ticks"},
@@ -427,6 +465,7 @@
       "coefficients.damage": {"hint": "Full magic damage of the skill per point of Magical Advantage. Beam, shots and collapse each deal their share of it (beamShare, shotShare, collapseShare); every hit varies and can crit on its own.", "kind": "coefficient"}
     },
     "paladin.guardian.AegisOfDivinity": {
+      "blastPush": {"hint": "How hard the blast at the end throws enemies away from the middle. 0 = not at all. Default: 0.9.", "kind": "number", "default": 0.9},
       "energyCost": {"hint": "Devotion the caster needs and loses when casting. With less Devotion the skill cannot be cast.", "kind": "energy"},
       "innerRadius": {"hint": "Radius in blocks of the inner circle around the cast spot. Allies inside are healed on cast, every 2 seconds and at the end; an ally saved from death farther out is brought to the middle.", "kind": "blocks"},
       "outerRadius": {"hint": "Radius in blocks of the dome. Enemies inside are thrown out once, enemy projectiles that come within 1.5 blocks of it vanish, and the final blast hits every enemy inside.", "kind": "blocks"},
@@ -442,70 +481,92 @@
       "coefficients.heal": {"hint": "Heal per point of Healing Power before it is held between healMin and healMax; 1.8 reaches healMax 100 at about 56 points. The players value is used when the healed ally is a player.", "kind": "coefficient"}
     },
     "paladin.guardian.BastionOfResolve": {
+      "breakTicks": {"hint": "How long the shields glow before they fall outwards, so that enemies can get away, in ticks (20 ticks = 1 second). They protect nobody in that time and cannot be sent off any more. Default: 7.", "kind": "ticks", "default": 7},
+      "steadyPause": {"hint": "How long it takes until an ally inside gets their Stability back after an enemy used it up, in ticks (20 ticks = 1 second). Default: 40.", "kind": "ticks", "default": 40},
       "energyCost": {"hint": "Devotion the caster needs and loses when casting. With less Devotion the skill cannot be cast.", "kind": "energy"},
-      "range": {"hint": "Radius of the dome in blocks, not a cast distance. Allies inside lose no health while the dome can still take damage, enemy projectiles within 1.5 blocks of it vanish and the burst hits enemies inside. With the Wandering Bastion talent that talent's radius is used instead.", "kind": "blocks"},
-      "duration": {"hint": "How long the dome stands at most, in whole seconds. It bursts when the time is up, when it has taken all it can, or when the caster presses the key again or sneaks inside it.", "kind": "seconds"},
-      "baseAbsorb": {"hint": "Damage the dome can take in total for everyone inside. Written for a caster with 100 health and grows with level; never more than maximumHealthFraction of the caster's health.", "kind": "health"},
+      "range": {"hint": "Radius of the ring of shields in blocks, not a cast distance. Allies inside lose no health while it can still take damage, and enemy projectiles within 1.5 blocks of it vanish. The wall it becomes is 1.6 times this wide. With the Wandering Bastion talent that talent's radius is used instead.", "kind": "blocks"},
+      "duration": {"hint": "How long the shields stand at most, in whole seconds. When the time is up or they have taken all they can, they fall outwards and hit everyone inside and right next to them. Pressing the key again sends them off as a wall instead.", "kind": "seconds"},
+      "baseAbsorb": {"hint": "Damage the shields can take in total for everyone inside. Written for a caster with 100 health and grows with level; never more than maximumHealthFraction of the caster's health.", "kind": "health"},
       "resistanceCoefficient": {"hint": "Added to baseAbsorb per point of toughness. Toughness is the caster's physical plus magical resistance divided by 10, at most 100 points.", "kind": "coefficient"},
-      "projectileCharge": {"hint": "Counted as absorbed damage for each enemy projectile the dome stops, without wearing the dome down. Written for a caster with 100 health and grows with level; absorbedShare of everything absorbed is added to the burst damage.", "kind": "health"},
-      "whirlHealing": {"hint": "Heal that an ally's whirling skill gives to everyone friendly within 4.5 blocks of them, on each turn of the whirl inside this dome. Written for a caster with 100 health and grows with level; at most 5% of the healed one's health per turn, 65% of it in fights between players.", "kind": "health"},
+      "projectileCharge": {"hint": "Counted as absorbed damage for each enemy projectile the shields stop, without wearing them down. Written for a caster with 100 health and grows with level; absorbedShare of everything absorbed is added to the damage at the end.", "kind": "health"},
+      "whirlHealing": {"hint": "Heal that an ally's whirling skill gives to everyone friendly within 4.5 blocks of them, on each turn of the whirl between these shields. Written for a caster with 100 health and grows with level; at most 5% of the healed one's health per turn, 65% of it in fights between players.", "kind": "health"},
       "whirlHealingPowerCoefficient": {"hint": "Added to whirlHealing per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
-      "maximumHealthFraction": {"hint": "Upper limit of what the dome can take, as a share of the caster's maximum health. Default: 0.7.", "kind": "share", "default": 0.7},
-      "coefficients.collapseDamage": {"hint": "Damage of the burst per point of Magical Advantage. absorbedShare of the damage the dome absorbed is added and the total is limited to 30% of the caster's maximum health, or of the target's if a mob casts it; cannot crit.", "kind": "coefficient"},
-      "absorbedShare": {"hint": "Share of the damage that the dome took that is added to the damage of its burst, 0.35 = 35%.", "kind": "share", "default": 0.35},
-      "playerCombatMultiplier": {"hint": "How much of its size the dome is worth when a player hits another player inside it, 1 = all of it. 0.6 means that it breaks after 60% of the damage.", "kind": "multiplier", "default": 1}
+      "maximumHealthFraction": {"hint": "Upper limit of what the shields can take, as a share of the caster's maximum health. Default: 0.7.", "kind": "share", "default": 0.7},
+      "wallReach": {"hint": "How far the wall runs beyond the ring when it took nothing, in blocks. A solid block or a drop stops it earlier. Default: 5.", "kind": "blocks", "default": 5},
+      "wallReachCharged": {"hint": "Added to wallReach when it took all it can, in blocks; less took less. Default: 7.", "kind": "blocks", "default": 7},
+      "coefficients.collapseDamage": {"hint": "Damage of the wall, or of the falling shields, per point of Magical Advantage, once per enemy. absorbedShare of the damage they absorbed is added and the total is limited to 30% of the caster's maximum health, or of the target's if a mob casts it; cannot crit.", "kind": "coefficient"},
+      "absorbedShare": {"hint": "Share of the damage that the shields took that is added to the damage at the end, 0.35 = 35%.", "kind": "share", "default": 0.35},
+      "playerCombatMultiplier": {"hint": "How much of their size the shields are worth when a player hits another player inside them, 1 = all of it. 0.6 means that they break after 60% of the damage.", "kind": "multiplier", "default": 1}
     },
     "paladin.guardian.LightOfPurification": {
+      "resistanceTicks": {"hint": "How long everyone who was healed has Resistance, in ticks (20 ticks = 1 second): less damage, and no harmful effect sticks. An outline shows it for exactly that time. Default: 20.", "kind": "ticks", "default": 20},
       "energyCost": {"hint": "Devotion the caster needs and loses when casting. With less Devotion the skill cannot be cast.", "kind": "energy"},
-      "range": {"hint": "Radius in blocks of the pulse around the caster, not a cast distance. Up to 8 allies in it are cleansed and healed and up to 8 enemies are hit; all need a free line of sight to the caster. With the Aimed Light talent the pulse lands where the caster looks.", "kind": "blocks"},
-      "effectsToRemove": {"hint": "How many different harmful effects the pulse takes from the caster and from each ally.", "kind": "count"},
-      "devotionPerEffect": {"hint": "Devotion the caster gets back for each harmful effect removed. At most 10 Devotion per cast, whatever this value is.", "kind": "energy"},
-      "baseHealing": {"hint": "Heal for the caster and each ally in the pulse. Written for a caster with 100 health and grows with level; never more than maximumHealthFraction of the healed one's health.", "kind": "health"},
+      "range": {"hint": "Radius in blocks of the light around the lantern, which lands just in front of the caster. Up to 8 allies in it are cleansed and healed and up to 8 enemies are hit. With the Beacon talent the lantern is thrown to where the caster looks.", "kind": "blocks"},
+      "effectsToRemove": {"hint": "How many different harmful effects the light takes from the caster and from each ally. Each one flies to the caster's shield and lights a star there.", "kind": "count"},
+      "devotionPerEffect": {"hint": "Devotion the caster gets back when a removed effect arrives at the shield. At most 10 Devotion per cast, whatever this value is.", "kind": "energy"},
+      "baseHealing": {"hint": "Heal for the caster and each ally in the light. Written for a caster with 100 health and grows with level; never more than maximumHealthFraction of the healed one's health.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Added to baseHealing per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
       "playerCombatMultiplier": {"hint": "Multiplier for the heal while the caster or the healed one fought another player in the last 10 seconds, 1 = unchanged. 0.5 halves the heal in such fights.", "kind": "multiplier"},
       "maximumHealthFraction": {"hint": "Upper limit of the heal as a share of the healed one's maximum health, applied after all multipliers. Default: 0.4.", "kind": "share", "default": 0.4},
       "lowHealth": {"hint": "Share of health below which an ally counts as badly hurt and gets the heal multiplied by lowHealthMultiplier. Default: 0.35.", "kind": "share", "default": 0.35},
       "lowHealthMultiplier": {"hint": "Multiplier for the heal on allies below the lowHealth share of their health, 1 = unchanged. Default: 2.", "kind": "multiplier", "default": 2},
-      "coefficients.damage": {"hint": "Damage to each enemy in the pulse per point of Magical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "setBackTicks": {"hint": "How much later the blow comes that a hit enemy is about to strike, in ticks (20 ticks = 1 second). Players lose half as much. Default: 12.", "kind": "ticks", "default": 12},
+      "coefficients.damage": {"hint": "Damage to each enemy in the light per point of Magical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "paladin.guardian.ShieldOfFaith": {
       "cooldown": {"hint": "Seconds until the skill can be used again, counted from the moment the shield is raised. Whole seconds; the caster's cooldown reduction shortens it, by half at most.", "kind": "seconds"},
+      "perfectTicks": {"hint": "How long after raising the shield a hit is blocked perfectly, in ticks (20 ticks = 1 second). Players only. Default: 7.", "kind": "ticks", "default": 7},
+      "perfectDevotion": {"hint": "Devotion a perfect block gives back, once per raise. Default: 15.", "kind": "energy", "default": 15},
+      "charge": {"hint": "How far the bash carries the caster ahead, in blocks. Not while sneaking and not with the Shield Wave talent. Default: 3.", "kind": "blocks", "default": 3},
+      "damagePerStud": {"hint": "Share of extra bash damage for each lit star, up to 3. 0.2 = 20% more per star. Default: 0.2.", "kind": "share", "default": 0.2},
       "energyCost": {"hint": "Devotion the caster needs and loses when raising the shield. With less Devotion the skill cannot be cast.", "kind": "energy"},
-      "counterRange": {"hint": "Reach in blocks of the bash when the shield is lowered. It hits up to 3 enemies in a wide cone in front of the caster; with the Shield Wave talent that talent's range and target count are used instead.", "kind": "blocks"},
-      "counterDamage": {"hint": "Not used by the code. The bash damage comes from the bash coefficients.", "kind": "number", "unused": true},
-      "maximumHoldTicks": {"hint": "Longest time the shield can be held up, in ticks (20 ticks = 1 second). After that it lowers itself and bashes.", "kind": "ticks"},
-      "healAmount": {"hint": "Heal for the caster and nearby allies after a perfect counter, that is when the shield is lowered within 12 ticks of a blocked hit. Written for a caster with 100 health and grows with level; 0.12 per point of Healing Power is added, at most 20% of the caster's health, 65% of it in fights between players. Not with the Retribution talent.", "kind": "health"},
-      "healRange": {"hint": "Distance in blocks around the caster in which allies get the heal of a perfect counter.", "kind": "blocks"},
-      "blockDamageMultiplier": {"hint": "Share of a hit from the front that still gets through while the shield is up, 1 = full damage. 0.35 blocks 65%; hits from behind are not reduced.", "kind": "share"},
-      "movementSpeedReduction": {"hint": "Added to the caster's movement speed while the shield is up; negative values slow. It is a flat amount, not a share: a player's normal base speed is 0.1, so -0.1 takes all of it away.", "kind": "number"},
-      "coefficients.bash": {"hint": "Damage of the bash per point of Physical Advantage, multiplied by perfectMultiplier on a perfect counter. Varies by about 10% and can crit. Without this section every point counts as 1 damage against players and mobs alike.", "kind": "coefficient"},
-      "perfectMultiplier": {"hint": "Damage multiplier of the bash on a perfect counter, that is when the shield is lowered within 12 ticks of a blocked hit.", "kind": "multiplier", "default": 1.6}
+      "counterRange": {"hint": "Reach in blocks of the bash at its start, in a wide cone in front of the caster. The charge then takes along everyone in its way. With the Shield Wave talent that talent's range and target count are used instead.", "kind": "blocks"},
+      "returnSpeed": {"hint": "How fast a shot flies back after a perfect block, in blocks per tick. It hits the first enemy in its way. At least 0.5. Default: 2.5.", "kind": "speed", "default": 2.5},
+      "steadyRange": {"hint": "How far around the caster allies get 1 Stability from a perfect block, in blocks. Once per raise. Default: 5.", "kind": "blocks", "default": 5},
+      "steadyTicks": {"hint": "How long that Stability lasts, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80},
+      "maximumHoldTicks": {"hint": "Longest time the shield can be held up, in ticks (20 ticks = 1 second). After that it bashes by itself.", "kind": "ticks"},
+      "healAmount": {"hint": "Heal for the caster and nearby allies after a bash with three lit stars. Written for a caster with 100 health and grows with level; 0.12 per point of Healing Power is added, at most 20% of the caster's health, 65% of it in fights between players. Not with the Retribution talent.", "kind": "health"},
+      "healRange": {"hint": "Distance in blocks around the caster in which allies get that heal.", "kind": "blocks"},
+      "blockDamageMultiplier": {"hint": "Share of a hit from the front that still gets through while the shield is up, 1 = full damage. 0.35 blocks 65%; hits from behind are not reduced and a perfect block lets nothing through.", "kind": "share"},
+      "movementSpeedReduction": {"hint": "Added to the caster's movement speed while the shield is up; negative values slow. It is a flat amount, not a share: a player's normal base speed is 0.1, so -0.04 takes 40% of it away.", "kind": "number"},
+      "coefficients.bash": {"hint": "Damage of the bash per point of Physical Advantage, more for each lit star (damagePerStud). Varies by about 10% and can crit. Without this section every point counts as 1 damage against players and mobs alike.", "kind": "coefficient"}
     },
     "paladin.guardian.ShoutOfResolve": {
+      "steadyStacks": {"hint": "How many stacks of Stability everyone guarded gets. Each one stops one control skill. Default: 2.", "kind": "count", "default": 2},
+      "steadyTicks": {"hint": "How long that Stability lasts, in ticks (20 ticks = 1 second). Default: 100.", "kind": "ticks", "default": 100},
       "energyCost": {"hint": "Devotion the caster needs and loses when casting. With less Devotion the skill cannot be cast.", "kind": "energy"},
-      "range": {"hint": "Radius in blocks of the shout around the caster, not a cast distance. Allies in it get a guard and hostile mobs that see the caster turn on them.", "kind": "blocks"},
-      "leapRange": {"hint": "How far away an aimed ally may be, in blocks, for the caster to leap to them before shouting. Without an ally in view, or with one closer than 3 blocks, the caster shouts on the spot.", "kind": "blocks"},
+      "range": {"hint": "Radius in blocks of the shout around the caster after the landing. Allies in it get a guard and hostile mobs that see the caster turn on them.", "kind": "blocks"},
+      "leapRange": {"hint": "How far the caster can leap before shouting, in blocks: to the ally they aim at, or else to the place they look at. Closer than 3 blocks they shout on the spot.", "kind": "blocks"},
       "activeTicks": {"hint": "How long the guards last after the shout, in ticks (20 ticks = 1 second). A guard ends earlier when it is used up.", "kind": "ticks"},
       "basePrevented": {"hint": "Damage each guard can take away in total before it breaks. Written for a caster with 100 health and grows with level; never more than maximumHealthFraction of the guarded one's health.", "kind": "health"},
       "resistanceCoefficient": {"hint": "Added to basePrevented per point of toughness. Toughness is the caster's physical plus magical resistance divided by 10, at most 100 points.", "kind": "coefficient"},
       "preventedShare": {"hint": "Share of each hit the guard takes away while it lasts, 1 = the whole hit. Default: 0.7.", "kind": "share", "default": 0.7},
       "maximumHealthFraction": {"hint": "Upper limit of a guard as a share of the guarded one's maximum health. Default: 0.35.", "kind": "share", "default": 0.35},
+      "landingPush": {"hint": "How hard the landing throws enemies back (push strength, roughly blocks per tick). Players get 70% of it; bosses are not moved. Default: 0.75.", "kind": "speed", "default": 0.75},
+      "landingRadius": {"hint": "How far around the landing enemies are thrown back, in blocks. Those who are about to strike also lose their balance. Default: 4.", "kind": "blocks", "default": 4},
       "playerCombatMultiplier": {"hint": "How much of its size a guard is worth when a player hits another player, 1 = all of it. 0.6 means that it breaks after 60% of the damage.", "kind": "multiplier", "default": 1}
     },
     "paladin.guardian.WaveOfHealing": {
-      "energyCost": {"hint": "Devotion the caster needs and loses when casting. With less Devotion the skill cannot be cast; all Devotion left after it is spent as well, up to maximumDevotionSpend.", "kind": "energy"},
-      "range": {"hint": "How far the wave runs out in blocks before it turns back to the caster. A wall stops it earlier.", "kind": "blocks"},
+      "energyCost": {"hint": "Devotion the caster needs and loses when casting. With less Devotion the skill cannot be cast.", "kind": "energy"},
+      "regenerationTicks": {"hint": "How long allies the wave passes on its way out have 1 stack of Regeneration, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80},
+      "range": {"hint": "How far the wave runs out in blocks before it turns back to the caster. A wall or a drop turns it earlier.", "kind": "blocks"},
       "speed": {"hint": "How fast the wave travels, in blocks per tick. At least 0.3; on the way back it is 25% faster.", "kind": "speed"},
-      "width": {"hint": "Width of the wave in blocks. Allies within half of it plus 1 block of the wave's middle are healed.", "kind": "blocks"},
+      "width": {"hint": "Width of the wave in blocks. Allies within half of it plus 1 block of the wave's middle are healed, enemies there are pushed along.", "kind": "blocks"},
       "returnShare": {"hint": "Share of the heal that allies get when the wave passes them again on the way back, and that the caster gets on catching it. 0.5 = half.", "kind": "share"},
       "baseHealing": {"hint": "Heal for the caster on cast and for each ally the wave passes on the way out. Written for a caster with 100 health and grows with level; each single heal is limited by maximumHealthFraction.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Added to baseHealing per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
-      "healingPerDevotion": {"hint": "Added to baseHealing for each point of spare Devotion the wave uses up. 0.15 with 40 Devotion adds 6.", "kind": "number"},
-      "maximumDevotionSpend": {"hint": "Most Devotion the wave takes on top of energyCost. It always takes all the caster has left, up to this amount.", "kind": "energy"},
       "playerCombatMultiplier": {"hint": "Multiplier for every heal of the wave while the caster or the healed one fought another player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier"},
-      "maximumHealthFraction": {"hint": "Upper limit of each single heal as a share of the healed one's maximum health.", "kind": "share"}
+      "maximumHealthFraction": {"hint": "Upper limit of each single heal as a share of the healed one's maximum health.", "kind": "share"},
+      "throwSpeed": {"hint": "Multiplier for the speed of the wave with each catch, 1 = unchanged. Default: 1.25.", "kind": "multiplier", "default": 1.25},
+      "throwHealing": {"hint": "Multiplier for the heal of the wave with each catch, 1 = unchanged. 0.6 leaves 36% for the third throw. Default: 0.6.", "kind": "multiplier", "default": 0.6},
+      "push": {"hint": "How hard enemies are pushed along by the wave (push strength, roughly blocks per tick). Players get 60% of it; bosses are not moved. Default: 0.45.", "kind": "speed", "default": 0.45},
+      "speedTicks": {"hint": "How long the caster runs faster after catching the wave, in ticks (20 ticks = 1 second). Default: 40.", "kind": "ticks", "default": 40}
     },
     "paladin.hierophant.AvatarOfWrath": {
+      "mostWrath": {"hint": "How many weapon hits after the impact the sun behind the caster can take in, whole numbers only. More hits make it no stronger. Default: 6.", "kind": "count", "default": 6},
+      "burstTicks": {"hint": "How long the ground shows where the sun is about to burst, in ticks (20 ticks = 1 second). At least 5. Default: 9.", "kind": "ticks", "default": 9},
+      "burstDamage": {"hint": "Damage of the bursting sun without any hits, as a share of the impact's damage, 0.3 = 30%. Default: 0.3.", "kind": "share", "default": 0.3},
+      "burstDamagePerWrath": {"hint": "What each hit adds to the damage of the bursting sun, as a share of the impact's damage, 0.09 = 9%. Counts for at most mostWrath hits. Default: 0.09.", "kind": "share", "default": 0.09},
       "duration": {"hint": "How long the wings stay after the landing, in whole seconds. During that time every skill counts as kindled for free, weapon hits cleave and the two bonuses apply.", "kind": "seconds"},
       "flightHeight": {"hint": "How many blocks above the starting point the caster rises and hovers.", "kind": "blocks"},
       "flightTicks": {"hint": "How long a player hovers before diving on their own, in ticks (20 ticks = 1 second). Pressing the key again or sneaking dives earlier, from 10 ticks on; mobs always dive after 20 ticks.", "kind": "ticks"},
@@ -521,50 +582,69 @@
       "coefficients.damage": {"hint": "Damage of the landing per point of Magical Advantage. Varies by about 10% and can crit. Each cleave deals cleaveDamage times this.", "kind": "coefficient"}
     },
     "paladin.hierophant.CelestialBarrier": {
-      "range": {"hint": "How far away the caster can aim, in blocks: at an ally who gets the heal and the dome, or else at a spot on the ground for the dome.", "kind": "blocks"},
-      "radius": {"hint": "Radius of the dome in blocks. Allies inside lose no health while the dome can still take damage.", "kind": "blocks"},
-      "duration": {"hint": "How long the dome stands at most, in whole seconds. It bursts when the time is up, right after it has taken all it can, or when the key is pressed again.", "kind": "seconds"},
-      "explosionRadius": {"hint": "Radius in blocks of the burst that hits enemies when the dome ends.", "kind": "blocks"},
-      "reflectDamageMultiplier": {"hint": "Share of the damage the dome took that each enemy in the burst gets back, 1 = all of it. magicalShare is added and the total is limited to 45% of the caster's health, or of the target's if a mob casts it.", "kind": "multiplier"},
-      "bonusReflectDamageMultiplier": {"hint": "Used in place of reflectDamageMultiplier when the skill was kindled. 1 = enemies get back all the dome took.", "kind": "multiplier"},
+      "range": {"hint": "How far away the caster can aim, in blocks: at an ally who gets the heal and the wings, or else at a spot on the ground for the wings.", "kind": "blocks"},
+      "radius": {"hint": "Radius of the closed wings in blocks. Allies inside lose no health while they can still take damage.", "kind": "blocks"},
+      "duration": {"hint": "How long the wings stand at most, in whole seconds. They burst when the time is up, 8 ticks after they have taken all they can, or when the key is pressed again.", "kind": "seconds"},
+      "explosionRadius": {"hint": "Radius in blocks of the burst that hits enemies when the wings open.", "kind": "blocks"},
+      "reflectDamageMultiplier": {"hint": "Share of the damage the wings took that each enemy in the burst gets back, 1 = all of it. magicalShare is added and the total is limited to 45% of the caster's health, or of the target's if a mob casts it, against players to playerDamageLimit.", "kind": "multiplier"},
+      "playerDamageLimit": {"hint": "Most damage the burst deals to a player, as a share of the caster's maximum health, also with a perfect burst. Default: 0.25.", "kind": "share", "default": 0.25},
+      "courageTicks": {"hint": "How long allies inside keep Power and Fury after a perfect burst, in ticks (20 ticks = 1 second). Default: 100.", "kind": "ticks", "default": 100},
+      "powerStacks": {"hint": "Stacks of Power that allies inside get from a perfect burst, 2% more damage each. Default: 5.", "kind": "count", "default": 5},
+      "furyStacks": {"hint": "Stacks of Fury that allies inside get from a perfect burst. Each makes their attacks faster. Default: 1.", "kind": "count", "default": 1},
+      "steadyTicks": {"hint": "How long the 1 Stability lasts that allies inside get when the wings close, in ticks (20 ticks = 1 second). Default: 100.", "kind": "ticks", "default": 100},
+      "bonusReflectDamageMultiplier": {"hint": "Used in place of reflectDamageMultiplier when the skill was kindled. 1 = enemies get back all the wings took.", "kind": "multiplier"},
       "baseHealing": {"hint": "Heal on cast for the caster and the aimed ally. Written for a caster with 100 health and grows with level; at most 25% of the healed one's health.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Added to baseHealing per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
-      "baseAbsorb": {"hint": "Damage the dome can take in total for everyone inside. Written for a caster with 100 health and grows with level; at most 40% of the caster's health, 55% when kindled.", "kind": "health"},
+      "baseAbsorb": {"hint": "Damage the wings can take in total for everyone inside. Written for a caster with 100 health and grows with level; at most 40% of the caster's health, 55% when kindled.", "kind": "health"},
       "resistanceCoefficient": {"hint": "Added to baseAbsorb per point of toughness. Toughness is the caster's physical plus magical resistance divided by 10, at most 100 points.", "kind": "coefficient"},
-      "empoweredAbsorb": {"hint": "Added to baseAbsorb when the skill was kindled, before it grows with level.", "kind": "health"},
-      "playerCombatMultiplier": {"hint": "Multiplier for the heal while the caster or the healed one fought another player in the last 10 seconds, for the burst against players and for how much of its size the dome is worth when a player hits another player, 1 = unchanged.", "kind": "multiplier"},
+      "empoweredAbsorb": {"hint": "Added to baseAbsorb when the skill was kindled, before it grows with level. Kindled later, the standing wings get it as well.", "kind": "health"},
+      "playerCombatMultiplier": {"hint": "Multiplier for the heal while the caster or the healed one fought another player in the last 10 seconds, for the burst against players and for how much of their size the wings are worth when a player hits another player, 1 = unchanged.", "kind": "multiplier"},
+      "perfectTicks": {"hint": "How long after a hit on the wings pressing again counts as a perfect burst, in ticks (20 ticks = 1 second). Burning and Bleeding do not count as hits, and wings that burst on their own are never perfect. Default: 10.", "kind": "ticks", "default": 10},
+      "perfectDamage": {"hint": "Multiplier for the damage of a perfect burst, 1 = unchanged. Against players playerDamageLimit still counts. Default: 1.6.", "kind": "multiplier", "default": 1.6},
+      "push": {"hint": "How hard the burst throws enemies outwards (push strength, roughly blocks per tick), 40% more with a perfect one. Players get 70% of it; bosses are not moved. Default: 0.5.", "kind": "speed", "default": 0.5},
       "energyCost": {"hint": "Wrath taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
-      "magicalShare": {"hint": "Damage of the burst per point of Magical Advantage, added to what the dome gives back.", "kind": "coefficient", "default": 0.2}
+      "magicalShare": {"hint": "Damage of the burst per point of Magical Advantage, added to what the wings give back.", "kind": "coefficient", "default": 0.2}
     },
     "paladin.hierophant.ChainOfPurification": {
       "range": {"hint": "How far the chain flies in blocks. Kindled, it is also how far away an ally can be aimed at to be pulled in.", "kind": "blocks"},
       "speed": {"hint": "How fast the chain flies, in blocks per tick. At least 0.5.", "kind": "speed"},
-      "pullSpeed": {"hint": "Highest speed in blocks per tick at which caught targets are dragged to the caster. The pull lasts about half a second and eases off close to the caster.", "kind": "speed"},
-      "playerPullMultiplier": {"hint": "Multiplier for the pull on enemy players, 1 = as strong as on mobs. A pulled ally is always pulled at full strength.", "kind": "multiplier"},
+      "pullSpeed": {"hint": "Highest speed in blocks per tick at which caught targets are dragged to the caster. The pull begins after 2 ticks, lasts about half a second and eases off close to the caster. Something too heavy pulls the caster instead, 10% faster.", "kind": "speed"},
+      "playerPullMultiplier": {"hint": "Multiplier for the pull and the swing on enemy players, 1 = as strong as on mobs. A pulled ally is always pulled at full strength.", "kind": "multiplier"},
       "bonusEnemyCount": {"hint": "Kindled only: how many more enemies next to the first one caught are also hit and pulled.", "kind": "count"},
       "bonusRadius": {"hint": "Kindled only: distance in blocks around the first enemy in which those extra enemies are picked, closest first.", "kind": "blocks"},
       "baseHealing": {"hint": "Kindled only: heal for the ally the chain pulls in. Written for a caster with 100 health and grows with level; at most 25% of the ally's health.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Added to baseHealing per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
       "playerCombatMultiplier": {"hint": "Multiplier for the heal while the caster or the healed ally fought another player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier"},
       "relayRange": {"hint": "How far the chain flies on, in blocks, after it catches on an ally's planted spear. It heads for the closest enemy within that distance and pulls to the spear.", "kind": "blocks"},
+      "edgeDistance": {"hint": "How far from the caster pulled enemies stop, in blocks, so that the blade at the end of the glaive hits them. Default: 3.1.", "kind": "blocks", "default": 3.1},
+      "swing": {"hint": "How hard caught enemies are swung to where the caster looks (push strength, roughly blocks per tick). Default: 1.", "kind": "speed", "default": 1},
+      "missShare": {"hint": "Share of the cooldown that is given back when the chain catches nobody, 0 to 1. Default: 0.5.", "kind": "share", "default": 0.5},
       "energyCost": {"hint": "Wrath taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
       "coefficients.damage": {"hint": "Damage to each enemy the chain catches per point of Magical Advantage. Varies by about 10% and can crit. Enemies that lose no health are not pulled.", "kind": "coefficient"}
     },
     "paladin.hierophant.HierophantsVerdict": {
-      "range": {"hint": "Length in blocks of the strip ahead of the caster that the blow hits.", "kind": "blocks"},
+      "wallShareAfterBlow": {"hint": "Kindled only: share of the fire's damage for enemies the blow has already hit, 1 = all of it. Default: 0.4.", "kind": "share", "default": 0.4},
+      "powerStacks": {"hint": "Kindled only: stacks of Power for allies the wall of fire passes, 2% more damage each. Default: 5.", "kind": "count", "default": 5},
+      "powerTicks": {"hint": "Kindled only: how long that Power lasts, in ticks (20 ticks = 1 second). Default: 100.", "kind": "ticks", "default": 100},
+      "range": {"hint": "Length in blocks of the strip ahead of the caster that the blow hits, measured from where the leap ends.", "kind": "blocks"},
       "halfWidth": {"hint": "Half the width of that strip in blocks, measured from its middle to each side.", "kind": "blocks"},
-      "delayTicks": {"hint": "Wind-up before the blow lands, in ticks (20 ticks = 1 second). At least 3; the skill can be interrupted during it.", "kind": "ticks"},
+      "delayTicks": {"hint": "Time of the leap before the blow lands, in ticks (20 ticks = 1 second). At least 3; the skill can be interrupted during it.", "kind": "ticks"},
       "wallRange": {"hint": "Kindled only: how far the wall of fire runs ahead, in blocks. A solid block stops it earlier.", "kind": "blocks"},
       "wallWidth": {"hint": "Kindled only: full width of the wall of fire in blocks.", "kind": "blocks"},
-      "wallSpeed": {"hint": "Kindled only: how fast the wall runs, in blocks per tick. At least 0.2.", "kind": "speed"},
+      "wallSpeed": {"hint": "Kindled only: how fast the wall runs, in blocks per tick. At least 0.2. A caster who keeps walking forward rides along with it.", "kind": "speed"},
+      "leap": {"hint": "How far the caster leaps before the blow, in blocks. Not while sneaking, and never past the aimed enemy. Default: 2.8.", "kind": "blocks", "default": 2.8},
+      "sprintLeap": {"hint": "How far the caster leaps while sprinting, in blocks. Default: 5.", "kind": "blocks", "default": 5},
+      "jumpOff": {"hint": "Kindled only: speed in blocks per tick with which the caster leaps off the wall of fire. Default: 1.25.", "kind": "speed", "default": 1.25},
       "energyCost": {"hint": "Wrath taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
       "coefficients.normalDamage": {"hint": "Damage of the blow per point of Physical Advantage. Varies by about 10% and can crit. Enemies it hurts are also weakened for 2 seconds.", "kind": "coefficient"},
       "coefficients.empoweredDamage": {"hint": "Kindled only: damage of the wall of fire per point of Magical Advantage, once per enemy. Varies by about 10% and can crit. Enemies it hurts burn and are carried along.", "kind": "coefficient"}
     },
     "paladin.hierophant.Kindle": {
       "energyCost": {"hint": "Wrath the caster needs and loses when lighting the fire. With less Wrath the skill cannot be cast.", "kind": "energy"},
-      "kindleTicks": {"hint": "How long the fire waits for the next skill, in ticks (20 ticks = 1 second). If no skill takes it in that time it burns out.", "kind": "ticks"},
-      "refund": {"hint": "Share of energyCost the caster gets back when the fire burns out unused. 0.5 = half, rounded to whole Wrath.", "kind": "share"}
+      "kindleTicks": {"hint": "How long the fire waits for the next skill, in ticks (20 ticks = 1 second). If no skill takes it in that time it burns out. A skill that is already running takes it at once.", "kind": "ticks"},
+      "refund": {"hint": "Share of energyCost the caster gets back when the fire burns out unused. 0.5 = half, rounded to whole Wrath.", "kind": "share"},
+      "flashTicks": {"hint": "How long after a hit with the glaive the fire still jumps to that enemy and those within 2.5 blocks, in ticks (20 ticks = 1 second). Default: 7.", "kind": "ticks", "default": 7},
+      "flashWrath": {"hint": "Wrath the caster gets back when the fire jumps. Default: 15.", "kind": "energy", "default": 15}
     },
     "paladin.hierophant.RighteousBlow": {
       "cooldown": {"hint": "Seconds until the blow can be used again. Whole seconds; the caster's cooldown reduction shortens it, by half at most.", "kind": "seconds"},
@@ -577,45 +657,65 @@
     "paladin.hierophant.WrathfulBurst": {
       "radius": {"hint": "Radius in blocks of the burst around the caster. Kindled, the burning ring is left along this edge.", "kind": "blocks"},
       "delayTicks": {"hint": "Wind-up before the fire breaks out, in ticks (20 ticks = 1 second). At least 2; the skill can be interrupted during it.", "kind": "ticks"},
-      "push": {"hint": "How hard enemies hurt by the burst are thrown outwards (push strength, roughly blocks per tick). Players get 70% of it; bosses are not moved.", "kind": "speed"},
+      "push": {"hint": "How hard enemies hurt by the burst are thrown outwards (push strength, roughly blocks per tick). Players get 70% of it; bosses are not moved. Right after Chain of Purification they are thrown up with lift instead.", "kind": "speed"},
       "kindledDamage": {"hint": "Multiplier for the burst damage when the skill was kindled, 1 = unchanged.", "kind": "multiplier"},
       "ringTicks": {"hint": "Kindled only: how long the burning ring stays, in ticks (20 ticks = 1 second).", "kind": "ticks"},
-      "ringDamage": {"hint": "Kindled only: multiplier of the skill's damage that enemies standing in the ring take every half second, 1 = as much as an unkindled burst. They also burn.", "kind": "multiplier"},
+      "ringDamage": {"hint": "Kindled only: multiplier of the skill's damage that enemies standing in the ring take every half second, 1 = as much as an unkindled burst. They also burn, and lose their balance the first time.", "kind": "multiplier"},
       "ringWidth": {"hint": "Kindled only: thickness of the burning ring in blocks. It burns from this far inside the burst's edge to half this far outside it; the middle stays safe.", "kind": "blocks"},
+      "draw": {"hint": "How hard enemies are drawn in before the burst (push strength, roughly blocks per tick). Players get 60% of it; bosses are not moved. Default: 0.35.", "kind": "speed", "default": 0.35},
+      "lift": {"hint": "How hard the burst throws up right after Chain of Purification (push strength, roughly blocks per tick). Players get 70% of it. Default: 0.8.", "kind": "speed", "default": 0.8},
+      "chainTicks": {"hint": "How long after the chain the burst throws up instead of back, in ticks (20 ticks = 1 second). Default: 50.", "kind": "ticks", "default": 50},
       "energyCost": {"hint": "Wrath taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
       "coefficients.damage": {"hint": "Damage of the burst per point of Magical Advantage. Varies by about 10% and can crit. Multiplied by kindledDamage when kindled, and each pulse of the ring deals ringDamage times this.", "kind": "coefficient"}
     },
     "paladin.inquisitor.Condemn": {
+      "catchCooldown": {"hint": "Seconds until the next throw after the weapon was caught. If less is left of the cooldown, that stays. Default: 3.", "kind": "seconds", "default": 3},
+      "spinDistance": {"hint": "How far away the weapon has to be when it is called back for the spin to hurt enemies, in blocks. Default: 5.", "kind": "blocks", "default": 5},
       "cooldown": {"hint": "Seconds until the skill can be used again, counted from the throw. Whole seconds; the caster's cooldown reduction shortens it, by half at most.", "kind": "seconds"},
-      "range": {"hint": "How far the spear flies in blocks before it sticks. A wall stops it earlier.", "kind": "blocks"},
-      "speed": {"hint": "How fast the spear flies, in blocks per tick. At least 0.5; it returns 15% faster.", "kind": "speed"},
-      "width": {"hint": "Thickness of the spear's path in blocks. Enemies whose body is within half of it of the flight line are hit.", "kind": "blocks"},
-      "stayTicks": {"hint": "How long a player's spear stays stuck before it flies back on its own, in ticks (20 ticks = 1 second). Pressing the key again calls it back earlier; a mob's spear returns after 8 ticks.", "kind": "ticks"},
-      "drag": {"hint": "How hard enemies hurt by the returning spear are dragged along towards the caster (push strength, roughly blocks per tick). Players get 60% of it; bosses are not moved.", "kind": "speed"},
+      "range": {"hint": "How far the thrown weapon flies in blocks. A wall stops it earlier; if it hits nothing it drops to the ground and sticks there.", "kind": "blocks"},
+      "speed": {"hint": "How fast the weapon flies out, in blocks per tick. At least 0.5. On the way back it starts slowly and ends at most 60% faster than this.", "kind": "speed"},
+      "width": {"hint": "Thickness of the weapon's path in blocks. Enemies whose body is within half of it of the flight line are hit.", "kind": "blocks"},
+      "stayTicks": {"hint": "How long a player's weapon stays stuck before it flies back on its own, in ticks (20 ticks = 1 second). Pressing the key again calls it back earlier; Holy Smite on it starts the time again. A mob's weapon returns after 8 ticks.", "kind": "ticks"},
+      "drag": {"hint": "How hard enemies hurt by the returning weapon are dragged along, until just in front of the caster (push strength, doubled as the upper limit per tick). Players get 45% of it; bosses are not moved.", "kind": "speed"},
+      "catchDamage": {"hint": "Multiplier of the skill's damage for the spin after catching the weapon, 1 = as much as one pass. It also adds 1 Judgement. Default: 0.7.", "kind": "multiplier", "default": 0.7},
+      "catchRadius": {"hint": "Radius in blocks of that spin around the caster. Default: 3.5.", "kind": "blocks", "default": 3.5},
+      "playerDragPause": {"hint": "How long a player cannot be dragged again after any thrown weapon dragged them, in ticks (20 ticks = 1 second). They still take the damage. Default: 120.", "kind": "ticks", "default": 120},
       "energyCost": {"hint": "Energy taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
-      "coefficients.damage": {"hint": "Damage per point of Magical Advantage each time the spear passes through an enemy, once on the way out and once on the way back. Varies by about 10% and can crit. Each hit that hurts adds 1 Judgement.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage per point of Magical Advantage each time the weapon passes through an enemy, once on the way out and once on the way back. Varies by about 10% and can crit. Each hit that hurts adds 1 Judgement.", "kind": "coefficient"}
     },
     "paladin.inquisitor.HolyFire": {
-      "duration": {"hint": "How long the ring of fire burns, in whole seconds. It ends with the final burst.", "kind": "seconds"},
-      "radius": {"hint": "Radius of the ring in blocks. Enemies inside burn, allies inside are healed.", "kind": "blocks"},
+      "closeTicks": {"hint": "How long the crown takes to close before it bursts, in ticks (20 ticks = 1 second). It stays where it is in that time, so enemies can leave. Default: 7.", "kind": "ticks", "default": 7},
+      "weaknessTicks": {"hint": "How long enemies hit by the final burst are weakened, in ticks (20 ticks = 1 second). Default: 60.", "kind": "ticks", "default": 60},
+      "duration": {"hint": "How long the crown burns, in whole seconds. Then it closes and bursts where it is, or earlier when it is thrown.", "kind": "seconds"},
+      "radius": {"hint": "Radius of the crown in blocks. Enemies inside burn, allies inside are healed.", "kind": "blocks"},
       "pulseDamage": {"hint": "Multiplier of the skill's damage that enemies in the ring take every half second, 1 = as much as the coefficients give.", "kind": "multiplier"},
-      "finalDamage": {"hint": "Multiplier of the skill's damage for the final burst, 1 = as much as the coefficients give. Enemies in it are also weakened for 3 seconds.", "kind": "multiplier"},
-      "followSpeed": {"hint": "How fast the ring moves after the caster, or after their thrown spear, in blocks per tick.", "kind": "speed"},
+      "finalDamage": {"hint": "Multiplier of the skill's damage for the final burst without any lit thorns, 1 = as much as the coefficients give. Enemies in it are also weakened for weaknessTicks.", "kind": "multiplier"},
+      "followSpeed": {"hint": "How fast the crown moves after the caster, or after their thrown spear, in blocks per tick.", "kind": "speed"},
       "baseHealing": {"hint": "Heal for each ally in the ring once per second; the final burst heals twice that. Written for a caster with 100 health and grows with level; at most 10% of the ally's health per heal, 20% at the end.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Added to baseHealing per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
       "playerCombatMultiplier": {"hint": "Multiplier for the heals while the caster or the healed one fought another player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier"},
+      "throwRange": {"hint": "How far the crown can be thrown, in blocks: at the enemy near the crosshair, or else at the place in view. Default: 14.", "kind": "blocks", "default": 14},
+      "damagePerThorn": {"hint": "Added to finalDamage for each of the 8 thorns that is lit. 0.1 with all of them adds 0.8. Default: 0.1.", "kind": "multiplier", "default": 0.1},
       "energyCost": {"hint": "Energy taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
-      "coefficients.damage": {"hint": "Base damage per point of Magical Advantage. Varies by about 10% and can crit. Each pulse deals pulseDamage times this and the final burst finalDamage times this; every 2 seconds a pulse also adds 1 Judgement.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Base damage per point of Magical Advantage. Varies by about 10% and can crit. Each pulse deals pulseDamage times this and the final burst finalDamage plus damagePerThorn for each lit thorn times this; every 2 seconds a pulse also adds 1 Judgement.", "kind": "coefficient"}
     },
     "paladin.inquisitor.HolySmite": {
-      "range": {"hint": "How far away the pillar can be aimed, in blocks: at an enemy near the crosshair, else at the thrown spear, else at the ground in view.", "kind": "blocks"},
-      "impactRadius": {"hint": "Radius in blocks of the pillar's strike.", "kind": "blocks"},
-      "delayTicks": {"hint": "Time from the cast until the pillar strikes, in ticks (20 ticks = 1 second). At least 3; the skill can be interrupted during it.", "kind": "ticks"},
-      "bonusPerStack": {"hint": "Share of extra damage for each Judgement on the enemy hit, up to 3. 0.35 = 35% more per Judgement; all Judgement on that enemy is used up.", "kind": "share"},
+      "range": {"hint": "How far away the hammer can be aimed, in blocks: at an enemy near the crosshair, else at the thrown spear, else at the ground in view.", "kind": "blocks"},
+      "impactRadius": {"hint": "Radius in blocks of the hammer's blow.", "kind": "blocks"},
+      "delayTicks": {"hint": "Time until the hammer lands on an enemy with full Judgement, in ticks (20 ticks = 1 second). With less it lands sooner, down to quickTicks. The skill can be interrupted during it.", "kind": "ticks"},
+      "quickTicks": {"hint": "Time until the hammer lands without any Judgement, in ticks (20 ticks = 1 second). At least 2. Default: 4.", "kind": "ticks", "default": 4},
+      "lockedTicks": {"hint": "How long before it lands the hammer stops following the enemy, in ticks (20 ticks = 1 second). A quick one stops about halfway. Default: 6.", "kind": "ticks", "default": 6},
+      "weaknessTicks": {"hint": "How long an enemy with full Judgement is weakened by the hammer, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80},
+      "powerStacks": {"hint": "Stacks of Power for allies around the hammer when it hits an enemy with full Judgement, 2% more damage each. Default: 3.", "kind": "count", "default": 3},
+      "powerTicks": {"hint": "How long that Power lasts, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80},
+      "powerRadius": {"hint": "How far around the hammer allies get that Power, in blocks. Default: 6.", "kind": "blocks", "default": 6},
+      "bonusPerStack": {"hint": "Share of extra damage for each Judgement on the enemy hit, up to 3. 0.35 = 35% more per Judgement; all Judgement on that enemy is used up. With 3 it is also a finisher.", "kind": "share"},
       "healPerJudgement": {"hint": "Heal for the caster for each Judgement used up. Written for a caster with 100 health and grows with level; at most 30% of the caster's health per cast.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Added to healPerJudgement per point of the caster's Healing Power, counted up to 100 points.", "kind": "coefficient"},
       "mostHealedStacks": {"hint": "Most Judgement that counts for the heal in one cast, added up over all enemies hit.", "kind": "count"},
       "playerCombatMultiplier": {"hint": "Multiplier for the heal while the caster fought another player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier"},
+      "spearPull": {"hint": "How hard the planted spear drags enemies under the hammer (push strength, roughly blocks per tick). Players get 60% of it; bosses are not moved. Default: 0.6.", "kind": "speed", "default": 0.6},
+      "spearPullRadius": {"hint": "How far around the planted spear enemies are dragged, in blocks. Default: 5.", "kind": "blocks", "default": 5},
       "energyCost": {"hint": "Energy taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
       "coefficients.damage": {"hint": "Damage of the strike per point of Magical Advantage. Varies by about 10% and can crit. Multiplied by 1 + bonusPerStack for each Judgement on the enemy.", "kind": "coefficient"}
     },
@@ -630,16 +730,26 @@
       "coefficients.damage": {"hint": "Damage of the final strike per point of Magical Advantage. Varies by about 10% and can crit. Multiplied by 1 + markBonusPerStack for each Judgement on the enemy.", "kind": "coefficient"}
     },
     "paladin.inquisitor.PurgingStrike": {
-      "range": {"hint": "Reach of the sweep in blocks. It needs an enemy near the crosshair within this distance, otherwise the skill is not cast.", "kind": "blocks"},
+      "stoppedDamage": {"hint": "Multiplier for the damage on an enemy who is using a skill at that moment, 1 = unchanged. Default: 1.6.", "kind": "multiplier", "default": 1.6},
+      "weaknessTicks": {"hint": "How long an enemy whose skill was stopped is weakened, in ticks (20 ticks = 1 second). Default: 60.", "kind": "ticks", "default": 60},
+      "range": {"hint": "Reach of the hook in blocks. It needs an enemy near the crosshair within this distance, otherwise the skill is not cast.", "kind": "blocks"},
+      "pull": {"hint": "How hard the enemy is pulled close (push strength, roughly blocks per tick). Nobody in the air and no boss is moved. Default: 0.55.", "kind": "speed", "default": 0.55},
+      "lightHealing": {"hint": "Heal for the caster when the torn off effect arrives. Written for a caster with 100 health and grows with level; at most 15% of the caster's health, 65% of it in fights between players. Default: 8.", "kind": "health", "default": 8},
+      "stoppedSeconds": {"hint": "How much sooner the skill is ready again after it stopped an enemy's skill, in whole seconds. Default: 7.", "kind": "seconds", "default": 7},
       "energyCost": {"hint": "Energy taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
-      "coefficients.damage": {"hint": "Damage of the sweep per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "coefficients.damage": {"hint": "Damage of the hook per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "paladin.inquisitor.SpearThrust": {
-      "range": {"hint": "Length of the thrust in blocks, measured from the caster's eyes along the aim.", "kind": "blocks"},
-      "tipLength": {"hint": "Length in blocks of the tip at the far end of the thrust. Enemies hit there take tipDamage and get 2 Judgement instead of 1.", "kind": "blocks"},
+      "pauseTicks": {"hint": "Shortest time between the blows of two thrusts in a row, in ticks (20 ticks = 1 second). A thrust pressed sooner draws back first. Default: 7.", "kind": "ticks", "default": 7},
+      "lastDrawTicks": {"hint": "How long the third thrust always draws back before it hits, in ticks (20 ticks = 1 second). Default: 5.", "kind": "ticks", "default": 5},
+      "range": {"hint": "Length of the first thrust in blocks, measured from the caster's eyes along the aim. The caster also steps forward a little.", "kind": "blocks"},
+      "tipLength": {"hint": "Length in blocks of the tip at the far end of the thrust. Enemies hit there take tipDamage, get 2 Judgement instead of 1 and make the next thrust ready at once. The third thrust counts as tip over its whole length.", "kind": "blocks"},
       "tipDamage": {"hint": "Multiplier for the damage on enemies hit by the tip, 1 = unchanged.", "kind": "multiplier"},
       "width": {"hint": "Thickness of the thrust in blocks. Enemies whose body is within half of it of the line are hit.", "kind": "blocks"},
-      "maxTargets": {"hint": "Most enemies one thrust hits, closest first.", "kind": "count"},
+      "maxTargets": {"hint": "Most enemies one thrust hits, closest first. The third thrust in a row hits everyone.", "kind": "count"},
+      "reachPerThrust": {"hint": "How many blocks further each following thrust reaches. Default: 0.8.", "kind": "blocks", "default": 0.8},
+      "nextDamage": {"hint": "Multiplier for the damage of the second and third thrust in a row, 1 = as much as the first. Default: 0.75.", "kind": "multiplier", "default": 0.75},
+      "nextTicks": {"hint": "How long the next thrust stays ready after a hit with the tip, in ticks (20 ticks = 1 second). If it is not used, the cooldown goes on as usual. Default: 40.", "kind": "ticks", "default": 40},
       "energyCost": {"hint": "Energy taken from the caster on cast. It is not checked: with less, the skill still casts and takes what is left, unless it sits in the ultimate slot, where the cast is refused. Default: 0.", "kind": "energy", "default": 0},
       "coefficients.damage": {"hint": "Damage of the thrust per point of Physical Advantage. Varies by about 10% and can crit. Multiplied by tipDamage for enemies hit by the tip.", "kind": "coefficient"}
     },
@@ -652,9 +762,12 @@
       "playerPullMultiplier": {"hint": "Multiplier on the pull speed against players, 1 = same as mobs.", "kind": "multiplier"},
       "slowTicks": {"hint": "How long chained enemies are slowed, in ticks (20 ticks = 1 second). Only if the chain's hit lands; the target's tenacity shortens it by up to 60%. Bosses are not slowed.", "kind": "ticks"},
       "bladeRadius": {"hint": "Radius of the demon's blade that falls on the place the enemies are dragged to, in blocks. The blade only comes after Blade Step or in demon form.", "kind": "blocks"},
-      "bladeDelay": {"hint": "Ticks from the moment the chains bite (4 ticks after the cast) until the demon's blade falls (20 ticks = 1 second). Never less than 6.", "kind": "ticks"},
+      "bladeDelay": {"hint": "Ticks from the pull until the demon's blade falls (20 ticks = 1 second). Never less than 6.", "kind": "ticks"},
       "bladeLaunch": {"hint": "Upward velocity of enemies hit by the demon's blade. Players get 60% of it and never more than 0.45. Bosses are not thrown.", "kind": "speed"},
       "bonusHealthPerHit": {"hint": "Temporary extra health for each hit of this skill, written for a caster with 100 health; it grows with the health the caster's level gives. The basic attack talent caps and wears it off. Default: 1.5.", "kind": "health", "default": 1.5},
+      "holdTicks": {"hint": "How long the chains wait for the second press before they pull by themselves, in ticks (20 ticks = 1 second). Mobs pull after 4.", "kind": "ticks", "default": 16},
+      "sideReach": {"hint": "How far from the caster enemies end up if the caster looks to a side for the pull, in blocks. Straight ahead they end up 2.6 blocks away.", "kind": "blocks", "default": 5.5},
+      "throwHeight": {"hint": "Upward velocity of chained enemies if the caster looks up for the pull. Players get 60% of it and never more than 0.45.", "kind": "speed", "default": 0.8},
       "coefficients.chainHitDamage": {"hint": "Damage of each chain when it bites, per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"},
       "coefficients.bladeDamage": {"hint": "Damage of the demon's blade to everyone in bladeRadius, per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
@@ -665,16 +778,29 @@
       "launchHeight": {"hint": "Upward velocity of an enemy hit by the charge. Players get 60% of it and never more than 0.45. Bosses are not thrown.", "kind": "speed"},
       "hitboxWidth": {"hint": "Width of the lane along the charge in which enemies are hit, in blocks.", "kind": "blocks"},
       "bonusHealthPerHit": {"hint": "Temporary extra health for each hit of this skill, written for a caster with 100 health; it grows with the health the caster's level gives. The basic attack talent caps and wears it off. Default: 1.5.", "kind": "health", "default": 1.5},
+      "slamRadius": {"hint": "Radius around the place where the caster lands after the second press in which everybody is hit, in blocks.", "kind": "blocks", "default": 3},
+      "slamShare": {"hint": "Share of the damage coefficient that the blow down deals.", "kind": "share", "default": 0.7},
+      "drawTicks": {"hint": "How long the caster draws the blade back before the charge, in ticks (20 ticks = 1 second). Enemies see the way light up. Not at an enemy who is in the air.", "kind": "ticks", "default": 3},
+      "openMultiplier": {"hint": "Multiplier on the damage of the charge against players who are in the air or off balance.", "kind": "multiplier", "default": 1.45},
       "coefficients.damage": {"hint": "Damage of the charge per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.bladeweaver.BladeGate": {
       "energyBuildUpFromUse": {"hint": "Demon energy gained once per cast, when the first blade hits. Nothing is gained in demon form. Energy is capped at 100.", "kind": "energy"},
-      "activeTicks": {"hint": "How long the gates stay open, in ticks (20 ticks = 1 second). Never less than 20. They close sooner once all blades are used.", "kind": "ticks"},
-      "blades": {"hint": "How many blades the gates hold for one cast. Twice as many in demon form. At least 1.", "kind": "count"},
-      "bladeInterval": {"hint": "Shortest time between two blades, in ticks (20 ticks = 1 second). Hits of the caster inside this time call no blade. At least 1.", "kind": "ticks"},
-      "bladePressure": {"hint": "How much each blade that hits wears down the break bar of a boss. Only matters against bosses.", "kind": "number"},
+      "activeTicks": {"hint": "How long the gates stay open, in ticks (20 ticks = 1 second). Never less than 20. Then they tear all stuck blades out by themselves, but weaker (lateTear).", "kind": "ticks"},
+      "blades": {"hint": "How many blades can be stuck in enemies at once. Twice as many in demon form. With all of them the tear is strongest. At least 1.", "kind": "count"},
+      "bladeInterval": {"hint": "Shortest time between two blades from weapon hits, in ticks (20 ticks = 1 second). Other skills put in one blade per cast and enemy, whatever this says. At least 1.", "kind": "ticks"},
+      "bladePressure": {"hint": "How much each blade wears down the break bar of a boss, once when it goes in and once when it is torn out. Only matters against bosses.", "kind": "number"},
       "bonusHealthPerHit": {"hint": "Temporary extra health for each blade that hits, written for a caster with 100 health; it grows with the health the caster's level gives. The basic attack talent caps and wears it off. Default: 1.5.", "kind": "health", "default": 1.5},
-      "coefficients.damage": {"hint": "Damage of each blade per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "openReach": {"hint": "How far the caster can be from an enemy for the two blades that strike when the gates open, in blocks.", "kind": "blocks", "default": 4},
+      "tearRange": {"hint": "How far from the caster an enemy can be for the blades to be torn out of them, in blocks. They also have to be in sight. The blades of others fall out without damage.", "kind": "blocks", "default": 16},
+      "tearWarnTicks": {"hint": "How long the blades shake before they are torn out, in ticks (20 ticks = 1 second). It is the time enemies have to dodge or get out of sight.", "kind": "ticks", "default": 5},
+      "stickShare": {"hint": "Share of the damage a blade deals when it goes in, 0.5 = half of the damage coefficient.", "kind": "share", "default": 0.5},
+      "tearShare": {"hint": "Share of the damage a blade deals when it is torn out, for each blade in the enemy. Enemies between them and the gates are hit once with it.", "kind": "share", "default": 0.7},
+      "fullTear": {"hint": "Multiplier on the torn blades if all of them were stuck and the player pressed in time.", "kind": "multiplier", "default": 1.35},
+      "lateTear": {"hint": "Multiplier on the torn blades if the time ran out.", "kind": "multiplier", "default": 0.6},
+      "dragSpeed": {"hint": "Most speed with which torn blades drag an enemy to the caster, in blocks per tick. Players get 60% of it. Bosses are not dragged.", "kind": "speed", "default": 1.1},
+      "tearLaunch": {"hint": "Upward velocity of enemies when a full set is torn out. Players get 60% of it and never more than 0.45. Bosses are not thrown.", "kind": "speed", "default": 0.7},
+      "coefficients.damage": {"hint": "Damage of a blade per point of Physical Advantage, before stickShare and tearShare. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.bladeweaver.BladeSlash": {
       "energyBuildUpFromUse": {"hint": "Demon energy gained once per cast, when the first enemy is hit. Nothing is gained in demon form. Energy is capped at 100.", "kind": "energy"},
@@ -684,6 +810,9 @@
       "stepRecharge": {"hint": "Seconds by which each enemy hit brings back the next charge of Blade Step sooner. Does nothing while Blade Step has all its charges.", "kind": "seconds"},
       "demonFanDegrees": {"hint": "Angle between the middle cut and each of the two extra cuts in demon form, in degrees.", "kind": "degrees"},
       "bonusHealthPerHit": {"hint": "Temporary extra health for each enemy hit, written for a caster with 100 health; it grows with the health the caster's level gives. The basic attack talent caps and wears it off. Default: 1.5.", "kind": "health", "default": 1.5},
+      "stepSpeed": {"hint": "How hard the throw carries the caster forward, in blocks per tick. Only on the ground and not while sneaking.", "kind": "speed", "default": 0.45},
+      "openMultiplier": {"hint": "Multiplier on the damage against players who are in the air or off balance.", "kind": "multiplier", "default": 1.45},
+      "carrySpeed": {"hint": "Speed with which the cut takes along enemies who are in the air, in blocks per tick. Players get 60% of it.", "kind": "speed", "default": 0.75},
       "coefficients.damage": {"hint": "Damage to each enemy the cut passes through, per point of Physical Advantage. In demon form an enemy is still only hit by one of the three cuts. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.bladeweaver.BladeStep": {
@@ -691,11 +820,13 @@
       "energyBuildUpFromUse": {"hint": "Demon energy for the first hit of a cast. The step itself hits no one and its burst only comes in demon form, where no energy is gained, so this practically never gives energy.", "kind": "energy"},
       "charges": {"hint": "How many steps can be stored. They come back one after the other. At least 1.", "kind": "count"},
       "teleportDistance": {"hint": "How far the step goes in the direction the caster walks, in blocks. It ends sooner at a wall; single steps up are climbed.", "kind": "blocks"},
-      "invincibilityTicks": {"hint": "How long physical and magical damage barely hurts the caster after the step, in ticks (20 ticks = 1 second). With 0 or less the protection is not switched off early and lasts about 14 ticks.", "kind": "ticks"},
+      "invincibilityTicks": {"hint": "How long attacks deal no damage to the caster after the step, in ticks (20 ticks = 1 second). Every step of a player also counts as a dodge, which keeps harmful effects and pushes away for a moment, whatever this says.", "kind": "ticks"},
       "demonRechargeMultiplier": {"hint": "Multiplier on the time a charge needs to come back when the step is used in demon form, 1 = unchanged, 0.5 = half the time. Kept between 0.1 and 1.", "kind": "multiplier"},
       "afterimageDamageRadius": {"hint": "Radius of the burst at the place the caster stepped away from, in blocks. Only in demon form.", "kind": "blocks"},
       "afterimageDelay": {"hint": "Ticks after the step until the portal left behind bursts (20 ticks = 1 second). Only in demon form.", "kind": "ticks"},
       "bonusHealthPerHit": {"hint": "Temporary extra health for each enemy the burst in demon form hits, written for a caster with 100 health; it grows with the health the caster's level gives. Default: 1.5.", "kind": "health", "default": 1.5},
+      "exitSpeed": {"hint": "Speed the caster keeps after the step, in blocks per tick.", "kind": "speed", "default": 0.62},
+      "gateReach": {"hint": "How far away an enemy with a stuck blade of Blade Gate may be for the step to lead to them, in blocks.", "kind": "blocks", "default": 16},
       "coefficients.afterimageDamage": {"hint": "Damage of the burst in demon form per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.bladeweaver.BladeWhirl": {
@@ -703,15 +834,25 @@
       "energyBuildUpFromUse": {"hint": "Demon energy gained once per cast, when the first hit lands. Nothing is gained in demon form. Energy is capped at 100.", "kind": "energy"},
       "whirlRadius": {"hint": "Radius around the caster in which each of the three turns hits, in blocks. The area moves with the caster.", "kind": "blocks"},
       "whirlHeight": {"hint": "How far above and below the caster's feet enemies are still hit, in blocks.", "kind": "blocks"},
-      "hitInterval": {"hint": "Ticks between the three turns (20 ticks = 1 second). Never less than 3.", "kind": "ticks"},
-      "finisherMultiplier": {"hint": "How much harder the last turn hits than each of the first two, 1 = the same. The three turns always add up to the full damage of the skill, so this only moves damage to the last turn.", "kind": "multiplier"},
+      "hitInterval": {"hint": "Pace of the three turns, in ticks (20 ticks = 1 second). The first turn takes one tick longer and the second one tick less. Never less than 3.", "kind": "ticks"},
+      "finisherMultiplier": {"hint": "How much harder the last turn hits than the first, 1 = the same. The three turns always add up to the full damage of the skill, so this only moves damage to the last turn.", "kind": "multiplier"},
+      "secondMultiplier": {"hint": "How much harder the second turn hits than the first, 1 = the same. Like finisherMultiplier it only moves damage between the turns.", "kind": "multiplier", "default": 1.2},
       "demonRadiusMultiplier": {"hint": "Multiplier on whirlRadius in demon form, 1 = unchanged.", "kind": "multiplier"},
       "baseHealing": {"hint": "Health the caster gets back once per cast, when the first hit lands. Written for a caster with 100 health; it grows with the health the caster's level gives. At most 30% of maximum health, and only 65% of it shortly after fighting a player.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Extra healing per point of the caster's Healing Power, added to baseHealing before it grows with level. Healing Power counts up to 100.", "kind": "coefficient"},
       "bonusHealthPerHit": {"hint": "Temporary extra health for each hit of a turn, written for a caster with 100 health; it grows with the health the caster's level gives. The basic attack talent caps and wears it off. Default: 1.5.", "kind": "health", "default": 1.5},
+      "stepSpeed": {"hint": "How hard the first turn carries the caster forward, in blocks per tick. Not right after Blade Step, which has its own speed.", "kind": "speed", "default": 0.4},
+      "pullSpeed": {"hint": "Most speed with which the second turn pulls enemies in, in blocks per tick. Players get 60% of it.", "kind": "speed", "default": 0.5},
       "coefficients.damage": {"hint": "Damage of the whole Whirl (all three turns together) per point of Physical Advantage. Each turn varies by about 10% and can crit on its own.", "kind": "coefficient"}
     },
     "warrior.bladeweaver.Weave": {
+      "slamGrowth": {"hint": "How much damage each weapon attack in demon form adds to the slam at the end, 0.06 = 6%. The radius grows by half of that. Allowed: 0 to 0.2. Default: 0.06.", "kind": "share", "default": 0.06},
+      "slamGrowthAttacks": {"hint": "How many attacks in demon form make the slam stronger, whole numbers only. Later ones add nothing. Default: 8.", "kind": "count", "default": 8},
+      "slamCore": {"hint": "How close to the middle of the slam enemies take its full damage, in blocks. Further out it gets weaker, down to slamEdge at the edge.", "kind": "blocks", "default": 2.5},
+      "slamEdge": {"hint": "Share of the slam's damage that is left at the edge, 0.5 = half. 1 = the same damage everywhere.", "kind": "share", "default": 0.5},
+      "crossDamage": {"hint": "Damage of every third attack in demon form to the others in front of the caster, as a share of that hit, 0.6 = 60%. Default: 0.6.", "kind": "share", "default": 0.6},
+      "crossRange": {"hint": "How far every third attack in demon form reaches, in blocks. Default: 5.", "kind": "blocks", "default": 5},
+      "crossAngle": {"hint": "Width of every third attack in demon form, in degrees. Default: 120.", "kind": "degrees", "default": 120},
       "energyBuildUpFromUse": {"hint": "Not used by the code. The ultimate never gives demon energy.", "kind": "energy", "unused": true},
       "energyRequired": {"hint": "Demon energy the caster needs to transform. All energy is gone after the cast, whatever this value is.", "kind": "energy"},
       "transformDuration": {"hint": "How long the demon form lasts, in ticks (20 ticks = 1 second). When it runs out the slam comes down where the caster stands; pressing the key again ends it sooner.", "kind": "ticks"},
@@ -727,6 +868,8 @@
       "coefficients.slamDamage": {"hint": "Damage of the slam per point of Physical Advantage. The slam still counts damageBonus. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.swordstorm.AdrenalineRush": {
+      "burstRadius": {"hint": "Radius around the target in which all six swords strike at once, in blocks. This comes with every seventh hit. Default: 5.5.", "kind": "blocks", "default": 5.5},
+      "burstDamage": {"hint": "Damage of all six swords together, as a share of the sword hit that set them off, 1.2 = 120%. Default: 1.2.", "kind": "share", "default": 1.2},
       "energyCost": {"hint": "Rage the caster needs and loses on cast. Rage is capped at 100.", "kind": "energy"},
       "activeTicks": {"hint": "How long the rush lasts, in ticks (20 ticks = 1 second).", "kind": "ticks"},
       "castHealBase": {"hint": "Health the caster gets back at once on cast, plus 0.3 per point of Healing Power (up to 100). Written for a caster with 100 health; it grows with the health the caster's level gives. At most 20% of maximum health.", "kind": "health"},
@@ -753,47 +896,74 @@
       "coefficients.secondaryDamageMultiplier": {"hint": "Share of the hit's damage for the enemies around, per point of Physical Advantage, kept between secondaryDamageMultiplierMin and Max. At 1.5 or 1.8 the maximum is reached at 1 point.", "kind": "coefficient"}
     },
     "warrior.swordstorm.Blocking": {
-      "blockDamageMultiplier": {"hint": "Share of the damage that still goes through while blocking, for hits from about 63 degrees to each side of where the caster looks; 0.5 = half damage. With the talent Planted Blade its own values are used instead.", "kind": "multiplier"},
+      "blockDamageMultiplier": {"hint": "Share of the damage that still goes through while blocking, for hits from about 63 degrees to each side of where the caster looks; 0.5 = half damage. With the talent Planted Blade its own value is used instead.", "kind": "multiplier"},
       "movementSpeedReduction": {"hint": "Number added to the caster's movement speed while blocking; negative slows. A player walks at 0.1, so -0.05 halves the speed.", "kind": "number"},
       "cooldown": {"hint": "Seconds until the block can be raised again after it was raised, whole numbers only. Default: 0.", "kind": "seconds", "default": 0},
-      "energyCost": {"hint": "Rage the caster needs and loses each time the block is raised. Default: 0.", "kind": "energy", "default": 0}
+      "energyCost": {"hint": "Rage the caster needs and loses each time the block is raised. Default: 0.", "kind": "energy", "default": 0},
+      "perfectTicks": {"hint": "How long after the sword was raised a block is perfect, in ticks (20 ticks = 1 second). Planted Blade has its own. Whoever lowered the sword less than half a second ago gets none.", "kind": "ticks", "default": 5},
+      "perfectMultiplier": {"hint": "Share of the damage that still goes through a perfect block.", "kind": "multiplier", "default": 0.15},
+      "perfectHits": {"hint": "How many of the next sword hits are storm cuts after a perfect block.", "kind": "count", "default": 3}
     },
     "warrior.swordstorm.ChargingSlash": {
       "energyCost": {"hint": "Rage the caster needs and loses on cast. Rage is capped at 100.", "kind": "energy"},
-      "range": {"hint": "Length of the lane in front of the caster in which enemies are cut, in blocks. The talents Wide Sweep and Storm Run use their own reach instead.", "kind": "blocks"},
+      "range": {"hint": "How far the run goes, in blocks. It goes a little further to end behind an enemy. The talent Wide Sweep uses its own reach instead.", "kind": "blocks"},
       "laneHalfWidth": {"hint": "How far to each side of the middle of the lane enemies are still hit, in blocks. The lane is twice as wide. Not used with the talent Wide Sweep, which cuts a cone.", "kind": "blocks"},
+      "runSpeed": {"hint": "Speed of the run in blocks per tick. Never less than 0.4.", "kind": "speed", "default": 1.35},
+      "sprintReach": {"hint": "Blocks the run goes further out of a sprint.", "kind": "blocks", "default": 2},
+      "cooldownPerHit": {"hint": "Seconds each enemy hit takes off the cooldown of the skill, for at most 5 hits per cast.", "kind": "seconds", "default": 1},
+      "haltDistance": {"hint": "How far in front of a single enemy a run out of a sprint stops, in blocks. Not while sneaking, and not with the talents Storm Run, Slipstream or Wide Sweep.", "kind": "blocks", "default": 1},
       "coefficients.normalDamage": {"hint": "Damage to each enemy in the lane per point of Physical Advantage when the caster did not sprint. Mobs always use this. Varies by about 10% and can crit.", "kind": "coefficient"},
       "coefficients.sprintingDamage": {"hint": "Damage to each enemy in the lane per point of Physical Advantage when a player started the skill while sprinting. With the talent Slipstream the normal damage is used instead.", "kind": "coefficient"}
     },
     "warrior.swordstorm.Harpoon": {
       "energyCost": {"hint": "Rage the caster needs and loses on cast. Rage is capped at 100.", "kind": "energy"},
-      "range": {"hint": "How far from the caster the hook can fly before it disappears, in blocks. It also disappears after 20 ticks at the latest.", "kind": "blocks"},
-      "projectileSpeed": {"hint": "Speed at which the hook is thrown, in blocks per tick. It flies like a thrown snowball, so it drops a little on its way.", "kind": "speed"},
+      "range": {"hint": "How far the hook flies, in blocks. The talent Grapnel makes it longer.", "kind": "blocks"},
+      "projectileSpeed": {"hint": "Speed at which the hook flies, in blocks per tick. It flies straight. Never less than 0.5.", "kind": "speed"},
+      "biteTicks": {"hint": "Ticks between the bite and the tug (20 ticks = 1 second). In this time the player can turn to the side they want.", "kind": "ticks", "default": 3},
+      "tugSpeed": {"hint": "Speed with which the enemy is torn to the side or to the caster, in blocks per tick. Players get 65% of it. Bosses are not moved.", "kind": "speed", "default": 1.05},
+      "reelSpeed": {"hint": "Most speed with which the hook pulls the caster, in blocks per tick.", "kind": "speed", "default": 1.5},
+      "slowTicks": {"hint": "How long the enemy is slowed after the tug, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 20},
       "coefficients.damage": {"hint": "Damage of the hook per point of Physical Advantage. Varies by about 10% and can crit. The talent Hooked Pull multiplies it by its own factor; with Drag Chain the hook deals no damage.", "kind": "coefficient"}
     },
     "warrior.swordstorm.RisingCut": {
       "energyCost": {"hint": "Rage the caster needs and loses on cast. Rage is capped at 100.", "kind": "energy"},
-      "range": {"hint": "How far away the target may be, in blocks. The skill takes the enemy closest to the crosshair within 30 degrees and cannot be cast without one.", "kind": "blocks"},
+      "range": {"hint": "How far away the target may be, in blocks. The skill takes the enemy closest to the crosshair within 30 degrees. Without one it cuts the air and only costs half its cooldown.", "kind": "blocks"},
       "ticksForFollowUp": {"hint": "Longest time after the cut in which hits on the thrown target are stronger, in ticks (20 ticks = 1 second). It ends sooner when the target lands.", "kind": "ticks"},
       "upwardLaunchVelocityMin": {"hint": "Upward velocity of the target for a caster without Magical Advantage. Players get 80% of it. Bosses are not thrown.", "kind": "speed"},
       "upwardLaunchVelocityMax": {"hint": "Highest upward velocity of the target, reached with enough Magical Advantage (see the coefficient upwardLaunchVelocity). Players get 80% of it.", "kind": "speed"},
       "followUpDamageMultiplierMin": {"hint": "Multiplier on the caster's physical damage to the thrown target while it is in the air, for a caster without Physical Advantage. 1 = unchanged.", "kind": "multiplier"},
       "followUpDamageMultiplierMax": {"hint": "Highest multiplier on the caster's physical damage to the thrown target, reached with enough Physical Advantage (see the coefficient followUpDamageMultiplier).", "kind": "multiplier"},
+      "followUpHits": {"hint": "How many hits in the air are stronger against mobs. The last one strikes the target down.", "kind": "count", "default": 4},
+      "windupTicks": {"hint": "How long the low stance before the cut lasts, in ticks (20 ticks = 1 second). Enemies see it and can still get away. A stun ends it.", "kind": "ticks", "default": 4},
+      "playerFollowUpHits": {"hint": "The same as followUpHits against players.", "kind": "count", "default": 2},
+      "playerFollowUpMultiplier": {"hint": "Multiplier on the caster's physical damage to a thrown player while they are in the air. Against mobs it is followUpDamageMultiplierMin to Max.", "kind": "multiplier", "default": 1.25},
+      "slamShare": {"hint": "Share of the damage coefficient that the blow down deals.", "kind": "share", "default": 0.6},
       "coefficients.damage": {"hint": "Damage of the cut per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"},
       "coefficients.upwardLaunchVelocity": {"hint": "Share of the way from upwardLaunchVelocityMin to Max per point of Magical Advantage; 0.01 reaches the maximum at 100 points.", "kind": "coefficient"},
       "coefficients.followUpDamageMultiplier": {"hint": "Share of the way from followUpDamageMultiplierMin to Max per point of Physical Advantage; 0.02 reaches the maximum at 50 points.", "kind": "coefficient"}
     },
     "warrior.vanguard.ExecutionersSwing": {
       "energyBuildUpFromUse": {"hint": "Momentum gained on cast. It is counted for this swing and then spent with all other Momentum, so the caster keeps none of it.", "kind": "energy"},
-      "range": {"hint": "How far away the target may be on cast, in blocks; the enemy closest to the crosshair within 30 degrees is taken. When the axe falls the target may be 1 block further away and must be in sight.", "kind": "blocks"},
-      "channelTicks": {"hint": "Ticks from the cast until the axe falls (20 ticks = 1 second). Never less than 4. The skill can be interrupted during this time.", "kind": "ticks"},
-      "missingHealthMultiplier": {"hint": "Extra damage for the health the target is missing: 2 means up to +200% against a target that is almost dead, +100% at half health.", "kind": "multiplier"},
-      "momentumDamagePerStack": {"hint": "Extra damage per stack of Momentum the caster had on cast, 0.15 = +15% each. A stack is momentumPerStack points.", "kind": "share"},
-      "momentumPerStack": {"hint": "How many points of Momentum make one stack for momentumDamagePerStack; parts of a stack do not count. At least 1. The swing always spends all Momentum.", "kind": "energy"},
+      "range": {"hint": "How far the blow reaches when the axe falls, in blocks; the enemy closest to the crosshair within 35 degrees is hit.", "kind": "blocks"},
+      "channelTicks": {"hint": "Ticks until mobs let the axe fall (20 ticks = 1 second). Players decide it themselves. Never less than 4.", "kind": "ticks"},
+      "missingHealthMultiplier": {"hint": "Extra damage for the health a mob is missing: 2 means up to +200% against a target that is almost dead, +100% at half health.", "kind": "multiplier"},
+      "momentumDamagePerStack": {"hint": "Extra damage against mobs per stack of Momentum the caster has when the axe hits, 0.15 = +15% each. A stack is momentumPerStack points.", "kind": "share"},
+      "momentumPerStack": {"hint": "How many points of Momentum make one stack for momentumDamagePerStack; parts of a stack do not count. At least 1. A blow that hits spends all Momentum, a miss none.", "kind": "energy"},
       "mostDamage": {"hint": "Cap on the damage multiplier from missing health and Momentum against mobs, 3 = at most triple damage.", "kind": "multiplier"},
       "mostPlayerDamage": {"hint": "Cap on the damage multiplier from missing health and Momentum against players.", "kind": "multiplier"},
-      "momentumOnKill": {"hint": "Momentum the caster gets back when the swing kills its target. Momentum is capped at 100.", "kind": "energy"},
+      "momentumOnKill": {"hint": "Momentum the caster gets back when the blow kills its target, and half of it for each further kill of the blow through the ground. Momentum is capped at 100.", "kind": "energy"},
       "energyCost": {"hint": "Momentum the caster needs to cast. It is taken before the swing counts the Momentum that makes it heavier. Default: 0.", "kind": "energy", "default": 0},
+      "stepTicks": {"hint": "Ticks between the three steps of the lift (20 ticks = 1 second). Never less than 2.", "kind": "ticks", "default": 6},
+      "trueTicks": {"hint": "How long after the third step the blow still counts as a true charge, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 5},
+      "holdTicks": {"hint": "How long the axe can be held after that before it falls by itself, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 40},
+      "firstShare": {"hint": "Share of the damage if the axe falls on the first step, which is the soonest it can. It grows to 1 until the third step.", "kind": "share", "default": 0.4},
+      "playerMissingHealthMultiplier": {"hint": "The same as missingHealthMultiplier against players: 0.8 means up to +80%.", "kind": "multiplier", "default": 0.8},
+      "playerMomentumPerStack": {"hint": "The same as momentumDamagePerStack against players, 0.05 = +5% each.", "kind": "share", "default": 0.05},
+      "playerMomentumMost": {"hint": "Most extra damage Momentum gives against players, 0.4 = +40%. The rest has to come from their missing health.", "kind": "share", "default": 0.4},
+      "trueCharge": {"hint": "Multiplier on the damage of a true charge.", "kind": "multiplier", "default": 1.3},
+      "liftedSlow": {"hint": "Share of the walking speed the caster loses while the axe is up. Between 0 and 0.9.", "kind": "share", "default": 0.35},
+      "passRange": {"hint": "How far the blow runs on through the ground after a kill, in blocks.", "kind": "blocks", "default": 8},
+      "passShare": {"hint": "Share of the damage that goes on to the next enemy after a kill.", "kind": "share", "default": 0.6},
       "coefficients.damage": {"hint": "Damage of the swing per point of Physical Advantage, before the multiplier from missing health and Momentum (1 plus both, capped by mostDamage or mostPlayerDamage). Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.vanguard.Impale": {
@@ -818,10 +988,11 @@
       "windupTicks": {"hint": "Ticks from the cast until the blow lands (20 ticks = 1 second). Never less than 3. The skill can be interrupted during this time.", "kind": "ticks"},
       "stunTicks": {"hint": "How long a mob is stunned whose Stability or Resistance the blow broke, in ticks (20 ticks = 1 second). Its tenacity shortens it. Bosses are not stunned.", "kind": "ticks"},
       "playerStunTicks": {"hint": "How long a player is stunned whose block, Stability or Resistance the blow broke, in ticks (20 ticks = 1 second). Their tenacity shortens it by up to 60%.", "kind": "ticks"},
-      "shieldDownTicks": {"hint": "How long a player cannot raise their shield again after the blow knocked it down, in ticks (20 ticks = 1 second). Only for a real shield, not for a sword block.", "kind": "ticks"},
+      "shieldDownTicks": {"hint": "How long a player cannot raise their shield or sword again after the blow knocked it down, in ticks (20 ticks = 1 second).", "kind": "ticks"},
       "slowDuration": {"hint": "How long enemies without a guard to break are slowed, in whole seconds. Only if the hit lands; their tenacity shortens it by up to 60%.", "kind": "seconds"},
-      "slowStacks": {"hint": "Stacks of Slow the hit applies. Slow is equally strong with any number of stacks, so this changes nothing a player would notice.", "kind": "count"},
       "energyCost": {"hint": "Momentum the caster needs and loses on cast. Default: 0.", "kind": "energy", "default": 0},
+      "stepSpeed": {"hint": "How hard the caster steps into the blow, in blocks per tick. Not while sneaking.", "kind": "speed", "default": 0.5},
+      "stuckTicks": {"hint": "How long the axe stays in the ground if the blow hit nobody, in ticks (20 ticks = 1 second). A Vanguard skill in this time rips it out and starts faster.", "kind": "ticks", "default": 30},
       "coefficients.damage": {"hint": "Damage of the blow per point of Physical Advantage. Varies by about 10% and can crit.", "kind": "coefficient"}
     },
     "warrior.vanguard.SweepingCleave": {
@@ -833,6 +1004,11 @@
       "maxKnockback": {"hint": "Highest velocity with which enemies are thrown aside, reached with enough Physical Advantage (see the coefficient knockbackStrength). Players get 70% of it.", "kind": "speed"},
       "aftershockMultiplier": {"hint": "Multiplier on the damage against enemies that the caster's War Stomp hit in the last 3 seconds, 1 = unchanged. It only counts once per stomp.", "kind": "multiplier"},
       "energyCost": {"hint": "Momentum the caster needs and loses on cast. Default: 0.", "kind": "energy", "default": 0},
+      "stepSpeed": {"hint": "How hard each swing carries the caster forward, in blocks per tick. Not while sneaking.", "kind": "speed", "default": 0.5},
+      "backWindow": {"hint": "How long after the swing it can be pressed again for the swing back, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 14},
+      "backShare": {"hint": "Share of the damage that the swing back deals.", "kind": "share", "default": 0.6},
+      "lastKnockback": {"hint": "Multiplier on the knockback of the last enemy the swing back hits.", "kind": "multiplier", "default": 1.5},
+      "firstKnockback": {"hint": "Velocity with which the first swing of a player shoves enemies, so that they stay in reach. Only the swing back throws them with minKnockback to maxKnockback. Mobs only swing once and throw with it.", "kind": "speed", "default": 0.3},
       "coefficients.damage": {"hint": "Damage of the swing to each enemy in the cone per point of Physical Advantage, times aftershockMultiplier against shaken enemies. Varies by about 10% and can crit.", "kind": "coefficient"},
       "coefficients.knockbackStrength": {"hint": "Share of the way from minKnockback to maxKnockback per point of Physical Advantage; 0.02 reaches the maximum at 50 points.", "kind": "coefficient"}
     },
@@ -846,11 +1022,17 @@
       "energyBuildUpFromUse": {"hint": "Momentum gained on every cast. Momentum is capped at 100. Default: 0.", "kind": "energy", "default": 0}
     },
     "warrior.vanguard.WarStomp": {
+      "leapHeight": {"hint": "How hard the caster leaps upwards before the stomp. A normal jump is 0.42. The stomp comes after windupTicks in any case, so a much higher leap ends in the air. Default: 0.75.", "kind": "number", "default": 0.75},
+      "leapForward": {"hint": "How hard the caster leaps forward before the stomp. 0 = straight up. Default: 0.4.", "kind": "number", "default": 0.4},
+      "groundPieces": {"hint": "How many small pieces of the ground fly up with the stomp, whole numbers only. Only for the looks. Default: 9.", "kind": "count", "default": 9},
       "energyCost": {"hint": "Momentum the caster needs and loses on cast. Momentum is capped at 100.", "kind": "energy"},
-      "shockwaveRadius": {"hint": "Radius of the stomp around the place where the caster lands, in blocks. The slabs of rock rise at about 72% of this distance. The stomp always comes 20 ticks after the cast.", "kind": "blocks"},
+      "shockwaveRadius": {"hint": "Radius of the stomp around the place where the caster lands, in blocks. The slabs of rock rise at about 72% of this distance.", "kind": "blocks"},
       "shockwaveHeight": {"hint": "How far above and below the landing place enemies are still hit, in blocks.", "kind": "blocks"},
-      "playerInterruptTicks": {"hint": "How long players hit by the stomp are stunned, in ticks (20 ticks = 1 second). Their tenacity shortens it by up to 60%.", "kind": "ticks"},
-      "mobStaggerTicks": {"hint": "How long mobs hit by the stomp are stunned, in ticks (20 ticks = 1 second). Their tenacity shortens it. Bosses with a break bar are not stunned.", "kind": "ticks"},
+      "windupTicks": {"hint": "Ticks from the cast of a player until the stomp, on top of the windup every ultimate has (20 ticks = 1 second). Never less than 5. Mobs take 20.", "kind": "ticks", "default": 10},
+      "launchSpeed": {"hint": "Upward velocity of mobs hit by the stomp. Bosses are not thrown.", "kind": "speed", "default": 0.7},
+      "playerLaunchSpeed": {"hint": "Upward velocity of players hit by the stomp. A normal jump is 0.42.", "kind": "speed", "default": 0.42},
+      "stabilityStacks": {"hint": "Stacks of Stability a player gets for the leap. Each one stops a stun, push or interrupt. 0 = none.", "kind": "count", "default": 2},
+      "mobStaggerTicks": {"hint": "How long mobs hit by the stomp are stunned at the top of their flight, which pulls them down, in ticks (20 ticks = 1 second). Their tenacity shortens it. Bosses with a break bar are not stunned.", "kind": "ticks"},
       "bossControlPressure": {"hint": "How much the stomp wears down the break bar of a boss, whole numbers only. Only matters against bosses, which are not stunned by it.", "kind": "number"},
       "slabs": {"hint": "How many slabs of rock rise around the crater. A slab is left out where the ground is more than 2.5 blocks higher or lower than the crater. Sweeping Cleave throws the slabs.", "kind": "count"},
       "slabTicks": {"hint": "How long the slabs stay standing, in ticks (20 ticks = 1 second). They crumble 12 ticks before this time is over.", "kind": "ticks"},
@@ -863,14 +1045,16 @@
   },
   "traits": {
     "assassin.cutthroat.CutthroatBasicAttack": {
-      "attacksForBonus": {"hint": "How many weapon hits in a row on the same enemy it takes for the strong hit: that hit deals more damage, gives extra energy and opens a wound. Hitting another enemy starts the count again; there is no time limit.", "kind": "count"},
+      "attacksForBonus": {"hint": "How many weapon hits in a row on the same enemy it takes for the strong hit: that hit deals more damage, gives extra energy and opens a wound. Hitting another enemy starts the count again, and so does a pause of memoryTicks.", "kind": "count"},
       "normalEnergy": {"hint": "Energy points the caster gains with every weapon hit that deals damage, the strong hit included.", "kind": "energy"},
       "bonusEnergy": {"hint": "Extra energy points for the strong hit, on top of normalEnergy.", "kind": "energy"},
       "bonusDamageMultiplier": {"hint": "Multiplier on the damage of the strong hit, 1 = unchanged.", "kind": "multiplier"},
       "bleedMinDuration": {"hint": "Shortest time the wound from the strong hit lasts, in seconds (one stack of Bleeding). It grows toward bleedMaxDuration with the caster's Magical Advantage, see the coefficient section bleed.", "kind": "seconds"},
       "bleedMaxDuration": {"hint": "Longest time the wound from the strong hit lasts, in seconds. While no bleed coefficient is set, every caster with at least 1 point of Magical Advantage already gets this value.", "kind": "seconds"},
       "freeDashTicks": {"hint": "How long after a kill the next Blade Dash costs no energy, in ticks (20 ticks = 1 second). The free dash is used up by one dash.", "kind": "ticks"},
-      "coefficients.bleed": {"hint": "Share of the way from bleedMinDuration to bleedMaxDuration per point of Magical Advantage; 0.002 reaches the maximum at 500 points. Not set in the live file, so the full attribute value counts and 1 point already gives the maximum.", "kind": "coefficient"}
+      "coefficients.bleed": {"hint": "Share of the way from bleedMinDuration to bleedMaxDuration per point of Magical Advantage; 0.002 reaches the maximum at 500 points. Not set in the live file, so the full attribute value counts and 1 point already gives the maximum.", "kind": "coefficient"},
+      "memoryTicks": {"hint": "How long the hits on an enemy are remembered without a new one, in ticks (20 ticks = 1 second). Default: 100.", "kind": "ticks", "default": 100},
+      "freeDashEnergy": {"hint": "Energy the caster has at least after a kill, so that the key for the free dash works. Default: 15.", "kind": "energy", "default": 15}
     },
     "assassin.cutthroat.DrawingBlades": {
       "radius": {"hint": "Radius of Whirling Blades in blocks while this trait is chosen. It replaces the radius of the skill itself.", "kind": "blocks"},
@@ -879,7 +1063,8 @@
     "assassin.cutthroat.GhostlyRiposte": {
       "window": {"hint": "How long the attacker of a dodged hit stays marked for the far Precise Stab, in ticks (20 ticks = 1 second). Dodging another hit moves the mark and starts the time again.", "kind": "ticks"},
       "range": {"hint": "How far away the marked attacker may be for Precise Stab to pick them, in whole blocks (decimals are cut off). When the stab lands the caster may be up to 3 blocks further away and needs a free line of sight to be put behind the target.", "kind": "blocks"},
-      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.5 = about half as far. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"}
+      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.5 = about half as far. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"},
+      "stabEnergy": {"hint": "Energy the caster has at least after dodging a hit, so that the key for the free stab works. Default: 25.", "kind": "energy", "default": 25}
     },
     "assassin.cutthroat.MarkedPrey": {
       "factor": {"hint": "Multiplier on the damage of Precise Stab while this trait is chosen, 1 = unchanged. It always applies, also when no ally follows up.", "kind": "multiplier"},
@@ -889,14 +1074,14 @@
       "woundTicks": {"hint": "How long the wound (one stack of Bleeding) lasts that each of those ally hits opens, in ticks (20 ticks = 1 second).", "kind": "ticks"}
     },
     "assassin.cutthroat.OpenCut": {
-      "duration": {"hint": "How long the cut left by Blade Dash hangs in the air and can be burst, in ticks (20 ticks = 1 second). It cannot burst in its first 8 ticks.", "kind": "ticks"},
+      "duration": {"hint": "How long the cut left by Blade Dash hangs in the air and can be burst, in ticks (20 ticks = 1 second). It cannot burst in its first 5 ticks.", "kind": "ticks"},
       "width": {"hint": "Width of the burst along the cut in blocks: enemies up to half of this plus 0.4 blocks beside the line are hit. The hanging cut is drawn at half this width.", "kind": "blocks"},
       "damage": {"hint": "Physical damage of the burst per point of the caster's Physical Advantage: 0.8 deals 80% of it, 14 deals fourteen times it. Against players it is reduced by playerMultiplier.", "kind": "coefficient"},
       "woundTicks": {"hint": "How long the two wounds (two stacks of Bleeding) last on every enemy the burst damages, in ticks (20 ticks = 1 second).", "kind": "ticks"},
       "playerMultiplier": {"hint": "Share of the burst damage that goes through against players, 1 = full damage. Mobs always take full damage. Default: 0.6.", "kind": "share", "default": 0.6}
     },
     "assassin.cutthroat.PackFrenzy": {
-      "radius": {"hint": "How far around the caster allied players get the speed boost when Blood Craze starts, in blocks.", "kind": "blocks"},
+      "radius": {"hint": "How far around the caster allied players get the speed boost when Blood Craze starts, and how near they have to be for their weapon hits to count as beats, in blocks.", "kind": "blocks"},
       "share": {"hint": "Share of the caster's own Blood Craze speed time that the allies get, 0 to 1 (0.6 = 60% as long).", "kind": "share"}
     },
     "assassin.cutthroat.RazorStep": {
@@ -908,16 +1093,21 @@
       "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1}
     },
     "assassin.cutthroat.ShadowReturn": {
-      "window": {"hint": "How long after a Blade Dash ends the caster can sneak to jump back to where the dash began, in ticks (20 ticks = 1 second).", "kind": "ticks"}
+      "window": {"hint": "How long after a Blade Dash ends the caster can sneak to jump back to where the dash began, in ticks (20 ticks = 1 second).", "kind": "ticks"},
+      "width": {"hint": "Width in blocks of the lane on the way back in which enemies are cut. Default: 1.4.", "kind": "blocks", "default": 1.4},
+      "damage": {"hint": "Physical damage of the cut on the way back per point of the caster's Physical Advantage. Against players it is reduced by playerMultiplier. Default: 0.3.", "kind": "coefficient", "default": 0.3},
+      "woundTicks": {"hint": "How long the wound (one stack of Bleeding) from the way back lasts, in ticks (20 ticks = 1 second). Default: 120.", "kind": "ticks", "default": 120},
+      "playerMultiplier": {"hint": "Share of that damage that goes through against players, 1 = full damage. Default: 0.6.", "kind": "share", "default": 0.6}
     },
     "assassin.cutthroat.SharedHunt": {
       "radius": {"hint": "How far around the caster allied players are found when Mangle uses up wounds, in blocks.", "kind": "blocks"},
       "cost": {"hint": "Energy points the caster loses when at least one ally is in range, at most what they have left.", "kind": "energy"},
-      "energy": {"hint": "Energy points every allied player in range gains.", "kind": "energy"}
+      "energy": {"hint": "Energy points every allied player in range gains from a Mangle that rips out all wounds it can. Each wound gives its part of it.", "kind": "energy"}
     },
     "assassin.cutthroat.SmokeStep": {
       "radius": {"hint": "Radius of the smoke left where a dodge starts, in blocks.", "kind": "blocks"},
       "duration": {"hint": "How long the smoke stays, in ticks (20 ticks = 1 second). Every 10 ticks it slows enemies inside, blinds enemy players and makes mobs other than bosses lose the caster as target; only full steps of 10 ticks count.", "kind": "ticks"},
+      "skillGap": {"hint": "Least time between two clouds from skills that count as a dodge, such as Blade Dash, in ticks (20 ticks = 1 second). Default: 40.", "kind": "ticks", "default": 40},
       "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.8 = about a fifth shorter. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"}
     },
     "assassin.shadow.ShadowBasicAttack": {
@@ -943,25 +1133,28 @@
       "headshotHealingPowerCoefficient": {"hint": "Health added to headshotHealing per point of the shooter's Healing Power. Only the first 80 points count.", "kind": "coefficient"},
       "playerCombatHealingMultiplier": {"hint": "Multiplier on the headshot heal while the shooter has fought a player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier"},
       "glideGravity": {"hint": "Share of normal gravity while aiming in the air, 0 to 1 (0 = hover, 1 = normal fall).", "kind": "share"},
-      "glideTicks": {"hint": "How many ticks of aiming in the air the slow fall lasts (20 ticks = 1 second). Landing resets it.", "kind": "ticks"},
+      "glideTicks": {"hint": "How many ticks of aiming in the air the slow fall lasts (20 ticks = 1 second). Landing and a kick of the Kinetic Launcher reset it.", "kind": "ticks"},
       "focusPerSecond": {"hint": "Focus (energy points) the shooter gains every second in combat mode.", "kind": "energy"},
       "focusPerBodyshot": {"hint": "Focus (energy points) for a fully charged hit that is no headshot. A quick shot gives half, charge in between counts evenly.", "kind": "energy"},
       "focusPerHeadshot": {"hint": "Focus (energy points) for a fully charged headshot, instead of focusPerBodyshot. A quick shot gives half, charge in between counts evenly.", "kind": "energy"},
-      "coefficients": {"hint": "Magic damage of a shot per point of Magical Advantage, before quickShotPower or fullShotPower and headshotMultiplier are multiplied in. Varies by about 10% and can crit.", "kind": "coefficient"}
+      "coefficients": {"hint": "Magic damage of a shot per point of Magical Advantage, before quickShotPower or fullShotPower and headshotMultiplier are multiplied in. Varies by about 10% and can crit.", "kind": "coefficient"},
+      "perfectTicks": {"hint": "How many ticks after the shot became full it still counts as perfect to let go (20 ticks = 1 second). The next quick shot is then ready at once. Default: 5.", "kind": "ticks", "default": 5}
     },
     "paladin.guardian.AimedLight": {
-      "charge": {"hint": "How long Light of Purification takes to land while this trait is chosen, in ticks (20 ticks = 1 second). Without the trait it is 6 ticks.", "kind": "ticks"},
-      "range": {"hint": "How far away the light can be placed, in whole blocks (decimals are cut off): on the creature or block the caster looks at. With nothing in range it lands 60% of this distance ahead.", "kind": "blocks"}
+      "charge": {"hint": "How long the thrown lantern of Light of Purification flies while this trait is chosen, in ticks (20 ticks = 1 second). Without the trait it is 3 ticks.", "kind": "ticks"},
+      "range": {"hint": "How far away the lantern can be thrown, in whole blocks (decimals are cut off): to the creature or block the caster looks at. With nothing in range it lands 60% of this distance ahead.", "kind": "blocks"},
+      "stay": {"hint": "How long the lantern stays and helps allies who come to it, each once, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80}
     },
     "paladin.guardian.GuardianBasicAttack": {
       "devotionPerAttack": {"hint": "Devotion (energy points) the caster gains with every weapon hit that deals damage.", "kind": "energy"},
-      "baseHealing": {"hint": "Health every third weapon hit gives back to the caster, written for a caster with 100 health and growing with level. Capped at 15% of maximum health and multiplied by playerCombatMultiplier in fights against players.", "kind": "health"},
+      "baseHealing": {"hint": "Health the third weapon hit in a row gives back to the caster, written for a caster with 100 health and growing with level. That hit is a blow with the shield and also lights a star on it. Capped at 15% of maximum health and halved in fights against players.", "kind": "health"},
       "healingPowerCoefficient": {"hint": "Health added to baseHealing per point of the caster's Healing Power. Only the first 100 points count.", "kind": "coefficient"},
+      "seriesTicks": {"hint": "How long the caster may pause between weapon hits before the series of three starts again, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80},
       "playerCombatMultiplier": {"hint": "Multiplier for the heal of every third hit while the caster or the target fought another player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier", "default": 0.5}
     },
     "paladin.guardian.HealingGround": {
       "instant": {"hint": "Share of Wave of Healing's healing that the wave itself still gives (at the cast, to allies it passes and on its return), 1 = unchanged.", "kind": "share"},
-      "radius": {"hint": "Radius of the healing ground left where the caster stood, in blocks.", "kind": "blocks"},
+      "radius": {"hint": "Radius of the healing ground left where the wave turns back, in blocks.", "kind": "blocks"},
       "pulses": {"hint": "How many times the ground heals, once per second. So it is also how many seconds the ground stays.", "kind": "count"},
       "ground": {"hint": "Share of the wave's full healing that the ground gives in total to everyone who stays for all pulses (0.95 = 95%, split evenly over the pulses). Each pulse is capped at 10% of the target's maximum health and multiplied by playerCombatMultiplier in fights against players.", "kind": "share"},
       "playerCombatMultiplier": {"hint": "Multiplier for the heal of each pulse while the caster or the healed one fought another player in the last 10 seconds, 1 = unchanged.", "kind": "multiplier", "default": 0.65}
@@ -969,13 +1162,15 @@
     "paladin.guardian.OathBond": {
       "duration": {"hint": "How long the first ally healed by the outgoing Wave of Healing stays bound to the caster, in ticks (20 ticks = 1 second).", "kind": "ticks"},
       "radius": {"hint": "How far the bound ally may be from the caster for the bond to work, in blocks. Further away the ally takes full damage until they are back in range.", "kind": "blocks"},
-      "share": {"hint": "Share of each hit on the bound ally that the caster takes instead, 0 to 1. A hit that would bring the caster below 1 health is not shared.", "kind": "share"}
+      "share": {"hint": "Share of each hit on the bound ally that the caster takes instead, 0 to 1. Each one lights a star on the shield. A hit that would bring the caster below 1 health is not shared.", "kind": "share"},
+      "studTicks": {"hint": "How long it takes at least until the next shared hit lights a star again, in ticks (20 ticks = 1 second). Default: 20.", "kind": "ticks", "default": 20}
     },
     "paladin.guardian.PassedGuard": {
       "radius": {"hint": "How far around the caster the nearest allied player is looked for when the caster dodges a hit, in blocks.", "kind": "blocks"},
       "duration": {"hint": "How long the guard waits on the ally for a hit, in ticks (20 ticks = 1 second). It is used up by the first hit.", "kind": "ticks"},
-      "factor": {"hint": "Multiplier on the damage of the one hit the guard catches, 0.5 = half damage; lower protects more.", "kind": "multiplier"},
-      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.75 = about a quarter shorter. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"}
+      "factor": {"hint": "Multiplier on the damage of the one hit the guard catches, 0.5 = half damage; lower protects more. The attacker is also thrown back.", "kind": "multiplier"},
+      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.75 = about a quarter shorter. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"},
+      "studs": {"hint": "How many stars light up on the caster's shield when the guard catches a hit, up to 3. Default: 2.", "kind": "count", "default": 2}
     },
     "paladin.guardian.RammingStep": {
       "energy": {"hint": "Devotion (energy points) a forward dodge costs when it rams an enemy. With less than this the dodge rams nobody.", "kind": "energy"},
@@ -984,13 +1179,14 @@
       "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1}
     },
     "paladin.guardian.Retribution": {
-      "maximum": {"hint": "Most damage the shield can keep per raise, written for a caster with 100 health and growing with level. The kept damage is added to the counter on every enemy it hits, 60% of it against players.", "kind": "health"},
-      "share": {"hint": "Share of the damage the raised shield stopped that is kept for the counter, 0 to 1.", "kind": "share"}
+      "maximum": {"hint": "Most damage the shield can keep per raise, written for a caster with 100 health and growing with level. It breaks out around the first enemy the bash meets, 60% of it against players.", "kind": "health"},
+      "share": {"hint": "Share of the damage the raised shield stopped that is kept for the bash, 0 to 1. A perfect block counts with the whole hit.", "kind": "share"},
+      "radius": {"hint": "How far around the first enemy hit the kept damage breaks out, in blocks. Default: 3.5.", "kind": "blocks", "default": 3.5}
     },
     "paladin.guardian.RootedStance": {
       "standTicks": {"hint": "How long the caster has to stand still before the ward builds up, in ticks (20 ticks = 1 second). Any step of about a third of a block starts the time again and breaks the ward.", "kind": "ticks"},
       "cooldown": {"hint": "How long after the ward caught a hit no new ward can build, in ticks (20 ticks = 1 second). The standing time also starts again, so the longer of the two counts.", "kind": "ticks"},
-      "factor": {"hint": "Multiplier on the damage of the one hit the ward catches, 0.5 = half damage; lower protects more. Only hits from an attacker count.", "kind": "multiplier"},
+      "factor": {"hint": "Multiplier on the damage of the one hit the ward catches, 0.5 = half damage; lower protects more. It also throws the attacker back and lights all three stars on the shield. Only hits from an attacker count.", "kind": "multiplier"},
       "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1}
     },
     "paladin.guardian.ShieldOfFaithTrait": {
@@ -1001,19 +1197,24 @@
       "coefficients.heal": {"hint": "Heal per blocked hit per point of Healing Power, kept between healMin and healMax. Not set in the live file, so the full attribute value counts. Has no effect at present, like the rest of this trait.", "kind": "coefficient"}
     },
     "paladin.guardian.ShieldWave": {
-      "range": {"hint": "How far the wave of a well timed shield counter runs forward, in blocks. It replaces the counter range of Shield of Faith.", "kind": "blocks"},
+      "range": {"hint": "How far the bash runs forward as a wave with three lit stars, in blocks: 55% of it without any, 15% more with each. It replaces the charge of Shield of Faith.", "kind": "blocks"},
       "width": {"hint": "Full width of the wave in blocks: enemies up to half of this plus 0.3 blocks beside its middle are hit.", "kind": "blocks"},
-      "targets": {"hint": "Most enemies one wave can hit. Without the trait the counter hits 3.", "kind": "count"}
+      "targets": {"hint": "Most enemies one wave can hit.", "kind": "count"}
     },
     "paladin.guardian.WanderingBastion": {
-      "radius": {"hint": "Radius of Bastion of Resolve in blocks while this trait is chosen. It replaces the range of the skill itself, and the dome follows the caster.", "kind": "blocks"},
-      "absorb": {"hint": "Multiplier on how much damage the dome can take before it breaks, 1 = unchanged, 0.7 = 30% less.", "kind": "multiplier"}
+      "radius": {"hint": "Radius of Bastion of Resolve in blocks while this trait is chosen. It replaces the range of the skill itself, and the shields follow the caster.", "kind": "blocks"},
+      "absorb": {"hint": "Multiplier on how much damage the shields can take before they break, 1 = unchanged, 0.7 = 30% less.", "kind": "multiplier"},
+      "push": {"hint": "How hard the walking shields push enemies aside the caster walks into (push strength, roughly blocks per tick). Players get 60% of it; bosses are not moved. Default: 0.55.", "kind": "speed", "default": 0.55}
     },
     "paladin.hierophant.HierophantBasicAttack": {
       "wrathPerHit": {"hint": "Wrath (energy points) the caster gains with every weapon hit that deals damage. Hits with the blade at the end of the glaive give twice as much.", "kind": "energy"},
-      "edgeShare": {"hint": "Share of the caster's weapon reach from which on a hit counts as a blade hit, 0 to 1 (0.66 = the outer third). Higher makes the band narrower.", "kind": "share"}
+      "edgeShare": {"hint": "Share of the caster's weapon reach from which on a hit counts as a blade hit, 0 to 1 (0.66 = the outer third). Higher makes the band narrower.", "kind": "share"},
+      "edgeSeries": {"hint": "After how many blade hits in a row the enemy is set on fire. Default: 3.", "kind": "count", "default": 3},
+      "seriesTicks": {"hint": "How long the caster may pause between hits before the series of blade hits starts again, in ticks (20 ticks = 1 second). Another enemy or a hit with the shaft also starts it again. Default: 60.", "kind": "ticks", "default": 60},
+      "kindleWrath": {"hint": "From this much Wrath on, a sound tells the caster that Kindle is ready. Default: 40.", "kind": "energy", "default": 40}
     },
     "paladin.inquisitor.InquisitorBasicAttack": {
+      "tipShare": {"hint": "Share of the caster's weapon reach from which on a hit counts as a hit with the tip and gives 2 Judgement instead of 1, 0 to 1. Higher makes the band narrower. Default: 0.72.", "kind": "share", "default": 0.72}
     },
     "warrior.StunOnSmash": {
       "affectedSpells": {"hint": "IDs of the skills whose hit makes this trait stun the targets for 30 ticks (fixed). An empty list, or only IDs that do not exist, means every skill that hands over a group of targets.", "kind": "list"},
@@ -1026,71 +1227,105 @@
       "bonusHealthDurationTicks": {"hint": "How long after the last gain all extra health is removed, in ticks (20 ticks = 1 second). It counts in steps of bonusHealthDecayIntervalTicks, and a hit at the cap does not start the time again.", "kind": "ticks"},
       "bonusHealthDecayIntervalTicks": {"hint": "Time between two steps in which the extra health shrinks, in ticks (20 ticks = 1 second).", "kind": "ticks"},
       "bonusHealthDecayPercent": {"hint": "How much extra health is lost per step, in percent of the caster's normal maximum health.", "kind": "percent"},
-      "followUpTicks": {"hint": "How long after Blade Step the next left click casts Blade Whirl instead of a normal attack, in ticks (20 ticks = 1 second). Blade Chains can use up the same window.", "kind": "ticks"}
+      "followUpTicks": {"hint": "How long after Blade Step the next left click casts Blade Whirl instead of a normal attack, in ticks (20 ticks = 1 second). Blade Chains can use up the same window.", "kind": "ticks"},
+      "surgeTicks": {"hint": "How long after a skill other than Blade Step the next weapon hit is a burning one, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 40},
+      "surgeFactor": {"hint": "Multiplier on the damage of the burning hit.", "kind": "multiplier", "default": 1.2},
+      "surgeHealth": {"hint": "Multiplier on the temporary health of the burning hit.", "kind": "multiplier", "default": 3}
     },
     "warrior.swordstorm.BladeCounter": {
       "window": {"hint": "How long after a dodged hit the caster's next weapon hit counts as a counter, in ticks (20 ticks = 1 second). The time does not start again while it is still running.", "kind": "ticks"},
       "energy": {"hint": "Rage (energy points) the caster gains with the counter hit.", "kind": "energy"},
       "slowTicks": {"hint": "How long the enemy hit by the counter is slowed (two stacks of Slow), in ticks (20 ticks = 1 second). Bosses are not slowed.", "kind": "ticks"},
-      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.8 = about a fifth shorter. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"}
+      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged, 0.8 = about a fifth shorter. It multiplies with the same value of the other chosen traits and cannot go below 0.", "kind": "multiplier"},
+      "lungeRange": {"hint": "How far away the attacker may be for the swing to leap back to them, in blocks.", "kind": "blocks", "default": 7}
     },
     "warrior.swordstorm.DragChain": {
       "duration": {"hint": "How long the target hit by the harpoon stays marked, in ticks (20 ticks = 1 second). A new harpoon hit moves the mark and lets every ally earn the reward again.", "kind": "ticks"},
-      "energy": {"hint": "Energy points for the first weapon hit of each allied player on the marked target: the ally gains this much and the caster gains it as well.", "kind": "energy"}
+      "energy": {"hint": "Energy points for the first weapon hit of each allied player on the marked target: the ally gains this much and the caster gains it as well.", "kind": "energy"},
+      "length": {"hint": "How far the marked target can go from the caster before the line jerks it back, in blocks. At twice the length it tears.", "kind": "blocks", "default": 7},
+      "jerk": {"hint": "Speed with which the line jerks the target back, in blocks per tick. Players get 70% of it. Bosses are not moved.", "kind": "speed", "default": 0.8}
     },
     "warrior.swordstorm.EchoingSlash": {
-      "firstHit": {"hint": "Multiplier on the damage of the first cut of Charging Slash while this trait is chosen, 1 = unchanged.", "kind": "multiplier"},
-      "echoRange": {"hint": "Length of the second cut in blocks. It starts where the skill was cast, runs the same way and is as wide as the first.", "kind": "blocks"},
-      "delay": {"hint": "Time between the first cut and the second, in ticks (20 ticks = 1 second). The second cut is shown on the ground for that long.", "kind": "ticks"},
-      "echoHit": {"hint": "Multiplier on the damage of the second cut, compared with a normal Charging Slash (1 = as strong).", "kind": "multiplier"}
+      "firstHit": {"hint": "Multiplier on the damage of the run of Charging Slash while this trait is chosen, 1 = unchanged.", "kind": "multiplier"},
+      "echoRange": {"hint": "How far the sword that stayed behind can follow its user, in blocks.", "kind": "blocks"},
+      "delay": {"hint": "Time between the end of the run and the moment the sword follows, in ticks (20 ticks = 1 second).", "kind": "ticks"},
+      "echoHit": {"hint": "Multiplier on the damage of the sword that follows, compared with a normal Charging Slash (1 = as strong).", "kind": "multiplier"}
     },
     "warrior.swordstorm.HookedPull": {
       "factor": {"hint": "Multiplier on the damage of the harpoon while this trait is chosen, 1 = unchanged, 0.5 = half.", "kind": "multiplier"},
-      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1}
+      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1},
+      "reachFactor": {"hint": "Multiplier on the range of the harpoon while this trait is chosen.", "kind": "multiplier", "default": 1.5}
     },
     "warrior.swordstorm.PlantedBlade": {
-      "window": {"hint": "How long after raising the sword block a hit still counts as blocked at the last moment, in ticks (20 ticks = 1 second).", "kind": "ticks"},
-      "perfectFactor": {"hint": "Share of the damage that still goes through on a block at the last moment, 0.1 = 10%. Such a block also throws attackers other than bosses back.", "kind": "share"},
+      "window": {"hint": "How long after raising the sword a block is perfect, in ticks (20 ticks = 1 second). It replaces the value of the Sword Block skill.", "kind": "ticks"},
+      "perfectFactor": {"hint": "Not used by the code.", "kind": "share", "unused": true},
       "lateFactor": {"hint": "Share of the damage that goes through on every later hit while blocking, 0.65 = 65%. It replaces the block value of the Sword Block skill.", "kind": "share"},
-      "energy": {"hint": "Rage (energy points) the caster gains for every hit blocked at the last moment.", "kind": "energy"},
-      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1}
+      "energy": {"hint": "Rage (energy points) the caster gains for every hit that goes into the blade. None once it is full.", "kind": "energy"},
+      "dodgeDistance": {"hint": "Multiplier on the push of the caster's dodge while this trait is chosen, 1 = unchanged. It multiplies with the same value of the other chosen traits. Default: 1.", "kind": "multiplier", "default": 1},
+      "mostStored": {"hint": "How many hits the blade can hold. A perfect block counts as two.", "kind": "count", "default": 4},
+      "waveDamage": {"hint": "Damage of the wave for each stored hit, per point of Physical Advantage.", "kind": "coefficient", "default": 0.45},
+      "waveReach": {"hint": "Reach of the wave with a full blade, in blocks. With less in it, it is shorter.", "kind": "blocks", "default": 6},
+      "waveAngle": {"hint": "Full opening angle of the wave, in degrees.", "kind": "degrees", "default": 70},
+      "playerMultiplier": {"hint": "Multiplier on the damage of the wave against players.", "kind": "multiplier", "default": 0.6}
     },
     "warrior.swordstorm.SharedRush": {
       "radius": {"hint": "How far around the caster a hurt allied player is looked for, in blocks. The one with the lowest share of health gets the healing.", "kind": "blocks"},
       "aloneFactor": {"hint": "Multiplier on the healing per sword hit of Adrenaline Rush when no hurt ally is in range and the caster keeps it, 1 = unchanged.", "kind": "multiplier"},
-      "allyFactor": {"hint": "Multiplier on the healing per sword hit of Adrenaline Rush when it goes to an ally, 1 = unchanged.", "kind": "multiplier"}
+      "allyFactor": {"hint": "Multiplier on the healing per sword hit of Adrenaline Rush when it goes to an ally, 1 = unchanged.", "kind": "multiplier"},
+      "gearShare": {"hint": "How much of the caster's health from gear counts for the healing of allies, 0.3 = 30%. The healing the caster keeps does not count it.", "kind": "share", "default": 0.3},
+      "thirdHitHeal": {"hint": "Health every storm cut gives to the most hurt ally nearby. Written for a caster with 100 health; it grows with the health the caster's level gives. Only 65% of it shortly after fighting a player.", "kind": "health", "default": 6}
     },
     "warrior.swordstorm.Slipstream": {
       "length": {"hint": "Length of the lane a Charging Slash out of a sprint leaves, in blocks, from where the skill was cast in the direction the caster looked.", "kind": "blocks"},
       "width": {"hint": "Full width of the lane in blocks: allied players up to half of this plus 0.3 blocks beside its middle are sped up.", "kind": "blocks"},
       "duration": {"hint": "How long the lane stays, in ticks (20 ticks = 1 second). It looks for allies every 10 ticks, so only full steps of 10 count.", "kind": "ticks"},
-      "speedTicks": {"hint": "How long the speed boost lasts that an ally gets each time the lane finds them, in ticks (20 ticks = 1 second). So it also lasts this long after they leave the lane.", "kind": "ticks"}
+      "speedTicks": {"hint": "How long the speed boost lasts that an ally gets each time the lane finds them, in ticks (20 ticks = 1 second). So it also lasts this long after they leave the lane.", "kind": "ticks"},
+      "stabilityTicks": {"hint": "How long the Stability lasts that each ally gets once when they step into the lane, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 60},
+      "stabilityStacks": {"hint": "Stacks of that Stability. Each one stops a stun, push or interrupt.", "kind": "count", "default": 1},
+      "gust": {"hint": "Speed with which the lane carries an ally along, once each, in blocks per tick. Only those who look along the lane and do not sneak.", "kind": "speed", "default": 1.1}
     },
     "warrior.swordstorm.StormRun": {
-      "charge": {"hint": "Wind-up of Charging Slash while this trait is chosen, in ticks (20 ticks = 1 second); without the trait it is 4 ticks. The caster is slowed (two stacks of Slow) for the same time.", "kind": "ticks"},
-      "range": {"hint": "Length of the lane of Charging Slash in blocks while this trait is chosen. It replaces the range of the skill itself.", "kind": "blocks"},
-      "targets": {"hint": "Most enemies the slash can hit. Values below 5 change nothing, because the skill's own limit of 5 always stays.", "kind": "count"},
-      "speed": {"hint": "How hard the caster is pushed along the lane after the cut, as velocity (roughly blocks per tick at the start).", "kind": "speed"}
+      "charge": {"hint": "Not used by the code.", "kind": "ticks", "unused": true},
+      "range": {"hint": "Not used by the code.", "kind": "blocks", "unused": true},
+      "targets": {"hint": "Not used by the code.", "kind": "count", "unused": true},
+      "speed": {"hint": "Not used by the code.", "kind": "speed", "unused": true},
+      "runs": {"hint": "How many more runs can be pressed after the first one.", "kind": "count", "default": 2},
+      "window": {"hint": "How long the next run can wait, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 30},
+      "factor": {"hint": "Multiplier on the damage of every run.", "kind": "multiplier", "default": 0.6}
     },
     "warrior.swordstorm.SwordstormBasicAttack": {
       "ragePerAttack": {"hint": "Rage (energy points) the caster gains with every sword hit that deals damage.", "kind": "energy"},
       "consecutiveAttacksForBonus": {"hint": "How many sword hits in a row it takes for the strong hit: the last of them deals more damage and gives 10 extra Rage (fixed). Then the count starts again.", "kind": "count"},
       "maxTicksBetweenAttacks": {"hint": "Longest pause between two hits that keeps the series going, in ticks (20 ticks = 1 second). A swing that hits nothing also ends the series.", "kind": "ticks"},
       "thirdHitMultiplier": {"hint": "Multiplier on the damage of the strong hit at the end of a series, 1 = unchanged.", "kind": "multiplier"},
-      "fallingHitMultiplier": {"hint": "Multiplier on the damage of sword hits made while falling, 1 = unchanged. It multiplies with thirdHitMultiplier.", "kind": "multiplier"}
+      "fallingHitMultiplier": {"hint": "Multiplier on the damage of sword hits made while falling, 1 = unchanged. It multiplies with thirdHitMultiplier.", "kind": "multiplier"},
+      "stormTicks": {"hint": "How long the storm cuts after a perfect block stay ready, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 60}
     },
     "warrior.swordstorm.WideSweep": {
       "range": {"hint": "Reach of the swing in blocks while this trait is chosen. It replaces the range of Charging Slash.", "kind": "blocks"},
       "angle": {"hint": "Full opening angle of the swing in front of the caster, in degrees (140 = 70 to each side).", "kind": "degrees"},
       "factor": {"hint": "Multiplier on the damage of Charging Slash while this trait is chosen, 1 = unchanged.", "kind": "multiplier"},
-      "targets": {"hint": "Most enemies one swing can hit, the nearest first.", "kind": "count"}
+      "targets": {"hint": "Most enemies one swing can hit, the nearest first.", "kind": "count"},
+      "gatherSpeed": {"hint": "Most speed with which the swing drags enemies together in front of its user, in blocks per tick. Players get 60% of it.", "kind": "speed", "default": 0.8}
     },
     "warrior.vanguard.VanguardBasicAttack": {
       "momentumPerAttack": {"hint": "Momentum (energy points) for an axe hit made when the attack was charged between 90% and just under full. Hits charged less give nothing.", "kind": "energy"},
       "momentumForChargedAttack": {"hint": "Momentum (energy points) for a fully charged axe hit, instead of momentumPerAttack.", "kind": "energy"},
       "perfectHitDamageMultiplier": {"hint": "Multiplier on the damage of a fully charged axe hit, 1 = unchanged.", "kind": "multiplier"},
       "shieldDamageMultiplier": {"hint": "Share of the damage that still goes through the raised shield from the front and the sides, 0.4 = 40%. Hits from the back half and damage from effects such as bleeding are not reduced.", "kind": "share"},
-      "shieldDownTicks": {"hint": "How long the shield cannot be raised after a weapon that breaks shields hit it with a normal attack, in ticks (20 ticks = 1 second).", "kind": "ticks"}
+      "shieldDownTicks": {"hint": "How long the shield cannot be raised after a weapon that breaks shields hit it with a normal attack, in ticks (20 ticks = 1 second).", "kind": "ticks"},
+      "perfectTicks": {"hint": "How long after the shield was raised a block is perfect, in ticks (20 ticks = 1 second). Whoever lowered it less than half a second ago gets none.", "kind": "ticks", "default": 6},
+      "perfectShieldMultiplier": {"hint": "Share of the damage that still goes through a perfect block.", "kind": "share", "default": 0.1},
+      "perfectMomentum": {"hint": "Momentum for a perfect block.", "kind": "energy", "default": 20},
+      "steadyTicks": {"hint": "How long the Stability from a perfect block lasts, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 60},
+      "steadyStacks": {"hint": "Stacks of Stability for a perfect block. Each one stops a stun, push or interrupt. 0 = none.", "kind": "count", "default": 1},
+      "wearAfterHits": {"hint": "How many blocked hits in a row the shield stops at full strength.", "kind": "count", "default": 3},
+      "wearPerHit": {"hint": "How much more damage gets through with each further blocked hit, 0.05 = 5% of the hit.", "kind": "share", "default": 0.05},
+      "wearMost": {"hint": "Most extra damage that gets through a worn shield, as a share of the hit.", "kind": "share", "default": 0.25},
+      "wearRecovery": {"hint": "How long without a blocked hit until the shield is at full strength again, in ticks (20 ticks = 1 second).", "kind": "ticks", "default": 40},
+      "burningMomentum": {"hint": "From this much Momentum on, the edge of the axe burns and full hits also hit everybody beside the target.", "kind": "energy", "default": 50},
+      "burningShare": {"hint": "Share of the weapon damage that enemies beside the target take.", "kind": "share", "default": 0.5},
+      "burningRadius": {"hint": "How far around the target they are hit, in blocks.", "kind": "blocks", "default": 2.5}
     }
   },
   "effects": {

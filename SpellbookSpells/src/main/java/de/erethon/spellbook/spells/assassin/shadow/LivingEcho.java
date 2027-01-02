@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.shadow;
 
+import de.erethon.spellbook.spells.vfx.LooseProp;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.spells.vfx.SkillModel;
@@ -30,6 +31,7 @@ public final class LivingEcho implements Listener {
 
     private static final Map<UUID, LivingEcho> BY_OWNER = new ConcurrentHashMap<>();
     private static final int HITS = 2;
+    private static final int SHATTER_TICKS = 11;
 
     private final LivingEntity owner;
     private final Mannequin body;
@@ -130,7 +132,7 @@ public final class LivingEcho implements Listener {
         BY_OWNER.remove(owner.getUniqueId(), this);
         SpellListeners.unregister(this);
         if (!body.isValid()) return;
-        smoke(look, body.getLocation(), 1.8f);
+        LooseProp.show(look, "echo_shatter", body.getLocation(), 1, SHATTER_TICKS, null);
         SkillSound.play(body.getLocation(), "shadow/fade", 0.8f, 1f);
         body.remove();
     }

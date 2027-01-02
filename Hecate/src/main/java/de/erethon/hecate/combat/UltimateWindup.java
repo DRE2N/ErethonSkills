@@ -4,8 +4,11 @@ import de.erethon.hecate.Hecate;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
+import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
+import de.erethon.spellbook.spells.vfx.FlatSign;
 import de.erethon.spellbook.spells.vfx.PlainParticles;
 import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -15,6 +18,7 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -23,7 +27,20 @@ import java.util.function.BooleanSupplier;
  */
 public final class UltimateWindup extends BukkitRunnable {
 
-    private static final Color RING_COLOR = Color.fromRGB(0xFFC24A);
+    /** What others recognize the ultimate of a discipline by, before it strikes. */
+    private record Omen(String shape, String sound) {
+    }
+
+    private static final Map<String, Omen> OMENS = Map.of(
+            "bladeweaver", new Omen("demon", "call"),
+            "vanguard", new Omen("axe", "roar"),
+            "swordstorm", new Omen("fan", "draw"),
+            "guardian", new Omen("shield", "raise"),
+            "inquisitor", new Omen("judgement_3", "toll"),
+            "hierophant", new Omen("flame", "gather"),
+            "cutthroat", new Omen("prey_3", "windup"),
+            "shadow", new Omen("souls_6", "fade"),
+            "sharpshooter", new Omen("reticle_full", "ready"));
 
     private final Player player;
     /** Whether allies see the windup as clearly as enemies do. */
@@ -34,6 +51,7 @@ public final class UltimateWindup extends BukkitRunnable {
     private final Runnable onEnd;
     private int tick;
     private Telegraph ring;
+    private FlatSign sign;
 
     private UltimateWindup(Player player, boolean forAllies, UltimateConfig config, BooleanSupplier stillInCombat, Runnable onFire, Runnable onEnd) {
         this.player = player;
@@ -57,7 +75,17 @@ public final class UltimateWindup extends BukkitRunnable {
         player.getWorld().playSound(location, Sound.ENTITY_EVOKER_PREPARE_ATTACK, SoundCategory.PLAYERS, volume, 0.8f);
         player.getWorld().playSound(location, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, volume, 1.6f);
         if (config.getWindupTicks() > 0) {
-            windup.ring = Telegraph.circle(location, 1.6).by(player).color(RING_COLOR).gather().shared(windup.forAllies)
+            Class<?> type = SkillLook.typeOf(skill);
+            String discipline = type == null ? "" : type.getPackageName().substring(type.getPackageName().lastIndexOf('.') + 1);
+            Omen omen = OMENS.get(discipline);
+            if (omen != null) {
+                windup.sign = FlatSign.carry(new SkillLook(player, windup.forAllies, true), player, discipline, omen.shape(), 1.1f, 0.9,
+                        config.getWindupTicks() + 2, () -> true);
+                SkillSound.play(player, discipline + "/" + omen.sound(), 1.4f, 0.9f);
+            }
+            TelegraphStyle style = type == null ? TelegraphStyle.HOLY : TelegraphStyle.of(type);
+            windup.ring = Telegraph.circle(location, 1.6).by(player).style(style)
+                    .color(Color.fromRGB(style.primary()), Color.fromRGB(style.secondary())).gather().shared(windup.forAllies)
                     .charge(config.getWindupTicks()).follow(player).show();
         }
         windup.runTaskTimer(plugin, 0L, 1L);
@@ -99,6 +127,7 @@ public final class UltimateWindup extends BukkitRunnable {
     private void finish() {
         cancel();
         if (ring != null) ring.close();
+        if (sign != null) sign.end();
         onEnd.run();
     }
 }

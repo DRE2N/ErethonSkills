@@ -71,9 +71,13 @@ class DodgeStateTest {
         DodgeConfig config = DodgeConfig.defaults();
         DodgeState state = new DodgeState();
         state.reset(config);
-        state.evadeBySkill(100, config);
-        assertEquals(true, state.isEvading(100 + config.getEvadeTicks() - 1));
-        assertEquals(false, state.isEvading(100 + config.getEvadeTicks()));
+        state.evadeBySkill(100, false, config);
+        assertEquals(true, state.isEvading(100 + config.getSkillEvadeTicks() - 1));
+        assertEquals(false, state.isEvading(100 + config.getSkillEvadeTicks()));
+        state.evadeBySkill(110, false, config);
+        assertEquals(false, state.isEvading(110));
+        state.evadeBySkill(112, true, config);
+        assertEquals(true, state.isEvading(112));
         assertEquals(config.getMaxEndurance(), state.getEndurance(), 1e-6);
         assertEquals(true, state.canDodge(101, config));
     }

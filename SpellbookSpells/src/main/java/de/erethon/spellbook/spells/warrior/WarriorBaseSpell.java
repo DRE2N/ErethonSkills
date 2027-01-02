@@ -9,10 +9,15 @@ import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.Targeted;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
 
 import java.util.HashSet;
 import java.util.List;
@@ -41,6 +46,45 @@ public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
     protected BukkitTask trackVfxTask(BukkitTask task) {
         trackedVfxTasks.add(task);
         return task;
+    }
+
+    protected HeldBlade trackVfx(HeldBlade blade) {
+        trackVfx(blade.display());
+        return blade;
+    }
+
+    /** For effects that outlive the skill. */
+    protected static void after(int ticks, Runnable action) {
+        Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(), action, ticks);
+    }
+
+    /**
+     * Lets the body go along with a blow on the ground. Players who sneak stay where they are, and nobody steps over an edge.
+     */
+    protected void stride(Vector way, double speed) {
+        if (!(caster instanceof Player player) || player.isSneaking() || !player.isOnGround() || player.isInsideVehicle()) return;
+        Vector flat = way.clone().setY(0);
+        if (flat.lengthSquared() < 1.0E-4) return;
+        flat.normalize();
+        Location ahead = player.getLocation().add(flat.clone().multiply(speed * 2.2));
+        if (floor(ahead).getY() > ahead.getY() - 0.01 && ahead.clone().subtract(0, 0.2, 0).getBlock().isPassable()) return;
+        player.setVelocity(flat.multiply(player.isSprinting() ? speed + 0.15 : speed).setY(0.02));
+    }
+
+    /** How fast a charge has to rise to get over a single step right ahead, or 0. */
+    protected double climb(Vector way) {
+        Vector ahead = way.clone().setY(0);
+        if (ahead.lengthSquared() < 1.0E-4) return 0;
+        BoundingBox body = caster.getBoundingBox().expand(-0.05);
+        BoundingBox next = body.clone().shift(ahead.normalize().multiply(0.9));
+        if (!caster.getWorld().hasCollisionsIn(next) || caster.getWorld().hasCollisionsIn(next.clone().shift(0, 1.05, 0))
+                || caster.getWorld().hasCollisionsIn(body.clone().shift(0, 1.05, 0))) return 0;
+        return 0.45;
+    }
+
+    /** Whether the caster holds jump, which takes them up together with an enemy. */
+    protected boolean wantsUp() {
+        return caster instanceof Player player && player.getCurrentInput().isJump();
     }
 
     @Override

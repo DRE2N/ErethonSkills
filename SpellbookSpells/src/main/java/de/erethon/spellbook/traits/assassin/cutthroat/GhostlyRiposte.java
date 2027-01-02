@@ -1,6 +1,7 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
 import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
+import de.erethon.spellbook.spells.vfx.FlatSign;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.Spellbook;
@@ -34,10 +35,12 @@ public class GhostlyRiposte extends DisciplineTrait {
         int window = data.getInt("window", 60);
         if (sign != null) sign.close();
         marked = source;
+        // The key only works with enough energy, even if the stab then costs none.
+        caster.setEnergy(Math.max(caster.getEnergy(), Math.min(caster.getMaxEnergy(), data.getInt("stabEnergy", 25))));
         until = now() + window;
         sign = sign(source, 1.1, window);
         int end = until;
-        carry(source, CutthroatBaseSpell.THEME, "reticle", 0.9f, window, () -> marked == source && until == end);
+        FlatSign.carry(look, source, CutthroatBaseSpell.THEME, "reticle", 0.9f, 1, window, () -> usable() && marked == source && until == end).across();
         SkillSound.playTo(caster, "cutthroat/ready", 0.9f, 1.2f);
     }
 

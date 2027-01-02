@@ -19,7 +19,7 @@ class ControlLineTest {
 
     @Test
     void isReadFromTheSkill() {
-        assertEquals(List.of(Control.STUN), ControlLine.of("spells", "warrior.swordstorm.Harpoon"));
+        assertEquals(List.of(Control.PULL, Control.SLOW), ControlLine.of("spells", "warrior.swordstorm.Harpoon"));
         assertEquals(List.of(), ControlLine.of("spells", "warrior.swordstorm.Blocking"));
         assertEquals(List.of(), ControlLine.of("spells", "no.such.Spell"));
     }

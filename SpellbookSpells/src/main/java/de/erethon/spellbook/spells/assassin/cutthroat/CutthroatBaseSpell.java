@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
+import de.erethon.spellbook.combat.Impact;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.EffectData;
 import de.erethon.spellbook.api.SpellData;
@@ -65,6 +66,11 @@ public class CutthroatBaseSpell extends AssassinBaseSpell {
     }
 
     protected void showHit(LivingEntity target, Vector direction, float scale) {
+        showHit(target, direction, scale, Impact.ofSize(scale));
+    }
+
+    protected void showHit(LivingEntity target, Vector direction, float scale, Impact impact) {
+        impact(target, direction, impact);
         Location at = middle(target);
         SkillModel.ring(look, at, direction, THEME, 0.2f, 1.3f * scale, 7);
         SkillModel.scatter(look, at, direction, THEME, "shard", (int) (6 * scale), 1.8 * scale, 0.55, 0.45f, 8);

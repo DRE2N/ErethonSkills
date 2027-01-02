@@ -15,27 +15,59 @@ name:
   en: Righteous Blow
 description:
   en:
-  - <!i><#757575>Hierophant | Right Click
+  - <!i><#757575>Hierophant
   - ' '
-  - <#94958B>Land a close glaive hit for 10 Wrath and 20 boss control.
-  - <#94958B>At 40 Wrath, spend it on a radiant blow that cleaves
-  - <#94958B>up to 2 nearby enemies and deals 25 boss control.
-  - <#94958B>Missing or blocking the hit denies the reward.
+  - <!i><#C8C8BF>Strike with your glaive to gain Wrath. Spend 40
+  - <!i><#C8C8BF>Wrath for a radiant cleave through nearby foes.
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Cooldown: <arg:0>s'
-  - '<!i><yellow>↔  <#94958B>Range: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Normal hit: mobs <arg:4> / players <arg:6>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔ ×1.7 mobs / ×1.25 players'
+  - '<!i><#C8C8BF>Empowered hit: mobs <arg:5> / players <arg:7>'
+  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨ ×2.0 mobs / ×1.35 players'
+  - '<!i><#C8C8BF>Reach: <arg:1> blocks; gain <arg:2> Wrath'
+  - '<!i><#C8C8BF>Empowered: up to 2 extra targets; 20/25 boss control'
   de:
-  - <!i><#757575>Hierophant | Rechtsklick
+  - <!i><#757575>Hierophant
   - ' '
-  - <#94958B>Triff mit der Gleve für 10 Zorn und 20 Boss-Kontrolle.
-  - <#94958B>Bei 40 Zorn trifft der strahlende Hieb bis zu 2
-  - <#94958B>weitere Feinde und verursacht 25 Boss-Kontrolle.
-  - <#94958B>Verfehlen oder Blocken verhindert die Belohnung.
+  - <!i><#C8C8BF>Triff mit der Glefe und erhalte Zorn. Verbrauche
+  - <!i><#C8C8BF>40 Zorn für einen Lichtschlag auf nahe Feinde.
   - ' '
-  - '<!i><yellow>⌚ <#94958B>Abklingzeit: <arg:0>s'
-  - '<!i><yellow>↔  <#94958B>Reichweite: <arg:1>'
+  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Normaler Treffer: Kreaturen <arg:4> / Spieler <arg:6>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔ ×1.7 Kreaturen / ×1.25 Spieler'
+  - '<!i><#C8C8BF>Verstärkter Treffer: Kreaturen <arg:5> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨ ×2.0 Kreaturen / ×1.35 Spieler'
+  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; +<arg:2> Zorn'
+  - '<!i><#C8C8BF>Verstärkt: bis zu 2 weitere Ziele; 20/25 Boss-Kontrolle'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': range
   '2': wrathOnHit
   '3': empoweredCost
+  '4': coefficients.entities.minecraft:advantage_physical
+  '5': coefficients.entities.minecraft:advantage_magical
+  '6': coefficients.players.minecraft:advantage_physical
+  '7': coefficients.players.minecraft:advantage_magical
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

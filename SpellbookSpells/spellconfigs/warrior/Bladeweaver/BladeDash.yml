@@ -8,38 +8,45 @@ dashDistance: 8
 dashSpeed: 1.4
 launchHeight: 0.8
 hitboxWidth: 1.5
+drawTicks: 3
+openMultiplier: 1.45
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 2.6
+      minecraft:advantage_physical: 1.8
   entities:
     damage:
       minecraft:advantage_physical: 5.0
 description:
   en:
-  - '<!i><#757575>Bladeweaver'
+  - <!i><#757575>Bladeweaver
   - ' '
-  - '<!i><#C8C8BF>Charge blade first. The first enemy in your way is cut up'
-  - '<!i><#C8C8BF>into the air and you rise with them. Follow up while'
-  - '<!i><#C8C8BF>they fly!'
+  - <!i><#C8C8BF>Draw back and charge blade first. The first enemy in your way
+  - <!i><#C8C8BF>is cut up into the air and you rise with them. Your hits keep
+  - <!i><#C8C8BF>you both up there.
+  - <!i><#C8C8BF>Press again to come down blade first on everyone below.
   - ' '
   - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5 mobs / ×2.6 players'
+  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5 mobs / ×1.8 players'
+  - '<!i><#C8C8BF>Players in the air or off balance: +45%'
   - '<!i><#C8C8BF>Charge: <arg:2> blocks'
   - '<!i><#C8C8BF>Demon form: goes through everyone'
   de:
-  - '<!i><#757575>Klingenweber'
+  - <!i><#757575>Klingenweber
   - ' '
-  - '<!i><#C8C8BF>Stürme mit der Klinge voran. Der erste Feind im Weg wird'
-  - '<!i><#C8C8BF>in die Luft geschleudert und du steigst mit ihm auf.'
-  - '<!i><#C8C8BF>Setze nach, solange er fliegt!'
+  - <!i><#C8C8BF>Hole kurz aus und stürme mit der Klinge voran. Der erste Feind
+  - <!i><#C8C8BF>im Weg wird in die Luft geschleudert und du steigst mit ihm
+  - <!i><#C8C8BF>auf. Deine Treffer halten euch oben.
+  - <!i><#C8C8BF>Drücke erneut, um mit der Klinge voran auf alle unter dir
+  - <!i><#C8C8BF>hinabzustürzen.
   - ' '
   - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5 Kreaturen / ×2.6 Spieler'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5 Kreaturen / ×1.8 Spieler'
+  - '<!i><#C8C8BF>Spieler in der Luft oder aus dem Gleichgewicht: +45%'
   - '<!i><#C8C8BF>Sturm: <arg:2> Blöcke'
   - '<!i><#C8C8BF>Dämonenform: geht durch alle hindurch'
 # This list contains all placeholders that can be used in this spell.
@@ -52,24 +59,26 @@ availablePlaceholders:
   '3': dashSpeed
   '4': launchHeight
   '5': hitboxWidth
-  '6': coefficients.entities.damage.minecraft:advantage_physical
-  '7': coefficients.players.damage.minecraft:advantage_physical
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '6': drawTicks
+  '7': openMultiplier
+  '8': coefficients.entities.damage.minecraft:advantage_physical
+  '9': coefficients.players.damage.minecraft:advantage_physical
+  '10': tooltip.physical
+  '11': tooltip.magical
+  '12': tooltip.heal
+  '13': tooltip.castHeal
+  '14': tooltip.hitHeal
+  '15': tooltip.shieldHeal
+  '16': tooltip.holyFireImmediate
+  '17': tooltip.holyFireFinish
+  '18': tooltip.absorb
+  '19': tooltip.guard
+  '20': tooltip.prevented
+  '21': tooltip.flankBonus
+  '22': tooltip.shadowBuffer
+  '23': tooltip.shieldBash
+  '24': tooltip.echoPhysicalGuard
+  '25': tooltip.echoMagicalGuard
+  '26': tooltip.launchPhysicalGuard
+  '27': tooltip.launchMagicalGuard
+  '28': tooltip.celestialMagicBonus

@@ -2,14 +2,14 @@ class: warrior.swordstorm.BladeDance
 cooldown: 99
 duration: 10
 energyCost: 75
-secondaryDamageRadiusMin: 3.0
-secondaryDamageRadiusMax: 6.0
+secondaryDamageRadiusMin: 2
+secondaryDamageRadiusMax: 5
 secondaryDamageMultiplierMin: 0.5
 secondaryDamageMultiplierMax: 1.5
 resistanceMultiplier: 0.66
 speedMultiplier: 0.2
 jumpMultiplier: 0.2
-sizeMultiplier: -0.5
+sizeMultiplier: -0.3
 coefficients:
   players:
     secondaryDamageRadius:
@@ -75,3 +75,24 @@ availablePlaceholders:
   '12': coefficients.entities.secondaryDamageMultiplier.minecraft:advantage_physical
   '13': secondaryDamageRadius
   '14': secondaryDamageMultiplier
+  '15': coefficients.players.secondaryDamageRadius.minecraft:advantage_physical
+  '16': coefficients.players.secondaryDamageMultiplier.minecraft:advantage_physical
+  '17': tooltip.physical
+  '18': tooltip.magical
+  '19': tooltip.heal
+  '20': tooltip.castHeal
+  '21': tooltip.hitHeal
+  '22': tooltip.shieldHeal
+  '23': tooltip.holyFireImmediate
+  '24': tooltip.holyFireFinish
+  '25': tooltip.absorb
+  '26': tooltip.guard
+  '27': tooltip.prevented
+  '28': tooltip.flankBonus
+  '29': tooltip.shadowBuffer
+  '30': tooltip.shieldBash
+  '31': tooltip.echoPhysicalGuard
+  '32': tooltip.echoMagicalGuard
+  '33': tooltip.launchPhysicalGuard
+  '34': tooltip.launchMagicalGuard
+  '35': tooltip.celestialMagicBonus

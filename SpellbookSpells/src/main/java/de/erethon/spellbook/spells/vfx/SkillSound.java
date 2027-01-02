@@ -1,16 +1,22 @@
 package de.erethon.spellbook.spells.vfx;
 
+import de.erethon.papyrus.combat.CombatContext;
+import de.erethon.papyrus.combat.CombatSource;
+import de.erethon.spellbook.Spellbook;
+import de.erethon.spellbook.api.SpellData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 
 /**
  * The skill sounds of the pack, named like their files: {@code sharpshooter/full}. The pack has several variants of most
@@ -27,6 +33,10 @@ public final class SkillSound {
     private static final int REPEAT_TICKS = 50;
     private static final float QUIETEST = 0.4f;
     private static final double SAME_PLACE = 10;
+    /** What allies do for themselves should not cover what matters to the listener. */
+    private static final float ALLIED = 0.4f;
+    /** Sounds reach this far, and farther when they are louder than 1. */
+    private static final double REACH = 16;
     /** One runs into the next and the other has to end with the charge, so they keep their pitch and level. */
     private static final Set<String> STEADY = Set.of("sharpshooter/beam_loop", "sharpshooter/charge");
 
@@ -38,14 +48,48 @@ public final class SkillSound {
     public static void play(Location location, String sound, float volume, float pitch) {
         float level = level(sound, location);
         if (level <= 0) return;
-        location.getWorld().playSound(location, key(sound), SoundCategory.PLAYERS, volume * level, varied(sound, pitch));
+        float pitched = varied(sound, pitch);
+        LivingEntity caster = casterOfUnshared();
+        if (caster == null) {
+            location.getWorld().playSound(location, key(sound), SoundCategory.PLAYERS, volume * level, pitched);
+            return;
+        }
+        forListeners(location, caster, volume * level, (listener, loud) -> listener.playSound(location, key(sound), SoundCategory.PLAYERS, loud, pitched));
     }
 
     /** Follows the creature while it plays. */
     public static void play(LivingEntity source, String sound, float volume, float pitch) {
+        // Whoever does not see the creature would not hear a sound that follows it.
+        if (Hidden.isHidden(source)) {
+            play(source.getLocation(), sound, volume, pitch);
+            return;
+        }
         float level = level(sound, source.getLocation());
         if (level <= 0) return;
-        source.getWorld().playSound(source, key(sound), SoundCategory.PLAYERS, volume * level, varied(sound, pitch));
+        float pitched = varied(sound, pitch);
+        LivingEntity caster = casterOfUnshared();
+        if (caster == null) {
+            source.getWorld().playSound(source, key(sound), SoundCategory.PLAYERS, volume * level, pitched);
+            return;
+        }
+        forListeners(source.getLocation(), caster, volume * level, (listener, loud) -> listener.playSound(source, key(sound), SoundCategory.PLAYERS, loud, pitched));
+    }
+
+    /** @return who uses the skill that runs right now, or null if allies should hear it in full */
+    private static @Nullable LivingEntity casterOfUnshared() {
+        CombatSource source = CombatContext.current();
+        if (source == null || source.casterId() == null || !(Bukkit.getEntity(source.casterId()) instanceof LivingEntity caster)) return null;
+        CombatSource spell = source.causingSpell();
+        SpellData skill = spell == null ? null : Spellbook.getSpellData(spell.id());
+        return skill == null || SkillLook.isSupport(skill) ? null : caster;
+    }
+
+    private static void forListeners(Location at, LivingEntity caster, float volume, BiConsumer<Player, Float> play) {
+        double reach = REACH * Math.max(1, volume);
+        for (Player listener : at.getWorld().getPlayers()) {
+            if (listener.getLocation().distanceSquared(at) > reach * reach) continue;
+            play.accept(listener, Spellbook.isAlly(caster, listener) ? volume * ALLIED : volume);
+        }
     }
 
     /** Feedback nobody else needs to hear. */

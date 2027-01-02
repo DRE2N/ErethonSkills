@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits;
 
+import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillLook;
 import java.util.function.IntConsumer;
 import java.util.function.BooleanSupplier;
@@ -196,7 +197,8 @@ public abstract class DisciplineTrait extends SpellTrait {
         return model;
     }
 
-    private void during(ItemDisplay model, int ticks, BooleanSupplier holds, IntConsumer frame) {
+    /** Does something with a display in every tick while the condition holds, and removes it then. */
+    protected void during(ItemDisplay model, int ticks, BooleanSupplier holds, IntConsumer frame) {
         new BukkitRunnable() {
             private int age;
 
@@ -238,7 +240,7 @@ public abstract class DisciplineTrait extends SpellTrait {
 
     protected Collection<LivingEntity> enemies(Location center, double radius) {
         return center.getNearbyLivingEntities(radius, entity -> entity != caster && !entity.isDead()
-                && Spellbook.canAttack(caster, entity));
+                && Spellbook.canAttack(caster, entity) && (!(caster instanceof Player) || SpellbookBaseSpell.reaches(center, entity)));
     }
 
     protected boolean isAlly(Entity entity) {

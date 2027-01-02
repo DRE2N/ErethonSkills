@@ -6,6 +6,7 @@ cooldown: 10
 energyCost: 20
 range: 4.5
 laneHalfWidth: 0.8
+haltDistance: 1
 coefficients:
   players:
     normalDamage:
@@ -19,31 +20,36 @@ coefficients:
       minecraft:advantage_physical: 2.0
 description:
   en:
-  - '<!i><#757575>Swordstorm'
+  - <!i><#757575>Swordstorm
   - ' '
-  - '<!i><#C8C8BF>Step into a quick cut through everyone in line.'
-  - '<!i><#C8C8BF>Start it while sprinting for a much stronger one.'
+  - <!i><#C8C8BF>Run through everyone in line, sword first, and end behind them.
+  - <!i><#C8C8BF>Out of a sprint you go further and cut much deeper. A single
+  - <!i><#C8C8BF>enemy then stops you right in front of them, unless you sneak.
+  - <!i><#C8C8BF>Each enemy you hit brings the skill back 1 s sooner.
   - ' '
   - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:4> / players <arg:6>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:5> / players <arg:7>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.2 mobs / ×1.2 players'
-  - '<!i><#C8C8BF>Sprinting: mobs <arg:5> / players <arg:7>'
+  - '<!i><#C8C8BF>Sprinting: mobs <arg:6> / players <arg:8>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×2.0 players'
-  - '<!i><#C8C8BF>Reach: <arg:2> blocks'
+  - '<!i><#C8C8BF>Run: <arg:2> blocks, 2 more out of a sprint'
   de:
-  - '<!i><#757575>Schwertsturm'
+  - <!i><#757575>Schwertsturm
   - ' '
-  - '<!i><#C8C8BF>Ein schneller Schritt und Hieb durch alle in der Linie.'
-  - '<!i><#C8C8BF>Beginne ihn im Sprint, um viel stärker zu treffen.'
+  - <!i><#C8C8BF>Stürme mit dem Schwert voran durch alle in der Linie, bis hinter
+  - <!i><#C8C8BF>sie. Aus dem Sprint kommst du weiter und triffst viel stärker.
+  - <!i><#C8C8BF>Bei einem einzelnen Feind bleibst du dann vor ihm stehen, außer
+  - <!i><#C8C8BF>du schleichst.
+  - <!i><#C8C8BF>Jeder getroffene Feind verkürzt die Abklingzeit um 1 s.
   - ' '
   - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:4> / Spieler <arg:6>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:5> / Spieler <arg:7>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.2 Kreaturen / ×1.2 Spieler'
-  - '<!i><#C8C8BF>Im Sprint: Kreaturen <arg:5> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Im Sprint: Kreaturen <arg:6> / Spieler <arg:8>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×2.0 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
+  - '<!i><#C8C8BF>Weite: <arg:2> Blöcke, aus dem Sprint 2 mehr'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -52,26 +58,27 @@ availablePlaceholders:
   '1': energyCost
   '2': range
   '3': laneHalfWidth
-  '4': coefficients.entities.normalDamage.minecraft:advantage_physical
-  '5': coefficients.entities.sprintingDamage.minecraft:advantage_physical
-  '6': coefficients.players.normalDamage.minecraft:advantage_physical
-  '7': coefficients.players.sprintingDamage.minecraft:advantage_physical
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '4': haltDistance
+  '5': coefficients.entities.normalDamage.minecraft:advantage_physical
+  '6': coefficients.entities.sprintingDamage.minecraft:advantage_physical
+  '7': coefficients.players.normalDamage.minecraft:advantage_physical
+  '8': coefficients.players.sprintingDamage.minecraft:advantage_physical
+  '9': tooltip.physical
+  '10': tooltip.magical
+  '11': tooltip.heal
+  '12': tooltip.castHeal
+  '13': tooltip.hitHeal
+  '14': tooltip.shieldHeal
+  '15': tooltip.holyFireImmediate
+  '16': tooltip.holyFireFinish
+  '17': tooltip.absorb
+  '18': tooltip.guard
+  '19': tooltip.prevented
+  '20': tooltip.flankBonus
+  '21': tooltip.shadowBuffer
+  '22': tooltip.shieldBash
+  '23': tooltip.echoPhysicalGuard
+  '24': tooltip.echoMagicalGuard
+  '25': tooltip.launchPhysicalGuard
+  '26': tooltip.launchMagicalGuard
+  '27': tooltip.celestialMagicBonus

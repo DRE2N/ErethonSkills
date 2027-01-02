@@ -19,27 +19,30 @@ coefficients:
       minecraft:advantage_physical: 3.5
 description:
   en:
-  - '<!i><#757575>Bladeweaver'
+  - <!i><#757575>Bladeweaver
   - ' '
-  - '<!i><#C8C8BF>Step through a portal the way you walk. Nothing can hurt'
-  - '<!i><#C8C8BF>you for a moment. Holds <arg:2> charges.'
+  - <!i><#C8C8BF>Step through a portal the way you walk and keep your speed.
+  - <!i><#C8C8BF>Nothing can hurt, move or stop you for a moment. Holds <arg:2> charges.
   - ' '
-  - '<!i><#C8C8BF>Within 3 s, your next attack becomes a Blade Whirl'
-  - '<!i><#C8C8BF>around you: three hits that heal you and throw enemies up.'
-  - '<!i><#C8C8BF>Blade Chains then call the demon’s blade.'
+  - <!i><#C8C8BF>Within 3 s, your next attack becomes a Blade Whirl
+  - '<!i><#C8C8BF>around you: three hits that heal you, pull enemies in and'
+  - <!i><#C8C8BF>throw them up. Blade Chains then call the demon’s blade.
   - ' '
   - '<!i><#C8C8BF>Charge: <arg:0> s'
   - '<!i><#C8C8BF>Demon form: charges faster, your portal bursts'
   - '<!i><#C8C8BF>Burst: mobs <arg:8> / players <arg:9>'
   de:
-  - '<!i><#757575>Klingenweber'
+  - <!i><#757575>Klingenweber
   - ' '
-  - '<!i><#C8C8BF>Tritt durch ein Portal in deine Laufrichtung. Einen Moment'
-  - '<!i><#C8C8BF>lang kann dich nichts verletzen. <arg:2> Aufladungen.'
+  - <!i><#C8C8BF>Tritt durch ein Portal in deine Laufrichtung und behalte den
+  - <!i><#C8C8BF>Schwung. Einen Moment lang kann dich nichts verletzen,
+  - <!i><#C8C8BF>bewegen oder aufhalten.
+  - <!i><#C8C8BF><arg:2> Aufladungen.
   - ' '
-  - '<!i><#C8C8BF>Innerhalb von 3 s wird dein nächster Angriff zum'
-  - '<!i><#C8C8BF>Klingenwirbel: drei Treffer, die dich heilen und Feinde'
-  - '<!i><#C8C8BF>hochwerfen. Klingenketten rufen die Dämonenklinge.'
+  - <!i><#C8C8BF>Innerhalb von 3 s wird dein nächster Angriff zum
+  - '<!i><#C8C8BF>Klingenwirbel: drei Treffer, die dich heilen, Feinde'
+  - <!i><#C8C8BF>heranziehen und hochwerfen. Klingenketten rufen dann die
+  - <!i><#C8C8BF>Dämonenklinge.
   - ' '
   - '<!i><#C8C8BF>Aufladung: <arg:0> s'
   - '<!i><#C8C8BF>Dämonenform: lädt schneller, dein Portal explodiert'

@@ -8,6 +8,9 @@ activeTicks: 140
 blades: 6
 bladeInterval: 5
 bladePressure: 8
+openReach: 4
+tearRange: 16
+tearWarnTicks: 5
 coefficients:
   players:
     damage:
@@ -17,28 +20,38 @@ coefficients:
       minecraft:advantage_physical: 1.0
 description:
   en:
-  - '<!i><#757575>Bladeweaver'
+  - <!i><#757575>Bladeweaver
   - ' '
-  - '<!i><#C8C8BF>Open two gates behind you for 7 seconds. Each of your'
-  - '<!i><#C8C8BF>hits calls a blade out of them that strikes the same enemy.'
+  - <!i><#C8C8BF>Two gates open beside you and strike at once. For 7 seconds,
+  - <!i><#C8C8BF>each hit with your weapon or a skill leaves a blade stuck in
+  - <!i><#C8C8BF>the enemy.
+  - '<!i><#C8C8BF>Press again: the blades shake, then tear out of everyone near'
+  - <!i><#C8C8BF>you and in sight. They cut once more and drag enemies to you.
+  - <!i><#C8C8BF>A full set throws them up.
+  - <!i><#C8C8BF>Blade Step takes you to an enemy with a blade in them.
   - ' '
   - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage per blade: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Blade, in and out: mobs <arg:9> / players <arg:10>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1 mobs / ×0.45 players'
-  - '<!i><#C8C8BF>Blades: <arg:3>'
+  - '<!i><#C8C8BF>Blades: <arg:3>; tear out within 16 blocks'
   - '<!i><#C8C8BF>Demon form: twice as many, two with each hit'
   de:
-  - '<!i><#757575>Klingenweber'
+  - <!i><#757575>Klingenweber
   - ' '
-  - '<!i><#C8C8BF>Öffne 7 Sekunden lang zwei Pforten hinter dir. Jeder deiner'
-  - '<!i><#C8C8BF>Treffer ruft eine Klinge daraus, die denselben Feind trifft.'
+  - <!i><#C8C8BF>Zwei Pforten öffnen sich neben dir und schlagen sofort zu.
+  - <!i><#C8C8BF>7 Sekunden lang lässt jeder Treffer mit Waffe oder Fähigkeit
+  - <!i><#C8C8BF>eine Klinge im Feind stecken.
+  - '<!i><#C8C8BF>Drücke erneut: Die Klingen beben und reißen dann bei allen'
+  - <!i><#C8C8BF>heraus, die nah und in Sicht sind. Sie schneiden noch einmal
+  - <!i><#C8C8BF>und ziehen Feinde zu dir. Sind es alle, fliegen sie hoch.
+  - <!i><#C8C8BF>Klingenschritt bringt dich zu Feinden, in denen eine steckt.
   - ' '
   - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden je Klinge: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Klinge, rein und raus: Kreaturen <arg:9> / Spieler <arg:10>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1 Kreaturen / ×0.45 Spieler'
-  - '<!i><#C8C8BF>Klingen: <arg:3>'
+  - '<!i><#C8C8BF>Klingen: <arg:3>; herausreißen bis 16 Blöcke'
   - '<!i><#C8C8BF>Dämonenform: doppelt so viele, zwei je Treffer'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -50,24 +63,27 @@ availablePlaceholders:
   '3': blades
   '4': bladeInterval
   '5': bladePressure
-  '6': coefficients.entities.damage.minecraft:advantage_physical
-  '7': coefficients.players.damage.minecraft:advantage_physical
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '6': openReach
+  '7': tearRange
+  '8': tearWarnTicks
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.players.damage.minecraft:advantage_physical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

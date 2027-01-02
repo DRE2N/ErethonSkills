@@ -10,6 +10,7 @@ coneHeight: 3
 minKnockback: 0.6
 maxKnockback: 1.1
 aftershockMultiplier: 1.4
+firstKnockback: 0.3
 coefficients:
   players:
     damage:
@@ -23,27 +24,33 @@ coefficients:
       minecraft:advantage_physical: 0.02
 description:
   en:
-  - '<!i><#757575>Vanguard'
+  - <!i><#757575>Vanguard
   - ' '
-  - '<!i><#C8C8BF>A wide swing that throws everyone in front of you aside.'
-  - '<!i><#C8C8BF>After Groundbreaker it hits shaken enemies 40% harder and'
-  - '<!i><#C8C8BF>sends the slabs of rock in front of you flying.'
+  - <!i><#C8C8BF>A wide swing that cuts through everyone in front of you, one
+  - <!i><#C8C8BF>after the other. They stay within your reach.
+  - <!i><#C8C8BF>Press again right away to swing back once. That throws them
+  - <!i><#C8C8BF>away, the last one furthest.
+  - <!i><#C8C8BF>After Groundbreaker it hits shaken enemies 40% harder and
+  - <!i><#C8C8BF>sends the slabs of rock in front of you flying.
   - ' '
   - '<!i><#C8C8BF>⚡ Momentum gained: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:12>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.2 mobs / ×1.5 players'
   - '<!i><#C8C8BF>Reach: <arg:2> blocks, <arg:3>° wide'
   de:
-  - '<!i><#757575>Vorhut'
+  - <!i><#757575>Vorhut
   - ' '
-  - '<!i><#C8C8BF>Ein weiter Schwung, der alle vor dir zur Seite wirft.'
-  - '<!i><#C8C8BF>Nach Erdbrecher trifft er erschütterte Feinde 40% härter und'
-  - '<!i><#C8C8BF>schleudert die Felsplatten vor dir davon.'
+  - <!i><#C8C8BF>Ein weiter Schwung, der nacheinander durch alle vor dir geht. Sie
+  - <!i><#C8C8BF>bleiben in deiner Reichweite.
+  - <!i><#C8C8BF>Drücke gleich noch einmal, um zurückzuschwingen. Das wirft sie
+  - <!i><#C8C8BF>weg, den letzten am weitesten.
+  - <!i><#C8C8BF>Nach Erdbrecher trifft er erschütterte Feinde 40% härter und
+  - <!i><#C8C8BF>schleudert die Felsplatten vor dir davon.
   - ' '
   - '<!i><#C8C8BF>⚡ Momentum erhalten: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:12>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.2 Kreaturen / ×1.5 Spieler'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke, <arg:3>° breit'
 # This list contains all placeholders that can be used in this spell.
@@ -58,27 +65,28 @@ availablePlaceholders:
   '5': minKnockback
   '6': maxKnockback
   '7': aftershockMultiplier
-  '8': coefficients.entities.damage.minecraft:advantage_physical
-  '9': coefficients.entities.knockbackStrength.minecraft:advantage_physical
-  '10': knockbackStrength
-  '11': coefficients.players.damage.minecraft:advantage_physical
-  '12': coefficients.players.knockbackStrength.minecraft:advantage_physical
-  '13': tooltip.physical
-  '14': tooltip.magical
-  '15': tooltip.heal
-  '16': tooltip.castHeal
-  '17': tooltip.hitHeal
-  '18': tooltip.shieldHeal
-  '19': tooltip.holyFireImmediate
-  '20': tooltip.holyFireFinish
-  '21': tooltip.absorb
-  '22': tooltip.guard
-  '23': tooltip.prevented
-  '24': tooltip.flankBonus
-  '25': tooltip.shadowBuffer
-  '26': tooltip.shieldBash
-  '27': tooltip.echoPhysicalGuard
-  '28': tooltip.echoMagicalGuard
-  '29': tooltip.launchPhysicalGuard
-  '30': tooltip.launchMagicalGuard
-  '31': tooltip.celestialMagicBonus
+  '8': firstKnockback
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.entities.knockbackStrength.minecraft:advantage_physical
+  '11': knockbackStrength
+  '12': coefficients.players.damage.minecraft:advantage_physical
+  '13': coefficients.players.knockbackStrength.minecraft:advantage_physical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

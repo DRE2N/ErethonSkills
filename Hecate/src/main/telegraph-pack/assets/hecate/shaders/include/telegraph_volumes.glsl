@@ -20,17 +20,25 @@ const int VOLUME_LIGHTNING = 13;
 const int VOLUME_LOOM = 14;
 const int VOLUME_TEMPEST = 15;
 const int VOLUME_SANCTUM = 16;
-const int VOLUME_SKULL = 17;
-const int VOLUME_SWORD = 18;
+const int VOLUME_SOULS = 17;
+const int VOLUME_VERDICT = 18;
 const int VOLUME_SINGULARITY = 19;
 const int VOLUME_ERUPTION = 20;
 const int VOLUME_SERAPH = 21;
-const int VOLUME_MAW = 22;
+const int VOLUME_BLOODTIDE = 22;
+const int VOLUME_SWING = 23;
+const int VOLUME_REAP = 24;
+const int VOLUME_FOCUS = 25;
+const int VOLUME_SUNBURST = 26;
+const int VOLUME_DARKFIRE = 27;
+const int VOLUME_CRACK = 28;
+const int VOLUME_HELLFIRE = 29;
+const int VOLUME_SMOKE = 30;
+const int VOLUME_CURTAIN = 31;
 
 // Volumes that hide what is behind them instead of only shining on it.
 bool isSolid(int kind) {
-    return kind >= VOLUME_SPIKES && kind <= VOLUME_ORB || kind == VOLUME_SKULL || kind == VOLUME_SWORD
-            || kind == VOLUME_SINGULARITY || kind == VOLUME_ERUPTION || kind == VOLUME_MAW;
+    return kind >= VOLUME_SPIKES && kind <= VOLUME_ORB || kind == VOLUME_SINGULARITY;
 }
 
 // The view ray relative to the middle of the area, turned so that z points along its facing.
@@ -72,6 +80,71 @@ vec2 sphere(Ray ray, float radius) {
 // Noise that runs around a circle without a seam.
 float around(vec2 way, float scale, float y) {
     return noise(way * scale + vec2(y, -y * 0.7) + 40.0);
+}
+
+// Straight pieces that meet at random heights, from -1 to 1.
+float zigzag(float x, float seed) {
+    float i = floor(x);
+    return mix(hash(vec2(i, seed)), hash(vec2(i + 1.0, seed)), x - i) * 2.0 - 1.0;
+}
+
+// How far the crack has run open, and how hot it still is. Its charge is the time it needs to its end.
+vec2 crackState(Telegraph t) {
+    float run = t.charge > 0.0 ? t.charge : 3.0, since = max(t.age - run, 0.0);
+    return vec2(min(t.age / run, 1.0), exp(-3.2 * since / max(t.total - run, 1.0)));
+}
+
+// The ground tears open along a lane, or from the middle of a circle in all directions. It glows and then cools down.
+vec3 crackPaint(Telegraph t, vec2 q, float footprint) {
+    float far, along, aside, half_, seed = t.seed;
+    if (t.shape == SHAPE_CIRCLE) {
+        const float ARMS = 7.0;
+        float turn = atan(q.x, q.y) / (2.0 * PI) * ARMS + ARMS, arm = mod(floor(turn), ARMS);
+        seed += arm * 7.0;
+        float h = hash(vec2(arm, t.seed));
+        along = length(q);
+        aside = (fract(turn) - 0.5 + 0.25 * (h - 0.5)) * 2.0 * PI / ARMS * along;
+        far = t.size.x * (0.62 + 0.38 * fract(h * 31.0));
+        half_ = clamp(t.size.x * 0.075, 0.12, 0.34);
+    } else {
+        along = q.y + t.size.y;
+        aside = q.x;
+        far = 2.0 * t.size.y;
+        half_ = t.size.x;
+    }
+    vec2 state = crackState(t);
+    float open = state.x * far;
+    if (along < -0.3 || along > open + 0.3 || abs(aside) > half_ * 5.0 + 0.5) return vec3(0.0);
+    float n = along / far, heat = state.y;
+    float bend = zigzag(along * 1.15, seed) * half_ * 1.1 + zigzag(along * 3.1, seed + 9.0) * half_ * 0.35;
+    float wide = half_ * 0.62 * pow(max(1.0 - n, 0.0), 0.7) * (0.75 + 0.35 * zigzag(along * 4.3, seed + 4.0));
+    // It is pointed where it runs, and only just begins to gape there.
+    wide *= smoothstep(open + 0.1, open - 0.9, along) * smoothstep(-0.2, 0.35, along);
+    float d = abs(aside - bend) - wide, soft = max(footprint, 0.015);
+    float gape = wide < 0.004 ? 0.0 : 1.0 - smoothstep(-soft, soft, d);
+    // Fine cracks that leave it to both sides.
+    float near_ = exp(-max(d, 0.0) / (half_ * 1.2)) * smoothstep(open, open - 1.0, along);
+    float hair = (1.0 - smoothstep(0.01, 0.04 + footprint * 2.0, cracks(q * 2.7 + seed).x)) * smoothstep(0.30, 0.9, near_) * (1.0 - gape);
+    float deep = gape * smoothstep(0.12, 1.0, -d / max(wide, 0.01));
+    float ember = 0.65 + 0.5 * noise(q * 5.0 + seed);
+    float front = exp(-abs(open - along) * 2.2) * exp(-abs(aside - bend) / half_) * (1.0 - smoothstep(0.75, 1.0, state.x));
+    return vec3(gape * 0.6 * heat + hair * 0.7 * heat + near_ * 0.28 * heat + front * 0.9,
+            deep * ember * (1.7 * heat + 0.2 * sqrt(heat)) + front * 1.0 + hair * 0.25 * heat * heat,
+            max(gape, hair * 0.7) + near_ * 0.35) * smoothstep(0.0, 0.06, heat);
+}
+
+// Fire that licks out of a crack while it is hot.
+vec3 crackVolume(Telegraph t, Ray ray, float seconds) {
+    if (t.shape == SHAPE_CIRCLE || abs(ray.direction.x) < 0.0001) return vec3(0.0);
+    vec2 state = crackState(t);
+    float far = 2.0 * t.size.y, s = -ray.origin.x / ray.direction.x, shown = clearing(ray, s, 0.1);
+    vec3 p = at(ray, s);
+    float along = p.z + t.size.y, tall = (0.25 + 0.75 * t.size.x) * (1.0 - 0.6 * along / far) * state.y * state.y;
+    if (shown <= 0.0 || along < 0.0 || along > state.x * far || p.y < -0.3 || p.y > tall * 1.3) return vec3(0.0);
+    float h = max(p.y, 0.0) / max(tall, 0.02);
+    float tongue = noise(vec2(along * 3.5, p.y * 2.2 - seconds * 5.0 + t.seed)) * 0.65 + noise(vec2(along * 9.0, p.y * 4.0 - seconds * 8.0)) * 0.45;
+    float fire = smoothstep(0.15 + 0.6 * h, 0.75 + 0.4 * h, tongue) * smoothstep(0.0, 0.6, along) * smoothstep(0.0, 0.5, state.x * far - along);
+    return vec3(fire * 0.8, fire * fire * (1.0 - h) * 1.0, fire * 0.3) * shown;
 }
 
 // The trail of a blade. behind: 0 at its tip and 1 where the trail ends, n: 1 at the edge of the area.
@@ -377,7 +450,7 @@ vec2 standingShape(int kind, vec3 p, float height, float h) {
         float thick = 0.17 * (1.0 - up) * (0.85 + 0.15 * sin(p.y * 9.0 + h * 20.0)) + 0.004;
         return vec2((length(p.xz - lean) - thick) * 0.72 + max(p.y - height, 0.0), up);
     }
-    if (kind == VOLUME_ROCKS || kind == VOLUME_ERUPTION) {
+    if (kind == VOLUME_ROCKS) {
         // A slab that was thrown up at an angle.
         vec3 q = p;
         q.xz = spin(q.xz, h * 40.0);
@@ -399,6 +472,90 @@ vec2 standingShape(int kind, vec3 p, float height, float h) {
     return vec2(min(min(shaft, head), guard) * 0.9, 1.0 - smoothstep(0.0, 1.1, p.y));
 }
 
+// One round puff of the smoke: its middle and its radius. They stand in two rings around one in the middle, so that
+// the area is full and its edge still uneven.
+vec4 smokePuff(int i, float radius, float seconds, float seed, float thin) {
+    float k = float(i), lot = fract(k * 0.618 + seed * 0.37), other = fract(k * 0.755 + seed * 0.71);
+    bool rim = i > 6;
+    float turn = (rim ? (k - 7.0) * 0.6283 : k * 1.0472) + 0.45 * lot + seconds * (rim ? 0.05 : -0.08);
+    float far = i == 0 ? 0.0 : rim ? 0.71 + 0.05 * other : 0.38 + 0.08 * other;
+    float size = (rim ? 0.21 : 0.27) + 0.07 * lot;
+    // Smoke spreads while it gets thin.
+    size *= 1.0 + 0.12 * thin;
+    float lift = (rim ? 0.07 : 0.17) + 0.07 * other + 0.025 * sin(seconds * 1.3 + k * 2.4);
+    return vec4(vec3(cos(turn) * far, lift, sin(turn) * far) * radius, size * radius);
+}
+
+// Smoke that lies low over a circle, built out of small cubes like everything else in the world. x and y are its dark and
+// its bright tone, z how much it hides. It puffs out at once, and in the end one puff after the other is gone.
+vec3 smokeVolume(Telegraph t, Ray ray, float seconds, float since) {
+    float radius = t.size.x * max(1.0 - exp(-max(since, 0.0) * 0.45), 0.05);
+    vec2 span = cylinder(ray, radius);
+    // Most rays miss it.
+    if (span.x >= span.y || span.y < 0.4 || span.x > ray.limit) return vec3(0.0);
+    // From inside it is thin and blurred anyway, so that coarse steps do.
+    float cell = length(ray.origin.xz) < radius && ray.origin.y < 3.0 ? 0.42 : 0.25;
+    float thin = t.total > 4000.0 ? 0.0 : 1.0 - smoothstep(0.0, 26.0, t.total - t.age);
+    float dy = abs(ray.direction.y) < 0.0001 ? 0.0001 : ray.direction.y;
+    vec2 slab = vec2(-0.5 - ray.origin.y, 0.62 * radius - ray.origin.y) / dy;
+    span = vec2(max(span.x, min(slab.x, slab.y)), min(min(span.y, ray.limit), max(slab.x, slab.y)));
+    if (span.x > span.y || span.y < 0.4) return vec3(0.0);
+    // Only the puffs on the way of this ray count, which are mostly two or three.
+    vec4 near[7];
+    int count = 0;
+    float s = ray.limit, end = 0.0;
+    for (int i = 0; i < 17 && count < 7; i++) {
+        vec4 puff = smokePuff(i, radius, seconds, t.seed, thin);
+        vec3 o = ray.origin - puff.xyz;
+        float b = dot(o, ray.direction), wide = puff.w + cell * 0.5, root = b * b - dot(o, o) + wide * wide;
+        if (root <= 0.0 || puff.w < 0.05) continue;
+        root = sqrt(root);
+        if (root - b < 0.4 || -b - root > ray.limit) continue;
+        near[count++] = puff;
+        s = min(s, -b - root);
+        end = max(end, root - b);
+    }
+    if (count == 0) return vec3(0.0);
+    // Right in front of the eyes it is clear.
+    s = max(s, 0.4);
+    end = min(end, span.y);
+    vec3 pace = cell / max(abs(ray.direction), vec3(0.0001)), way = step(0.0, ray.direction);
+    float thick = 1.0 - 0.6 * thin, clear = 1.0, dark = 0.0, bright = 0.0;
+    for (int i = 0; i < 14 && s < end && clear > 0.1; i++) {
+        vec3 inner = at(ray, s + 0.001) / cell, id = floor(inner);
+        inner -= id;
+        vec3 ahead = mix(inner, 1.0 - inner, way) * pace, p = (id + 0.5) * cell;
+        float leave = min(min(ahead.x, ahead.y), min(ahead.z, end - s)) + 0.001, deep = 1.0;
+        vec4 mine = near[0];
+        // Only half bound to the cubes. Fully, they would line up to columns along the view.
+        p = mix(p, at(ray, s + leave * 0.5), 0.6);
+        for (int k = 0; k < count; k++) {
+            vec3 o = p - near[k].xyz;
+            float d = dot(o, o) / (near[k].w * near[k].w);
+            if (d < deep) {
+                deep = d;
+                mine = near[k];
+            }
+        }
+        if (deep < 1.0) {
+            // Its skin is torn, or the puffs would look like stones. In the end only shreds are left.
+            float torn = noise(vec2(p.x + p.z * 0.7, p.y * 1.3 - p.z * 0.6) * 3.1 + vec2(seconds * 0.25, -seconds * 0.35) + t.seed);
+            deep += (0.62 - torn) * 0.75 + thin * (0.35 + 0.9 * (1.0 - torn));
+            float gone = clear * (1.0 - exp(-smoothstep(1.0, 0.25, deep) * thick * leave * 7.5)) * smoothstep(0.2, 1.2, s);
+            // Each puff is lit from above and from one side, and dark where it meets the next one.
+            vec3 up = (p - mine.xyz) / mine.w;
+            float lit = clamp(0.40 + dot(up, vec3(0.28, 0.58, 0.16)) + 0.45 * (torn - 0.5), 0.0, 1.0);
+            dark += gone * (1.0 - lit);
+            bright += gone * lit;
+            clear -= gone;
+        }
+        s += leave;
+    }
+    // What is left behind the last step is as good as hidden.
+    float full = clear <= 0.1 ? 1.0 / (1.0 - clear) : 1.0;
+    return vec3(dark, bright, 1.0 - clear) * full;
+}
+
 // Spikes, slabs and spears share one walk over the cells of the ground, each holds at most one of them.
 vec3 standingVolume(Telegraph t, Ray ray, int kind, float seconds, float since) {
     bool spears = kind == VOLUME_SPEARS;
@@ -407,8 +564,7 @@ vec3 standingVolume(Telegraph t, Ray ray, int kind, float seconds, float since) 
     }
     float reach = t.shape == SHAPE_RECTANGLE ? length(t.size) : t.size.x;
     float cell = clamp(reach * 0.36, 0.62, spears ? 1.35 : 1.05);
-    bool eruption = kind == VOLUME_ERUPTION;
-    float tall = eruption ? clamp(reach * 0.52, 0.9, 2.7) : kind == VOLUME_ROCKS ? clamp(reach * 0.34, 0.65, 1.5) : spears ? 2.5 : clamp(reach * 0.55, 0.9, 2.1);
+    float tall = kind == VOLUME_ROCKS ? clamp(reach * 0.34, 0.65, 1.5) : spears ? 2.5 : clamp(reach * 0.55, 0.9, 2.1);
     float top = spears ? tall + 11.0 * clamp(-since / 7.0, 0.0, 1.0) + 0.2 : tall * 1.25;
     float bottom = -0.5;
     // Only the part of the ray between the lowest and the highest point, inside of the area.
@@ -438,11 +594,6 @@ vec3 standingVolume(Telegraph t, Ray ray, int kind, float seconds, float since) 
         float height = tall * (0.62 + 0.38 * fract(h * 13.0));
         float lift = spears ? min(moved, 0.0) * -11.0 : (moved * (1.0 + 0.45 * (1.0 - moved)) - 1.0) * (height + 0.35);
         vec3 q = vec3(p.x - foot.x, p.y - lift, p.z - foot.y);
-        if (eruption) {
-            // Everything leans away from the middle, as if something had come up there.
-            height *= 0.65 + 0.35 * length(foot) / reach;
-            q.xz -= normalize(foot + 0.001) * max(q.y, 0.0) * 0.60;
-        }
         vec2 hit = standingShape(kind, q, height, h);
         if (hit.x < 0.012 + s * 0.0008 && moved > (spears ? -1.0 : 0.0)) {
             vec2 e = vec2(0.02, 0.0);
@@ -452,13 +603,6 @@ vec3 standingVolume(Telegraph t, Ray ray, int kind, float seconds, float since) 
             float rim = pow(1.0 - abs(dot(n, ray.direction)), 3.0);
             float near = smoothstep(0.3, 1.4, s);
             float hot = exp(-max(q.y, 0.0) * 3.2) + exp(-max(since, 0.0) * 0.35) * 0.5;
-            if (eruption) {
-                // Lava runs through the stone and cools down slowly.
-                float grain = noise(q.xy * 7.0 + h * 9.0) * 0.5 + noise(q.zy * 15.0) * 0.5;
-                float vein = abs(noise(vec2(q.x + q.z, q.y) * 2.6 + h * 31.0) - 0.5);
-                float lava = smoothstep(0.075, 0.0, vein) * exp(-max(since, 0.0) * 0.05) + hot * 0.8;
-                return vec3((0.12 + 0.75 * sun) * (0.5 + 0.6 * grain), lava * 1.5, 1.25) * near + vec3(0.0, aura, 0.0);
-            }
             if (kind == VOLUME_ROCKS) {
                 float grain = noise(q.xy * 7.0 + h * 9.0) * 0.5 + noise(q.zy * 15.0) * 0.5;
                 return vec3((0.16 + 0.85 * sun) * (0.55 + 0.65 * grain) + rim * 0.12, hot * 0.42 * grain, 1.25) * near + vec3(0.0, aura, 0.0);

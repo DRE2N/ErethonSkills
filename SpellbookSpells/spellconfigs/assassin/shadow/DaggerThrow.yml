@@ -6,7 +6,7 @@ cooldown: 0
 energyCost: 30
 duration: 8
 range: 32
-speed: 2.4
+speed: 3.2
 echoDamageMultiplier: 0.6
 coefficients:
   players:
@@ -17,10 +17,13 @@ coefficients:
       minecraft:advantage_physical: 1.6
 description:
   en:
-  - '<!i><#757575>Shadow'
+  - <!i><#757575>Shadow
   - ' '
-  - '<!i><#C8C8BF>Throw a dagger. It marks the enemy it hits.'
-  - '<!i><#C8C8BF>Your echo throws one too, at the same place.'
+  - <!i><#C8C8BF>Throw your dagger. It marks the enemy it hits.
+  - <!i><#C8C8BF>Press again soon after to appear where it sticks. If that is
+  - <!i><#C8C8BF>an enemy, you slash them. This costs a bit of energy and
+  - <!i><#C8C8BF>needs room to stand.
+  - <!i><#C8C8BF>Your echo throws one too, at the same place.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
@@ -28,10 +31,13 @@ description:
   - '<!i><#C8C8BF>Mark: <arg:2> s; range: <arg:3> blocks'
   - '<!i><#C8C8BF>Echo: 60% damage'
   de:
-  - '<!i><#757575>Schatten'
+  - <!i><#757575>Schatten
   - ' '
-  - '<!i><#C8C8BF>Wirf einen Dolch. Er markiert den Feind, den er trifft.'
-  - '<!i><#C8C8BF>Dein Echo wirft auch einen, auf dieselbe Stelle.'
+  - <!i><#C8C8BF>Wirf deinen Dolch. Er markiert den Feind, den er trifft.
+  - <!i><#C8C8BF>Drücke kurz danach erneut, um dort zu erscheinen, wo er
+  - <!i><#C8C8BF>steckt. Steckt er in einem Feind, schlägst du sofort zu. Das
+  - <!i><#C8C8BF>kostet etwas Energie und braucht Platz zum Stehen.
+  - <!i><#C8C8BF>Dein Echo wirft auch einen, auf dieselbe Stelle.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'

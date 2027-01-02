@@ -10,20 +10,22 @@ baseBufferReduction: 0.1
 resistanceCoefficient: 0.0015
 description:
   en:
-  - '<!i><#757575>Shadow'
+  - <!i><#757575>Shadow
   - ' '
-  - '<!i><#C8C8BF>Dash the way you walk.'
-  - '<!i><#C8C8BF>Counts as a dodge, without using endurance.'
-  - '<!i><#C8C8BF>Go through an enemy to soften blows for 1 s.'
+  - <!i><#C8C8BF>Dash the way you walk.
+  - <!i><#C8C8BF>Evades blows for a moment, but not on every dash in a row.
+  - '<!i><#C8C8BF>Go through an enemy: blows hurt you less for 1 s, and your'
+  - <!i><#C8C8BF>next strike on them counts as from behind.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Less damage taken: <arg:18> (0.10–0.25 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
   de:
-  - '<!i><#757575>Schatten'
+  - <!i><#757575>Schatten
   - ' '
-  - '<!i><#C8C8BF>Husche in deine Laufrichtung.'
-  - '<!i><#C8C8BF>Zählt als Ausweichen, ohne Ausdauer zu kosten.'
-  - '<!i><#C8C8BF>Durch einen Feind hindurch dämpfst du Schläge für 1 s.'
+  - <!i><#C8C8BF>Husche in deine Laufrichtung.
+  - <!i><#C8C8BF>Weicht kurz Schlägen aus, aber nicht bei jedem Sprung in Folge.
+  - '<!i><#C8C8BF>Durch einen Feind hindurch: Schläge tun dir 1 s lang weniger'
+  - <!i><#C8C8BF>weh, und dein nächster Treffer zählt als von hinten.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Weniger Schaden: <arg:18> (0.10–0.25 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'

@@ -8,25 +8,32 @@ pullSpeed: 1.5
 steering: 0.3
 arrivalDistance: 1.9
 arrivalHop: 0.6
+kickDamage: 1.0
 description:
   en:
-  - '<!i><#757575>Sharpshooter'
+  - <!i><#757575>Sharpshooter
   - ' '
-  - '<!i><#C8C8BF>Shoot a hook that pulls you along. Look to the side'
-  - '<!i><#C8C8BF>to curve. Press again to let go and keep your speed.'
-  - '<!i><#C8C8BF>You take no fall damage from the flight.'
+  - <!i><#C8C8BF>Shoot an anchor into a block or enemy and swing towards it.
+  - <!i><#C8C8BF>Look to the side to curve. Jump or press again to let go and
+  - <!i><#C8C8BF>keep your speed, with more of it at the lowest point.
+  - <!i><#C8C8BF>Fly into an enemy to kick them off balance and bounce up.
+  - <!i><#C8C8BF>You take no fall damage.
   - ' '
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
   - '<!i><#C8C8BF>Range: <arg:1> blocks'
+  - '<!i><#C8C8BF>Kick: <arg:7> damage (×1.0 <#95A5A6>⚔<#C8C8BF>)'
   de:
-  - '<!i><#757575>Scharfschütze'
+  - <!i><#757575>Scharfschütze
   - ' '
-  - '<!i><#C8C8BF>Schieße einen Haken, der dich mitzieht. Schau zur Seite,'
-  - '<!i><#C8C8BF>um zu lenken. Drücke erneut, um loszulassen und deine'
-  - '<!i><#C8C8BF>Geschwindigkeit zu behalten. Kein Fallschaden.'
+  - <!i><#C8C8BF>Schieße einen Anker in einen Block oder Feind und schwing
+  - <!i><#C8C8BF>dich hin. Schau zur Seite, um zu lenken. Spring oder drücke
+  - <!i><#C8C8BF>erneut, um mit vollem Tempo loszulassen, am tiefsten Punkt
+  - <!i><#C8C8BF>mit noch mehr. Fliegst du in einen Feind, trittst du ihn aus
+  - <!i><#C8C8BF>dem Gleichgewicht und prallst nach oben ab. Kein Fallschaden.
   - ' '
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke'
+  - '<!i><#C8C8BF>Tritt: <arg:7> Schaden (×1.0 <#95A5A6>⚔<#C8C8BF>)'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -37,22 +44,24 @@ availablePlaceholders:
   '3': steering
   '4': arrivalDistance
   '5': arrivalHop
-  '6': tooltip.physical
-  '7': tooltip.magical
-  '8': tooltip.heal
-  '9': tooltip.castHeal
-  '10': tooltip.hitHeal
-  '11': tooltip.shieldHeal
-  '12': tooltip.holyFireImmediate
-  '13': tooltip.holyFireFinish
-  '14': tooltip.absorb
-  '15': tooltip.guard
-  '16': tooltip.prevented
-  '17': tooltip.flankBonus
-  '18': tooltip.shadowBuffer
-  '19': tooltip.shieldBash
-  '20': tooltip.echoPhysicalGuard
-  '21': tooltip.echoMagicalGuard
-  '22': tooltip.launchPhysicalGuard
-  '23': tooltip.launchMagicalGuard
-  '24': tooltip.celestialMagicBonus
+  '6': kickDamage
+  '7': kick
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

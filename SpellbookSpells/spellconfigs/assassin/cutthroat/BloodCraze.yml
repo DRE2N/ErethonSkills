@@ -11,6 +11,9 @@ castHealBase: 8.0
 hitHealBase: 1.5
 playerHealingMultiplier: 0.55
 bloodAuraRadius: 3.0
+fullHeartTicks: 40
+burstWindup: 4
+playerBleedingShare: 1.0
 speedDurationMin: 5
 speedDurationMax: 8
 coefficients:
@@ -22,28 +25,37 @@ coefficients:
       minecraft:advantage_magical: 0.5
 description:
   en:
-  - '<!i><#757575>Cutthroat'
+  - <!i><#757575>Cutthroat
   - ' '
-  - '<!i><#C8C8BF>Heal and run faster. Your sword hits heal you and cut'
-  - '<!i><#C8C8BF>enemies beside your target.'
+  - <!i><#C8C8BF>Gives Speed. Each hit makes your heart beat, makes you
+  - <!i><#C8C8BF>faster and heals you. Sword hits also cut enemies beside.
+  - '<!i><#C8C8BF>Press again to burst: all Wounds around you open at once and'
+  - <!i><#C8C8BF>heal you. After eight beats your heart stays full for 2 s,
+  - <!i><#C8C8BF>then bursts on its own. Everyone hears it.
+  - <!i><#C8C8BF>If the time runs out before that, it is only half as strong.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>At once: <arg:17> health (8–32 <#2ECC71>✚<#C8C8BF>; max 20% HP)'
-  - '<!i><#C8C8BF>Per hit: <arg:18> health (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
+  - '<!i><#C8C8BF>At once: <arg:20> health (8–32 <#2ECC71>✚<#C8C8BF>; max 20% HP)'
+  - '<!i><#C8C8BF>Per hit: <arg:21> health (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
   - '<!i><#C8C8BF>Beside the target: <arg:3> blocks, 45% of the hit'
-  - '<!i><#C8C8BF>Lasts <arg:12> s (5–8 <#9B59B6>✨<#C8C8BF>)'
+  - <!i><#C8C8BF>Lasts <arg:15> s (5–8 <#9B59B6>✨<#C8C8BF>)
   - '<!i><#C8C8BF>Healing against players: 55%'
   de:
-  - '<!i><#757575>Halsabschneider'
+  - <!i><#757575>Halsabschneider
   - ' '
-  - '<!i><#C8C8BF>Heile dich und laufe schneller. Deine Schwerttreffer heilen'
-  - '<!i><#C8C8BF>dich und schneiden Feinde neben deinem Ziel.'
+  - <!i><#C8C8BF>Gibt Tempo. Jeder Treffer lässt dein Herz schlagen, macht dich
+  - <!i><#C8C8BF>schneller und heilt dich. Schwerttreffer schneiden auch
+  - <!i><#C8C8BF>Feinde daneben.
+  - '<!i><#C8C8BF>Drücke erneut, damit es zerspringt: Alle Wunden um dich'
+  - <!i><#C8C8BF>reißen auf und heilen dich. Nach acht Schlägen bleibt es 2 s
+  - <!i><#C8C8BF>voll und zerspringt dann von selbst. Jeder hört es.
+  - <!i><#C8C8BF>Läuft die Zeit vorher ab, ist es nur halb so stark.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Sofort: <arg:17> Leben (8–32 <#2ECC71>✚<#C8C8BF>; max. 20% LP)'
-  - '<!i><#C8C8BF>Pro Treffer: <arg:18> Leben (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
+  - '<!i><#C8C8BF>Sofort: <arg:20> Leben (8–32 <#2ECC71>✚<#C8C8BF>; max. 20% LP)'
+  - '<!i><#C8C8BF>Pro Treffer: <arg:21> Leben (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
   - '<!i><#C8C8BF>Neben dem Ziel: <arg:3> Blöcke, 45% des Treffers'
-  - '<!i><#C8C8BF>Hält <arg:12> s (5–8 <#9B59B6>✨<#C8C8BF>)'
+  - <!i><#C8C8BF>Hält <arg:15> s (5–8 <#9B59B6>✨<#C8C8BF>)
   - '<!i><#C8C8BF>Heilung gegen Spieler: 55%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -58,27 +70,30 @@ availablePlaceholders:
   '6': hitHealBase
   '7': playerHealingMultiplier
   '8': bloodAuraRadius
-  '9': speedDurationMin
-  '10': speedDurationMax
-  '11': coefficients.entities.speedDuration.minecraft:advantage_magical
-  '12': speedDuration
-  '13': coefficients.players.speedDuration.minecraft:advantage_magical
-  '14': tooltip.physical
-  '15': tooltip.magical
-  '16': tooltip.heal
-  '17': tooltip.castHeal
-  '18': tooltip.hitHeal
-  '19': tooltip.shieldHeal
-  '20': tooltip.holyFireImmediate
-  '21': tooltip.holyFireFinish
-  '22': tooltip.absorb
-  '23': tooltip.guard
-  '24': tooltip.prevented
-  '25': tooltip.flankBonus
-  '26': tooltip.shadowBuffer
-  '27': tooltip.shieldBash
-  '28': tooltip.echoPhysicalGuard
-  '29': tooltip.echoMagicalGuard
-  '30': tooltip.launchPhysicalGuard
-  '31': tooltip.launchMagicalGuard
-  '32': tooltip.celestialMagicBonus
+  '9': fullHeartTicks
+  '10': burstWindup
+  '11': playerBleedingShare
+  '12': speedDurationMin
+  '13': speedDurationMax
+  '14': coefficients.entities.speedDuration.minecraft:advantage_magical
+  '15': speedDuration
+  '16': coefficients.players.speedDuration.minecraft:advantage_magical
+  '17': tooltip.physical
+  '18': tooltip.magical
+  '19': tooltip.heal
+  '20': tooltip.castHeal
+  '21': tooltip.hitHeal
+  '22': tooltip.shieldHeal
+  '23': tooltip.holyFireImmediate
+  '24': tooltip.holyFireFinish
+  '25': tooltip.absorb
+  '26': tooltip.guard
+  '27': tooltip.prevented
+  '28': tooltip.flankBonus
+  '29': tooltip.shadowBuffer
+  '30': tooltip.shieldBash
+  '31': tooltip.echoPhysicalGuard
+  '32': tooltip.echoMagicalGuard
+  '33': tooltip.launchPhysicalGuard
+  '34': tooltip.launchMagicalGuard
+  '35': tooltip.celestialMagicBonus

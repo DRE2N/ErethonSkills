@@ -2,7 +2,7 @@ class: warrior.swordstorm.AdrenalineRush
 name:
   en: Adrenaline Rush
   de: Adrenalinrausch
-cooldown: 45
+cooldown: 60
 energyCost: 80
 activeTicks: 140
 castHealBase: 16
@@ -15,29 +15,38 @@ waveDamage: 0.45
 speedBonus: 0.15
 description:
   en:
-  - '<!i><#757575>Swordstorm | Ultimate'
+  - <!i><#757575>Swordstorm | Ultimate
   - ' '
-  - '<!i><#C8C8BF>For 7 s you are faster and your sword hits heal you.'
-  - '<!i><#C8C8BF>Each hit also cuts everyone around its target.'
+  - <!i><#C8C8BF>For 7 s you are faster and your sword hits heal you.
+  - <!i><#C8C8BF>Each hit also cuts everyone around its target.
+  - <!i><#C8C8BF>Six hits light the swords behind you. The next one strikes
+  - <!i><#C8C8BF>with all of them at once.
   - ' '
   - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
   - '<!i><#C8C8BF>Sword damage: +20% players / +40% mobs'
   - '<!i><#C8C8BF>Around the target: 45% within <arg:8> blocks'
-  - '<!i><#C8C8BF>Heal at once: <arg:14> (16–46 <#2ECC71>✚<#C8C8BF>); at most 20% health'
-  - '<!i><#C8C8BF>Heal per hit: <arg:15> (2–12 <#2ECC71>✚<#C8C8BF>); in total 25% health'
+  - '<!i><#C8C8BF>All swords: 120% within 5.5 blocks'
+  - '<!i><#C8C8BF>Heal at once: <arg:14> (16–46 <#2ECC71>✚<#C8C8BF>); at most 20%
+    health'
+  - '<!i><#C8C8BF>Heal per hit: <arg:15> (2–12 <#2ECC71>✚<#C8C8BF>); in total 25%
+    health'
   de:
-  - '<!i><#757575>Schwertsturm | Ultimative Fähigkeit'
+  - <!i><#757575>Schwertsturm | Ultimative Fähigkeit
   - ' '
-  - '<!i><#C8C8BF>7 s lang bist du schneller und deine Schwerttreffer heilen dich.'
-  - '<!i><#C8C8BF>Jeder Treffer schneidet auch alle um sein Ziel.'
+  - <!i><#C8C8BF>7 s lang bist du schneller und deine Schwerttreffer heilen dich.
+  - <!i><#C8C8BF>Jeder Treffer schneidet auch alle um sein Ziel.
+  - <!i><#C8C8BF>Sechs Treffer entzünden die Schwerter hinter dir. Der nächste
+  - <!i><#C8C8BF>schlägt mit allen zugleich zu.
   - ' '
   - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
   - '<!i><#C8C8BF>Schwertschaden: +20% Spieler / +40% Kreaturen'
   - '<!i><#C8C8BF>Um das Ziel: 45% in <arg:8> Blöcken'
+  - '<!i><#C8C8BF>Alle Schwerter: 120% in 5,5 Blöcken'
   - '<!i><#C8C8BF>Heilung sofort: <arg:14> (16–46 <#2ECC71>✚<#C8C8BF>); max. 20% Leben'
-  - '<!i><#C8C8BF>Heilung je Treffer: <arg:15> (2–12 <#2ECC71>✚<#C8C8BF>); insgesamt 25%'
+  - '<!i><#C8C8BF>Heilung je Treffer: <arg:15> (2–12 <#2ECC71>✚<#C8C8BF>); insgesamt
+    25%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.

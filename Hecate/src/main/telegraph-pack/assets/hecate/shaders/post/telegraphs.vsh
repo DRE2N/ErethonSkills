@@ -22,6 +22,8 @@ layout(location = 6) flat out vec4 view3;
 // Clear water relative to the camera. x: height of the surface, yz: middle, w: radius, 0 for a box.
 layout(location = 7) flat out vec4 water;
 layout(location = 8) flat out vec2 waterBox;
+// How far the view gives way on a heavy blow. xy: shift, z: how much closer it gets, so that no edge shows.
+layout(location = 9) flat out vec3 nudge;
 
 // First slot of the data another effect keeps in the same rows. It runs later and hides them itself.
 const int OTHER_DATA = 0xDEAD1A;
@@ -46,6 +48,16 @@ void readWater() {
     }
 }
 
+void addNudge(int index) {
+    Telegraph t;
+    readPlace(index, t);
+    readTime(index, t);
+    readLook(index, t);
+    // There within a tick, and back without swinging over.
+    float amount = t.size.x / 1000.0 * smoothstep(0.0, 1.2, t.age) * (1.0 - smoothstep(1.2, 6.0, t.age));
+    nudge += vec3(sin(t.yaw) * amount, 0.0, amount);
+}
+
 void main() {
     vec2 position = fullscreen_triangle_position();
     #ifdef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
@@ -60,6 +72,7 @@ void main() {
     foreign = 0;
     water = vec4(0.0);
     waterBox = vec2(0.0);
+    nudge = vec3(0.0);
     mat4 view = mat4(1.0);
     if (textureSize(MainSampler, 0).x >= 256) {
         bool other = pixelValue(0, 0) == OTHER_DATA;
@@ -70,12 +83,20 @@ void main() {
             readWater();
         }
         for (int i = 0; i < MAX_TELEGRAPHS; i++) {
-            if (isActive(i)) {
+            if (!isActive(i)) {
+                continue;
+            }
+            if (isNudge(i)) {
+                addNudge(i);
+            } else {
                 blocks |= 1u << i;
             }
         }
         view = readInverseView();
     }
+    // Several blows at once are not stronger than the strongest one alone.
+    nudge.z = min(nudge.z, 0.007);
+    nudge.x = clamp(nudge.x, -nudge.z, nudge.z);
     view0 = view[0];
     view1 = view[1];
     view2 = view[2];

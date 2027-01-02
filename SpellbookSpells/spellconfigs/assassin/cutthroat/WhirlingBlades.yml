@@ -7,8 +7,8 @@ energyCost: 45
 radius: 3.5
 charge: 3
 hitInterval: 5
-bonusDamageMultiplier: 1.8
-playerWoundMultiplier: 1.25
+bleedingShare: 1.0
+playerBleedingShare: 1.0
 maxWoundSpread: 3
 bleedingSpreadRadius: 3.0
 bleedingMinDuration: 5
@@ -26,11 +26,12 @@ coefficients:
       minecraft:advantage_magical: 0.08
 description:
   en:
-  - '<!i><#757575>Cutthroat'
+  - <!i><#757575>Cutthroat
   - ' '
-  - '<!i><#C8C8BF>Spin three times while you move.'
-  - '<!i><#C8C8BF>Tears Wounds open: +80% damage to mobs, +25% to players,'
-  - '<!i><#C8C8BF>and up to <arg:7> enemies nearby are Wounded.'
+  - <!i><#C8C8BF>Spin three times while you move or dash, faster and wider
+  - <!i><#C8C8BF>each time. The last turn throws enemies back.
+  - '<!i><#C8C8BF>It tears Wounds open instead: all they would still bleed'
+  - <!i><#C8C8BF>comes at once, and up to <arg:7> enemies nearby are Wounded.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:11> / players <arg:14>'
@@ -38,11 +39,13 @@ description:
   - '<!i><#C8C8BF>Radius: <arg:2> blocks'
   - '<!i><#C8C8BF>New Wounds: <arg:13> s (5–10 <#9B59B6>✨<#C8C8BF>)'
   de:
-  - '<!i><#757575>Halsabschneider'
+  - <!i><#757575>Halsabschneider
   - ' '
-  - '<!i><#C8C8BF>Wirble dreimal, während du dich bewegst.'
-  - '<!i><#C8C8BF>Reißt Wunden auf: +80% Schaden an Kreaturen, +25% an'
-  - '<!i><#C8C8BF>Spielern, und bis zu <arg:7> Feinde daneben werden verwundet.'
+  - <!i><#C8C8BF>Wirble dreimal, auch im Laufen und Springen, jedes Mal
+  - <!i><#C8C8BF>schneller und weiter. Die letzte Drehung wirft Feinde zurück.
+  - '<!i><#C8C8BF>Hat ein Feind Wunden, reißt sie diese auf: Ihr ganzer Rest-'
+  - <!i><#C8C8BF>schaden kommt sofort, und bis zu <arg:7> Feinde daneben werden
+  - <!i><#C8C8BF>verwundet.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:11> / Spieler <arg:14>'
@@ -58,8 +61,8 @@ availablePlaceholders:
   '2': radius
   '3': charge
   '4': hitInterval
-  '5': bonusDamageMultiplier
-  '6': playerWoundMultiplier
+  '5': bleedingShare
+  '6': playerBleedingShare
   '7': maxWoundSpread
   '8': bleedingSpreadRadius
   '9': bleedingMinDuration

@@ -14,28 +14,37 @@ class SkillDisplaysTest {
     void decorationIsRefusedBeforeTheRest() {
         DisplayBudget.Limits limits = new DisplayBudget.Limits(8, 100);
         DisplayBudget budget = new DisplayBudget();
-        for (int i = 0; i < 6; i++) assertTrue(budget.admit(limits, true));
-        assertFalse(budget.admit(limits, true));
-        assertTrue(budget.admit(limits, false));
-        assertTrue(budget.admit(limits, false));
-        assertFalse(budget.admit(limits, false));
+        for (int i = 0; i < 6; i++) assertTrue(budget.admit(limits, DisplayBudget.Rank.DECORATION));
+        assertFalse(budget.admit(limits, DisplayBudget.Rank.DECORATION));
+        assertTrue(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
+        assertTrue(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
+        assertFalse(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
 
         budget.release();
-        assertFalse(budget.admit(limits, true));
-        assertTrue(budget.admit(limits, false));
+        assertFalse(budget.admit(limits, DisplayBudget.Rank.DECORATION));
+        assertTrue(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
+    }
+
+    @Test
+    void alliesLeaveRoomForEnemies() {
+        DisplayBudget.Limits limits = new DisplayBudget.Limits(10, 100);
+        DisplayBudget budget = new DisplayBudget();
+        for (int i = 0; i < 6; i++) assertTrue(budget.admit(limits, DisplayBudget.Rank.ALLIED));
+        assertFalse(budget.admit(limits, DisplayBudget.Rank.ALLIED));
+        assertTrue(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
     }
 
     @Test
     void aTickOnlyTakesSoManyNewOnes() {
         DisplayBudget.Limits limits = new DisplayBudget.Limits(100, 4);
         DisplayBudget budget = new DisplayBudget();
-        for (int i = 0; i < 3; i++) assertTrue(budget.admit(limits, true));
-        assertFalse(budget.admit(limits, true));
-        assertTrue(budget.admit(limits, false));
-        assertFalse(budget.admit(limits, false));
+        for (int i = 0; i < 3; i++) assertTrue(budget.admit(limits, DisplayBudget.Rank.DECORATION));
+        assertFalse(budget.admit(limits, DisplayBudget.Rank.DECORATION));
+        assertTrue(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
+        assertFalse(budget.admit(limits, DisplayBudget.Rank.IMPORTANT));
 
         budget.nextTick();
-        assertTrue(budget.admit(limits, true));
+        assertTrue(budget.admit(limits, DisplayBudget.Rank.DECORATION));
     }
 
     @Test

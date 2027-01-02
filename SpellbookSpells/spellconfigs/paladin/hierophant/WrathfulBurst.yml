@@ -4,7 +4,7 @@ name:
   de: Zornesausbruch
 cooldown: 14
 radius: 4.5
-delayTicks: 6
+delayTicks: 7
 push: 0.7
 kindledDamage: 1.35
 ringTicks: 80
@@ -19,10 +19,12 @@ coefficients:
       minecraft:advantage_magical: 2.1
 description:
   en:
-  - '<!i><#757575>Hierophant'
+  - <!i><#757575>Hierophant
   - ' '
-  - '<!i><#C8C8BF>Fire breaks out around you and throws enemies back.'
-  - '<!i><#C8C8BF>Kindled: 35% stronger and leaves a burning ring for 4 s.'
+  - <!i><#C8C8BF>Fire draws enemies in, then throws them back. Right after your
+  - <!i><#C8C8BF>chain it throws them up instead.
+  - '<!i><#C8C8BF>Kindled: 35% stronger and leaves a burning ring for 4 s. Enemies'
+  - <!i><#C8C8BF>who get into it are off balance.
   - '<!i><#C8C8BF>Together: allied shots through the ring set enemies on fire.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
@@ -30,10 +32,12 @@ description:
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×2.1 mobs / ×1.3 players'
   - '<!i><#C8C8BF>Radius: <arg:1> blocks; ring: 20% twice a second'
   de:
-  - '<!i><#757575>Hierophant'
+  - <!i><#757575>Hierophant
   - ' '
-  - '<!i><#C8C8BF>Feuer bricht um dich aus und wirft Feinde zurück.'
-  - '<!i><#C8C8BF>Entfacht: 35% stärker und hinterlässt 4 s einen Feuerring.'
+  - <!i><#C8C8BF>Feuer zieht Feinde an dich und wirft sie dann zurück. Direkt
+  - <!i><#C8C8BF>nach deiner Kette wirft es sie stattdessen hoch.
+  - '<!i><#C8C8BF>Entfacht: 35% stärker und hinterlässt 4 s einen Feuerring. Wer'
+  - <!i><#C8C8BF>hineingerät, wankt.
   - '<!i><#C8C8BF>Gemeinsam: Schüsse Verbündeter durch den Ring entzünden Feinde.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'

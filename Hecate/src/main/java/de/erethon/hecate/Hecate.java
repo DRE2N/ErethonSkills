@@ -456,6 +456,7 @@ public final class Hecate extends EPlugin {
             HCharacter character = databaseManager == null ? null : databaseManager.getCurrentCharacter(player);
             return character == null || character.getTraitline() == null ? 1 : character.getTraitline().getPlayerDamageMultiplier();
         });
+        de.erethon.spellbook.combat.CombatFeel.use(combatConfig.feel());
     }
 
     /** plugins/Hecate/masteries.yml, created from the bundled defaults if missing. */

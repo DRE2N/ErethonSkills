@@ -29,31 +29,33 @@ coefficients:
       minecraft:advantage_physical: 0.05
 description:
   en:
-  - '<!i><#757575>Vanguard'
+  - <!i><#757575>Vanguard
   - ' '
-  - '<!i><#C8C8BF>Thrust your axe ahead. The first enemy it reaches bleeds.'
-  - '<!i><#C8C8BF>Below 40% health they bleed twice as long.'
+  - <!i><#C8C8BF>Thrust your axe ahead. The first enemy it reaches bleeds.
+  - <!i><#C8C8BF>Below 40% health they bleed twice as long.
   - ' '
   - '<!i><#C8C8BF>⚡ Momentum gained: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
   - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:15>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.4 mobs / ×1.6 players'
   - '<!i><#C8C8BF>Reach: <arg:2> blocks; strikes after 0.35 s'
-  - '<!i><#C8C8BF>Bleeding: <arg:14> (2–4 <#95A5A6>⚔<#C8C8BF>) for <arg:13> s (4–8 <#95A5A6>⚔<#C8C8BF>)'
+  - '<!i><#C8C8BF>Bleeding: <arg:14> (2–4 <#95A5A6>⚔<#C8C8BF>) for <arg:13> s (4–8
+    <#95A5A6>⚔<#C8C8BF>)'
   - '<!i><#C8C8BF>Each stack: 25% of your <#95A5A6>⚔<#C8C8BF> every second'
   de:
-  - '<!i><#757575>Vorhut'
+  - <!i><#757575>Vorhut
   - ' '
-  - '<!i><#C8C8BF>Stoße deine Axt nach vorn. Der erste Feind, den sie erreicht,'
-  - '<!i><#C8C8BF>blutet.'
-  - '<!i><#C8C8BF>Unter 40% Leben blutet er doppelt so lange.'
+  - <!i><#C8C8BF>Stoße deine Axt nach vorn. Der erste Feind, den sie erreicht,
+  - <!i><#C8C8BF>blutet.
+  - <!i><#C8C8BF>Unter 40% Leben blutet er doppelt so lange.
   - ' '
   - '<!i><#C8C8BF>⚡ Momentum erhalten: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:15>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.4 Kreaturen / ×1.6 Spieler'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; trifft nach 0,35 s'
-  - '<!i><#C8C8BF>Blutung: <arg:14> (2–4 <#95A5A6>⚔<#C8C8BF>) für <arg:13> s (4–8 <#95A5A6>⚔<#C8C8BF>)'
+  - '<!i><#C8C8BF>Blutung: <arg:14> (2–4 <#95A5A6>⚔<#C8C8BF>) für <arg:13> s (4–8
+    <#95A5A6>⚔<#C8C8BF>)'
   - '<!i><#C8C8BF>Je Stapel: 25% deiner <#95A5A6>⚔<#C8C8BF> pro Sekunde'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with

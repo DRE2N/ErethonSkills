@@ -1,8 +1,8 @@
 package de.erethon.spellbook.spells.vfx;
 
 /**
- * How many skill displays one viewer is sent. Decoration is refused first, which leaves room for what tells a player
- * something when a fight gets crowded.
+ * How many skill displays one viewer is sent. When a fight gets crowded, decoration and what allies do are refused first,
+ * which leaves room for what tells a player something: their own skills and those of enemies.
  */
 final class DisplayBudget {
 
@@ -12,15 +12,35 @@ final class DisplayBudget {
      */
     record Limits(int alive, int fresh) {
 
-        /** The share of both that decoration may use up. */
-        private static final double DECORATION = 0.75;
-
-        int alive(boolean decoration) {
-            return decoration ? (int) (alive * DECORATION) : alive;
+        int alive(Rank rank) {
+            return (int) (alive * rank.share);
         }
 
-        int fresh(boolean decoration) {
-            return decoration ? (int) (fresh * DECORATION) : fresh;
+        int fresh(Rank rank) {
+            return (int) (fresh * rank.share);
+        }
+    }
+
+    /** What a display is to a viewer. Each rank is refused once this share of the limits is used up. */
+    enum Rank {
+        IMPORTANT(1),
+        DECORATION(0.75),
+        ALLIED(0.6),
+        ALLIED_DECORATION(0.35);
+
+        private final double share;
+
+        Rank(double share) {
+            this.share = share;
+        }
+
+        static Rank of(boolean allied, boolean decoration) {
+            return allied ? decoration ? ALLIED_DECORATION : ALLIED : decoration ? DECORATION : IMPORTANT;
+        }
+
+        /** @param most of something else that only has one limit */
+        int of(int most) {
+            return (int) (most * share);
         }
     }
 
@@ -28,8 +48,8 @@ final class DisplayBudget {
     private int fresh;
 
     /** @return whether the viewer gets one more. It counts until {@link #release()} */
-    boolean admit(Limits limits, boolean decoration) {
-        if (alive >= limits.alive(decoration) || fresh >= limits.fresh(decoration)) return false;
+    boolean admit(Limits limits, Rank rank) {
+        if (alive >= limits.alive(rank) || fresh >= limits.fresh(rank)) return false;
         alive++;
         fresh++;
         return true;

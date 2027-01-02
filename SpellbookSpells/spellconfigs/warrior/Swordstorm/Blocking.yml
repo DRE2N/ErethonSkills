@@ -6,15 +6,20 @@ blockDamageMultiplier: 0.5
 movementSpeedReduction: -0.05
 description:
   en:
-  - '<!i><#757575>Swordstorm'
+  - <!i><#757575>Swordstorm
   - ' '
-  - '<!i><#C8C8BF>Hold right click to guard with your sword. Hits from the front'
-  - '<!i><#C8C8BF>deal half damage.'
+  - <!i><#C8C8BF>Hold right click to guard with your sword. Hits from the front
+  - <!i><#C8C8BF>deal half damage.
+  - '<!i><#C8C8BF>Raise it right before a hit and nearly nothing gets through: the'
+  - <!i><#C8C8BF>attacker is off balance and your next three hits are storm cuts.
   de:
-  - '<!i><#757575>Schwertsturm'
+  - <!i><#757575>Schwertsturm
   - ' '
-  - '<!i><#C8C8BF>Halte Rechtsklick, um mit dem Schwert zu blocken. Treffer von'
-  - '<!i><#C8C8BF>vorn verursachen den halben Schaden.'
+  - <!i><#C8C8BF>Halte Rechtsklick, um mit dem Schwert zu blocken. Treffer von
+  - <!i><#C8C8BF>vorn verursachen den halben Schaden.
+  - '<!i><#C8C8BF>Hebst du es kurz vor einem Treffer, kommt fast nichts durch:'
+  - <!i><#C8C8BF>Der Angreifer gerät aus dem Gleichgewicht und deine nächsten
+  - <!i><#C8C8BF>drei Treffer sind Sturmhiebe.
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.

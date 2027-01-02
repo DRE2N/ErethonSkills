@@ -14,6 +14,10 @@ slamRange: 14
 slamRadius: 5
 slamDelay: 12
 slamLaunch: 0.75
+slamCore: 2.5
+slamEdge: 0.5
+slamGrowth: 0.06
+slamGrowthAttacks: 8
 coefficients:
   players:
     slamDamage:
@@ -23,34 +27,44 @@ coefficients:
       minecraft:advantage_physical: 8.0
 description:
   en:
-  - '<!i><#757575>Bladeweaver | Ultimate'
+  - <!i><#757575>Bladeweaver | Ultimate
   - ' '
-  - '<!i><#C8C8BF>Become the sword demon for 10 s. All your skills are at'
-  - '<!i><#C8C8BF>their strongest, and you hit harder and run faster.'
-  - '<!i><#C8C8BF>Press again to leap to where you aim and end it with'
-  - '<!i><#C8C8BF>a slam. It also comes when the time is up.'
+  - <!i><#C8C8BF>Become the sword demon for 10 s. All your skills are at
+  - <!i><#C8C8BF>their strongest, and you hit harder and run faster.
+  - <!i><#C8C8BF>Every third attack also cuts everyone in front of you.
+  - <!i><#C8C8BF>Each attack makes the slam at the end stronger.
+  - <!i><#C8C8BF>Press again to leap to where you aim and end it with
+  - <!i><#C8C8BF>a slam. It also comes when the time is up.
   - ' '
   - '<!i><#C8C8BF>⚡ Demon energy: <arg:2>'
   - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>+25% damage, +12% speed, +15% resistances'
-  - '<!i><#C8C8BF>Slam: mobs <arg:12> / players <arg:13>'
+  - <!i><#C8C8BF>+25% damage, +12% speed, +15% resistances
+  - '<!i><#C8C8BF>Slam: mobs <arg:16> / players <arg:17>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×8 mobs / ×4.2 players'
   - '<!i><#C8C8BF>Slam: <arg:9> blocks around, up to <arg:8> away'
+  - '<!i><#C8C8BF>Full damage within 2.5 blocks, half at the edge'
+  - '<!i><#C8C8BF>Per attack: +6% slam damage, up to +48%'
+  - '<!i><#C8C8BF>Third attack: 60% damage within 5 blocks'
   de:
-  - '<!i><#757575>Klingenweber | Ultimative Fähigkeit'
+  - <!i><#757575>Klingenweber | Ultimative Fähigkeit
   - ' '
-  - '<!i><#C8C8BF>Werde 10 s lang zum Schwertdämon. Deine Fähigkeiten sind am'
-  - '<!i><#C8C8BF>stärksten, du triffst härter und läufst schneller.'
-  - '<!i><#C8C8BF>Drücke erneut, um an den anvisierten Ort zu springen'
-  - '<!i><#C8C8BF>und mit einem Hieb zu enden. Er kommt auch, wenn die Zeit'
-  - '<!i><#C8C8BF>abläuft.'
+  - <!i><#C8C8BF>Werde 10 s lang zum Schwertdämon. Deine Fähigkeiten sind am
+  - <!i><#C8C8BF>stärksten, du triffst härter und läufst schneller.
+  - <!i><#C8C8BF>Jeder dritte Angriff trifft alle vor dir.
+  - <!i><#C8C8BF>Mit jedem Angriff wird der Hieb am Ende stärker.
+  - <!i><#C8C8BF>Drücke erneut, um an den anvisierten Ort zu springen
+  - <!i><#C8C8BF>und mit einem Hieb zu enden. Er kommt auch, wenn die Zeit
+  - <!i><#C8C8BF>abläuft.
   - ' '
   - '<!i><#C8C8BF>⚡ Dämonenenergie: <arg:2>'
   - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>+25% Schaden, +12% Tempo, +15% Widerstände'
-  - '<!i><#C8C8BF>Hieb: Kreaturen <arg:12> / Spieler <arg:13>'
+  - <!i><#C8C8BF>+25% Schaden, +12% Tempo, +15% Widerstände
+  - '<!i><#C8C8BF>Hieb: Kreaturen <arg:16> / Spieler <arg:17>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×8 Kreaturen / ×4.2 Spieler'
   - '<!i><#C8C8BF>Hieb: <arg:9> Blöcke Umkreis, bis <arg:8> entfernt'
+  - '<!i><#C8C8BF>Voller Schaden in 2,5 Blöcken, am Rand die Hälfte'
+  - '<!i><#C8C8BF>Je Angriff: +6% Schaden des Hiebs, bis zu +48%'
+  - '<!i><#C8C8BF>Dritter Angriff: 60% Schaden in 5 Blöcken'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -67,24 +81,28 @@ availablePlaceholders:
   '9': slamRadius
   '10': slamDelay
   '11': slamLaunch
-  '12': coefficients.entities.slamDamage.minecraft:advantage_physical
-  '13': coefficients.players.slamDamage.minecraft:advantage_physical
-  '14': tooltip.physical
-  '15': tooltip.magical
-  '16': tooltip.heal
-  '17': tooltip.castHeal
-  '18': tooltip.hitHeal
-  '19': tooltip.shieldHeal
-  '20': tooltip.holyFireImmediate
-  '21': tooltip.holyFireFinish
-  '22': tooltip.absorb
-  '23': tooltip.guard
-  '24': tooltip.prevented
-  '25': tooltip.flankBonus
-  '26': tooltip.shadowBuffer
-  '27': tooltip.shieldBash
-  '28': tooltip.echoPhysicalGuard
-  '29': tooltip.echoMagicalGuard
-  '30': tooltip.launchPhysicalGuard
-  '31': tooltip.launchMagicalGuard
-  '32': tooltip.celestialMagicBonus
+  '12': slamCore
+  '13': slamEdge
+  '14': slamGrowth
+  '15': slamGrowthAttacks
+  '16': coefficients.entities.slamDamage.minecraft:advantage_physical
+  '17': coefficients.players.slamDamage.minecraft:advantage_physical
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

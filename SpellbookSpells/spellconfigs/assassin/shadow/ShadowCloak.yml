@@ -2,33 +2,44 @@ class: assassin.shadow.ShadowCloak
 name:
   en: Shadow Cloak
   de: Schattenumhang
-cooldown: 0
+cooldown: 14
 energyCost: 35
 duration: 3
 baseHealing: 18
 healingPowerCoefficient: 0.35
 playerCombatHealingMultiplier: 0.6
 decoyRadius: 16
-speedLevel: 1
+glimmerRange: 4
+outlineTicks: 10
 description:
   en:
-  - '<!i><#757575>Shadow'
+  - <!i><#757575>Shadow
   - ' '
-  - '<!i><#C8C8BF>Vanish, run faster and heal. Attacking ends it.'
-  - '<!i><#C8C8BF>Your echo stays behind and draws your enemies.'
+  - <!i><#C8C8BF>Turn invisible, heal and gain Speed. Attacking ends it.
+  - <!i><#C8C8BF>Your echo stays behind and draws your enemies.
+  - <!i><#C8C8BF>A hit shows your outline for a moment, and enemies within
+  - <!i><#C8C8BF><arg:7> blocks see you shimmer.
+  - <!i><#C8C8BF>Your first blow out of the cloak is a lunge. It counts as from
+  - <!i><#C8C8BF>behind and throws the enemy off balance.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Healing: <arg:10> (18–46 <#2ECC71>✚<#C8C8BF>) over <arg:2> s'
+  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
+  - '<!i><#C8C8BF>Healing: <arg:11> (18–46 <#2ECC71>✚<#C8C8BF>) over <arg:2> s'
   - '<!i><#C8C8BF>Healing when fighting players: 60%'
   de:
-  - '<!i><#757575>Schatten'
+  - <!i><#757575>Schatten
   - ' '
-  - '<!i><#C8C8BF>Verschwinde, laufe schneller und heile dich. Ein Angriff'
-  - '<!i><#C8C8BF>beendet es.'
-  - '<!i><#C8C8BF>Dein Echo bleibt zurück und lockt deine Feinde an.'
+  - <!i><#C8C8BF>Werde unsichtbar, heile dich und erhalte Tempo. Ein Angriff
+  - <!i><#C8C8BF>beendet es.
+  - <!i><#C8C8BF>Dein Echo bleibt zurück und lockt deine Feinde an.
+  - <!i><#C8C8BF>Ein Treffer zeigt kurz deinen Umriss, und Feinde im Umkreis
+  - <!i><#C8C8BF>von <arg:7> Blöcken sehen dich schimmern.
+  - <!i><#C8C8BF>Dein erster Schlag aus dem Umhang ist ein Satz nach vorn. Er
+  - <!i><#C8C8BF>zählt als von hinten und bringt den Feind aus dem Gleichgewicht.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Heilung: <arg:10> (18–46 <#2ECC71>✚<#C8C8BF>) über <arg:2> s'
+  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
+  - '<!i><#C8C8BF>Heilung: <arg:11> (18–46 <#2ECC71>✚<#C8C8BF>) über <arg:2> s'
   - '<!i><#C8C8BF>Heilung im Kampf gegen Spieler: 60%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -41,23 +52,24 @@ availablePlaceholders:
   '4': healingPowerCoefficient
   '5': playerCombatHealingMultiplier
   '6': decoyRadius
-  '7': speedLevel
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '7': glimmerRange
+  '8': outlineTicks
+  '9': tooltip.physical
+  '10': tooltip.magical
+  '11': tooltip.heal
+  '12': tooltip.castHeal
+  '13': tooltip.hitHeal
+  '14': tooltip.shieldHeal
+  '15': tooltip.holyFireImmediate
+  '16': tooltip.holyFireFinish
+  '17': tooltip.absorb
+  '18': tooltip.guard
+  '19': tooltip.prevented
+  '20': tooltip.flankBonus
+  '21': tooltip.shadowBuffer
+  '22': tooltip.shieldBash
+  '23': tooltip.echoPhysicalGuard
+  '24': tooltip.echoMagicalGuard
+  '25': tooltip.launchPhysicalGuard
+  '26': tooltip.launchMagicalGuard
+  '27': tooltip.celestialMagicBonus

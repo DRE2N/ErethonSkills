@@ -24,11 +24,12 @@ coefficients:
       minecraft:advantage_magical: 0.08
 description:
   en:
-  - '<!i><#757575>Cutthroat'
+  - <!i><#757575>Cutthroat
   - ' '
-  - '<!i><#C8C8BF>Cut through everyone in your way. Each one gets a Wound.'
-  - '<!i><#C8C8BF>Counts as a dodge, without using endurance.'
-  - '<!i><#C8C8BF>After a kill, your next dash is free for 4 s.'
+  - <!i><#C8C8BF>Cut through everyone in your way. Their Wounds open when you
+  - <!i><#C8C8BF>stop. Press again while walking another way to turn once.
+  - <!i><#C8C8BF>Evades blows for a moment, but not on every dash in a row.
+  - <!i><#C8C8BF>After a kill, your next dash is free for 4 s and always evades.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:12>'
@@ -37,11 +38,14 @@ description:
   - '<!i><#C8C8BF>Wound: <arg:11> s (5–10 <#9B59B6>✨<#C8C8BF>)'
   - '<!i><#C8C8BF>Energy back: <arg:5> per hit, up to <arg:6>'
   de:
-  - '<!i><#757575>Halsabschneider'
+  - <!i><#757575>Halsabschneider
   - ' '
-  - '<!i><#C8C8BF>Schneide durch alle Feinde im Weg. Jeder erhält eine Wunde.'
-  - '<!i><#C8C8BF>Zählt als Ausweichen, ohne Ausdauer zu kosten.'
-  - '<!i><#C8C8BF>Nach einem Kill ist dein nächster Sprung 4 s lang gratis.'
+  - <!i><#C8C8BF>Schneide durch alle Feinde im Weg. Ihre Wunden klaffen auf,
+  - <!i><#C8C8BF>wenn du anhältst. Drücke erneut und lauf anders, um einmal
+  - <!i><#C8C8BF>abzubiegen.
+  - <!i><#C8C8BF>Weicht kurz Schlägen aus, aber nicht bei jedem Sprung in Folge.
+  - <!i><#C8C8BF>Nach einem Kill ist dein nächster Sprung 4 s lang gratis und
+  - <!i><#C8C8BF>weicht immer aus.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:12>'

@@ -5,12 +5,18 @@ name:
 cooldown: 9
 range: 16
 impactRadius: 2.5
-delayTicks: 8
+delayTicks: 12
 bonusPerStack: 0.35
 healPerJudgement: 5
 healingPowerCoefficient: 0.08
 mostHealedStacks: 6
 playerCombatMultiplier: 0.65
+quickTicks: 4
+lockedTicks: 6
+weaknessTicks: 80
+powerStacks: 3
+powerTicks: 80
+powerRadius: 6
 coefficients:
   players:
     damage:
@@ -22,28 +28,40 @@ description:
   en:
   - '<!i><#757575>Inquisitor'
   - ' '
-  - '<!i><#C8C8BF>A spear falls from the sky on the enemy you aim at, or on your'
-  - '<!i><#C8C8BF>thrown spear if you aim at nobody.'
-  - '<!i><#C8C8BF>Spends all Judgement in the area for damage and healing.'
+  - '<!i><#C8C8BF>A hammer falls on the enemy you aim at and spends all Judgement'
+  - '<!i><#C8C8BF>below it for damage and healing. The more there is, the larger'
+  - '<!i><#C8C8BF>and slower the hammer.'
+  - '<!i><#C8C8BF>With 3 Judgement the enemy gets Weakness, and allies near the'
+  - '<!i><#C8C8BF>hammer get Power.'
+  - '<!i><#C8C8BF>Aim at your planted spear and it drags everyone around under'
+  - '<!i><#C8C8BF>the hammer first.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:11>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:15> / players <arg:17>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×2.1 players'
   - '<!i><#C8C8BF>Each Judgement: +35% damage on its bearer'
-  - '<!i><#C8C8BF>Each Judgement also heals you: <arg:10> (5–13 <#2ECC71>✚<#C8C8BF>), up to <arg:7>'
+  - '<!i><#C8C8BF>Each Judgement also heals you: <arg:16> (5–13 <#2ECC71>✚<#C8C8BF>), up to <arg:7>'
+  - '<!i><#C8C8BF>Judged enemies take 20% more magic damage'
+  - '<!i><#C8C8BF>Weakness: 4 s; Power: +6% damage, 4 s'
   - '<!i><#C8C8BF>Range: <arg:1> blocks; radius: <arg:2>'
   de:
   - '<!i><#757575>Inquisitor'
   - ' '
-  - '<!i><#C8C8BF>Ein Speer fällt auf den anvisierten Feind, oder auf deinen'
-  - '<!i><#C8C8BF>geworfenen Speer, wenn du auf niemanden zielst.'
-  - '<!i><#C8C8BF>Verbraucht alles Urteil im Bereich für Schaden und Heilung.'
+  - '<!i><#C8C8BF>Ein Hammer fällt auf den anvisierten Feind und verbraucht alles'
+  - '<!i><#C8C8BF>Urteil unter ihm für Schaden und Heilung. Je mehr es ist, desto'
+  - '<!i><#C8C8BF>größer und langsamer ist er.'
+  - '<!i><#C8C8BF>Bei 3 Urteil bekommt der Feind Schwäche, und Verbündete in der'
+  - '<!i><#C8C8BF>Nähe des Hammers bekommen Macht.'
+  - '<!i><#C8C8BF>Ziele auf deinen steckenden Speer und er zieht vorher alle'
+  - '<!i><#C8C8BF>unter den Hammer.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:15> / Spieler <arg:17>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×2.1 Spieler'
   - '<!i><#C8C8BF>Je Urteil: +35% Schaden am Träger'
-  - '<!i><#C8C8BF>Je Urteil Heilung für dich: <arg:10> (5–13 <#2ECC71>✚<#C8C8BF>), bis zu <arg:7>'
+  - '<!i><#C8C8BF>Je Urteil Heilung für dich: <arg:16> (5–13 <#2ECC71>✚<#C8C8BF>), bis zu <arg:7>'
+  - '<!i><#C8C8BF>Wer Urteil trägt, erleidet 20% mehr magischen Schaden'
+  - '<!i><#C8C8BF>Schwäche: 4 s; Macht: +6% Schaden, 4 s'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; Radius: <arg:2>'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -58,25 +76,31 @@ availablePlaceholders:
   '6': healingPowerCoefficient
   '7': mostHealedStacks
   '8': playerCombatMultiplier
-  '9': coefficients.entities.damage.minecraft:advantage_magical
-  '10': healPerStack
-  '11': coefficients.players.damage.minecraft:advantage_magical
-  '12': tooltip.physical
-  '13': tooltip.magical
-  '14': tooltip.heal
-  '15': tooltip.castHeal
-  '16': tooltip.hitHeal
-  '17': tooltip.shieldHeal
-  '18': tooltip.holyFireImmediate
-  '19': tooltip.holyFireFinish
-  '20': tooltip.absorb
-  '21': tooltip.guard
-  '22': tooltip.prevented
-  '23': tooltip.flankBonus
-  '24': tooltip.shadowBuffer
-  '25': tooltip.shieldBash
-  '26': tooltip.echoPhysicalGuard
-  '27': tooltip.echoMagicalGuard
-  '28': tooltip.launchPhysicalGuard
-  '29': tooltip.launchMagicalGuard
-  '30': tooltip.celestialMagicBonus
+  '9': quickTicks
+  '10': lockedTicks
+  '11': weaknessTicks
+  '12': powerStacks
+  '13': powerTicks
+  '14': powerRadius
+  '15': coefficients.entities.damage.minecraft:advantage_magical
+  '16': healPerStack
+  '17': coefficients.players.damage.minecraft:advantage_magical
+  '18': tooltip.physical
+  '19': tooltip.magical
+  '20': tooltip.heal
+  '21': tooltip.castHeal
+  '22': tooltip.hitHeal
+  '23': tooltip.shieldHeal
+  '24': tooltip.holyFireImmediate
+  '25': tooltip.holyFireFinish
+  '26': tooltip.absorb
+  '27': tooltip.guard
+  '28': tooltip.prevented
+  '29': tooltip.flankBonus
+  '30': tooltip.shadowBuffer
+  '31': tooltip.shieldBash
+  '32': tooltip.echoPhysicalGuard
+  '33': tooltip.echoMagicalGuard
+  '34': tooltip.launchPhysicalGuard
+  '35': tooltip.launchMagicalGuard
+  '36': tooltip.celestialMagicBonus

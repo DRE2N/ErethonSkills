@@ -5,38 +5,61 @@ name:
 cooldown: 5
 energyCost: 5
 counterRange: 3.2
-counterDamage: 12
 maximumHoldTicks: 60
 healAmount: 14
 healRange: 6
 blockDamageMultiplier: 0.35
-movementSpeedReduction: -0.1
+movementSpeedReduction: -0.04
+returnSpeed: 2.5
+steadyRange: 5
+steadyTicks: 80
+gearShare: 0.3
+coefficients:
+  players:
+    bash:
+      minecraft:advantage_physical: 1.0
+  entities:
+    bash:
+      minecraft:advantage_physical: 1.0
 description:
   en:
   - '<!i><#757575>Guardian'
   - ' '
-  - '<!i><#C8C8BF>Hold right click to block hits from the front. Let go to bash.'
-  - '<!i><#C8C8BF>Let go right after a blocked hit to bash much harder, throw'
-  - '<!i><#C8C8BF>enemies back and heal allies.'
+  - '<!i><#C8C8BF>Hold right click to block hits from the front. Let go to charge'
+  - '<!i><#C8C8BF>ahead and carry enemies along.'
+  - '<!i><#C8C8BF>Raise the shield just before a hit for a perfect block: nothing'
+  - '<!i><#C8C8BF>gets through, the attacker is off balance, shots fly back and'
+  - '<!i><#C8C8BF>you can raise it again at once. You and allies close by get'
+  - '<!i><#C8C8BF>1 Stability.'
+  - '<!i><#C8C8BF>Each block lights a star, a perfect one all three. Three stars'
+  - '<!i><#C8C8BF>make the bash a finisher that heals allies.'
   - ' '
   - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Bash: <arg:22> (12–32 <#95A5A6>⚔<#C8C8BF>); perfect: ×1.6'
-  - '<!i><#C8C8BF>Heal: <arg:14> (14–26 <#2ECC71>✚<#C8C8BF>) within <arg:6> blocks'
+  - '<!i><#C8C8BF>Bash: <arg:27> (×1.0 <#95A5A6>⚔<#C8C8BF>); each star: +20%'
+  - '<!i><#C8C8BF>Heal: <arg:19> (14–26 <#2ECC71>✚<#C8C8BF>) within <arg:5> blocks'
+  - '<!i><#C8C8BF>Stability: 4 s, within <arg:9> blocks'
   - '<!i><#C8C8BF>Blocks 65% of the damage, for up to 3 s'
+  - '<!i><#C8C8BF>Burning and Bleeding cannot be blocked'
   de:
   - '<!i><#757575>Wächter'
   - ' '
   - '<!i><#C8C8BF>Halte Rechtsklick, um Treffer von vorn zu blocken. Loslassen'
-  - '<!i><#C8C8BF>schlägt zu.'
-  - '<!i><#C8C8BF>Lass direkt nach einem Block los, um viel härter zu treffen,'
-  - '<!i><#C8C8BF>Feinde zurückzuwerfen und Verbündete zu heilen.'
+  - '<!i><#C8C8BF>stürmt voran und reißt Feinde mit.'
+  - '<!i><#C8C8BF>Hebe den Schild kurz vor einem Treffer für einen perfekten'
+  - '<!i><#C8C8BF>Block: Nichts kommt durch, der Angreifer wankt, Geschosse'
+  - '<!i><#C8C8BF>fliegen zurück und du kannst ihn sofort wieder heben. Du und'
+  - '<!i><#C8C8BF>Verbündete neben dir bekommen 1 Stabilität.'
+  - '<!i><#C8C8BF>Jeder Block entzündet einen Stern, ein perfekter alle drei.'
+  - '<!i><#C8C8BF>Mit dreien wird der Stoß zum Finisher und heilt Verbündete.'
   - ' '
   - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schildschlag: <arg:22> (12–32 <#95A5A6>⚔<#C8C8BF>); perfekt: ×1.6'
-  - '<!i><#C8C8BF>Heilung: <arg:14> (14–26 <#2ECC71>✚<#C8C8BF>) in <arg:6> Blöcken'
+  - '<!i><#C8C8BF>Schildstoß: <arg:27> (×1.0 <#95A5A6>⚔<#C8C8BF>); je Stern: +20%'
+  - '<!i><#C8C8BF>Heilung: <arg:19> (14–26 <#2ECC71>✚<#C8C8BF>) in <arg:5> Blöcken'
+  - '<!i><#C8C8BF>Stabilität: 4 s, in <arg:9> Blöcken'
   - '<!i><#C8C8BF>Blockt 65% des Schadens, bis zu 3 s'
+  - '<!i><#C8C8BF>Brennen und Blutung lassen sich nicht blocken'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -44,28 +67,33 @@ availablePlaceholders:
   '0': cooldown
   '1': energyCost
   '2': counterRange
-  '3': counterDamage
-  '4': maximumHoldTicks
-  '5': healAmount
-  '6': healRange
-  '7': blockDamageMultiplier
-  '8': movementSpeedReduction
-  '9': tooltip.physical
-  '10': tooltip.magical
-  '11': tooltip.heal
-  '12': tooltip.castHeal
-  '13': tooltip.hitHeal
-  '14': tooltip.shieldHeal
-  '15': tooltip.holyFireImmediate
-  '16': tooltip.holyFireFinish
-  '17': tooltip.absorb
-  '18': tooltip.guard
-  '19': tooltip.prevented
-  '20': tooltip.flankBonus
-  '21': tooltip.shadowBuffer
-  '22': tooltip.shieldBash
-  '23': tooltip.echoPhysicalGuard
-  '24': tooltip.echoMagicalGuard
-  '25': tooltip.launchPhysicalGuard
-  '26': tooltip.launchMagicalGuard
-  '27': tooltip.celestialMagicBonus
+  '3': maximumHoldTicks
+  '4': healAmount
+  '5': healRange
+  '6': blockDamageMultiplier
+  '7': movementSpeedReduction
+  '8': returnSpeed
+  '9': steadyRange
+  '10': steadyTicks
+  '11': gearShare
+  '12': coefficients.entities.bash.minecraft:advantage_physical
+  '13': coefficients.players.bash.minecraft:advantage_physical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

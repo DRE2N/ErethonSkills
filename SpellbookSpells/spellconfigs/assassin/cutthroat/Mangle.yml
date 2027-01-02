@@ -8,8 +8,9 @@ range: 4
 strikeDelay: 8
 maximumWounds: 4
 bonusDamagePerStack: 0.2
+playerBonusPerStack: 0.1
 bleedingShare: 1.0
-playerBleedingShare: 0.5
+playerBleedingShare: 1.0
 coefficients:
   players:
     damage:
@@ -19,26 +20,34 @@ coefficients:
       minecraft:advantage_physical: 1.8
 description:
   en:
-  - '<!i><#757575>Cutthroat'
+  - <!i><#757575>Cutthroat
   - ' '
-  - '<!i><#C8C8BF>Wind up and tear an enemy apart.'
-  - '<!i><#C8C8BF>Tears open Wounds, their remaining damage comes at once: +20% damage for each, up to <arg:4>.'
-  - '<!i><#C8C8BF>Interrupts a Wounded enemy.'
+  - <!i><#C8C8BF>Sink hooks into an enemy and rip after a moment, once for
+  - <!i><#C8C8BF>each Wound, up to <arg:4>. What they would still bleed comes at
+  - <!i><#C8C8BF>once. Interrupts a Wounded enemy.
+  - '<!i><#C8C8BF>With all <arg:4> you kick off: walk forward to land behind them.'
+  - <!i><#C8C8BF>A kill gives the energy back. Whoever gets away before the
+  - <!i><#C8C8BF>first rip costs you only half.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.8 mobs / ×1.6 players'
+  - '<!i><#C8C8BF>Last rip, per Wound: +20% mobs / +10% players'
   - '<!i><#C8C8BF>Reach: <arg:2> blocks'
   de:
-  - '<!i><#757575>Halsabschneider'
+  - <!i><#757575>Halsabschneider
   - ' '
-  - '<!i><#C8C8BF>Hole aus und zerfetze einen Feind.'
-  - '<!i><#C8C8BF>Reißt Wunden auf, ihr Restschaden kommt sofort: je +20% Schaden, bis zu <arg:4>.'
-  - '<!i><#C8C8BF>Unterbricht einen verwundeten Feind.'
+  - <!i><#C8C8BF>Schlag Haken in einen Feind und reiß sie nach einem Moment
+  - <!i><#C8C8BF>heraus, einmal pro Wunde, bis zu <arg:4>. Ihr Restschaden kommt
+  - <!i><#C8C8BF>sofort. Unterbricht verwundete Feinde.
+  - '<!i><#C8C8BF>Mit allen <arg:4> stößt du dich ab: Lauf vorwärts, um hinter dem'
+  - <!i><#C8C8BF>Feind zu landen. Ein Kill gibt die Energie zurück. Entkommt
+  - <!i><#C8C8BF>er vor dem ersten Riss, kostet es nur die Hälfte.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.8 Kreaturen / ×1.6 Spieler'
+  - '<!i><#C8C8BF>Letzter Riss, je Wunde: +20% Kreaturen / +10% Spieler'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -50,24 +59,27 @@ availablePlaceholders:
   '3': strikeDelay
   '4': maximumWounds
   '5': bonusDamagePerStack
-  '6': coefficients.entities.damage.minecraft:advantage_physical
-  '7': coefficients.players.damage.minecraft:advantage_physical
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '6': playerBonusPerStack
+  '7': bleedingShare
+  '8': playerBleedingShare
+  '9': coefficients.entities.damage.minecraft:advantage_physical
+  '10': coefficients.players.damage.minecraft:advantage_physical
+  '11': tooltip.physical
+  '12': tooltip.magical
+  '13': tooltip.heal
+  '14': tooltip.castHeal
+  '15': tooltip.hitHeal
+  '16': tooltip.shieldHeal
+  '17': tooltip.holyFireImmediate
+  '18': tooltip.holyFireFinish
+  '19': tooltip.absorb
+  '20': tooltip.guard
+  '21': tooltip.prevented
+  '22': tooltip.flankBonus
+  '23': tooltip.shadowBuffer
+  '24': tooltip.shieldBash
+  '25': tooltip.echoPhysicalGuard
+  '26': tooltip.echoMagicalGuard
+  '27': tooltip.launchPhysicalGuard
+  '28': tooltip.launchMagicalGuard
+  '29': tooltip.celestialMagicBonus

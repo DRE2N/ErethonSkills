@@ -9,28 +9,38 @@ leapRange: 16
 activeTicks: 100
 basePrevented: 25
 resistanceCoefficient: 0.4
+steadyStacks: 2
+steadyTicks: 100
+gearShare: 0.3
 description:
   en:
   - '<!i><#757575>Guardian'
   - ' '
-  - '<!i><#C8C8BF>Aim at an ally to leap to them. Your shout guards everyone'
-  - '<!i><#C8C8BF>around you against hits and draws monsters to you.'
+  - '<!i><#C8C8BF>Leap to the ally or the place you aim at. Jump to land earlier.'
+  - '<!i><#C8C8BF>The landing throws enemies back, and those about to strike are'
+  - '<!i><#C8C8BF>off balance.'
+  - '<!i><#C8C8BF>Your shout guards everyone around you against hits and gives'
+  - '<!i><#C8C8BF>them <arg:7> Stability. Monsters turn to you.'
   - ' '
   - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
   - '<!i><#C8C8BF>Leap: <arg:3> blocks; shout: <arg:2> blocks'
-  - '<!i><#C8C8BF>Takes 70% of each hit, up to <arg:17> damage (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), for 5 s'
+  - '<!i><#C8C8BF>Takes 70% of each hit, up to <arg:20> damage (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Guard and Stability last 5 s'
   de:
   - '<!i><#757575>Wächter'
   - ' '
-  - '<!i><#C8C8BF>Ziele auf einen Verbündeten, um zu ihm zu springen. Dein Ruf'
-  - '<!i><#C8C8BF>schützt alle um dich vor Treffern und lockt'
-  - '<!i><#C8C8BF>Kreaturen zu dir.'
+  - '<!i><#C8C8BF>Springe zu dem Verbündeten oder Ort, auf den du zielst. Springen'
+  - '<!i><#C8C8BF>lässt dich früher landen.'
+  - '<!i><#C8C8BF>Die Landung wirft Feinde zurück, und wer gerade ausholt, wankt.'
+  - '<!i><#C8C8BF>Dein Ruf schützt alle um dich vor Treffern und gibt ihnen'
+  - '<!i><#C8C8BF><arg:7> Stabilität. Kreaturen wenden sich dir zu.'
   - ' '
   - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
   - '<!i><#C8C8BF>Sprung: <arg:3> Blöcke; Ruf: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Fängt 70% jedes Treffers ab, bis zu <arg:17> Schaden (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), 5 s lang'
+  - '<!i><#C8C8BF>Fängt 70% jedes Treffers ab, bis zu <arg:20> Schaden (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Schutz und Stabilität halten 5 s'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -42,22 +52,25 @@ availablePlaceholders:
   '4': activeTicks
   '5': basePrevented
   '6': resistanceCoefficient
-  '7': tooltip.physical
-  '8': tooltip.magical
-  '9': tooltip.heal
-  '10': tooltip.castHeal
-  '11': tooltip.hitHeal
-  '12': tooltip.shieldHeal
-  '13': tooltip.holyFireImmediate
-  '14': tooltip.holyFireFinish
-  '15': tooltip.absorb
-  '16': tooltip.guard
-  '17': tooltip.prevented
-  '18': tooltip.flankBonus
-  '19': tooltip.shadowBuffer
-  '20': tooltip.shieldBash
-  '21': tooltip.echoPhysicalGuard
-  '22': tooltip.echoMagicalGuard
-  '23': tooltip.launchPhysicalGuard
-  '24': tooltip.launchMagicalGuard
-  '25': tooltip.celestialMagicBonus
+  '7': steadyStacks
+  '8': steadyTicks
+  '9': gearShare
+  '10': tooltip.physical
+  '11': tooltip.magical
+  '12': tooltip.heal
+  '13': tooltip.castHeal
+  '14': tooltip.hitHeal
+  '15': tooltip.shieldHeal
+  '16': tooltip.holyFireImmediate
+  '17': tooltip.holyFireFinish
+  '18': tooltip.absorb
+  '19': tooltip.guard
+  '20': tooltip.prevented
+  '21': tooltip.flankBonus
+  '22': tooltip.shadowBuffer
+  '23': tooltip.shieldBash
+  '24': tooltip.echoPhysicalGuard
+  '25': tooltip.echoMagicalGuard
+  '26': tooltip.launchPhysicalGuard
+  '27': tooltip.launchMagicalGuard
+  '28': tooltip.celestialMagicBonus

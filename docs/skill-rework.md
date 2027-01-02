@@ -8,9 +8,12 @@ Guild Wars 2; Bladeweaver is Magik from Marvel Rivals. Vanguard (1.9 PvP) and Sw
 It should feel extremely polished, "much more than just some Minecraft stuff".
 
 ## Visual direction
-1. **Smooth light with real volume.** Not pixelated and not Minecraft style on purpose. Effects are curved 3D surfaces with
-   smooth light painted on them, next to the telegraph shader. No flat pictures except glare. Solid things (hook,
-   greatsword, chain) are modelled bodies. `Hecate/tools/skill-pack/models.py` builds them, `preview.py` renders them,
+1. **Blocky bodies, smooth light.** Everything solid (weapons, creatures, stones, machines) is a Daedalus model in the style of
+   our mobs: clear silhouette, few materials, one glowing accent. The telegraph shader and the skill pack draw the light around
+   it: ground marks, flames, rays, sparks, smoke. The shader does not draw bodies. Both move in the same tick and share colours.
+   `SkillProp` shows and plays the models.
+   Where a skill shows a weapon, it is the one the caster holds, with its appearance (`HeldWeapon`, `SkillProp.wield`).
+   The smaller effects come from `Hecate/tools/skill-pack/models.py`, `preview.py` renders them,
    `sounds.py` mixes the sounds from recorded CC0 samples (`SOUND_CREDITS.md`). In first person, effects close to the eyes
    and around the crosshair fade, in the item shader and in the telegraph shader.
 2. **Weight in every hit:** wind-up, matching swing or stab at the skill's own speed, short impact pause, small camera
@@ -38,6 +41,12 @@ It should feel extremely polished, "much more than just some Minecraft stuff".
 - Useful when pressed plainly, great when played well. Mastery pays in tempo: resets, movement, openings.
 - Every strong hit has an answer: sidestep, dodge, block or interrupt.
 - Done as shared basics: early presses count, a dodge or dash readies the next weapon hit.
+- Stability stops one stun, fear, silence, interrupt, launch, pull or knockback per stack. One skill costs one stack, slows go through.
+- A dodge also stops pulls, launches and knockbacks. Dashes that count as a dodge evade for 6 ticks, at most every 40.
+- Supportive classes give the common effects. Guardian: Stability, Resistance, Regeneration. Hierophant: Power, Fury. Inquisitor: Weakness on enemies.
+- Weapons differ in `attack_speed` and `entity_interaction_range` (`baseAttributes` of the item). Slower ones hit harder on their own.
+- `gearShare` in a skill: how much of the health from gear counts for its heals and shields.
+- At least 7 ticks of warning for strong hits on players. An ultimate without a target costs 5 s.
 
 ## Kits
 **Sharpshooter** LMB instant light shot. RMB hold to aim, release to fire, full after 1 s, no auto-fire, headshots heal.
@@ -46,8 +55,8 @@ Gravity Snare: orb pulls, shoot it to burst it. Piercing Round: only Focus spend
 
 **Bladeweaver** RMB Blade Step: 2 charges, portal, untouchable, follows movement. LMB within 3 s: Whirl, three hits.
 Chains pull enemies in, after Step the demon's blade falls on them. Dash launches the first enemy and rises with it.
-Slash recharges Step 1 s per enemy. Blade Gate opens two portals behind the shoulders, and every hit calls a blade out of
-them at the same enemy. No Razor Marks, four slots. Demon: Step recharges twice as fast and its portal bursts,
+Slash recharges Step 1 s per enemy. Blade Gate opens two portals at the edges of the view. Every hit sends a blade out of them
+that stays stuck in the enemy, and the second press tears all of them out. No Razor Marks, four slots. Demon: Step recharges twice as fast and its portal bursts,
 Dash hits everyone, Slash fires three, ends in an aimed slam (press again, or when the time is up).
 
 **Shadow** Echo copies skills, press again to swap. Dagger from both marks. Backstab from behind refunds Jump. Cloak leaves

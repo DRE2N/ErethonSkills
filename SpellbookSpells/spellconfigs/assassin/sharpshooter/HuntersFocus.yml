@@ -1,7 +1,7 @@
 # Keep this ID for existing hotbar icons and saved spell references.
 class: assassin.sharpshooter.FieldDressing
-cooldown: 22
-energyCost: 0
+cooldown: 0
+energyCost: 20
 baseHealing: 14
 healingPowerCoefficient: 0.35
 focusHealingPerPoint: 0.4
@@ -13,27 +13,32 @@ name:
   en: Field Dressing
 description:
   en:
-    - <!i><#757575>Sharpshooter
-    - ' '
-    - <#94958B>Treat yourself or the ally you deliberately aim at.
-    - <#94958B>Both receive the same base healing over four pulses.
-    - <#94958B>Taking damage weakens later pulses. Self treatment slows you.
-    - <#94958B>Sneak to spend up to 20 Focus for stronger treatment.
-    - <#94958B>Works at zero Focus.
-    - ' '
-    - '<!i><yellow>⏱ <#94958B>Cooldown: <arg:0>s'
-    - '<!i><yellow>   <#94958B>Base healing: <arg:2> + healing power'
+  - <!i><#757575>Sharpshooter
+  - ' '
+  - <!i><#C8C8BF>Treat yourself or an aimed ally in four healing
+  - <!i><#C8C8BF>pulses. Sneak to spend extra Focus on a stronger
+  - <!i><#C8C8BF>treatment.
+  - ' '
+  - '<!i><#C8C8BF>⚡ Focus: <arg:1>'
+  - '<!i><#C8C8BF>Healing: <arg:10> (14–42 <#2ECC71>✚); +0.4 per extra Focus'
+  - '<!i><#C8C8BF>Extra Focus: up to <arg:5>; ally range: <arg:7>'
+  - <!i><#C8C8BF>blocks
+  - '<!i><#C8C8BF>Healing in player combat: 65%; max 30% target HP'
   de:
-    - <!i><#757575>Scharfschütze
-    - ' '
-    - <#94958B>Versorge dich oder einen gezielt anvisierten Verbündeten.
-    - <#94958B>Beide erhalten dieselbe Grundheilung in vier Pulsen.
-    - <#94958B>Schaden schwächt spätere Pulse. Selbstversorgung verlangsamt dich.
-    - <#94958B>Schleiche, um bis zu 20 Fokus für stärkere Heilung einzusetzen.
-    - <#94958B>Funktioniert auch ohne Fokus.
-    - ' '
-    - '<!i><yellow>⏱ <#94958B>Abklingzeit: <arg:0>s'
-    - '<!i><yellow>   <#94958B>Grundheilung: <arg:2> + Heilkraft'
+  - <!i><#757575>Scharfschütze
+  - ' '
+  - <!i><#C8C8BF>Versorge dich oder einen anvisierten Verbündeten
+  - <!i><#C8C8BF>in vier Heilimpulsen. Schleiche für zusätzliche
+  - <!i><#C8C8BF>Fokus-Heilung.
+  - ' '
+  - '<!i><#C8C8BF>⚡ Fokus: <arg:1>'
+  - '<!i><#C8C8BF>Heilung: <arg:10> (14–42 <#2ECC71>✚); +0,4 je weiterem Fokus'
+  - '<!i><#C8C8BF>Zusatzfokus: bis zu <arg:5>; Verbündete: <arg:7>'
+  - <!i><#C8C8BF>Blöcke
+  - '<!i><#C8C8BF>Heilung im Spielerkampf: 65%; max. 30% Ziel-LP'
+# This list contains all placeholders that can be used in this spell.
+# You can use those placeholders in the description with
+# <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
 availablePlaceholders:
   '0': cooldown
   '1': energyCost
@@ -41,4 +46,24 @@ availablePlaceholders:
   '3': healingPowerCoefficient
   '4': focusHealingPerPoint
   '5': maximumFocusSpend
-  '6': allyRange
+  '6': playerCombatHealingMultiplier
+  '7': allyRange
+  '8': tooltip.physical
+  '9': tooltip.magical
+  '10': tooltip.heal
+  '11': tooltip.castHeal
+  '12': tooltip.hitHeal
+  '13': tooltip.shieldHeal
+  '14': tooltip.holyFireImmediate
+  '15': tooltip.holyFireFinish
+  '16': tooltip.absorb
+  '17': tooltip.guard
+  '18': tooltip.prevented
+  '19': tooltip.flankBonus
+  '20': tooltip.shadowBuffer
+  '21': tooltip.shieldBash
+  '22': tooltip.echoPhysicalGuard
+  '23': tooltip.echoMagicalGuard
+  '24': tooltip.launchPhysicalGuard
+  '25': tooltip.launchMagicalGuard
+  '26': tooltip.celestialMagicBonus

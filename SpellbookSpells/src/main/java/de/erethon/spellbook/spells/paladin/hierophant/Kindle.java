@@ -1,25 +1,37 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import org.bukkit.entity.ItemDisplay;
+import org.joml.Vector3f;
+import java.util.ArrayList;
+import java.util.List;
+import de.erethon.spellbook.traits.paladin.hierophant.HierophantBasicAttack;
+import de.erethon.spellbook.spells.MovementSkill;
+import de.erethon.spellbook.combat.Impact;
+import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.spells.vfx.SkillModel;
 import de.erethon.spellbook.spells.vfx.SkillSound;
-import de.erethon.spellbook.spells.vfx.SkillVfx;
 import org.bukkit.Location;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
-import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
 
-/** Sets the caster's Wrath on fire. The next skill takes the fire and becomes something else. */
-public class Kindle extends HierophantBaseSpell {
+/**
+ * Sets the caster's Wrath on fire. The next skill takes the fire and becomes something else, and so does one that is
+ * already running. Right after a hit with the glaive the fire also jumps to whoever was hit.
+ *
+ * <p>It counts as movement, because such skills never wait for the windup of another one.
+ */
+public class Kindle extends HierophantBaseSpell implements MovementSkill {
 
     private static final int FLAMES = 4;
 
     private final int kindleTicks = data.getInt("kindleTicks", 120);
+    private final int flashTicks = data.getInt("flashTicks", 7);
+    private final int flashWrath = data.getInt("flashWrath", 15);
     private final double refund = data.getDouble("refund", 0.5);
     private final List<ItemDisplay> flames = new ArrayList<>();
     private boolean used;
@@ -41,11 +53,15 @@ public class Kindle extends HierophantBaseSpell {
         if (AvatarOfWrath.isIn(caster)) return true;
         Kindle kindle = of(caster);
         if (kindle == null) return false;
-        kindle.used = true;
-        kindle.endSpell();
-        SkillModel.scatter(kindle.look, middle(caster), caster.getLocation().getDirection(), THEME, "flame", 7, 2, 0.7, 0.9f, 8);
+        kindle.burnOut();
+        SkillModel.scatter(kindle.look, middle(caster), caster.getLocation().getDirection(), THEME, "tongue", 4, 1.6, 0.7, 0.7f, 8);
         SkillSound.play(caster, "hierophant/release", 0.8f, 1f);
         return true;
+    }
+
+    private void burnOut() {
+        used = true;
+        endSpell();
     }
 
     @Override
@@ -56,19 +72,43 @@ public class Kindle extends HierophantBaseSpell {
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        for (int i = 0; i < FLAMES; i++) {
-            flames.add(trackVfx(SkillModel.spawn(look, flame(i), THEME, "flame", new Vector3f(0.2f), up())));
-        }
-        SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 3.4f, 9);
-        SkillModel.scatter(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, "flame", 8, 2, 0.5, 1.1f, 11);
+        for (int i = 0; i < FLAMES; i++) flames.add(trackVfx(SkillModel.spawn(look, hip(i), THEME, "tongue", new Vector3f(0.1f), up())));
+        SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 0.5f, 2.6f, 8);
         SkillSound.play(caster, "hierophant/kindle", 1f, 1f);
+        flash();
+        for (SpellbookSpell spell : caster.getActiveSpells()) {
+            if (!(spell instanceof HierophantBaseSpell skill) || skill.kindled || !skill.catchesFire()) continue;
+            skill.ignite();
+            SkillSound.play(caster, "hierophant/release", 0.8f, 1.1f);
+            SkillSound.playTo(caster, "impact/link", 0.6f, 1.2f);
+            burnOut();
+            break;
+        }
         return true;
     }
 
-    /** Around the hips, so that the caster sees the fire at the lower edge without losing the view. */
-    private Location flame(int index) {
-        double angle = Math.PI * 2 * index / FLAMES + currentTicks * 0.16;
-        return caster.getLocation().add(Math.cos(angle) * 0.85, 0.75 + 0.15 * Math.sin(currentTicks * 0.2 + index), Math.sin(angle) * 0.85);
+    /** They hang around the hips, where the caster only sees them when looking down. */
+    private Location hip(int index) {
+        double angle = Math.PI * 2 * index / FLAMES + currentTicks * 0.06;
+        Location hip = caster.getLocation().add(Math.cos(angle) * 0.6, caster.getHeight() * 0.5, Math.sin(angle) * 0.6);
+        hip.setRotation(0, 0);
+        return hip;
+    }
+
+    /** With the glaive still in the enemy the fire runs along it. */
+    private void flash() {
+        LivingEntity enemy = HierophantBasicAttack.lastHit(caster, flashTicks);
+        if (enemy == null || !Spellbook.canAttack(caster, enemy)) return;
+        caster.addEnergy(flashWrath);
+        SkillModel.flash(look, middle(caster), middle(enemy).toVector(), THEME, "beam_glow", 0.7f, 6);
+        telegraphCircle(level(enemy.getLocation()), 2.5).style(TelegraphStyle.PYRE).color(FIRE, FIRE_CORE).strike(10).show();
+        Vector way = middle(enemy).subtract(middle(caster)).toVector();
+        if (way.lengthSquared() > 0.01) SkillModel.cut(look, middle(enemy), way, THEME, "flare", 1.5f, 0, 6);
+        SkillSound.play(enemy, "hierophant/hit", 1f, 1.2f);
+        for (LivingEntity near : enemies(enemy.getLocation(), 2.5, 2.5)) {
+            burn(near);
+            Impact.MEDIUM.land(caster, near, middle(near).subtract(middle(caster)).toVector(), null);
+        }
     }
 
     @Override
@@ -79,12 +119,18 @@ public class Kindle extends HierophantBaseSpell {
             endSpell();
             return;
         }
-        // It burns down, so that the remaining time can be seen.
-        float left = Math.max(0.35f, 1 - currentTicks / (float) kindleTicks);
-        for (int i = 0; i < flames.size(); i++) {
-            float flicker = 1 + 0.2f * (float) Math.sin(currentTicks * 0.9 + i * 2);
-            SkillVfx.move(flames.get(i), flame(i));
-            SkillModel.pose(flames.get(i), new Vector3f(), new Vector3f(1.1f * left * flicker, 0.8f * left, 0.8f * left), up(), 1);
+        for (int i = 0; i < FLAMES; i++) {
+            ItemDisplay flame = flames.get(i);
+            if (!flame.isValid()) continue;
+            // One after the other burns out, so that the remaining time can be seen.
+            int left = kindleTicks * (i + 1) / FLAMES - currentTicks;
+            if (left <= 0) {
+                flame.remove();
+                continue;
+            }
+            float size = 0.55f * Math.min(1, Math.min((currentTicks + 1) / 4f, left / 6f)) * (1 + 0.15f * (float) Math.sin(currentTicks * 0.9 + i * 2));
+            SkillVfx.move(flame, hip(i));
+            SkillModel.pose(flame, new Vector3f(), new Vector3f(size), up(), 1);
         }
         if (currentTicks < keepAliveTicks - 1) return;
         used = true;

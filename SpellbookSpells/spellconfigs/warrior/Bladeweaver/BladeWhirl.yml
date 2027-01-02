@@ -7,39 +7,44 @@ energyBuildUpFromUse: 10
 whirlRadius: 4
 whirlHeight: 2.5
 hitInterval: 5
-finisherMultiplier: 1.6
+finisherMultiplier: 3.0
 demonRadiusMultiplier: 1.35
 baseHealing: 12
 healingPowerCoefficient: 0.25
+secondMultiplier: 1.2
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 3.6
+      minecraft:advantage_physical: 2.6
   entities:
     damage:
       minecraft:advantage_physical: 5.5
 description:
   en:
-  - '<!i><#757575>Bladeweaver'
+  - <!i><#757575>Bladeweaver
   - ' '
-  - '<!i><#C8C8BF>Spin your greatsword three times while you move. The last'
-  - '<!i><#C8C8BF>turn hits hardest and throws enemies up.'
+  - <!i><#C8C8BF>Spin your greatsword three times while you move, faster each
+  - <!i><#C8C8BF>time. The second turn pulls enemies in, the last one hits
+  - <!i><#C8C8BF>hardest and throws them up.
   - ' '
-  - '<!i><#C8C8BF>Whole Whirl: mobs <arg:9> / players <arg:10>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5.5 mobs / ×3.6 players'
+  - '<!i><#C8C8BF>Whole Whirl: mobs <arg:10> / players <arg:11>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5.5 mobs / ×2.6 players'
+  - '<!i><#C8C8BF>The last turn deals more than half of it'
   - '<!i><#C8C8BF>Radius: <arg:2> blocks'
-  - '<!i><#C8C8BF>Heal: <arg:13> if you hit someone'
+  - '<!i><#C8C8BF>Heal: <arg:14> if you hit someone'
   - '<!i><#C8C8BF>Demon form: larger'
   de:
-  - '<!i><#757575>Klingenweber'
+  - <!i><#757575>Klingenweber
   - ' '
-  - '<!i><#C8C8BF>Wirble dein Großschwert dreimal, während du dich bewegst.'
-  - '<!i><#C8C8BF>Die letzte Drehung trifft am härtesten und wirft Feinde hoch.'
+  - <!i><#C8C8BF>Wirble dein Großschwert dreimal, während du dich bewegst, und
+  - <!i><#C8C8BF>werde dabei schneller. Die zweite Drehung zieht Feinde heran,
+  - <!i><#C8C8BF>die letzte trifft am härtesten und wirft sie hoch.
   - ' '
-  - '<!i><#C8C8BF>Ganzer Wirbel: Kreaturen <arg:9> / Spieler <arg:10>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5.5 Kreaturen / ×3.6 Spieler'
+  - '<!i><#C8C8BF>Ganzer Wirbel: Kreaturen <arg:10> / Spieler <arg:11>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5.5 Kreaturen / ×2.6 Spieler'
+  - '<!i><#C8C8BF>Mehr als die Hälfte davon macht die letzte Drehung'
   - '<!i><#C8C8BF>Radius: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Heilung: <arg:13>, wenn du jemanden triffst'
+  - '<!i><#C8C8BF>Heilung: <arg:14>, wenn du jemanden triffst'
   - '<!i><#C8C8BF>Dämonenform: größer'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -54,24 +59,25 @@ availablePlaceholders:
   '6': demonRadiusMultiplier
   '7': baseHealing
   '8': healingPowerCoefficient
-  '9': coefficients.entities.damage.minecraft:advantage_physical
-  '10': coefficients.players.damage.minecraft:advantage_physical
-  '11': tooltip.physical
-  '12': tooltip.magical
-  '13': tooltip.heal
-  '14': tooltip.castHeal
-  '15': tooltip.hitHeal
-  '16': tooltip.shieldHeal
-  '17': tooltip.holyFireImmediate
-  '18': tooltip.holyFireFinish
-  '19': tooltip.absorb
-  '20': tooltip.guard
-  '21': tooltip.prevented
-  '22': tooltip.flankBonus
-  '23': tooltip.shadowBuffer
-  '24': tooltip.shieldBash
-  '25': tooltip.echoPhysicalGuard
-  '26': tooltip.echoMagicalGuard
-  '27': tooltip.launchPhysicalGuard
-  '28': tooltip.launchMagicalGuard
-  '29': tooltip.celestialMagicBonus
+  '9': secondMultiplier
+  '10': coefficients.entities.damage.minecraft:advantage_physical
+  '11': coefficients.players.damage.minecraft:advantage_physical
+  '12': tooltip.physical
+  '13': tooltip.magical
+  '14': tooltip.heal
+  '15': tooltip.castHeal
+  '16': tooltip.hitHeal
+  '17': tooltip.shieldHeal
+  '18': tooltip.holyFireImmediate
+  '19': tooltip.holyFireFinish
+  '20': tooltip.absorb
+  '21': tooltip.guard
+  '22': tooltip.prevented
+  '23': tooltip.flankBonus
+  '24': tooltip.shadowBuffer
+  '25': tooltip.shieldBash
+  '26': tooltip.echoPhysicalGuard
+  '27': tooltip.echoMagicalGuard
+  '28': tooltip.launchPhysicalGuard
+  '29': tooltip.launchMagicalGuard
+  '30': tooltip.celestialMagicBonus

@@ -4,34 +4,44 @@ name:
   de: Läuternder Schlag
 cooldown: 14
 range: 4.5
+stoppedDamage: 1.6
+weaknessTicks: 60
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.6
+      minecraft:advantage_physical: 1.2
   entities:
     damage:
-      minecraft:advantage_physical: 2.3
+      minecraft:advantage_physical: 1.7
 description:
   en:
   - '<!i><#757575>Inquisitor'
   - ' '
-  - '<!i><#C8C8BF>Hook an enemy, stop them for a moment and take one good effect.'
-  - '<!i><#C8C8BF>Stop a skill while it is used for full Judgement.'
+  - '<!i><#C8C8BF>Hook an enemy, pull them close and tear off one good effect.'
+  - '<!i><#C8C8BF>It flies back to you, heals you and readies your weapon.'
+  - '<!i><#C8C8BF>Stop a skill while it is used: more damage, full Judgement, the'
+  - '<!i><#C8C8BF>enemy is off balance and weakened, and this is ready again'
+  - '<!i><#C8C8BF>sooner.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:2> / players <arg:3>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.3 mobs / ×1.6 players'
+  - '<!i><#C8C8BF>Damage: mobs <arg:4> / players <arg:5>'
+  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.7 mobs / ×1.2 players'
+  - '<!i><#C8C8BF>Against a skill in use: ×<arg:2>; Weakness: 3 s'
   - '<!i><#C8C8BF>Reach: <arg:1> blocks; otherwise gives 1 Judgement'
   de:
   - '<!i><#757575>Inquisitor'
   - ' '
-  - '<!i><#C8C8BF>Hake einen Feind ein, halte ihn kurz auf und nimm ihm einen'
-  - '<!i><#C8C8BF>guten Effekt.'
-  - '<!i><#C8C8BF>Unterbrich eine laufende Fähigkeit für volles Urteil.'
+  - '<!i><#C8C8BF>Hake einen Feind ein, zieh ihn heran und reiß ihm einen guten'
+  - '<!i><#C8C8BF>Effekt ab. Er fliegt zu dir, heilt dich und macht deine Waffe'
+  - '<!i><#C8C8BF>sofort bereit.'
+  - '<!i><#C8C8BF>Unterbrich eine laufende Fähigkeit: mehr Schaden, volles Urteil,'
+  - '<!i><#C8C8BF>der Feind wankt, bekommt Schwäche, und du kannst das hier'
+  - '<!i><#C8C8BF>früher wieder nutzen.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:2> / Spieler <arg:3>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.3 Kreaturen / ×1.6 Spieler'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:4> / Spieler <arg:5>'
+  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.7 Kreaturen / ×1.2 Spieler'
+  - '<!i><#C8C8BF>Gegen laufende Fähigkeiten: ×<arg:2>; Schwäche: 3 s'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; sonst gibt es 1 Urteil'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -39,24 +49,26 @@ description:
 availablePlaceholders:
   '0': cooldown
   '1': range
-  '2': coefficients.entities.damage.minecraft:advantage_physical
-  '3': coefficients.players.damage.minecraft:advantage_physical
-  '4': tooltip.physical
-  '5': tooltip.magical
-  '6': tooltip.heal
-  '7': tooltip.castHeal
-  '8': tooltip.hitHeal
-  '9': tooltip.shieldHeal
-  '10': tooltip.holyFireImmediate
-  '11': tooltip.holyFireFinish
-  '12': tooltip.absorb
-  '13': tooltip.guard
-  '14': tooltip.prevented
-  '15': tooltip.flankBonus
-  '16': tooltip.shadowBuffer
-  '17': tooltip.shieldBash
-  '18': tooltip.echoPhysicalGuard
-  '19': tooltip.echoMagicalGuard
-  '20': tooltip.launchPhysicalGuard
-  '21': tooltip.launchMagicalGuard
-  '22': tooltip.celestialMagicBonus
+  '2': stoppedDamage
+  '3': weaknessTicks
+  '4': coefficients.entities.damage.minecraft:advantage_physical
+  '5': coefficients.players.damage.minecraft:advantage_physical
+  '6': tooltip.physical
+  '7': tooltip.magical
+  '8': tooltip.heal
+  '9': tooltip.castHeal
+  '10': tooltip.hitHeal
+  '11': tooltip.shieldHeal
+  '12': tooltip.holyFireImmediate
+  '13': tooltip.holyFireFinish
+  '14': tooltip.absorb
+  '15': tooltip.guard
+  '16': tooltip.prevented
+  '17': tooltip.flankBonus
+  '18': tooltip.shadowBuffer
+  '19': tooltip.shieldBash
+  '20': tooltip.echoPhysicalGuard
+  '21': tooltip.echoMagicalGuard
+  '22': tooltip.launchPhysicalGuard
+  '23': tooltip.launchMagicalGuard
+  '24': tooltip.celestialMagicBonus

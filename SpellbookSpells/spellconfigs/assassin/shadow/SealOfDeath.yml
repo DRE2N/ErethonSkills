@@ -19,30 +19,31 @@ coefficients:
       minecraft:advantage_magical: 3.5
 description:
   en:
-  - '<!i><#757575>Shadow | Ultimate'
+  - <!i><#757575>Shadow | Ultimate
   - ' '
-  - '<!i><#C8C8BF>Seal an enemy for <arg:9> s. Then blades of shadow strike them from'
-  - '<!i><#C8C8BF>all sides.'
-  - '<!i><#C8C8BF>The seal stores <arg:10>% of the damage you deal to them'
-  - '<!i><#C8C8BF>and adds it to the blow. Press again to strike early.'
+  - <!i><#C8C8BF>Seal an enemy for <arg:9> s. Then a reaper of shadow rises and
+  - <!i><#C8C8BF>strikes. The blow can be dodged.
+  - <!i><#C8C8BF>The seal stores <arg:10>% of the damage you deal to them
+  - <!i><#C8C8BF>and adds it to the blow. Press again to strike early.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.5 mobs / ×2.0 players'
-  - '<!i><#C8C8BF>Stores up to ×<arg:5> the damage of the seal'
+  - <!i><#C8C8BF>Stores up to ×<arg:5> the damage of the seal
   - '<!i><#C8C8BF>Splash: 50% within <arg:6> blocks'
   de:
-  - '<!i><#757575>Schatten | Ultimative Fähigkeit'
+  - <!i><#757575>Schatten | Ultimative Fähigkeit
   - ' '
-  - '<!i><#C8C8BF>Versiegle einen Feind für <arg:9> s. Dann treffen ihn Schatten-'
-  - '<!i><#C8C8BF>klingen von allen Seiten.'
-  - '<!i><#C8C8BF>Das Siegel speichert <arg:10>% deines Schadens an ihm'
-  - '<!i><#C8C8BF>und fügt ihn hinzu. Drücke erneut, um früher zuzuschlagen.'
+  - <!i><#C8C8BF>Versiegle einen Feind für <arg:9> s. Dann erhebt sich ein
+  - <!i><#C8C8BF>Schnitter aus Schatten und schlägt zu. Dem Hieb kann man
+  - <!i><#C8C8BF>ausweichen.
+  - <!i><#C8C8BF>Das Siegel speichert <arg:10>% deines Schadens an ihm
+  - <!i><#C8C8BF>und fügt ihn hinzu. Drücke erneut, um früher zuzuschlagen.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.5 Kreaturen / ×2.0 Spieler'
-  - '<!i><#C8C8BF>Speichert höchstens ×<arg:5> des Siegelschadens'
+  - <!i><#C8C8BF>Speichert höchstens ×<arg:5> des Siegelschadens
   - '<!i><#C8C8BF>Umkreis: 50% innerhalb von <arg:6> Blöcken'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with

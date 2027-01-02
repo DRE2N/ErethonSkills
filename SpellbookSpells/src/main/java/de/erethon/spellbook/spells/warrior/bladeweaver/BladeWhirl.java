@@ -1,5 +1,9 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import de.erethon.spellbook.combat.Combo;
+import de.erethon.spellbook.combat.Control;
+import de.erethon.spellbook.combat.Controls;
+import de.erethon.spellbook.combat.Impact;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -14,14 +18,16 @@ import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Three turns of the greatsword that move with the caster. The last one hits hardest and throws enemies up.
- * Players get it as the attack after Blade Step.
+ * Three turns of the greatsword that move with the caster and get faster. The second one pulls enemies in, the last one
+ * hits hardest and throws them up. Players get it as the attack after Blade Step.
  */
+@Controls({Control.PULL, Control.LAUNCH})
 public class BladeWhirl extends BladeweaverBaseSpell {
 
     private static final int TURNS = 3;
@@ -30,11 +36,17 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     private final double whirlRadius = data.getDouble("whirlRadius", 4.0);
     private final double whirlHeight = data.getDouble("whirlHeight", 2.5);
     private final int hitInterval = Math.max(3, data.getInt("hitInterval", 5));
-    private final double finisherMultiplier = data.getDouble("finisherMultiplier", 1.6);
+    private final double secondMultiplier = data.getDouble("secondMultiplier", 1.2);
+    private final double finisherMultiplier = data.getDouble("finisherMultiplier", 3);
     private final double demonRadiusMultiplier = data.getDouble("demonRadiusMultiplier", 1.35);
     private final double baseHealing = data.getDouble("baseHealing", 16);
     private final double healingPowerCoefficient = data.getDouble("healingPowerCoefficient", 0.3);
 
+    private final double stepSpeed = data.getDouble("stepSpeed", 0.4);
+    private final double pullSpeed = data.getDouble("pullSpeed", 0.5);
+
+    /** When the turns begin and the last one ends. The first takes a tick longer than the second. */
+    private final int[] begins = {0, hitInterval + 1, hitInterval * 2, hitInterval * 2 + 6};
     private double radius;
     private int turn;
     private boolean healed;
@@ -43,7 +55,7 @@ public class BladeWhirl extends BladeweaverBaseSpell {
 
     public BladeWhirl(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
-        keepAliveTicks = hitInterval * TURNS + 4;
+        keepAliveTicks = begins[TURNS];
     }
 
     @Override
@@ -55,8 +67,10 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     public boolean onCast() {
         if (!super.onCast()) return false;
         radius = whirlRadius * (isInDemonForm() ? demonRadiusMultiplier : 1);
-        area = telegraphCircle(caster.getLocation(), radius).volume(isInDemonForm() ? TelegraphVolume.FLAMES : TelegraphVolume.BLADES)
-                .follow(caster).strike(keepAliveTicks).show();
+        Telegraph circle = telegraphCircle(caster.getLocation(), radius).follow(caster).strike(keepAliveTicks);
+        area = (isInDemonForm() ? circle.volume(TelegraphVolume.FLAMES) : circle).show();
+        // The speed of a step right before goes on through the first turn.
+        if (!Combo.follows(caster, BladeStep.class, 10)) stride(facing(), stepSpeed);
         turn();
         return true;
     }
@@ -64,56 +78,66 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     @Override
     protected void onTick() {
         super.onTick();
-        if (turn < TURNS && currentTicks >= turn * hitInterval) turn();
+        if (turn < TURNS && currentTicks >= begins[turn]) turn();
         if (sweep != null && sweep.isValid()) SkillVfx.move(sweep, middle());
     }
 
     /** Below the eyes, so that the caster looks over the blade. */
     private Location middle() {
-        return caster.getLocation().add(0, caster.getHeight() * 0.38, 0);
+        Location middle = caster.getLocation().add(0, caster.getHeight() * 0.38, 0);
+        middle.setRotation(0, 0);
+        return middle;
     }
 
     private void turn() {
         boolean last = ++turn == TURNS;
         showTurn(last);
+        // The turns share the damage of the skill, so that a full Whirl is as strong as its tooltip says.
+        double share = (last ? finisherMultiplier : turn == 2 ? secondMultiplier : 1) / (1 + secondMultiplier + finisherMultiplier);
         SkillField light = SkillField.around(SkillField.Kind.LIGHT, caster, caster.getLocation());
         if (light != null) light.combine(caster, caster);
         for (LivingEntity target : enemies(caster.getLocation(), radius, whirlHeight)) {
-            // The turns share the damage of the skill, so that a full Whirl is as strong as its tooltip says.
-            if (!hit(target, (last ? finisherMultiplier : 1) / (TURNS - 1 + finisherMultiplier), null)) continue;
+            if (!hit(target, share, null)) continue;
             if (!healed) heal();
             Vector out = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
-            if (out.lengthSquared() > 0.01) out.normalize();
-            showHit(target, out.clone().rotateAroundY(-Math.PI / 2).setY(0.2), last ? 1.4f : 0.9f);
+            double distance = out.length();
+            if (distance > 0.1) out.normalize();
+            showHit(target, out.clone().rotateAroundY(-Math.PI / 2).setY(0.2), last ? 1.4f : 0.9f, last ? Impact.HEAVY : Impact.LIGHT);
+            boolean flies = openings().isAirborne(target);
             if (last) {
-                launch(target, out.multiply(0.25), 0.5, 20);
-            } else {
-                BossControl.apply(caster, target, 5);
+                // Who already flies is held up by the hit.
+                if (!flies) launch(target, out.multiply(0.1), 0.6, 20);
+            } else if (!BossControl.apply(caster, target, 5) && turn == 2 && distance > 1.8 && !flies) {
+                double speed = Math.min(pullSpeed, (distance - 1.6) * 0.35) * (target instanceof Player ? 0.6 : 1);
+                Spellbook.push(caster, target, out.multiply(-speed).setY(0.1));
             }
         }
     }
 
     private void showTurn(boolean last) {
         if (sweep != null) sweep.remove();
-        float size = (float) radius * 2.1f;
+        // The last one is the widest and burns white at its edge.
+        float size = (float) radius * (last ? 2.2f : 1.9f);
         // The view decides where the cut begins; it always runs from right to left through the middle of the view.
         float start = (float) Math.toRadians(-caster.getLocation().getYaw()) + turn * 2.1f;
         Quaternionf tilt = new Quaternionf().rotateZ(TILT[turn - 1]).rotateX(TILT[turn - 1] * 0.6f);
-        ItemDisplay display = trackVfx(SkillModel.spawn(look, middle(), THEME, "sweep", new Vector3f(size * 0.8f),
+        ItemDisplay display = trackVfx(SkillModel.spawn(look, middle(), theme(), last ? "sweep_hot" : "sweep", new Vector3f(size * 0.8f),
                 new Quaternionf(tilt).rotateY(start)));
         sweep = display;
         var plugin = Spellbook.getInstance().getImplementer();
         var scheduler = plugin.getServer().getScheduler();
-        int half = Math.max(1, hitInterval / 2);
+        int half = Math.max(1, (begins[turn] - begins[turn - 1]) / 2);
         // Two parts, because a display takes the shorter way around if it is told to turn by more than half a circle.
         trackVfxTask(scheduler.runTaskLater(plugin, () -> SkillModel.pose(display, new Vector3f(),
                 new Vector3f(size, size * 0.8f, size), new Quaternionf(tilt).rotateY(start - 2.6f), half), 1));
         trackVfxTask(scheduler.runTaskLater(plugin, () -> SkillModel.pose(display, new Vector3f(),
                 new Vector3f(size * 1.06f, 0.01f, size * 1.06f), new Quaternionf(tilt).rotateY(start - 5.2f), half + 1), 1 + half));
         caster.swingMainHand();
-        SkillSound.play(caster, last ? "bladeweaver/finisher" : "bladeweaver/whirl", 1f, last ? 1f : 0.95f + 0.12f * turn);
+        SkillSound.play(caster, last ? "bladeweaver/finisher" : "bladeweaver/whirl", 1f, last ? 1f : 0.9f + 0.18f * turn);
         if (last) {
-            SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), THEME, 1f, size * 1.15f, 9);
+            SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), theme(), 1f, size * 1.15f, 9);
+        } else if (turn == 2) {
+            SkillModel.ring(look, caster.getLocation().add(0, 0.3, 0), new Vector(0, 1, 0), theme(), size, 1.2f, 6);
         }
     }
 

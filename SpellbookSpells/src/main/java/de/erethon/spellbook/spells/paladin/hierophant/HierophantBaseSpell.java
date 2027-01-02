@@ -1,7 +1,9 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import de.erethon.spellbook.combat.Impact;
 import java.util.List;
-import org.bukkit.entity.ItemDisplay;
+import java.util.function.Supplier;
+import org.bukkit.Color;
 import de.erethon.spellbook.combat.CombatSourceContext;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
@@ -21,6 +23,8 @@ import org.joml.Quaternionf;
 public class HierophantBaseSpell extends PaladinBaseSpell {
 
     public static final String THEME = "hierophant";
+    /** Fire is deeper than the gold of everything else. */
+    protected static final Color FIRE = Color.fromRGB(0xF08218), FIRE_CORE = Color.fromRGB(0xFFE39A);
 
     protected final EffectData burning = Spellbook.getEffectData("Burning");
     /** Whether this skill was cast with kindled Wrath and does more. */
@@ -34,6 +38,16 @@ public class HierophantBaseSpell extends PaladinBaseSpell {
     /** Call it when the skill is really cast. */
     protected void useKindled() {
         kindled = Kindle.use(caster);
+    }
+
+    /** Whether a running skill can still catch fire when its caster kindles now. */
+    protected boolean catchesFire() {
+        return false;
+    }
+
+    /** The caster kindled while this was already running. */
+    protected void ignite() {
+        kindled = true;
     }
 
     protected static Quaternionf up() {
@@ -54,23 +68,27 @@ public class HierophantBaseSpell extends PaladinBaseSpell {
 
     protected void burn(LivingEntity target) {
         target.addEffect(caster, burning, 60, 1);
-        SkillModel.scatter(look, middle(target), new Vector(0, 1, 0), THEME, "flame", 4, 1.3, 0.6, 0.9f, 10);
+        SkillModel.scatter(look, middle(target), new Vector(0, 1, 0), THEME, "tongue", 3, 1, 0.6, 0.7f, 9);
     }
 
-    /** Shots of allies that pass these flames set alight whoever they hit. */
-    protected SkillField lightsShots(List<ItemDisplay> flames) {
-        return SkillField.open(SkillField.Kind.FIRE, caster, THEME, 1.4,
-                () -> flames.stream().filter(ItemDisplay::isValid).map(ItemDisplay::getLocation).toList(),
+    /** Shots of allies that pass the fire at these places set alight whoever they hit. */
+    protected SkillField lightsShots(Supplier<List<Location>> flames) {
+        return SkillField.open(SkillField.Kind.FIRE, caster, THEME, 1.4, flames,
                 target -> CombatSourceContext.runSpell(this, () -> burn(target)));
     }
 
     protected void showHit(LivingEntity target, Vector way, float size) {
-        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.6f, 0, 6);
-        SkillModel.scatter(look, middle(target), way, THEME, "shard", 5, 1.5 * size, 0.6, 0.4f * size, 8);
+        showHit(target, way, size, Impact.ofSize(size));
+    }
+
+    protected void showHit(LivingEntity target, Vector way, float size, Impact impact) {
+        impact(target, way, impact);
+        SkillModel.cut(look, middle(target), way, THEME, "flare", size * 1.3f, 0, 6);
+        SkillModel.scatter(look, middle(target), way, THEME, "shard", 3, 1.3 * size, 0.6, 0.35f * size, 8);
     }
 
     protected void showHeal(LivingEntity target) {
-        SkillModel.scatter(look.shared(), target.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 5, target.getHeight(), 0.4, 0.35f, 14);
+        SkillModel.scatter(look.shared(), target.getLocation().add(0, 0.4, 0), new Vector(0, 1, 0), THEME, "star", 4, target.getHeight(), 0.4, 0.3f, 12);
     }
 
     protected static Location level(Location at) {

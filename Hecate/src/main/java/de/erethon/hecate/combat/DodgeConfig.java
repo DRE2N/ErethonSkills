@@ -27,6 +27,9 @@ public final class DodgeConfig {
         REGEN("endurance.regenPerSecond", 6, 0, 100, true),
         COST("cost", 50, 1, 1000, false),
         EVADE("evadeTicks", 12, 1, 40, false),
+        /** Skills that are dodges too cost no endurance, so they protect for a shorter time and not each time. */
+        SKILL_EVADE("skill.evadeTicks", 6, 0, 40, false),
+        SKILL_GAP("skill.gapTicks", 40, 0, 400, false),
         COOLDOWN("cooldownTicks", 8, 0, 100, false),
         STRENGTH("strength", 1.0, 0, 3, true),
         LIFT("lift", 0.2, 0, 1, true);
@@ -108,6 +111,7 @@ public final class DodgeConfig {
         }
         for (Value value : Value.values()) {
             if (!config.contains(value.path)) {
+                if (value == Value.SKILL_EVADE || value == Value.SKILL_GAP) continue;
                 errors.add("Missing '" + value.path + "'.");
                 continue;
             }
@@ -167,6 +171,14 @@ public final class DodgeConfig {
 
     public double getRegenPerSecond() {
         return values.get(Value.REGEN);
+    }
+
+    public int getSkillEvadeTicks() {
+        return (int) Math.round(values.get(Value.SKILL_EVADE));
+    }
+
+    public int getSkillGapTicks() {
+        return (int) Math.round(values.get(Value.SKILL_GAP));
     }
 
     public double getCost() {

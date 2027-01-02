@@ -7,39 +7,58 @@ range: 14
 radius: 4.5
 duration: 6
 explosionRadius: 5.5
-reflectDamageMultiplier: 0.7
-bonusReflectDamageMultiplier: 1.0
+reflectDamageMultiplier: 0.5
+bonusReflectDamageMultiplier: 0.7
 baseHealing: 14
 healingPowerCoefficient: 0.3
-baseAbsorb: 24
+baseAbsorb: 50
 resistanceCoefficient: 0.2
-empoweredAbsorb: 14
+empoweredAbsorb: 25
 playerCombatMultiplier: 0.65
+perfectDamage: 1.6
+playerDamageLimit: 0.25
+courageTicks: 100
+powerStacks: 5
+furyStacks: 1
+steadyTicks: 100
+gearShare: 0.3
 description:
   en:
   - '<!i><#757575>Hierophant'
   - ' '
-  - '<!i><#C8C8BF>Heal yourself and an aimed ally and raise a dome that takes damage.'
-  - '<!i><#C8C8BF>Press again to burst it: it gives back 70% of what it took.'
-  - '<!i><#C8C8BF>Kindled: the dome walks with the ally, takes <arg:11> more and gives'
-  - '<!i><#C8C8BF>back all of it.'
+  - '<!i><#C8C8BF>Heal yourself and an aimed ally and close two wings around the'
+  - '<!i><#C8C8BF>place. Everyone inside gets 1 Stability, and the wings take'
+  - '<!i><#C8C8BF>their damage.'
+  - '<!i><#C8C8BF>Press again to burst them: they give back 50% of what they took.'
+  - '<!i><#C8C8BF>Right after a hit it is a perfect burst: 60% stronger, allies'
+  - '<!i><#C8C8BF>inside get Power and Fury, and their weapon is ready at once.'
+  - '<!i><#C8C8BF>Wings that break or run out burst on their own, without that.'
+  - '<!i><#C8C8BF>Kindled: they walk with the ally, take <arg:20> more and give back'
+  - '<!i><#C8C8BF>70%.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Heal: <arg:15> (14–44 <#2ECC71>✚<#C8C8BF>)'
-  - '<!i><#C8C8BF>Takes <arg:21> damage (24–44 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); at most 40% of your health'
+  - '<!i><#C8C8BF>Heal: <arg:23> (14–44 <#2ECC71>✚<#C8C8BF>), at most 25% health'
+  - '<!i><#C8C8BF>Takes <arg:29> damage (50–70 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), at most 40% health'
+  - '<!i><#C8C8BF>Power: +10% damage; Fury: faster attacks; 5 s each'
   - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s; burst: <arg:4> blocks'
   de:
   - '<!i><#757575>Hierophant'
   - ' '
-  - '<!i><#C8C8BF>Heile dich und einen anvisierten Verbündeten und errichte eine'
-  - '<!i><#C8C8BF>Kuppel, die Schaden abfängt. Drücke erneut, um sie zu sprengen:'
-  - '<!i><#C8C8BF>Sie gibt 70% des Abgefangenen zurück.'
-  - '<!i><#C8C8BF>Entfacht: Die Kuppel begleitet den Verbündeten, fängt <arg:11> mehr'
-  - '<!i><#C8C8BF>ab und gibt alles zurück.'
+  - '<!i><#C8C8BF>Heile dich und einen anvisierten Verbündeten und schließe zwei'
+  - '<!i><#C8C8BF>Flügel um den Ort. Alle darin bekommen 1 Stabilität, und die'
+  - '<!i><#C8C8BF>Flügel fangen ihren Schaden ab.'
+  - '<!i><#C8C8BF>Drücke erneut, um sie zu sprengen: Sie geben 50% zurück.'
+  - '<!i><#C8C8BF>Direkt nach einem Treffer ist es ein perfekter Ausbruch: 60%'
+  - '<!i><#C8C8BF>stärker, Verbündete darin bekommen Macht und Raserei, und ihre'
+  - '<!i><#C8C8BF>Waffe ist sofort bereit.'
+  - '<!i><#C8C8BF>Zerbrechen sie oder laufen sie ab, bersten sie ohne all das.'
+  - '<!i><#C8C8BF>Entfacht: Sie begleiten den Verbündeten, fangen <arg:20> mehr ab'
+  - '<!i><#C8C8BF>und geben 70% zurück.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Heilung: <arg:15> (14–44 <#2ECC71>✚<#C8C8BF>)'
-  - '<!i><#C8C8BF>Fängt <arg:21> Schaden ab (24–44 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>); max. 40% deiner LP'
+  - '<!i><#C8C8BF>Heilung: <arg:23> (14–44 <#2ECC71>✚<#C8C8BF>), höchstens 25% Leben'
+  - '<!i><#C8C8BF>Fängt <arg:29> Schaden ab (50–70 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), max. 40% Leben'
+  - '<!i><#C8C8BF>Macht: +10% Schaden; Raserei: schnellere Angriffe; je 5 s'
   - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s; Explosion: <arg:4> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -58,22 +77,30 @@ availablePlaceholders:
   '10': resistanceCoefficient
   '11': empoweredAbsorb
   '12': playerCombatMultiplier
-  '13': tooltip.physical
-  '14': tooltip.magical
-  '15': tooltip.heal
-  '16': tooltip.castHeal
-  '17': tooltip.hitHeal
-  '18': tooltip.shieldHeal
-  '19': tooltip.holyFireImmediate
-  '20': tooltip.holyFireFinish
-  '21': tooltip.absorb
-  '22': tooltip.guard
-  '23': tooltip.prevented
-  '24': tooltip.flankBonus
-  '25': tooltip.shadowBuffer
-  '26': tooltip.shieldBash
-  '27': tooltip.echoPhysicalGuard
-  '28': tooltip.echoMagicalGuard
-  '29': tooltip.launchPhysicalGuard
-  '30': tooltip.launchMagicalGuard
-  '31': tooltip.celestialMagicBonus
+  '13': perfectDamage
+  '14': playerDamageLimit
+  '15': courageTicks
+  '16': powerStacks
+  '17': furyStacks
+  '18': steadyTicks
+  '19': gearShare
+  '20': kindledAbsorb
+  '21': tooltip.physical
+  '22': tooltip.magical
+  '23': tooltip.heal
+  '24': tooltip.castHeal
+  '25': tooltip.hitHeal
+  '26': tooltip.shieldHeal
+  '27': tooltip.holyFireImmediate
+  '28': tooltip.holyFireFinish
+  '29': tooltip.absorb
+  '30': tooltip.guard
+  '31': tooltip.prevented
+  '32': tooltip.flankBonus
+  '33': tooltip.shadowBuffer
+  '34': tooltip.shieldBash
+  '35': tooltip.echoPhysicalGuard
+  '36': tooltip.echoMagicalGuard
+  '37': tooltip.launchPhysicalGuard
+  '38': tooltip.launchMagicalGuard
+  '39': tooltip.celestialMagicBonus

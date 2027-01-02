@@ -1,5 +1,7 @@
 package de.erethon.spellbook.traits.paladin.guardian;
 
+
+import de.erethon.spellbook.spells.paladin.guardian.ShieldStuds;
 import de.erethon.spellbook.AllySupport;
 import de.erethon.spellbook.spells.paladin.guardian.GuardianBaseSpell;
 import de.erethon.spellbook.spells.vfx.SkillSound;
@@ -14,13 +16,17 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 
-/** An ally healed by Wave of Healing is bound to you. Part of what hits them hits you instead. */
+/**
+ * The first ally a Wave of Healing reaches is bound to the caster. Part of what hits them hits the caster instead, and
+ * lights a stud on their shield.
+ */
 @AllySupport
 public class OathBond extends DisciplineTrait implements Listener {
 
     private LivingEntity bound;
     private int until;
     private Telegraph sign;
+    private int litAt = -1000;
 
     public OathBond(TraitData data, LivingEntity caster) {
         super(data, caster);
@@ -33,8 +39,11 @@ public class OathBond extends DisciplineTrait implements Listener {
         until = now() + duration;
         sign = sign(ally, 1.2, duration);
         int end = until;
+
         link(ally, GuardianBaseSpell.THEME, 0.22f, duration, () -> bound == ally && until == end && holds());
     }
+
+
 
     private boolean holds() {
         double radius = data.getDouble("radius", 10);
@@ -52,8 +61,13 @@ public class OathBond extends DisciplineTrait implements Listener {
         event.setDamage(event.getDamage() * (1 - share));
         caster.setHealth(caster.getHealth() - taken);
         caster.playHurtAnimation(0);
-        SkillModel.flash(look, chest(bound), chest(caster).toVector(), GuardianBaseSpell.THEME, "beam_glow", 0.6f, 7);
-        SkillModel.scatter(look, chest(caster), null, GuardianBaseSpell.THEME, "shard", 5, 1.2, 1, 0.35f, 8);
+        // The link swells with what runs through it.
+        SkillModel.flash(look, chest(bound), chest(caster).toVector(), GuardianBaseSpell.THEME, "beam", 0.5f, 7);
+        SkillModel.scatter(look, chest(caster), null, GuardianBaseSpell.THEME, "shard", 3, 1, 1, 0.3f, 8);
         SkillSound.play(caster, "guardian/block", 0.7f, 0.75f);
+        // What the keeper takes for somebody else makes their own shield stronger.
+        if (now() - litAt < data.getInt("studTicks", 20)) return;
+        litAt = now();
+        ShieldStuds.light(caster, 1);
     }
 }

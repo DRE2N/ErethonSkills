@@ -25,32 +25,33 @@ coefficients:
       minecraft:advantage_magical: 0.12
 description:
   en:
-  - '<!i><#757575>Cutthroat | Ultimate'
+  - <!i><#757575>Cutthroat | Ultimate
   - ' '
-  - '<!i><#C8C8BF>Leap at an enemy for a finishing cut.'
-  - '<!i><#C8C8BF>If it kills, press again within <arg:13> s to leap at the'
-  - '<!i><#C8C8BF>next one. Up to <arg:4> leaps.'
+  - <!i><#C8C8BF>Leap at an enemy for a finishing cut.
+  - <!i><#C8C8BF>If it kills, press again within <arg:13> s to leap at the
+  - <!i><#C8C8BF>next one, even while still in the air. Up to <arg:4> leaps.
   - ' '
   - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
   - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:14>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.8 mobs / ×2.4 players'
   - '<!i><#C8C8BF>Range: <arg:2> blocks'
   - '<!i><#C8C8BF>Each Wound: +40% mobs / +20% players, up to 3'
-  - '<!i><#C8C8BF>and <arg:12> more damage (1–8 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Also <arg:12> damage for every Wound (mobs, <#9B59B6>✨<#C8C8BF>)'
   - '<!i><#C8C8BF>Mobs below 25% health: ×<arg:9>'
   de:
-  - '<!i><#757575>Halsabschneider | Ultimative Fähigkeit'
+  - <!i><#757575>Halsabschneider | Ultimative Fähigkeit
   - ' '
-  - '<!i><#C8C8BF>Springe einen Feind für den letzten Schnitt an.'
-  - '<!i><#C8C8BF>Tötet er, drücke innerhalb von <arg:13> s erneut, um den'
-  - '<!i><#C8C8BF>nächsten anzuspringen. Bis zu <arg:4> Sprünge.'
+  - <!i><#C8C8BF>Springe einen Feind für den letzten Schnitt an.
+  - <!i><#C8C8BF>Tötet er, drücke innerhalb von <arg:13> s erneut, um den
+  - <!i><#C8C8BF>nächsten anzuspringen, auch noch in der Luft. Bis zu
+  - <!i><#C8C8BF><arg:4> Sprünge.
   - ' '
   - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
   - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:14>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.8 Kreaturen / ×2.4 Spieler'
   - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
   - '<!i><#C8C8BF>Je Wunde: +40% Kreaturen / +20% Spieler, bis zu 3'
-  - '<!i><#C8C8BF>und <arg:12> mehr Schaden (1–8 <#9B59B6>✨<#C8C8BF>)'
+  - '<!i><#C8C8BF>Dazu <arg:12> Schaden für jede Wunde (Kreaturen, <#9B59B6>✨<#C8C8BF>)'
   - '<!i><#C8C8BF>Kreaturen unter 25% Leben: ×<arg:9>'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with

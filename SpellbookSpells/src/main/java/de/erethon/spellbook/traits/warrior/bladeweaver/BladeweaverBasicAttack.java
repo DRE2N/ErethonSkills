@@ -7,7 +7,13 @@ import de.erethon.spellbook.aoe.telegraph.Telegraph;
 import de.erethon.spellbook.aoe.telegraph.TelegraphStyle;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellTrait;
+import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.combat.Impact;
+import de.erethon.spellbook.spells.vfx.SkillLook;
+import de.erethon.spellbook.spells.vfx.SkillModel;
+import de.erethon.spellbook.spells.warrior.bladeweaver.BladeweaverBaseSpell;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import de.erethon.spellbook.spells.vfx.SkillSound;
 import de.erethon.spellbook.spells.warrior.bladeweaver.BladeStep;
@@ -23,20 +29,28 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 /**
  * Each basic attack grants temporary bonus health, which decays over time. Energy only comes from abilities.
- * For a while after Blade Step the next attack becomes Blade Whirl.
+ * Right after any other skill the next hit is a burning one, which cuts deeper and gives far more bonus health. So skills and
+ * attacks want to take turns. For a while after Blade Step the next attack becomes Blade Whirl.
  */
 public class BladeweaverBasicAttack extends SpellTrait implements Listener {
 
-    private final double bonusHealthPercentPerHit = data.getDouble("bonusHealthPercentPerHit", 1.0); // 1% per hit
+    private final double bonusHealthPercentPerHit = data.getDouble("bonusHealthPercentPerHit", 1.5); // 1.5% per hit
     private final double maxBonusHealthPercent = data.getDouble("maxBonusHealthPercent", 10.0); // 10% max
     private final int bonusHealthDuration = data.getInt("bonusHealthDurationTicks", 100); // 5 seconds
     private final int bonusHealthDecayInterval = data.getInt("bonusHealthDecayIntervalTicks", 20); // Every second
     private final double bonusHealthDecayPercent = data.getDouble("bonusHealthDecayPercent", 1.0); // 1% per decay
 
     private static final NamespacedKey BONUS_HEALTH_KEY = NamespacedKey.fromString("spellbook:bladeweaver_bonus_health");
+
+    private final int surgeTicks = data.getInt("surgeTicks", 40);
+    private final double surgeFactor = data.getDouble("surgeFactor", 1.2);
+    private final double surgeHealth = data.getDouble("surgeHealth", 3);
+    private int surgeUntil;
+    private boolean surging;
 
     private final int followUpTicks = data.getInt("followUpTicks", 60);
     private int followUpUntil;
@@ -58,11 +72,41 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
         return null;
     }
 
+    @Override
+    protected SpellbookSpell onSpellCast(SpellbookSpell casted) {
+        if (casted instanceof BladeweaverBaseSpell && !(casted instanceof BladeStep)) surgeUntil = Bukkit.getCurrentTick() + surgeTicks;
+        return super.onSpellCast(casted);
+    }
+
+    @Override
+    public double onAttack(LivingEntity target, double damage, PDamageType type) {
+        surging = Bukkit.getCurrentTick() < surgeUntil && Spellbook.canAttack(caster, target);
+        return super.onAttack(target, damage, type) * (surging ? surgeFactor : 1);
+    }
+
+    /** The burning hit after a skill. */
+    private void surge(LivingEntity target) {
+        surging = false;
+        surgeUntil = 0;
+        SkillLook look = SkillLook.of(caster, BladeStep.class);
+        Location at = target.getLocation().add(0, target.getHeight() * 0.55, 0);
+        Vector way = at.toVector().subtract(caster.getEyeLocation().toVector());
+        String theme = BladeweaverBaseSpell.theme(caster);
+        // A single slanted cut that burns on the body.
+        SkillModel.cut(look, at, way, theme, "slash", 2.6f * (float) Math.clamp(target.getWidth() / 0.6, 0.9, 2), 0.75f, 5);
+        SkillModel.scatter(look, at, way, theme, "shard", 5, 1.6, 0.6, 0.5f, 7);
+        SkillSound.play(target, "bladeweaver/hit", 0.9f, 0.85f);
+        // After the damage, which the event comes before.
+        Bukkit.getScheduler().runTask(Spellbook.getInstance().getImplementer(), () -> {
+            if (caster.isValid() && target.getWorld() == caster.getWorld()) Impact.MEDIUM.land(caster, target, way, null);
+        });
+    }
+
     /** Blade Step opens a short time in which other blades do more. */
     public void openFollowUp() {
         closeFollowUp();
         followUpUntil = Bukkit.getCurrentTick() + followUpTicks;
-        followUp = Telegraph.circle(caster.getLocation(), 1.1).by(caster).style(TelegraphStyle.of(BladeStep.class)).aura()
+        followUp = BladeweaverBaseSpell.paint(Telegraph.circle(caster.getLocation(), 1.1), caster).by(caster).style(TelegraphStyle.of(BladeStep.class)).aura()
                 .follow(caster).lasting(followUpTicks).timer().show();
         SkillSound.playTo(caster, "bladeweaver/ready", 0.7f, 1f);
     }
@@ -106,8 +150,9 @@ public class BladeweaverBasicAttack extends SpellTrait implements Listener {
                 || source == null || source.type() != CombatSource.Type.BASIC_ATTACK
                 || event.getFinalDamage() <= 0 || !Spellbook.canAttack(caster, target)) return;
         double baseMaxHealth = getBaseMaxHealth();
-        double bonusHealthAmount = baseMaxHealth * (bonusHealthPercentPerHit / 100.0);
+        double bonusHealthAmount = baseMaxHealth * (bonusHealthPercentPerHit / 100.0) * (surging ? surgeHealth : 1);
         addBonusHealth(bonusHealthAmount);
+        if (surging) surge(target);
     }
 
     /** Max health from level and gear, excluding this trait's temporary modifier. */

@@ -1,5 +1,6 @@
 package de.erethon.hecate.combat;
 
+import de.erethon.spellbook.combat.CombatFeel;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +23,10 @@ class CombatConfigTest {
         assertEquals(60, config.ultimate().getCooldownSeconds());
         assertEquals(50, config.dodge().getCost());
         assertEquals(FlowConfig.defaults(), config.flow());
+        assertEquals(CombatFeel.DEFAULT, config.feel());
+        yaml.set("feel", null);
+        assertEquals(List.of(), CombatConfig.validate(yaml));
+        assertEquals(CombatFeel.DEFAULT, CombatConfig.load(yaml).feel());
         assertEquals(PvpConfig.defaults(), config.pvp());
     }
 

@@ -8,6 +8,8 @@ tipLength: 1.7
 tipDamage: 1.35
 width: 1.2
 maxTargets: 3
+pauseTicks: 7
+lastDrawTicks: 5
 coefficients:
   players:
     damage:
@@ -17,23 +19,29 @@ coefficients:
       minecraft:advantage_physical: 2.0
 description:
   en:
-  - '<!i><#757575>Inquisitor'
+  - <!i><#757575>Inquisitor
   - ' '
-  - '<!i><#C8C8BF>A long thrust through up to <arg:5> enemies. Gives 1 Judgement.'
-  - '<!i><#C8C8BF>Hit with the tip for 2 Judgement and 35% more damage.'
+  - <!i><#C8C8BF>Step forward and thrust through up to <arg:5> enemies. Gives 1
+  - <!i><#C8C8BF>Judgement.
+  - <!i><#C8C8BF>Hit with the tip for 2 Judgement, more damage and another thrust
+  - <!i><#C8C8BF>right away, up to three in a row. Each one reaches further, the
+  - <!i><#C8C8BF>third goes through everyone.
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:6> / players <arg:7>'
+  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.4 players'
   - '<!i><#C8C8BF>Reach: <arg:1> blocks; the tip is the last <arg:2>'
   de:
-  - '<!i><#757575>Inquisitor'
+  - <!i><#757575>Inquisitor
   - ' '
-  - '<!i><#C8C8BF>Ein langer Stoß durch bis zu <arg:5> Feinde. Gibt 1 Urteil.'
-  - '<!i><#C8C8BF>Triff mit der Spitze für 2 Urteil und 35% mehr Schaden.'
+  - <!i><#C8C8BF>Stoße im Schritt nach vorn durch bis zu <arg:5> Feinde. Gibt 1
+  - <!i><#C8C8BF>Urteil.
+  - <!i><#C8C8BF>Triff mit der Spitze für 2 Urteil, mehr Schaden und gleich noch
+  - <!i><#C8C8BF>einen Stoß, bis zu drei in Folge. Jeder reicht weiter, der
+  - <!i><#C8C8BF>dritte geht durch alle.
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:6> / Spieler <arg:7>'
+  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.4 Spieler'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; die Spitze sind die letzten <arg:2>'
 # This list contains all placeholders that can be used in this spell.
@@ -46,24 +54,26 @@ availablePlaceholders:
   '3': tipDamage
   '4': width
   '5': maxTargets
-  '6': coefficients.entities.damage.minecraft:advantage_physical
-  '7': coefficients.players.damage.minecraft:advantage_physical
-  '8': tooltip.physical
-  '9': tooltip.magical
-  '10': tooltip.heal
-  '11': tooltip.castHeal
-  '12': tooltip.hitHeal
-  '13': tooltip.shieldHeal
-  '14': tooltip.holyFireImmediate
-  '15': tooltip.holyFireFinish
-  '16': tooltip.absorb
-  '17': tooltip.guard
-  '18': tooltip.prevented
-  '19': tooltip.flankBonus
-  '20': tooltip.shadowBuffer
-  '21': tooltip.shieldBash
-  '22': tooltip.echoPhysicalGuard
-  '23': tooltip.echoMagicalGuard
-  '24': tooltip.launchPhysicalGuard
-  '25': tooltip.launchMagicalGuard
-  '26': tooltip.celestialMagicBonus
+  '6': pauseTicks
+  '7': lastDrawTicks
+  '8': coefficients.entities.damage.minecraft:advantage_physical
+  '9': coefficients.players.damage.minecraft:advantage_physical
+  '10': tooltip.physical
+  '11': tooltip.magical
+  '12': tooltip.heal
+  '13': tooltip.castHeal
+  '14': tooltip.hitHeal
+  '15': tooltip.shieldHeal
+  '16': tooltip.holyFireImmediate
+  '17': tooltip.holyFireFinish
+  '18': tooltip.absorb
+  '19': tooltip.guard
+  '20': tooltip.prevented
+  '21': tooltip.flankBonus
+  '22': tooltip.shadowBuffer
+  '23': tooltip.shieldBash
+  '24': tooltip.echoPhysicalGuard
+  '25': tooltip.echoMagicalGuard
+  '26': tooltip.launchPhysicalGuard
+  '27': tooltip.launchMagicalGuard
+  '28': tooltip.celestialMagicBonus

@@ -8,7 +8,13 @@ import de.erethon.spellbook.api.SpellCaster;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookAPI;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.combat.CombatBasics;
 import de.erethon.spellbook.combat.ControlImmunity;
+import de.erethon.spellbook.combat.Footing;
+import de.erethon.spellbook.combat.HitStop;
+import de.erethon.spellbook.combat.PositionHistory;
+import de.erethon.spellbook.combat.Openings;
+import de.erethon.spellbook.combat.Reactions;
 import de.erethon.spellbook.combat.HealingContext;
 import de.erethon.spellbook.teams.TeamManager;
 import de.erethon.spellbook.spells.vfx.SkillDisplays;
@@ -54,6 +60,7 @@ public class Spellbook {
     private final PacketRiders packetRiders;
     private final TelegraphManager telegraphManager;
     private final SkillDisplays skillDisplays;
+    private final CombatBasics combatBasics;
 
     private final PetLookup petLookup;
 
@@ -94,6 +101,7 @@ public class Spellbook {
         telegraphManager = new TelegraphManager(implementer);
         skillDisplays = new SkillDisplays(implementer);
         aoeManager = new AoEManager();
+        combatBasics = new CombatBasics(implementer);
         Bukkit.getPluginManager().registerEvents(new HealingContext(), implementer);
         Bukkit.getPluginManager().registerEvents(new ControlImmunity(), implementer);
         ccEffects.add(api.getLibrary().getEffectByID("Stun"));
@@ -131,6 +139,23 @@ public class Spellbook {
 
     public SkillDisplays getSkillDisplays() {
         return skillDisplays;
+    }
+
+    /** Where players were in the last ticks. */
+    public PositionHistory getPositionHistory() {
+        return combatBasics.history();
+    }
+
+    public HitStop getHitStop() {
+        return combatBasics.hitStop();
+    }
+
+    public Openings getOpenings() {
+        return combatBasics.openings();
+    }
+
+    public Reactions getReactions() {
+        return combatBasics.reactions();
     }
 
     public AoEManager getAoEManager() {
@@ -173,7 +198,7 @@ public class Spellbook {
         return caster.hasEffect(resistance);
     }
 
-    /** Toggles debug mode. In debug mode, teams are ignored and additional debug messages are printed to the console.
+    /** Toggles debug mode. In debug mode, teams are ignored, players need no energy and have no cooldowns, and additional debug messages are printed to the console.
      * @param debug whether to enable debug mode
      */
     public void setDebug(boolean debug) {
@@ -182,6 +207,11 @@ public class Spellbook {
 
     public boolean isDebug() {
         return DEBUG;
+    }
+
+    /** Creatures keep theirs in debug mode, or they would cast all the time. */
+    public static boolean hasNoCooldowns(LivingEntity caster) {
+        return getInstance().DEBUG && caster instanceof Player;
     }
 
     public void recordMissingAttribute(String contentID, String attributeName, String id) {
@@ -378,9 +408,19 @@ public class Spellbook {
         return health == null ? Math.max(0, amount) : byHealth(health.getBaseValue(), amount);
     }
 
-    /** @param health what the amount grows with instead of the health of a level */
-    public static double byHealth(double health, double amount) {
-        return Math.max(0, amount) * Math.max(1, health) / 100;
+    /**
+     * @param gearShare how much of the health from gear counts as well, for heals and shields that protect others
+     * @see #byHealth(LivingEntity, double)
+     */
+    public static double byHealth(LivingEntity caster, double amount, double gearShare) {
+        AttributeInstance health = caster.getAttribute(Attribute.MAX_HEALTH);
+        if (health == null) return Math.max(0, amount);
+        double base = health.getBaseValue();
+        return byHealth(base + Math.max(0, health.getValue() - base) * Math.clamp(gearShare, 0, 1), amount);
+    }
+
+    static double byHealth(double baseHealth, double amount) {
+        return Math.max(0, amount) * Math.max(1, baseHealth) / 100;
     }
 
     /** @return 0 to 100 points for both resistances, used by shields. 1000 resistance in total are worth 100 points. */
@@ -449,18 +489,20 @@ public class Spellbook {
      * harmful effects. Damage is not asked here.
      */
     public static boolean canHinder(LivingEntity caster, LivingEntity target) {
-        return Hostility.allows(caster, target);
+        return Hostility.allows(caster, target) && (caster == target || !Footing.isDodging(target));
     }
 
     /**
-     * Moves another creature, unless it is protected from the caster. Every push, pull and launch of a skill goes
-     * through here.
+     * Moves another creature, unless it is protected from the caster, dodges or has Stability. Every push, pull and launch
+     * of a skill goes through here.
      *
      * @return whether it was moved
      */
     public static boolean push(LivingEntity caster, LivingEntity target, Vector velocity) {
         if (!Hostility.allows(caster, target)) return false;
-        target.setVelocity(velocity);
+        Vector arriving = Footing.arriving(caster, target, velocity);
+        if (arriving == null) return false;
+        target.setVelocity(arriving);
         return true;
     }
 

@@ -9,6 +9,9 @@ delayTicks: 8
 wallRange: 16
 wallWidth: 5
 wallSpeed: 0.75
+wallShareAfterBlow: 0.4
+powerStacks: 5
+powerTicks: 100
 coefficients:
   players:
     normalDamage:
@@ -24,29 +27,39 @@ description:
   en:
   - '<!i><#757575>Hierophant'
   - ' '
-  - '<!i><#C8C8BF>A heavy blow that splits the ground and weakens everyone in line.'
-  - '<!i><#C8C8BF>Kindled: a wall of fire runs on and carries enemies away.'
+  - '<!i><#C8C8BF>Leap forward and split the ground, further from a sprint. It'
+  - '<!i><#C8C8BF>weakens everyone in line and strikes down enemies in the air.'
+  - '<!i><#C8C8BF>Kindled: a wall of fire runs on and carries enemies away. Allies'
+  - '<!i><#C8C8BF>it passes get Power. Keep walking forward to ride it, jump to'
+  - '<!i><#C8C8BF>leap off.'
   - '<!i><#C8C8BF>Together: allied shots through the wall set enemies on fire.'
   - ' '
   - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Blow: mobs <arg:7> / players <arg:9>'
+  - '<!i><#C8C8BF>Blow: mobs <arg:10> / players <arg:12>'
   - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.4 mobs / ×1.7 players'
-  - '<!i><#C8C8BF>Fire: mobs <arg:8> / players <arg:10>'
+  - '<!i><#C8C8BF>Fire: mobs <arg:11> / players <arg:13>'
   - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.1 mobs / ×2.0 players'
+  - '<!i><#C8C8BF>Fire on those the blow hit: 40%'
+  - '<!i><#C8C8BF>Weakness: 2 s; Power: +10% damage, 5 s'
   - '<!i><#C8C8BF>Reach: <arg:1> blocks; wall: <arg:4> blocks, <arg:5> wide'
   de:
   - '<!i><#757575>Hierophant'
   - ' '
-  - '<!i><#C8C8BF>Ein schwerer Hieb, der den Boden spaltet und alle in der Linie'
-  - '<!i><#C8C8BF>schwächt.'
+  - '<!i><#C8C8BF>Springe vor und spalte den Boden, aus dem Sprint noch weiter.'
+  - '<!i><#C8C8BF>Das schwächt alle in der Linie und schmettert Feinde aus der'
+  - '<!i><#C8C8BF>Luft zu Boden.'
   - '<!i><#C8C8BF>Entfacht: Eine Feuerwand läuft weiter und reißt Feinde mit.'
+  - '<!i><#C8C8BF>Verbündete, durch die sie läuft, bekommen Macht. Lauf weiter'
+  - '<!i><#C8C8BF>vorwärts, um auf ihr zu reiten, und spring, um abzuspringen.'
   - '<!i><#C8C8BF>Gemeinsam: Schüsse Verbündeter durch die Wand entzünden Feinde.'
   - ' '
   - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schlag: Kreaturen <arg:7> / Spieler <arg:9>'
+  - '<!i><#C8C8BF>Schlag: Kreaturen <arg:10> / Spieler <arg:12>'
   - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.4 Kreaturen / ×1.7 Spieler'
-  - '<!i><#C8C8BF>Feuer: Kreaturen <arg:8> / Spieler <arg:10>'
+  - '<!i><#C8C8BF>Feuer: Kreaturen <arg:11> / Spieler <arg:13>'
   - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.1 Kreaturen / ×2.0 Spieler'
+  - '<!i><#C8C8BF>Feuer bei denen, die der Schlag traf: 40%'
+  - '<!i><#C8C8BF>Schwäche: 2 s; Macht: +10% Schaden, 5 s'
   - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; Wand: <arg:4> Blöcke, <arg:5> breit'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
@@ -59,26 +72,29 @@ availablePlaceholders:
   '4': wallRange
   '5': wallWidth
   '6': wallSpeed
-  '7': coefficients.entities.normalDamage.minecraft:advantage_physical
-  '8': coefficients.entities.empoweredDamage.minecraft:advantage_magical
-  '9': coefficients.players.normalDamage.minecraft:advantage_physical
-  '10': coefficients.players.empoweredDamage.minecraft:advantage_magical
-  '11': tooltip.physical
-  '12': tooltip.magical
-  '13': tooltip.heal
-  '14': tooltip.castHeal
-  '15': tooltip.hitHeal
-  '16': tooltip.shieldHeal
-  '17': tooltip.holyFireImmediate
-  '18': tooltip.holyFireFinish
-  '19': tooltip.absorb
-  '20': tooltip.guard
-  '21': tooltip.prevented
-  '22': tooltip.flankBonus
-  '23': tooltip.shadowBuffer
-  '24': tooltip.shieldBash
-  '25': tooltip.echoPhysicalGuard
-  '26': tooltip.echoMagicalGuard
-  '27': tooltip.launchPhysicalGuard
-  '28': tooltip.launchMagicalGuard
-  '29': tooltip.celestialMagicBonus
+  '7': wallShareAfterBlow
+  '8': powerStacks
+  '9': powerTicks
+  '10': coefficients.entities.normalDamage.minecraft:advantage_physical
+  '11': coefficients.entities.empoweredDamage.minecraft:advantage_magical
+  '12': coefficients.players.normalDamage.minecraft:advantage_physical
+  '13': coefficients.players.empoweredDamage.minecraft:advantage_magical
+  '14': tooltip.physical
+  '15': tooltip.magical
+  '16': tooltip.heal
+  '17': tooltip.castHeal
+  '18': tooltip.hitHeal
+  '19': tooltip.shieldHeal
+  '20': tooltip.holyFireImmediate
+  '21': tooltip.holyFireFinish
+  '22': tooltip.absorb
+  '23': tooltip.guard
+  '24': tooltip.prevented
+  '25': tooltip.flankBonus
+  '26': tooltip.shadowBuffer
+  '27': tooltip.shieldBash
+  '28': tooltip.echoPhysicalGuard
+  '29': tooltip.echoMagicalGuard
+  '30': tooltip.launchPhysicalGuard
+  '31': tooltip.launchMagicalGuard
+  '32': tooltip.celestialMagicBonus

@@ -1,5 +1,6 @@
 package de.erethon.spellbook.traits.assassin.cutthroat;
 
+import org.bukkit.entity.Entity;
 import de.erethon.spellbook.AllySupport;
 import org.bukkit.util.Vector;
 import de.erethon.spellbook.spells.assassin.cutthroat.CutthroatBaseSpell;
@@ -13,12 +14,19 @@ import de.erethon.spellbook.traits.DisciplineTrait;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
-/** Blood Craze makes allies around you faster. It no longer heals you when it starts. */
+/** Blood Craze makes allies around you faster, and their weapon hits make your heart beat as well. It no longer heals you when it starts. */
 @AllySupport
 public class PackFrenzy extends DisciplineTrait {
 
     public PackFrenzy(TraitData data, LivingEntity caster) {
         super(data, caster);
+    }
+
+    /** @return whether the hits of this ally count for the heart */
+    public boolean runsWith(Entity other) {
+        double radius = data.getDouble("radius", 7);
+        return isAlly(other) && other.getWorld() == caster.getWorld()
+                && other.getLocation().distanceSquared(caster.getLocation()) <= radius * radius;
     }
 
     public void rouse(int speedTicks) {

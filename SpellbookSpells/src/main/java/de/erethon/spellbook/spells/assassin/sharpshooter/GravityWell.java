@@ -35,6 +35,7 @@ final class GravityWell implements ShotCatcher {
     private final ItemDisplay outerDisc;
     private final SkillField field;
     private int age;
+    private boolean crushed;
 
     GravityWell(SkillLook look, LivingEntity owner, Location center, double reach, float size, ObjDoubleConsumer<LivingEntity> onShot) {
         this.look = look;
@@ -54,9 +55,25 @@ final class GravityWell implements ShotCatcher {
                 () -> List.of(this.center), target -> { });
     }
 
+    /** Leaves only the ball, for skills that bring a body of their own. */
+    void bare() {
+        for (ItemDisplay display : List.of(halo, disc, outerDisc)) display.remove();
+    }
+
+    /** Leaves the ball and the inner disc, for a field that has a body of its own but should still look like one that pulls. */
+    void slim() {
+        for (ItemDisplay display : List.of(halo, outerDisc)) display.remove();
+    }
+
+    /** Lets the ball vanish into its own middle. */
+    void crush(int ticks) {
+        crushed = true;
+        SkillModel.pose(ball, new Vector3f(), new Vector3f(0.05f), new Quaternionf(), ticks);
+    }
+
     void tick() {
         age++;
-        if (age % TURN_TICKS == 1) {
+        if (!crushed && age % TURN_TICKS == 1) {
             float open = Math.min(1f, (age + TURN_TICKS) / 10f);
             float beat = age / TURN_TICKS % 2 == 0 ? 1 : 1.08f;
             // Always less than half a turn, or the client would take the shorter way back.
