@@ -18,8 +18,10 @@ public final class WeaponPace {
     /** Swings per second of a discipline without a change by the weapon. */
     private static final double USUAL = 2;
     private static final double SLOWEST = 0.8;
-    /** Below this charge the client does not swing at all. The Vanguard gains Momentum from here on. */
-    private static final float LEAST_CHARGE = 0.9f;
+    /** Below this charge the client does not swing at all. Early hits are weaker, so waiting still pays off. */
+    private static final float LEAST_CHARGE = 0.7f;
+    /** The part of the charge that the swing is shown for. */
+    private static final float SWING_SHARE = 0.9f;
     /** The one of the client for everything else. */
     private static final int SHORTEST_SWING = 6;
 
@@ -38,8 +40,8 @@ public final class WeaponPace {
     }
 
     /**
-     * Every swing has to be a real one, without weak hits in between. The blow is the quick start of the animation and the rest
-     * brings the weapon back up, so it ends when the next hit is possible.
+     * Clicks that come a little early count, but nobody can spam. The blow is the quick start of the animation and the rest
+     * brings the weapon back up, so it ends when the next hit is a strong one.
      */
     public static void slowSwings(ItemStack weapon) {
         double change = 0;
@@ -56,7 +58,7 @@ public final class WeaponPace {
     }
 
     static int swingTicks(double change) {
-        return Math.max(SHORTEST_SWING, (int) Math.ceil(20 / Math.max(SLOWEST, USUAL + change) * LEAST_CHARGE));
+        return Math.max(SHORTEST_SWING, (int) Math.ceil(20 / Math.max(SLOWEST, USUAL + change) * SWING_SHARE));
     }
 
     /** By the name that Hephaestus gives to the values of the item itself. */
