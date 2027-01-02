@@ -81,6 +81,12 @@ public class BladeDash extends CutthroatBaseSpell implements MovementSkill, Reca
     }
 
     @Override
+    public int energyNeeded() {
+        CutthroatBasicAttack hunter = CutthroatBasicAttack.of(caster);
+        return hunter != null && hunter.isDashFree() ? 0 : super.energyNeeded();
+    }
+
+    @Override
     protected boolean onPrecast() {
         CutthroatBasicAttack hunter = CutthroatBasicAttack.of(caster);
         free = hunter != null && hunter.isDashFree();

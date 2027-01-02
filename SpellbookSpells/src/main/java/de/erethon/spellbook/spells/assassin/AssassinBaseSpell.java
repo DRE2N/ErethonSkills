@@ -5,6 +5,7 @@ import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.combat.CombatFeel;
 import de.erethon.spellbook.combat.CombatSourceContext;
+import de.erethon.spellbook.spells.EnergyUser;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.utils.SpellbookFeedback;
@@ -26,7 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class AssassinBaseSpell extends SpellbookBaseSpell implements Targeted {
+public class AssassinBaseSpell extends SpellbookBaseSpell implements Targeted, EnergyUser {
 
     private static final NamespacedKey FOOTING = new NamespacedKey("spellbook", "assassin_dash");
     /** Dashes run up a whole block, so that the ground does not stop them. */
@@ -172,6 +173,11 @@ public class AssassinBaseSpell extends SpellbookBaseSpell implements Targeted {
     public boolean onCast() {
         caster.setEnergy(Math.max(0, caster.getEnergy() - energyCost));
         return super.onCast();
+    }
+
+    @Override
+    public int energyNeeded() {
+        return energyCost;
     }
 
     public boolean hasEnergy(LivingEntity caster, SpellData data) {

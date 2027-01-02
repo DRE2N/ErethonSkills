@@ -109,6 +109,11 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
     }
 
     @Override
+    public int energyNeeded() {
+        return energyRequired;
+    }
+
+    @Override
     protected boolean onPrecast() {
         if (isInDemonForm()) return false;
         if (caster.getEnergy() < energyRequired) {

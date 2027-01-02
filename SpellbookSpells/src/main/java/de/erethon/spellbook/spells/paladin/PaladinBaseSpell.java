@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.paladin;
 
+import de.erethon.spellbook.spells.EnergyUser;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 
 import de.erethon.spellbook.Spellbook;
@@ -25,7 +26,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class PaladinBaseSpell extends SpellbookBaseSpell {
+public class PaladinBaseSpell extends SpellbookBaseSpell implements EnergyUser {
 
     private final Set<Display> trackedVfxDisplays = new HashSet<>();
     private final Set<BukkitTask> trackedVfxTasks = new HashSet<>();
@@ -160,6 +161,11 @@ public class PaladinBaseSpell extends SpellbookBaseSpell {
      */
     protected double burstLimit(LivingEntity target, double share) {
         return (caster instanceof Player ? caster : target).getMaxHealth() * share;
+    }
+
+    @Override
+    public int energyNeeded() {
+        return energyCost;
     }
 
     public boolean hasEnergy(LivingEntity caster, SpellData data) {

@@ -38,6 +38,15 @@
       "chars": [
         "\ue31c\ue31d\ue31e"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/combat_veil.png",
+      "ascent": -41,
+      "height": 22,
+      "chars": [
+        "\ue31f"
+      ]
     }
   ]
 }

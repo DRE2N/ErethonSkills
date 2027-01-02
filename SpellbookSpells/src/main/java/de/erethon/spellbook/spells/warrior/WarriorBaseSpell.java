@@ -1,5 +1,6 @@
 package de.erethon.spellbook.spells.warrior;
 
+import de.erethon.spellbook.spells.EnergyUser;
 import de.erethon.spellbook.utils.SpellbookFeedback;
 
 import de.erethon.spellbook.Spellbook;
@@ -23,7 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
+public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted, EnergyUser {
 
     protected final int duration = data.getInt("duration", 0);
     public int rageCost = data.getInt("energyCost", data.getInt("rageCost", 0));
@@ -110,6 +111,11 @@ public class WarriorBaseSpell extends SpellbookBaseSpell implements Targeted {
     public boolean onCast() {
         caster.setEnergy(Math.max(0, caster.getEnergy() - rageCost));
         return super.onCast();
+    }
+
+    @Override
+    public int energyNeeded() {
+        return rageCost;
     }
 
     public boolean hasEnergy(LivingEntity caster, SpellData data) {

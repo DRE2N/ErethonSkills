@@ -26,6 +26,7 @@ import de.erethon.spellbook.api.SpellData;
 import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.api.SpellTrait;
 import de.erethon.spellbook.api.TraitData;
+import de.erethon.spellbook.spells.EnergyUser;
 import de.erethon.spellbook.spells.MovementSkill;
 import de.erethon.spellbook.spells.Recastable;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
@@ -102,6 +103,8 @@ public class CharacterCastingManager implements Listener {
     private boolean scaledPvP;
     private final SpellData[] slotSpells = new SpellData[8];
     private final SpellbookSpell[] cachedActiveSpells = new SpellbookSpell[8];
+    /** Only tells what the skill on right-click needs, it is never cast. */
+    private SpellbookSpell cachedRightClick;
     /** Slots whose icon asks for a second press. */
     private final boolean[] highlighted = new boolean[8];
     private final HashMap<Attribute, Double> cachedAttributes = new HashMap<>();
@@ -843,10 +846,20 @@ public class CharacterCastingManager implements Listener {
             }
             if (spell != null && recastState(spell) != Recastable.Recast.OVER) remaining = 0;
             hudLive.cooldown(i, now, remaining / 50, total / 50);
+            hudLive.lacksEnergy(i, lacksEnergy(spell, cachedActiveSpells[i]));
         }
         SpellData rightClick = traitline.getSpecialAction(SpecialActionKey.RIGHT_CLICK);
         long remaining = rightClick == null || recastState(rightClick) != Recastable.Recast.OVER ? 0 : remainingMillis(rightClick, millis);
         hudLive.cooldown(8, now, remaining / 50, rightClick == null ? 0 : player.getCooldownMillis(rightClick) / 50);
+        if (rightClick == null) cachedRightClick = null;
+        else if (cachedRightClick == null || cachedRightClick.getData() != rightClick) cachedRightClick = rightClick.getActiveSpell(player);
+        hudLive.lacksEnergy(8, lacksEnergy(rightClick, cachedRightClick));
+    }
+
+    /** Pressing a running skill again costs nothing that it would have to wait for. */
+    private boolean lacksEnergy(SpellData spell, SpellbookSpell instance) {
+        return instance instanceof EnergyUser user && player.getEnergy() < user.energyNeeded()
+                && recastState(spell) == Recastable.Recast.OVER;
     }
 
     private long remainingMillis(SpellData spell, long now) {

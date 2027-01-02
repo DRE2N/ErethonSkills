@@ -75,6 +75,9 @@ public final class CombatHud {
     /** Bare plate over a slot the class never puts a spell in. */
     private static final Component NO_SOCKET = Component.text("\ue31e").font(FRAME_FONT).shadowColor(ShadowColor.none());
 
+    /** Grey film over a skill that needs more energy than there is. */
+    private static final Component VEIL = Component.text("\ue31f").font(FRAME_FONT).shadowColor(ShadowColor.none());
+
     /** Short spell messages sit just above the console instead of replacing it. */
     private static final Key NOTICE_FONT = Key.key("hecate:combat_notice");
     private static final double NOTICE_SIZE = 10.0;
@@ -176,7 +179,7 @@ public final class CombatHud {
     private static Component draw(Player player, Traitline traitline, DodgeState dodge, DodgeConfig config,
                                   int frame, int slots, int planned, int ultimate, Component notice, Live live) {
         Component sockets = frame >= FRAME_FULL
-                ? Component.empty().append(sockets(slots, planned, ultimate)).append(live.sweeps(player.getWorld().getGameTime()))
+                ? Component.empty().append(sockets(slots, planned, ultimate)).append(live.veils()).append(live.sweeps(player.getWorld().getGameTime()))
                 : Component.empty();
         if (!config.isEnabled()) {
             return render(player, traitline, painted(player) ? space(12) : GAP, 12, frame, sockets, notice, live);
@@ -419,6 +422,8 @@ public final class CombatHud {
         private final Track energy = new Track(STEADY_LOSS);
         private final long[] cooldownEnd = new long[COOLDOWN_SLOTS];
         private final int[] cooldownSteps = new int[COOLDOWN_SLOTS];
+        /** Slots whose skill needs more energy than there is, one bit each. */
+        private int lacking;
         /** The last line and what it was drawn from. */
         private List<Object> shown;
         private Component line;
@@ -495,6 +500,12 @@ public final class CombatHud {
             }
         }
 
+        /** Whether the skill in a slot needs more energy than the player has. */
+        public void lacksEnergy(int slot, boolean lacks) {
+            if (lacks) lacking |= 1 << slot;
+            else lacking &= ~(1 << slot);
+        }
+
         /**
          * Whether the line has to go out: it changed, or the client would start fading the last one.
          *
@@ -518,11 +529,22 @@ public final class CombatHud {
             shown.add(charging ? chargeTick : null);
             shown.add(charging ? chargeTicks : null);
             shown.add(charging ? chargeBroken : null);
+            shown.add(lacking);
             for (int slot = 0; slot < COOLDOWN_SLOTS; slot++) {
                 boolean visible = cooldownEnd[slot] != 0 && now <= cooldownEnd[slot] + READY_TICKS;
                 shown.add(visible ? cooldownEnd[slot] : null);
                 shown.add(visible ? cooldownSteps[slot] : null);
             }
+        }
+
+        private Component veils() {
+            Component result = Component.empty();
+            for (int slot = 0; slot < COOLDOWN_SLOTS; slot++) {
+                if ((lacking & 1 << slot) == 0) continue;
+                int x = SOCKET_LEFT + SOCKET_STEP * slot;
+                result = result.append(space(x)).append(VEIL).append(space(-x - SOCKET_ADVANCE));
+            }
+            return result;
         }
 
         private Component sweeps(long now) {
