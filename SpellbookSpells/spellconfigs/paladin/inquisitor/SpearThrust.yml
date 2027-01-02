@@ -5,7 +5,7 @@ name:
 cooldown: 6
 range: 5
 tipLength: 1.7
-tipDamage: 1.35
+tipDamage: 1.3
 width: 1.2
 maxTargets: 3
 pauseTicks: 7
@@ -13,37 +13,10 @@ lastDrawTicks: 5
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.4
+      minecraft:advantage_physical: 1.0
   entities:
     damage:
-      minecraft:advantage_physical: 2.0
-description:
-  en:
-  - <!i><#757575>Inquisitor
-  - ' '
-  - <!i><#C8C8BF>Step forward and thrust through up to <arg:5> enemies. Gives 1
-  - <!i><#C8C8BF>Judgement.
-  - <!i><#C8C8BF>Hit with the tip for 2 Judgement, more damage and another thrust
-  - <!i><#C8C8BF>right away, up to three in a row. Each one reaches further, the
-  - <!i><#C8C8BF>third goes through everyone.
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.4 players'
-  - '<!i><#C8C8BF>Reach: <arg:1> blocks; the tip is the last <arg:2>'
-  de:
-  - <!i><#757575>Inquisitor
-  - ' '
-  - <!i><#C8C8BF>Stoße im Schritt nach vorn durch bis zu <arg:5> Feinde. Gibt 1
-  - <!i><#C8C8BF>Urteil.
-  - <!i><#C8C8BF>Triff mit der Spitze für 2 Urteil, mehr Schaden und gleich noch
-  - <!i><#C8C8BF>einen Stoß, bis zu drei in Folge. Jeder reicht weiter, der
-  - <!i><#C8C8BF>dritte geht durch alle.
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.4 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; die Spitze sind die letzten <arg:2>'
+      minecraft:advantage_physical: 1.7
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -77,3 +50,32 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: range
+  text:
+    en:
+    - Step forward and thrust through up to {maxTargets} enemies, dealing {damage} damage and applying
+      1 stack of _Judgement_.
+    - The _tip_ deals {tipDamage:more} more damage and applies 2 stacks. It also lets you thrust again
+      right away, up to three times in a row.
+    de:
+    - Stoß im Schritt nach vorne, triff bis zu {maxTargets} Gegner und verursache {damage} Schaden. Getroffene
+      Gegner erhalten 1 Stack _Urteil_.
+    - Die _Speerspitze_ verursacht {tipDamage:more} mehr Schaden und gibt 2 Stacks. Danach kannst du sofort
+      wieder zustoßen, bis zu dreimal in Folge.
+  advanced:
+    en:
+    - Each thrust reaches further, and the third pierces everyone.
+    de:
+    - Jeder Stoß reicht weiter, der dritte durchbohrt alle.
+  details:
+  - scaling: damage
+  - label:
+      de: Speerspitze
+      en: Spear tip
+    value:
+      de: die letzten {tipLength} Blöcke
+      en: the last {tipLength} blocks

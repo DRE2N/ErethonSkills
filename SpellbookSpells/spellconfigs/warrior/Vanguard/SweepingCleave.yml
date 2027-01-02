@@ -14,45 +14,14 @@ firstKnockback: 0.3
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.5
+      minecraft:advantage_physical: 1.1
     knockbackStrength:
-      minecraft:advantage_physical: 0.02
+      minecraft:advantage_physical: 0.0013
   entities:
     damage:
-      minecraft:advantage_physical: 2.2
+      minecraft:advantage_physical: 2.0
     knockbackStrength:
-      minecraft:advantage_physical: 0.02
-description:
-  en:
-  - <!i><#757575>Vanguard
-  - ' '
-  - <!i><#C8C8BF>A wide swing that cuts through everyone in front of you, one
-  - <!i><#C8C8BF>after the other. They stay within your reach.
-  - <!i><#C8C8BF>Press again right away to swing back once. That throws them
-  - <!i><#C8C8BF>away, the last one furthest.
-  - <!i><#C8C8BF>After Groundbreaker it hits shaken enemies 40% harder and
-  - <!i><#C8C8BF>sends the slabs of rock in front of you flying.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Momentum gained: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:12>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.2 mobs / ×1.5 players'
-  - '<!i><#C8C8BF>Reach: <arg:2> blocks, <arg:3>° wide'
-  de:
-  - <!i><#757575>Vorhut
-  - ' '
-  - <!i><#C8C8BF>Ein weiter Schwung, der nacheinander durch alle vor dir geht. Sie
-  - <!i><#C8C8BF>bleiben in deiner Reichweite.
-  - <!i><#C8C8BF>Drücke gleich noch einmal, um zurückzuschwingen. Das wirft sie
-  - <!i><#C8C8BF>weg, den letzten am weitesten.
-  - <!i><#C8C8BF>Nach Erdbrecher trifft er erschütterte Feinde 40% härter und
-  - <!i><#C8C8BF>schleudert die Felsplatten vor dir davon.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Momentum erhalten: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:12>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.2 Kreaturen / ×1.5 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke, <arg:3>° breit'
+      minecraft:advantage_physical: 0.0013
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -90,3 +59,36 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: coneRange
+  text:
+    en:
+    - Swing your axe in a wide arc, dealing {damage} damage.
+    - '**Recast:** Swing back at once and knock enemies away, the last one furthest.'
+    - Deals {aftershockMultiplier:more} more damage to enemies hit by _Groundbreaker_ and hurls its _slabs
+      of rock_ forward.
+    de:
+    - Schwing deine Axt in weitem Bogen und verursache {damage} Schaden.
+    - '**Reaktivieren:** Schwing sofort zurück und stoß Gegner weg, den letzten am weitesten.'
+    - Verursacht {aftershockMultiplier:more} mehr Schaden an Gegnern, die von _Erdbrecher_ getroffen wurden,
+      und schleudert _Felsplatten_ nach vorne.
+  advanced:
+    en:
+    - Enemies stay within your reach.
+    de:
+    - Gegner bleiben in deiner Reichweite.
+  details:
+  - scaling: damage
+  - label:
+      de: Breite
+      en: Width
+    value: '{coneAngle}°'
+  - label:
+      de: Schaden beim Zurückschwingen
+      en: Damage of the swing back
+    value:
+      de: 60 %
+      en: 60%

@@ -1,4 +1,4 @@
-"""Paints the pictures of the discipline window from the renders of scenes.py, with the brush of the Erethon menus.
+"""Paints the pictures of the discipline window from the renders of scenes.py and plates.py, with the brush of the Erethon menus.
 
 Usage: python paint.py <folder with the renders> [discipline ...]
 The places behind the skills are the ones of the group board in Aergia. Needs Pillow and numpy. Every result is seeded.
@@ -34,9 +34,12 @@ def paint(name, folder):
     behind = Image.fromarray((np.clip(data, 0, 1) * 255).astype(np.uint8))
     skill = Image.open(Path(folder) / f'{name}.png').convert('RGBA').resize(SIZE, Image.LANCZOS)
     picture = behind.copy()
+    light = Path(folder) / f'{name}_light.png'
+    plate = Image.open(light).convert('RGB').resize(SIZE, Image.LANCZOS) if light.exists() else Image.new('RGB', SIZE)
+    picture = ImageChops.screen(picture, plate)
     picture.paste(skill, (0, 0), skill)
     # The light of the skill falls on everything around it
-    glow = Image.new('RGB', SIZE)
+    glow = plate.point(lambda value: value // 2)
     glow.paste(skill, (0, 0), skill)
     for radius, share in ((10, .45), (46, .55)):
         picture = ImageChops.screen(picture, glow.filter(ImageFilter.GaussianBlur(radius)).point(lambda value, share=share: int(value * share)))

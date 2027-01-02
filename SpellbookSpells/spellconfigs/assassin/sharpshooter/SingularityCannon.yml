@@ -2,7 +2,7 @@ class: assassin.sharpshooter.SingularityCannon
 name:
   en: Singularity
   de: Singularität
-cooldown: 0
+cooldown: 60
 energyCost: 50
 chargeTicks: 20
 beamTicks: 50
@@ -19,45 +19,10 @@ collapseShare: 0.4
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 4.0
+      minecraft:advantage_magical: 2.6
   entities:
     damage:
-      minecraft:advantage_magical: 6.0
-description:
-  en:
-  - <!i><#757575>Sharpshooter | Ultimate
-  - ' '
-  - <!i><#C8C8BF>Send out a beam of magic that you steer. Where it ends, a
-  - <!i><#C8C8BF>black hole opens, drags enemies in and collapses. Press
-  - <!i><#C8C8BF>again to open it early, and once more to collapse it.
-  - <!i><#C8C8BF>Shots into the hole, yours or those of allies, hit
-  - <!i><#C8C8BF>everyone it holds.
-  - <!i><#C8C8BF>A stun or interrupt ends the beam and opens the hole early.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Focus: <arg:1>'
-  - '<!i><#C8C8BF>Full damage: mobs <arg:14> / players <arg:17>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×6.0 mobs / ×4.0 players'
-  - '<!i><#C8C8BF>Beam: 60% over <arg:15> s, <arg:5> blocks'
-  - '<!i><#C8C8BF>Black hole: <arg:9> blocks for <arg:16> s'
-  - '<!i><#C8C8BF>Shot: up to 20%; collapse: 40%'
-  de:
-  - <!i><#757575>Scharfschütze | Ultimative Fähigkeit
-  - ' '
-  - <!i><#C8C8BF>Entfessle einen magischen Strahl, den du lenkst. An
-  - <!i><#C8C8BF>seinem Ende öffnet sich ein schwarzes Loch, zieht Feinde
-  - <!i><#C8C8BF>an und stürzt ein. Drücke erneut, um es früher zu öffnen,
-  - <!i><#C8C8BF>und noch einmal, damit es einstürzt.
-  - <!i><#C8C8BF>Schüsse in das Loch, auch von Verbündeten, treffen
-  - <!i><#C8C8BF>alle, die es festhält.
-  - <!i><#C8C8BF>Betäubung oder Unterbrechung beendet den Strahl und öffnet
-  - <!i><#C8C8BF>das Loch früher.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Fokus: <arg:1>'
-  - '<!i><#C8C8BF>Voller Schaden: Kreaturen <arg:14> / Spieler <arg:17>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×6.0 Kreaturen / ×4.0 Spieler'
-  - '<!i><#C8C8BF>Strahl: 60% über <arg:15> s, <arg:5> Blöcke'
-  - '<!i><#C8C8BF>Schwarzes Loch: <arg:9> Blöcke für <arg:16> s'
-  - '<!i><#C8C8BF>Schuss: bis zu 20%; Einsturz: 40%'
+      minecraft:advantage_magical: 4.2
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -99,3 +64,50 @@ availablePlaceholders:
   '34': tooltip.launchPhysicalGuard
   '35': tooltip.launchMagicalGuard
   '36': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: beamRange
+  text:
+    en:
+    - Send out a beam that you can steer. A _black hole_ opens where it ends, pulling enemies in before
+      it collapses. Deals {damage} damage in total.
+    - '**Recast:** Open the _black hole_ early.'
+    - Shots into the _black hole_, including those of allies, hit every enemy inside.
+    de:
+    - Entfessle einen lenkbaren Strahl. An seinem Ende öffnet sich ein _schwarzes Loch_, das Gegner anzieht
+      und dann kollabiert. Insgesamt verursacht das {damage} Schaden.
+    - '**Reaktivieren:** Öffne das _schwarze Loch_ früher.'
+    - Schüsse in das _schwarze Loch_ treffen alle Gegner darin, auch wenn sie von Verbündeten kommen.
+  advanced:
+    en:
+    - Recast once more to make the _black hole_ collapse.
+    - Getting stunned or interrupted ends the beam early.
+    de:
+    - Reaktiviere noch einmal, damit das _schwarze Loch_ kollabiert.
+    - Ein Stun oder eine Unterbrechung beendet den Strahl.
+  details:
+  - scaling: damage
+  - label:
+      de: Strahl
+      en: Beam
+    value:
+      de: '{beamShare:percent} in {beamSeconds} s'
+      en: '{beamShare:percent} over {beamSeconds} s'
+  - label:
+      de: Kollaps
+      en: Collapse
+    value: '{collapseShare:percent}'
+  - label:
+      de: Pro Schuss
+      en: Per shot
+    value:
+      de: bis zu {shotShare:percent}
+      en: up to {shotShare:percent}
+  - label:
+      de: Schwarzes Loch
+      en: Black hole
+    value:
+      de: '{holeRadius} Blöcke, {holeSeconds} s'
+      en: '{holeRadius} blocks, {holeSeconds} s'

@@ -10,40 +10,10 @@ width: 3
 returnShare: 0.5
 baseHealing: 30
 healingPowerCoefficient: 0.6
-playerCombatMultiplier: 0.65
+playerCombatMultiplier: 0.32
 maximumHealthFraction: 0.45
 regenerationTicks: 80
 gearShare: 0.2
-description:
-  en:
-  - '<!i><#757575>Guardian'
-  - ' '
-  - '<!i><#C8C8BF>Heal yourself and send out a wave that heals allies, gives them'
-  - '<!i><#C8C8BF>Regeneration and pushes enemies along. It comes back and heals'
-  - '<!i><#C8C8BF>again, for <arg:13>%.'
-  - '<!i><#C8C8BF>Press as it arrives to catch it: you run faster and throw it'
-  - '<!i><#C8C8BF>again, faster but weaker, up to three times.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Heal: <arg:12> (30–90 <#2ECC71>✚<#C8C8BF>), at most 45% health'
-  - '<!i><#C8C8BF>Regeneration: 4 s, on its way out'
-  - '<!i><#C8C8BF>Range: <arg:2> blocks; fighting players: 65%'
-  de:
-  - '<!i><#757575>Wächter'
-  - ' '
-  - '<!i><#C8C8BF>Heile dich und sende eine Welle aus, die Verbündete heilt, ihnen'
-  - '<!i><#C8C8BF>Regeneration gibt und Feinde mitschiebt. Sie kehrt zurück und'
-  - '<!i><#C8C8BF>heilt noch einmal, mit <arg:13>%.'
-  - '<!i><#C8C8BF>Drücke, wenn sie ankommt, um sie zu fangen: Du läufst schneller'
-  - '<!i><#C8C8BF>und wirfst sie noch einmal, schneller, aber schwächer, bis zu'
-  - '<!i><#C8C8BF>dreimal.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Heilung: <arg:12> (30–90 <#2ECC71>✚<#C8C8BF>), höchstens 45% Leben'
-  - '<!i><#C8C8BF>Regeneration: 4 s, auf dem Hinweg'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; gegen Spieler: 65%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -81,3 +51,41 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Heal
+    en: Heal
+  reach: range
+  text:
+    en:
+    - Heal yourself for {baseHeal} and send out a _wave_ that heals every ally it hits for the same amount,
+      gives them Regeneration and pushes enemies along.
+    - The _wave_ returns to you, healing again for {returnPercent}%.
+    de:
+    - Heile dich um {baseHeal} und sende eine _Welle_ aus, die alle getroffenen Verbündeten genauso stark
+      heilt, ihnen Regeneration gibt und Gegner mitschiebt.
+    - Die _Welle_ kehrt zu dir zurück und heilt dabei erneut um {returnPercent} %.
+  advanced:
+    en:
+    - '**Recast as it arrives:** Catch the _wave_. You run faster and throw it again, faster but weaker,
+      up to three times.'
+    de:
+    - '**Reaktivieren, wenn sie ankommt:** Fang die _Welle_. Du läufst schneller und wirfst sie erneut,
+      schneller, aber schwächer, bis zu dreimal.'
+  details:
+  - label:
+      de: Max. Heilung
+      en: Max. heal
+    value:
+      de: '{maximumHealthFraction:percent} Leben'
+      en: '{maximumHealthFraction:percent} health'
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerCombatMultiplier:percent}'
+  - label:
+      de: Regeneration
+      en: Regeneration
+    value:
+      de: '{regenerationTicks:seconds} s'
+      en: '{regenerationTicks:seconds} s'

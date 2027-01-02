@@ -2,7 +2,7 @@ class: warrior.vanguard.WarStomp
 name:
   en: Groundbreaker
   de: Erdbrecher
-cooldown: 60
+cooldown: 45
 energyCost: 80
 shockwaveRadius: 5.0
 shockwaveHeight: 3.0
@@ -20,39 +20,10 @@ stabilityStacks: 2
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 2.6
+      minecraft:advantage_physical: 1.6
   entities:
     damage:
-      minecraft:advantage_physical: 3.3
-description:
-  en:
-  - <!i><#757575>Vanguard | Ultimate
-  - ' '
-  - <!i><#C8C8BF>Leap forward with Stability and break the ground after 0.5 s.
-  - <!i><#C8C8BF>Everyone around is thrown up and <arg:6> slabs of rock stay standing.
-  - <!i><#C8C8BF>Sweeping Cleave sends the slabs flying.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Momentum: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:15> / players <arg:16>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×3.3 mobs / ×2.6 players'
-  - '<!i><#C8C8BF>Stability: 2 stacks while you leap'
-  - '<!i><#C8C8BF>Radius: <arg:2> blocks; slabs stand for 8 s'
-  - '<!i><#C8C8BF>Slab: 35% damage to the first enemy within <arg:9> blocks'
-  de:
-  - <!i><#757575>Vorhut | Ultimative Fähigkeit
-  - ' '
-  - <!i><#C8C8BF>Springe mit Stabilität vor und brich nach 0,5 s den Boden auf.
-  - <!i><#C8C8BF>Alle um dich werden hochgeworfen und <arg:6> Felsplatten bleiben stehen.
-  - <!i><#C8C8BF>Fegender Spalt schleudert die Platten davon.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Momentum: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:15> / Spieler <arg:16>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×3.3 Kreaturen / ×2.6 Spieler'
-  - '<!i><#C8C8BF>Stabilität: 2 Stapel während des Sprungs'
-  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; Platten stehen 8 s'
-  - '<!i><#C8C8BF>Platte: 35% Schaden am ersten Feind in <arg:9> Blöcken'
+      minecraft:advantage_physical: 2.7
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -93,3 +64,39 @@ availablePlaceholders:
   '33': tooltip.launchPhysicalGuard
   '34': tooltip.launchMagicalGuard
   '35': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: shockwaveRadius
+  text:
+    en:
+    - Leap forward and shatter the ground, dealing {damage} damage and launching enemies.
+    - This raises {slabs} _slabs of rock_ that you can hurl at enemies with _Sweeping Cleave_.
+    de:
+    - Spring nach vorne und zerschmettere den Boden. Du verursachst {damage} Schaden und schleuderst Gegner
+      in die Luft.
+    - Dabei entstehen {slabs} _Felsplatten_, die du mit _Fegender Spalt_ auf Gegner schleudern kannst.
+  advanced:
+    en:
+    - You have {stabilityStacks} Stability while you leap.
+    de:
+    - Im Sprung hast du {stabilityStacks} Stabilität.
+  details:
+  - scaling: damage
+  - label:
+      de: Felsplatte
+      en: Rock slab
+    value:
+      de: '{slabDamage:percent} Schaden'
+      en: '{slabDamage:percent} damage'
+  - label:
+      de: Reichweite der Platten
+      en: Slab range
+    value:
+      de: '{slabRange} Blöcke'
+      en: '{slabRange} blocks'
+  - label:
+      de: Dauer der Platten
+      en: Slab duration
+    value: '{slabTicks:seconds} s'

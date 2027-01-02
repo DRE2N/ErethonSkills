@@ -2,7 +2,7 @@ class: warrior.bladeweaver.BladeSlash
 name:
   en: Blade Slash
   de: Klingenwurf
-cooldown: 4
+cooldown: 6
 energyBuildUpFromUse: 8
 projectileSpeed: 1.5
 maxDistance: 20
@@ -13,39 +13,10 @@ openMultiplier: 1.45
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.5
+      minecraft:advantage_physical: 0.85
   entities:
     damage:
-      minecraft:advantage_physical: 4.0
-description:
-  en:
-  - <!i><#757575>Bladeweaver
-  - ' '
-  - <!i><#C8C8BF>Step into a burning cut that flies through every enemy.
-  - <!i><#C8C8BF>Each one hit charges Blade Step <arg:5> s sooner.
-  - <!i><#C8C8BF>Enemies in the air are carried along.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×4 mobs / ×1.5 players'
-  - '<!i><#C8C8BF>Players in the air or off balance: +45%'
-  - '<!i><#C8C8BF>Range: <arg:3> blocks'
-  - '<!i><#C8C8BF>Demon form: three cuts in a fan'
-  de:
-  - <!i><#757575>Klingenweber
-  - ' '
-  - <!i><#C8C8BF>Ein Schritt und ein brennender Schnitt durch alle Feinde im Weg.
-  - <!i><#C8C8BF>Jeder Treffer lädt Klingenschritt <arg:5> s früher auf.
-  - <!i><#C8C8BF>Wer in der Luft ist, wird mitgerissen.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×4 Kreaturen / ×1.5 Spieler'
-  - '<!i><#C8C8BF>Spieler in der Luft oder aus dem Gleichgewicht: +45%'
-  - '<!i><#C8C8BF>Reichweite: <arg:3> Blöcke'
-  - '<!i><#C8C8BF>Dämonenform: drei Schnitte als Fächer'
+      minecraft:advantage_physical: 1.4
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -79,3 +50,31 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: maxDistance
+  text:
+    en:
+    - Step into a burning slash that passes through all enemies, dealing {damage} damage.
+    - Each hit reduces the cooldown of _Blade Step_ by {stepRecharge} s.
+    - '**Demon form:** Fires three waves in a fan.'
+    de:
+    - Entfessle im Schritt eine brennende Schnittwelle, die alle Gegner durchdringt und {damage} Schaden
+      verursacht.
+    - Jeder Treffer verringert den Cooldown von _Klingenschritt_ um {stepRecharge} s.
+    - '**Dämonenform:** Feuert drei Wellen in einem Fächer ab.'
+  advanced:
+    en:
+    - Enemies in the air are carried along.
+    de:
+    - Gegner in der Luft werden mitgerissen.
+  details:
+  - scaling: damage
+  - label:
+      de: Spieler in der Luft oder ohne Gleichgewicht
+      en: Players in the air or off balance
+    value:
+      de: +{openMultiplier:more} Schaden
+      en: +{openMultiplier:more} damage

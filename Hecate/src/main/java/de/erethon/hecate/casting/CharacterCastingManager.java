@@ -19,6 +19,7 @@ import de.erethon.hecate.ui.SkillTooltip;
 import de.erethon.hecate.ui.SpellTooltip;
 import de.erethon.papyrus.telemetry.CastOutcome;
 import de.erethon.papyrus.telemetry.Telemetry;
+import de.erethon.spellbook.combat.WeaponPace;
 import de.erethon.spellbook.utils.SpellbookCommonMessages;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.api.SpellData;
@@ -121,7 +122,6 @@ public class CharacterCastingManager implements Listener {
     private static final Component DARK_GRAY_CLOSE_BRACKET = Component.text("]", NamedTextColor.DARK_GRAY);
     private static final Component SPACE = Component.space();
     private static final Component EMPTY_COMPONENT = Component.empty();
-    private static final Component RMB_TEXT = Component.text("RMB", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false);
     private static final Key AIR_MODEL_KEY = Key.key("minecraft:air");
     private static final TooltipDisplay HIDDEN_TOOLTIP = TooltipDisplay.tooltipDisplay().hideTooltip(true).build();
 
@@ -466,19 +466,21 @@ public class CharacterCastingManager implements Listener {
 
         // Attack modifier description
         Traitline traitline = character.getTraitline();
-        if (traitline != null) {
-            lore.addAll(traitline.getAttackModifierDescription());
+        boolean painted = CombatHud.painted(player);
+        if (traitline != null && !traitline.getAttackModifierDescription().isEmpty()) {
+            lore.add(SkillTooltip.attackHeading(player.locale(), painted));
+            lore.addAll(SkillTooltip.wrapTexts(traitline.getAttackModifierDescription(), player.locale(), painted));
         }
-        lore.add(SPACE);
 
         // RMB spell description
         if (rightClickSpell != null) {
-            lore.add(RMB_TEXT);
+            if (!lore.isEmpty()) lore.add(SPACE);
+            lore.add(SkillTooltip.rightClickHeading(player.locale(), painted));
             SpellbookSpell activeSpell = rightClickSpell.getActiveSpell(player);
             TextColor energyColor = traitline != null ? traitline.getEnergyColor() : null;
             Component name = getCachedSpellName(rightClickSpell.getId(), energyColor);
             lore.add(name);
-            lore.addAll(describe(activeSpell));
+            lore.addAll(describe(activeSpell, true));
         }
 
         SpellTooltip.lore(player, castingItem, lore, false);
@@ -627,7 +629,7 @@ public class CharacterCastingManager implements Listener {
                     closeHudTask = null;
                     return;
                 }
-                player.sendActionBar(CombatHud.plate(frame--));
+                player.sendActionBar(CombatHud.plate(frame--, hudLive));
             }
         };
         closeHudTask.runTaskTimer(plugin, 0, 1);
@@ -924,11 +926,12 @@ public class CharacterCastingManager implements Listener {
     }
 
     private void placeCastingItem() {
-        if (castingItem != null && "WarriorSwordstorm".equals(character.getTraitline().getId())) {
-            castingItem.setData(DataComponentTypes.BLOCKS_ATTACKS, Blocking.nativeSwordBlock());
-        }
-        if (castingItem != null && "WarlockSharpshooter".equals(character.getTraitline().getId())) {
-            SharpshooterBasicAttack.makeAimable(castingItem);
+        if (castingItem != null) {
+            switch (character.getTraitline().getId()) {
+                case "WarriorSwordstorm" -> castingItem.setData(DataComponentTypes.BLOCKS_ATTACKS, Blocking.nativeSwordBlock()); // Lives from quick hits
+                case "WarlockSharpshooter" -> SharpshooterBasicAttack.makeAimable(castingItem);
+                default -> WeaponPace.slowSwings(castingItem);
+            }
         }
         player.getInventory().setItem(8, castingItem);
         if (castingItem != null) {
@@ -972,8 +975,12 @@ public class CharacterCastingManager implements Listener {
     }
 
     private List<Component> describe(SpellbookSpell spell) {
+        return describe(spell, false);
+    }
+
+    private List<Component> describe(SpellbookSpell spell, boolean weapon) {
         return SkillTooltip.lines(player, spell, character.getTraitline(), new SkillTooltip.Look(
-                character.getHPlayer().showsSkillDetails(), scaledPvP, CombatHud.painted(player), SkillTooltip.Hint.KEY));
+                character.getHPlayer().showsSkillDetails(), scaledPvP, CombatHud.painted(player), SkillTooltip.Hint.KEY, weapon));
     }
 
     /** Shows or hides the details of all skills. */

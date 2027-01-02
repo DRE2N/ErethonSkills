@@ -149,6 +149,7 @@ public class ShadowEcho extends ShadowBaseSpell implements Listener, Recastable 
             Vector way = middle.clone().subtract(from.toVector());
             if (way.lengthSquared() < 0.01) continue;
             SkillModel.flash(look, from, middle.clone().add(way.normalize().multiply(1.5)), THEME, "beam", 0.5f, 7);
+            stab(look, caster, middle(enemy), way, 1.4);
             SkillModel.cut(look, middle(enemy), way, THEME, "slash", 2.8f, roll, 7);
             roll = -roll;
         }

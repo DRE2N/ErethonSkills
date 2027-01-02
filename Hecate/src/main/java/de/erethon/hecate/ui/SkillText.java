@@ -13,12 +13,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What the file of a skill says about it: a few short sentences and the details that are only shown on demand.
+ * What the file of a skill says about it: a few short sentences, and more sentences and details that are only shown on demand.
  * The texts have no formatting. {@code {name}} is a value of the skill, {@code **words**} are highlighted
  * and {@code _words_} name the mechanic that the sentences of the skill share.
  */
 public record SkillText(@Nullable Text kind, @Nullable String reach, @NotNull List<String> german, @NotNull List<String> english,
-                        @NotNull List<Detail> details) {
+                        @NotNull List<String> germanAdvanced, @NotNull List<String> englishAdvanced, @NotNull List<Detail> details) {
 
     public static final String SECTION = "tooltip";
     /** {name}, {name.players}, {name.creatures}, each also with :percent, :bonus, :more or :seconds */
@@ -44,21 +44,29 @@ public record SkillText(@Nullable Text kind, @Nullable String reach, @NotNull Li
             Object scaling = row.get("scaling");
             details.add(new Detail(scaling == null ? null : scaling.toString(), text(row.get("label")), text(row.get("value"))));
         }
-        List<String> german = paragraphs(section, "de");
-        List<String> english = paragraphs(section, "en");
+        List<String> german = paragraphs(section, "text", "de");
+        List<String> english = paragraphs(section, "text", "en");
+        List<String> germanAdvanced = paragraphs(section, "advanced", "de");
+        List<String> englishAdvanced = paragraphs(section, "advanced", "en");
         if (german.isEmpty() && english.isEmpty()) return null;
         ConfigurationSection kind = section.getConfigurationSection("kind");
         return new SkillText(kind == null ? null : text(kind.getValues(false)), section.getString("reach"),
-                german.isEmpty() ? english : german, english.isEmpty() ? german : english, List.copyOf(details));
+                german.isEmpty() ? english : german, english.isEmpty() ? german : english,
+                germanAdvanced.isEmpty() ? englishAdvanced : germanAdvanced, englishAdvanced.isEmpty() ? germanAdvanced : englishAdvanced, List.copyOf(details));
     }
 
-    private static List<String> paragraphs(ConfigurationSection section, String language) {
-        return section.getStringList("text." + language).stream().map(paragraph -> paragraph.replaceAll("\\s*\n\\s*", " ").strip())
+    private static List<String> paragraphs(ConfigurationSection section, String part, String language) {
+        return section.getStringList(part + "." + language).stream().map(paragraph -> paragraph.replaceAll("\\s*\n\\s*", " ").strip())
                 .filter(paragraph -> !paragraph.isEmpty()).toList();
     }
 
     List<String> paragraphs(boolean inGerman) {
         return inGerman ? german : english;
+    }
+
+    /** What the player only reads after asking for details. */
+    List<String> advanced(boolean inGerman) {
+        return inGerman ? germanAdvanced : englishAdvanced;
     }
 
     private static @Nullable Text text(@Nullable Object value) {
@@ -78,15 +86,18 @@ public record SkillText(@Nullable Text kind, @Nullable String reach, @NotNull Li
         if (text == null) return List.of("The tooltip needs a short text.");
         ConfigurationSection section = skill.getConfigurationSection(SECTION);
         for (String language : List.of("en", "de")) {
-            List<String> paragraphs = paragraphs(section, language);
+            List<String> paragraphs = paragraphs(section, "text", language);
             String name = language.equals("en") ? "English" : "German";
             if (paragraphs.isEmpty()) problems.add("The " + name + " short text is missing.");
-            if (paragraphs.size() > MOST_PARAGRAPHS) problems.add("The " + name + " short text has more than " + MOST_PARAGRAPHS + " paragraphs. Move some of it to the details.");
+            if (paragraphs.size() > MOST_PARAGRAPHS) problems.add("The " + name + " short text has more than " + MOST_PARAGRAPHS + " paragraphs. Move some of it to the advanced text.");
+            if (paragraphs(section, "advanced", language).isEmpty() && !text.advanced(false).isEmpty()) problems.add("The " + name + " advanced text is missing.");
         }
         Set<String> known = knownValues(skill);
         if (text.reach() != null && !known.contains(text.reach())) problems.add("The reach '" + text.reach() + "' is not a value of this skill.");
         List<String> all = new ArrayList<>(text.german());
         all.addAll(text.english());
+        all.addAll(text.germanAdvanced());
+        all.addAll(text.englishAdvanced());
         for (int index = 0; index < text.details().size(); index++) {
             Detail detail = text.details().get(index);
             if (detail.scaling() != null) {

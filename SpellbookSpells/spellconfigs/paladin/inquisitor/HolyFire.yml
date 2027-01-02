@@ -5,57 +5,22 @@ name:
 cooldown: 20
 duration: 5
 radius: 3.5
-pulseDamage: 0.2
+pulseDamage: 0.1
 finalDamage: 1.0
 followSpeed: 1.4
 baseHealing: 4
 healingPowerCoefficient: 0.1
-playerCombatMultiplier: 0.65
+playerCombatMultiplier: 0.32
 closeTicks: 7
 weaknessTicks: 60
 gearShare: 0.15
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 1.2
+      minecraft:advantage_magical: 1.1
   entities:
     damage:
       minecraft:advantage_magical: 1.8
-description:
-  en:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>A burning crown of thorns goes with you, or with your thrown'
-  - '<!i><#C8C8BF>spear. It burns enemies, gives them Judgement and heals allies.'
-  - '<!i><#C8C8BF>Each Judgement you give lights one of its 8 thorns.'
-  - '<!i><#C8C8BF>Press again to throw it: it closes where it meets an enemy and'
-  - '<!i><#C8C8BF>bursts, 10% harder for each lit thorn. Whoever is hit by that'
-  - '<!i><#C8C8BF>gets Weakness.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:12> / players <arg:13>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×1.2 players'
-  - '<!i><#C8C8BF>20% twice a second, all of it in the final burst'
-  - '<!i><#C8C8BF>Heal: <arg:16> (4–14 <#2ECC71>✚<#C8C8BF>) each second'
-  - '<!i><#C8C8BF>Weakness: less damage dealt, 3 s'
-  - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:1> s'
-  de:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>Eine brennende Dornenkrone begleitet dich oder deinen geworfenen'
-  - '<!i><#C8C8BF>Speer. Sie verbrennt Feinde, gibt ihnen Urteil und heilt'
-  - '<!i><#C8C8BF>Verbündete. Jedes Urteil von dir entzündet einen ihrer 8 Dornen.'
-  - '<!i><#C8C8BF>Drücke erneut, um sie zu werfen: Sie schließt sich, wo sie einen'
-  - '<!i><#C8C8BF>Feind erreicht, und birst, mit jedem brennenden Dorn 10%'
-  - '<!i><#C8C8BF>stärker. Wen das trifft, der bekommt Schwäche.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:12> / Spieler <arg:13>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×1.2 Spieler'
-  - '<!i><#C8C8BF>20% zweimal pro Sekunde, alles beim letzten Ausbruch'
-  - '<!i><#C8C8BF>Heilung: <arg:16> (4–14 <#2ECC71>✚<#C8C8BF>) jede Sekunde'
-  - '<!i><#C8C8BF>Schwäche: weniger Schaden, 3 s'
-  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:1> s'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -93,3 +58,46 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: radius
+  text:
+    en:
+    - Surround yourself or your thrown spear with a burning _crown of thorns_ for {duration} s. It deals
+      damage over time, applies _Judgement_ and heals allies for {heal} per second.
+    - '**Recast:** Throw the _crown_. It bursts at the first enemy for {damage} damage and weakens those
+      hit.'
+    de:
+    - Umgib dich oder deinen geworfenen Speer {duration} s lang mit einer brennenden _Dornenkrone_. Sie
+      verursacht laufend Schaden, belegt Gegner mit _Urteil_ und heilt Verbündete um {heal} pro Sekunde.
+    - '**Reaktivieren:** Wirf die _Krone_. Sie birst am ersten Gegner, verursacht {damage} Schaden und
+      schwächt alle Getroffenen.'
+  advanced:
+    en:
+    - Each _Judgement_ you apply lights one of 8 thorns. Each thorn makes the burst 10% stronger.
+    de:
+    - Jedes _Urteil_ von dir entzündet einen von 8 Dornen. Jeder Dorn macht die Explosion 10 % stärker.
+  details:
+  - scaling: damage
+  - label:
+      de: Feuerring
+      en: Ring of fire
+    value:
+      de: '{pulseDamage:percent}, zweimal pro Sekunde'
+      en: '{pulseDamage:percent}, twice a second'
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{duration} s'
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerCombatMultiplier:percent}'
+  - label:
+      de: Schwäche
+      en: Weakness
+    value:
+      de: '{weaknessTicks:seconds} s'
+      en: '{weaknessTicks:seconds} s'

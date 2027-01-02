@@ -1,5 +1,8 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
+import org.bukkit.inventory.ItemStack;
+import de.erethon.spellbook.spells.vfx.HeldWeapon;
+import de.erethon.spellbook.spells.warrior.HeldBlade;
 import de.erethon.spellbook.combat.SkillField;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -45,6 +48,12 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     private static final int FADE_TICKS = 3;
     /** A display takes the shorter way around if it is told to turn by half a circle or more. */
     private static final float HALF_TURN = 2.9f;
+    /** Every turn begins a bit further around. */
+    private static final float TURN_OFFSET = 1.1f;
+    /** Where the bright edge of the first cut is. The second one is on the other side. */
+    private static final double CUT_HEAD = -0.7;
+    /** How large the weapon is for each block of reach. */
+    private static final double BLADE_SHARE = 0.5;
 
     private final DrawingBlades drawing = DisciplineTrait.find(caster, DrawingBlades.class);
     private final double radius = drawing == null ? data.getDouble("radius", 3.5) : drawing.radius();
@@ -61,6 +70,9 @@ public class WhirlingBlades extends CutthroatBaseSpell {
     private int nextTurn = charge;
     private Telegraph area;
     private final List<ItemDisplay> arcs = new ArrayList<>();
+    /** The weapon at the front of both cuts. Empty if the caster holds none. */
+    private final List<HeldBlade> blades = new ArrayList<>();
+    private int turnedAt;
 
     public WhirlingBlades(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -102,6 +114,9 @@ public class WhirlingBlades extends CutthroatBaseSpell {
             }
         }
         for (ItemDisplay arc : arcs) SkillVfx.move(arc, waist());
+        for (HeldBlade blade : blades) blade.move(waist());
+        int age = currentTicks - turnedAt;
+        if (turn > 0 && age > 0 && age <= JERK_TICKS) swing(age / (float) JERK_TICKS, 1);
     }
 
     /** Below the eyes, so that the caster looks over the blades. */
@@ -185,10 +200,30 @@ public class WhirlingBlades extends CutthroatBaseSpell {
         }, delay));
     }
 
+    /** @param part how much of the half turn is done */
+    private void swing(float part, int ticks) {
+        double reach = radius * REACH[turn - 1];
+        Quaternionf turned = new Quaternionf().rotateY(turn * TURN_OFFSET - HALF_TURN * part);
+        for (int i = 0; i < blades.size(); i++) blades.get(i).ride(turned, CUT_HEAD + Math.PI * i, reach * 0.45, reach * BLADE_SHARE, ticks);
+    }
+
+    private void drawBlades() {
+        ItemStack weapon = HeldWeapon.of(caster);
+        if (weapon == null) return;
+        for (int i = 0; i < 2; i++) {
+            HeldBlade blade = new HeldBlade(look, waist(), weapon, THEME, "shard", 0.01, forward(), 0);
+            trackVfx(blade.display());
+            blades.add(blade);
+        }
+    }
+
     /** Two blades, half a turn each, so that together they reach everybody around. */
     private void show(double reach) {
         float size = (float) reach * 2;
-        float start = turn * 1.1f;
+        float start = turn * TURN_OFFSET;
+        if (turn == 1) drawBlades();
+        turnedAt = currentTicks;
+        swing(0, 0);
         ItemDisplay arc = arc(size * 0.85f, start);
         pose(arc, 1, size, start - HALF_TURN, JERK_TICKS);
         trackVfxTask(Bukkit.getScheduler().runTaskLater(Spellbook.getInstance().getImplementer(),

@@ -8,6 +8,8 @@ range: 4
 duration: 8
 baseAbsorb: 60
 resistanceCoefficient: 1.0
+absorbedShare: 0.35
+playerCombatMultiplier: 0.6
 projectileCharge: 6
 whirlHealing: 2.5
 whirlHealingPowerCoefficient: 0.05
@@ -17,49 +19,10 @@ gearShare: 0.3
 coefficients:
   players:
     collapseDamage:
-      minecraft:advantage_magical: 0.9
+      minecraft:advantage_magical: 1.5
   entities:
     collapseDamage:
-      minecraft:advantage_magical: 1.8
-description:
-  en:
-  - '<!i><#757575>Guardian'
-  - ' '
-  - '<!i><#C8C8BF>Raise a ring of shields that takes hits for everyone inside and'
-  - '<!i><#C8C8BF>stops enemy projectiles. Whoever is inside keeps 1 Stability,'
-  - '<!i><#C8C8BF>which stops one control skill.'
-  - '<!i><#C8C8BF>Press again to send it off as a wall where you look. It carries'
-  - '<!i><#C8C8BF>enemies away, further and harder the more it took.'
-  - '<!i><#C8C8BF>When it breaks or its time is up, it glows and falls outwards.'
-  - '<!i><#C8C8BF>Together: allies who whirl in here heal everyone near them.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Impact: mobs <arg:12> / players <arg:13>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×0.9 players'
-  - '<!i><#C8C8BF>Plus 35% of what it took'
-  - '<!i><#C8C8BF>Takes <arg:22> damage (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), at most 70% health'
-  - '<!i><#C8C8BF>Used up Stability comes back after 2 s'
-  - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s'
-  de:
-  - '<!i><#757575>Wächter'
-  - ' '
-  - '<!i><#C8C8BF>Errichte einen Ring aus Schilden, der Treffer für alle darin'
-  - '<!i><#C8C8BF>abfängt und feindliche Geschosse stoppt. Wer darin steht, hat'
-  - '<!i><#C8C8BF>1 Stabilität, die eine Kontrollfähigkeit aufhält.'
-  - '<!i><#C8C8BF>Drücke erneut, um ihn als Wall in Blickrichtung loszuschicken.'
-  - '<!i><#C8C8BF>Er reißt Feinde mit, weiter und härter, je mehr er abfing.'
-  - '<!i><#C8C8BF>Zerbricht er oder läuft er ab, glüht er auf und fällt um.'
-  - '<!i><#C8C8BF>Gemeinsam: Wirbel von Verbündeten heilen hier alle um sie.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Aufprall: Kreaturen <arg:12> / Spieler <arg:13>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×0.9 Spieler'
-  - '<!i><#C8C8BF>Dazu 35% dessen, was er abfing'
-  - '<!i><#C8C8BF>Fängt <arg:22> Schaden ab (60–160 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), max. 70% Leben'
-  - '<!i><#C8C8BF>Verbrauchte Stabilität kommt nach 2 s wieder'
-  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s'
+      minecraft:advantage_magical: 2.5
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -97,3 +60,62 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+  '33': absorbedShare
+  '34': playerCombatMultiplier
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  reach: range
+  text:
+    en:
+    - Raise a _ring of shields_ for {duration} s that _absorbs_ up to {absorb} damage and blocks projectiles.
+    - '**Recast:** Send the _ring_ off as a wall. It carries enemies away and deals {collapseDamage} damage
+      plus {absorbedShare:percent} of the damage _absorbed_.'
+    de:
+    - Errichte {duration} s lang einen _Ring aus Schilden_, der bis zu {absorb} Schaden _absorbiert_ und
+      Projektile blockt.
+    - '**Reaktivieren:** Schick den _Ring_ als Wall los. Er reißt Gegner mit und verursacht {collapseDamage}
+      Schaden plus {absorbedShare:percent} des _absorbierten_ Schadens.'
+  advanced:
+    en:
+    - Everyone inside has 1 _Stability_, which stops one control effect.
+    - '**Combo:** Whirls of allies heal everyone near them in here.'
+    de:
+    - Alle darin haben 1 _Stabilität_, die einen Kontrolleffekt aufhält.
+    - '**Combo:** Wirbel von Verbündeten heilen hier alle in ihrer Nähe.'
+  details:
+  - scaling: collapseDamage
+    label:
+      de: Explosion
+      en: Explosion
+  - label:
+      de: Absorbierter Schaden
+      en: Absorbed damage
+    value: '{absorbedShare:percent}'
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{duration} s'
+  - label:
+      de: Max. Absorption
+      en: Max. absorption
+    value:
+      de: 70 % Leben
+      en: 70% health
+  - label:
+      de: Schild gegen Spieler
+      en: Shield against players
+    value: '{playerCombatMultiplier:percent}'
+  - label:
+      de: Stabilität kehrt zurück nach
+      en: Stability returns after
+    value:
+      de: '{steadyPause:seconds} s'
+      en: '{steadyPause:seconds} s'
+  - label:
+      de: Wenn er zerbricht oder abläuft
+      en: When it breaks or expires
+    value:
+      de: fällt nach außen um
+      en: falls outwards

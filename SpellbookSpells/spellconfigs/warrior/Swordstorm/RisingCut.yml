@@ -16,50 +16,18 @@ playerFollowUpMultiplier: 1.25
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.1
+      minecraft:advantage_physical: 0.9
     upwardLaunchVelocity:
-      minecraft:advantage_magical: 0.01
+      minecraft:advantage_magical: 0.002
     followUpDamageMultiplier:
-      minecraft:advantage_physical: 0.02
+      minecraft:advantage_physical: 0.0013
   entities:
     damage:
-      minecraft:advantage_physical: 1.6
+      minecraft:advantage_physical: 2.0
     upwardLaunchVelocity:
-      minecraft:advantage_magical: 0.01
+      minecraft:advantage_magical: 0.002
     followUpDamageMultiplier:
-      minecraft:advantage_physical: 0.02
-description:
-  en:
-  - <!i><#757575>Swordstorm
-  - ' '
-  - <!i><#C8C8BF>Crouch into a low stance, then cut upwards. It stops a cast and
-  - <!i><#C8C8BF>throws the enemy up. Hold jump to go up with them.
-  - <!i><#C8C8BF>Your next four hits up there are stronger and keep you both in the
-  - <!i><#C8C8BF>air, two against players. The last one, or pressing again, strikes
-  - <!i><#C8C8BF>them down.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:11> / players <arg:15>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.6 mobs / ×1.1 players'
-  - '<!i><#C8C8BF>Reach: <arg:2> blocks'
-  - '<!i><#C8C8BF>Hits in the air: mobs ×<arg:14>; players ×1.25'
-  de:
-  - <!i><#757575>Schwertsturm
-  - ' '
-  - <!i><#C8C8BF>Geh kurz in die Hocke und schneide nach oben. Das unterbricht
-  - <!i><#C8C8BF>einen Zauber und wirft den Feind hoch. Halte Springen, um mit
-  - <!i><#C8C8BF>aufzusteigen.
-  - <!i><#C8C8BF>Deine nächsten vier Treffer oben sind stärker und halten euch in
-  - <!i><#C8C8BF>der Luft, gegen Spieler zwei. Der letzte, oder ein erneuter Druck,
-  - <!i><#C8C8BF>schmettert den Feind zu Boden.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:11> / Spieler <arg:15>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.6 Kreaturen / ×1.1 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Treffer in der Luft: Kreaturen ×<arg:14>; Spieler ×1.25'
+      minecraft:advantage_physical: 0.0013
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -101,3 +69,45 @@ availablePlaceholders:
   '34': tooltip.launchPhysicalGuard
   '35': tooltip.launchMagicalGuard
   '36': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Crouch and strike upwards, dealing {damage} damage and _launching_ the target. Interrupts casts.
+    - Your next hits on _airborne_ enemies deal {followUpDamageMultiplier} times the damage and keep you
+      both in the air. The last one slams the enemy down.
+    de:
+    - Geh in die Hocke, schlag nach oben, verursache {damage} Schaden und _schleudere das Ziel hoch_.
+      Unterbricht Casts.
+    - Deine nächsten Treffer auf Gegner _in der Luft_ verursachen {followUpDamageMultiplier}-fachen Schaden
+      und halten euch oben. Der letzte schmettert den Gegner zu Boden.
+  advanced:
+    en:
+    - Hold jump to rise with them.
+    - '**Recast:** Slam the enemy down early.'
+    de:
+    - Halte Springen, um mit aufzusteigen.
+    - '**Reaktivieren:** Schmettere den Gegner früher zu Boden.'
+  details:
+  - scaling: damage
+  - label:
+      de: Schaden in der Luft
+      en: Hits in the air
+    value:
+      de: ×{followUpDamageMultiplierMin} bis ×{followUpDamageMultiplierMax}
+      en: ×{followUpDamageMultiplierMin} to ×{followUpDamageMultiplierMax}
+  - label:
+      de: Anzahl der Treffer
+      en: Number of hits
+    value:
+      de: 4, gegen Spieler {playerFollowUpHits}
+      en: 4, against players {playerFollowUpHits}
+  - label:
+      de: Gegen Spieler
+      en: Against players
+    value:
+      de: ×{playerFollowUpMultiplier}
+      en: ×{playerFollowUpMultiplier}

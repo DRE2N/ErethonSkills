@@ -18,7 +18,8 @@ final class TooltipFont {
 
     /** Symbols of the font, with a replacement for players without the resource pack. */
     enum Symbol {
-        PHYSICAL('\ue300', "⚔"), MAGICAL('\ue301', "✦"), HEALING('\ue302', "✚"), COOLDOWN('\ue303', "⌚"), ENERGY('\ue304', "⚡"), REACH('\ue305', "↔");
+        PHYSICAL('\ue300', "⚔"), MAGICAL('\ue301', "✦"), HEALING('\ue302', "✚"), COOLDOWN('\ue303', "⌚"), ENERGY('\ue304', "⚡"), REACH('\ue305', "↔"),
+        LEFT_CLICK('\ue306', ""), RIGHT_CLICK('\ue307', "");
 
         final char glyph;
         final String plain;
@@ -55,6 +56,7 @@ final class TooltipFont {
 
     static Component space(int pixels) {
         StringBuilder glyphs = new StringBuilder();
+        for (; pixels > 255; pixels -= 128) glyphs.append('\uE287');
         for (int bit = 0; bit < 8; bit++) {
             if ((pixels & 1 << bit) != 0) glyphs.append((char) (0xE280 + bit));
         }

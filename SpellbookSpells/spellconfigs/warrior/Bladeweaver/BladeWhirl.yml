@@ -9,43 +9,16 @@ whirlHeight: 2.5
 hitInterval: 5
 finisherMultiplier: 3.0
 demonRadiusMultiplier: 1.35
-baseHealing: 12
-healingPowerCoefficient: 0.25
+baseHealing: 5
+healingPowerCoefficient: 0.08
 secondMultiplier: 1.2
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 2.6
+      minecraft:advantage_physical: 1.1
   entities:
     damage:
-      minecraft:advantage_physical: 5.5
-description:
-  en:
-  - <!i><#757575>Bladeweaver
-  - ' '
-  - <!i><#C8C8BF>Spin your greatsword three times while you move, faster each
-  - <!i><#C8C8BF>time. The second turn pulls enemies in, the last one hits
-  - <!i><#C8C8BF>hardest and throws them up.
-  - ' '
-  - '<!i><#C8C8BF>Whole Whirl: mobs <arg:10> / players <arg:11>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5.5 mobs / ×2.6 players'
-  - '<!i><#C8C8BF>The last turn deals more than half of it'
-  - '<!i><#C8C8BF>Radius: <arg:2> blocks'
-  - '<!i><#C8C8BF>Heal: <arg:14> if you hit someone'
-  - '<!i><#C8C8BF>Demon form: larger'
-  de:
-  - <!i><#757575>Klingenweber
-  - ' '
-  - <!i><#C8C8BF>Wirble dein Großschwert dreimal, während du dich bewegst, und
-  - <!i><#C8C8BF>werde dabei schneller. Die zweite Drehung zieht Feinde heran,
-  - <!i><#C8C8BF>die letzte trifft am härtesten und wirft sie hoch.
-  - ' '
-  - '<!i><#C8C8BF>Ganzer Wirbel: Kreaturen <arg:10> / Spieler <arg:11>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5.5 Kreaturen / ×2.6 Spieler'
-  - '<!i><#C8C8BF>Mehr als die Hälfte davon macht die letzte Drehung'
-  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Heilung: <arg:14>, wenn du jemanden triffst'
-  - '<!i><#C8C8BF>Dämonenform: größer'
+      minecraft:advantage_physical: 1.9
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -81,3 +54,26 @@ availablePlaceholders:
   '28': tooltip.launchPhysicalGuard
   '29': tooltip.launchMagicalGuard
   '30': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: whirlRadius
+  text:
+    en:
+    - Spin three times with your greatsword, dealing a total of {damage} damage. You can move while spinning.
+    - The second turn pulls enemies in. The _final hit_ is the strongest and launches them. If you hit
+      anyone, heal for {heal}.
+    de:
+    - Wirble dreimal mit deinem Großschwert und verursache insgesamt {damage} Schaden. Du kannst dich
+      dabei bewegen.
+    - Die zweite Drehung zieht Gegner heran. Der _letzte Schlag_ ist am stärksten und schleudert sie hoch.
+      Triffst du jemanden, heilst du dich um {heal}.
+  details:
+  - scaling: damage
+  - label:
+      de: Dämonenform
+      en: Demon form
+    value:
+      de: '{demonRadiusMultiplier:bonus} Radius'
+      en: '{demonRadiusMultiplier:bonus} radius'

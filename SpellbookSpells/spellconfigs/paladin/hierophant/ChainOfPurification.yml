@@ -17,44 +17,10 @@ gearShare: 0.3
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 1.1
+      minecraft:advantage_magical: 1.6
   entities:
     damage:
-      minecraft:advantage_magical: 1.8
-description:
-  en:
-  - '<!i><#757575>Hierophant'
-  - ' '
-  - '<!i><#C8C8BF>Throw a chain that pulls the first enemy to the edge of your'
-  - '<!i><#C8C8BF>glaive. Press again to swing them where you look. Bosses pull'
-  - '<!i><#C8C8BF>you to them instead.'
-  - '<!i><#C8C8BF>Kindled: aim exactly at an ally to pull and heal them, or at an'
-  - '<!i><#C8C8BF>enemy to take <arg:5> more along and burn them all.'
-  - '<!i><#C8C8BF>Together: on the planted spear of an Inquisitor it takes hold'
-  - '<!i><#C8C8BF>and flies up to <arg:10> blocks further, at the closest enemy.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:12> / players <arg:14>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.8 mobs / ×1.1 players'
-  - '<!i><#C8C8BF>Heal: <arg:13> (14–44 <#2ECC71>✚<#C8C8BF>), at most 25% health'
-  - '<!i><#C8C8BF>Range: <arg:1> blocks; allies who sneak stay where they are'
-  de:
-  - '<!i><#757575>Hierophant'
-  - ' '
-  - '<!i><#C8C8BF>Wirf eine Kette, die den ersten Feind vor deine Glevenklinge'
-  - '<!i><#C8C8BF>zieht. Drücke erneut, um ihn in Blickrichtung zu schleudern.'
-  - '<!i><#C8C8BF>Bosse ziehen stattdessen dich heran.'
-  - '<!i><#C8C8BF>Entfacht: Ziele genau auf einen Verbündeten, um ihn zu dir zu'
-  - '<!i><#C8C8BF>ziehen und zu heilen, oder auf einen Feind, um <arg:5> weitere'
-  - '<!i><#C8C8BF>mitzureißen und alle zu verbrennen.'
-  - '<!i><#C8C8BF>Gemeinsam: Am Speer eines Inquisitors greift sie und fliegt'
-  - '<!i><#C8C8BF>bis zu <arg:10> Blöcke weiter, auf den nächsten Feind.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:12> / Spieler <arg:14>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.8 Kreaturen / ×1.1 Spieler'
-  - '<!i><#C8C8BF>Heilung: <arg:13> (14–44 <#2ECC71>✚<#C8C8BF>), höchstens 25% Leben'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; wer schleicht, bleibt stehen'
+      minecraft:advantage_magical: 2.7
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -93,3 +59,50 @@ availablePlaceholders:
   '31': tooltip.launchPhysicalGuard
   '32': tooltip.launchMagicalGuard
   '33': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Pull
+    en: Pull
+  reach: range
+  text:
+    en:
+    - Throw a _chain_ that pulls the first enemy hit in front of you, dealing {damage} damage.
+    - '**Recast:** Swing the enemy where you look.'
+    - '**Kindled:** Pulls up to {bonusEnemyCount} more enemies and burns them. Cast on an ally, it pulls
+      them to you and heals them for {allyHeal}.'
+    de:
+    - Wirf eine _Kette_, die den ersten getroffenen Gegner vor dich zieht und {damage} Schaden verursacht.
+    - '**Reaktivieren:** Schleudere den Gegner in Blickrichtung.'
+    - '**Entfacht:** Zieht bis zu {bonusEnemyCount} weitere Gegner mit und verbrennt sie. Auf einen Verbündeten
+      gewirkt, zieht die _Kette_ ihn zu dir und heilt ihn um {allyHeal}.'
+  advanced:
+    en:
+    - Bosses pull you to them instead.
+    - '**Combo:** If it hits the spear of an Inquisitor, it flies on to the nearest enemy.'
+    de:
+    - Bosse ziehen stattdessen dich heran.
+    - '**Combo:** Trifft sie den Speer eines Inquisitors, fliegt sie weiter zum nächsten Gegner.'
+  details:
+  - scaling: damage
+  - label:
+      de: Reichweite ab dem Speer
+      en: Range from the spear
+    value:
+      de: '{relayRange} Blöcke'
+      en: '{relayRange} blocks'
+  - label:
+      de: Max. Heilung
+      en: Max. heal
+    value:
+      de: 25 % Leben
+      en: 25% health
+  - label:
+      de: Schleichende Verbündete
+      en: Sneaking allies
+    value:
+      de: bleiben stehen
+      en: stay in place
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerCombatMultiplier:percent}'

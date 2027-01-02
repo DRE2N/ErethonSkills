@@ -12,33 +12,10 @@ woundDuration: 7
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.3
+      minecraft:advantage_physical: 0.7
   entities:
     damage:
       minecraft:advantage_physical: 1.5
-description:
-  en:
-  - <!i><#757575>Cutthroat
-  - ' '
-  - <!i><#C8C8BF>Step in and stab. It opens a Wound.
-  - '<!i><#C8C8BF>From behind: two Wounds, ×<arg:5> damage and off balance.'
-  - <!i><#C8C8BF>Right after a Blade Dash you lunge twice as far.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:7> / players <arg:8>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.5 mobs / ×1.3 players'
-  - '<!i><#C8C8BF>Wound: <arg:6> s; reach: <arg:2> blocks'
-  de:
-  - <!i><#757575>Halsabschneider
-  - ' '
-  - <!i><#C8C8BF>Tritt heran und stich zu. Das öffnet eine Wunde.
-  - '<!i><#C8C8BF>Von hinten: zwei Wunden, ×<arg:5> Schaden und aus dem Gleichgewicht.'
-  - <!i><#C8C8BF>Direkt nach einem Klingensprung stürmst du doppelt so weit.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:7> / Spieler <arg:8>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.5 Kreaturen / ×1.3 Spieler'
-  - '<!i><#C8C8BF>Wunde: <arg:6> s; Reichweite: <arg:2> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -71,3 +48,28 @@ availablePlaceholders:
   '25': tooltip.launchPhysicalGuard
   '26': tooltip.launchMagicalGuard
   '27': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Step in and stab your target, dealing {damage} damage and _wounding_ them.
+    - If you hit from behind, deal {rearMultiplier:more} more damage, inflict two _Wounds_ and throw the
+      target off balance.
+    de:
+    - Tritt heran, stich zu und verursache {damage} Schaden. Das Ziel wird _verwundet_.
+    - Triffst du von hinten, verursachst du {rearMultiplier:more} mehr Schaden, fügst zwei _Wunden_ zu
+      und bringst das Ziel aus dem Gleichgewicht.
+  advanced:
+    en:
+    - '**Combo:** Right after _Blade Dash_ you lunge twice as far.'
+    de:
+    - '**Combo:** Direkt nach _Klingensprung_ stürmst du doppelt so weit.'
+  details:
+  - scaling: damage
+  - label:
+      de: Wunde
+      en: Wound
+    value: '{woundDuration} s'

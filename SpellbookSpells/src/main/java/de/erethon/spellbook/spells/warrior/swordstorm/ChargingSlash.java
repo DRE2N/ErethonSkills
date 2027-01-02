@@ -1,5 +1,8 @@
 package de.erethon.spellbook.spells.warrior.swordstorm;
 
+import org.joml.Quaternionf;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.spells.warrior.HeldBlade;
 import de.erethon.spellbook.spells.vfx.DashLine;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
@@ -41,6 +44,9 @@ public class ChargingSlash extends SwordstormBaseSpell implements Recastable {
     private static final int LONGEST_RUN = 9;
     private static final int DRAG_LINES = 4;
     private static final double LINE_HEIGHT = 1;
+    private static final double BLADE_SIZE = 1.1;
+    /** Where the bright edge of the cut at the end is. */
+    private static final double SWEEP_HEAD = -1.1;
 
     private final double range = data.getDouble("range", 4.5);
     private final double laneHalfWidth = data.getDouble("laneHalfWidth", 0.8);
@@ -65,6 +71,8 @@ public class ChargingSlash extends SwordstormBaseSpell implements Recastable {
     private boolean halting;
     private double factor = 1;
     private DashLine line;
+    /** The sword in front during a run, or null if the caster holds none. */
+    private HeldBlade blade;
     /** The cut at the end of a run comes from the other side each time. */
     private boolean fromLeft;
     private EchoingSlash echo;
@@ -144,8 +152,16 @@ public class ChargingSlash extends SwordstormBaseSpell implements Recastable {
             return;
         }
         line = new DashLine(look, caster.getWorld(), last.clone().add(new Vector(0, LINE_HEIGHT, 0)), way, THEME, strong ? 1.5f : 0.9f);
+        if (weapon != null) blade = trackVfx(new HeldBlade(look, grip(), weapon, THEME, "shard", BLADE_SIZE, way, 0));
         move();
         strikeAlong(last);
+    }
+
+    /** At the right hand, so that the view stays free. */
+    private Location grip() {
+        Location at = caster.getLocation().add(way.clone().multiply(0.5)).add(-way.getZ() * 0.45, LINE_HEIGHT * 0.9, way.getX() * 0.45);
+        at.setRotation(0, 0);
+        return at;
     }
 
     private void move() {
@@ -168,6 +184,7 @@ public class ChargingSlash extends SwordstormBaseSpell implements Recastable {
         Vector position = caster.getLocation().toVector();
         boolean blocked = since > 3 && position.distanceSquared(last) < 0.01;
         line.draw(position.clone().add(new Vector(0, LINE_HEIGHT, 0)));
+        if (blade != null) blade.move(grip());
         strikeAlong(position);
         last = position;
         if (blocked || since >= LONGEST_RUN || position.clone().subtract(origin.toVector()).setY(0).length() >= length) {
@@ -181,12 +198,22 @@ public class ChargingSlash extends SwordstormBaseSpell implements Recastable {
     private void cutThrough() {
         Location at = caster.getLocation().add(way.clone().multiply(0.4)).add(0, LINE_HEIGHT, 0);
         SkillModel.cut(look, at, way, THEME, "sweep", strong ? 4.6f : 3.4f, fromLeft ? 0 : (float) Math.PI, 7);
+        if (weapon != null) {
+            at.setRotation(0, 0);
+            Quaternionf cut = SkillVfx.projectileRotation(way).rotateX(fromLeft ? 0 : (float) Math.PI);
+            HeldBlade sword = new HeldBlade(look, at, weapon, THEME, "shard", 0.01, way, 0);
+            sword.ride(new Quaternionf(cut).rotateY(0.7f), SWEEP_HEAD, 0.6, BLADE_SIZE, 0);
+            after(1, () -> sword.ride(new Quaternionf(cut).rotateY(-0.7f), SWEEP_HEAD, 0.6, BLADE_SIZE, 4));
+            sword.removeAfter(7);
+        }
         fromLeft = !fromLeft;
     }
 
     private void endLine() {
         if (line != null) line.fade(6);
         line = null;
+        if (blade != null) blade.remove();
+        blade = null;
     }
 
     private void stop() {

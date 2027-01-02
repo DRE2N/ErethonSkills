@@ -2,7 +2,7 @@ class: warrior.bladeweaver.BladeDash
 name:
   en: Blade Dash
   de: Klingenstoß
-cooldown: 6
+cooldown: 7
 energyBuildUpFromUse: 12
 dashDistance: 8
 dashSpeed: 1.4
@@ -13,42 +13,10 @@ openMultiplier: 1.45
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.8
+      minecraft:advantage_physical: 1.0
   entities:
     damage:
-      minecraft:advantage_physical: 5.0
-description:
-  en:
-  - <!i><#757575>Bladeweaver
-  - ' '
-  - <!i><#C8C8BF>Draw back and charge blade first. The first enemy in your way
-  - <!i><#C8C8BF>is cut up into the air and you rise with them. Your hits keep
-  - <!i><#C8C8BF>you both up there.
-  - <!i><#C8C8BF>Press again to come down blade first on everyone below.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×5 mobs / ×1.8 players'
-  - '<!i><#C8C8BF>Players in the air or off balance: +45%'
-  - '<!i><#C8C8BF>Charge: <arg:2> blocks'
-  - '<!i><#C8C8BF>Demon form: goes through everyone'
-  de:
-  - <!i><#757575>Klingenweber
-  - ' '
-  - <!i><#C8C8BF>Hole kurz aus und stürme mit der Klinge voran. Der erste Feind
-  - <!i><#C8C8BF>im Weg wird in die Luft geschleudert und du steigst mit ihm
-  - <!i><#C8C8BF>auf. Deine Treffer halten euch oben.
-  - <!i><#C8C8BF>Drücke erneut, um mit der Klinge voran auf alle unter dir
-  - <!i><#C8C8BF>hinabzustürzen.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×5 Kreaturen / ×1.8 Spieler'
-  - '<!i><#C8C8BF>Spieler in der Luft oder aus dem Gleichgewicht: +45%'
-  - '<!i><#C8C8BF>Sturm: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Dämonenform: geht durch alle hindurch'
+      minecraft:advantage_physical: 1.7
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -82,3 +50,31 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Dash
+    en: Dash
+  reach: dashDistance
+  text:
+    en:
+    - Charge forward and launch the first enemy hit _into the air_ with you, dealing {damage} damage.
+    - '**Recast:** Come down blade first on everyone below.'
+    - '**Demon form:** Hits all enemies in your path.'
+    de:
+    - Stürme nach vorne und schleudere den ersten getroffenen Gegner mit dir _in die Luft_. Verursacht
+      {damage} Schaden.
+    - '**Reaktivieren:** Stürze dich mit der Klinge voran auf alle unter dir.'
+    - '**Dämonenform:** Trifft alle Gegner auf dem Weg.'
+  advanced:
+    en:
+    - Your hits keep you both up there.
+    de:
+    - Deine Treffer halten euch oben.
+  details:
+  - scaling: damage
+  - label:
+      de: Spieler in der Luft oder ohne Gleichgewicht
+      en: Players in the air or off balance
+    value:
+      de: +{openMultiplier:more} Schaden
+      en: +{openMultiplier:more} damage

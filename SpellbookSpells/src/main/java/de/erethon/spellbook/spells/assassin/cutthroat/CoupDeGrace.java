@@ -1,5 +1,7 @@
 package de.erethon.spellbook.spells.assassin.cutthroat;
 
+import org.bukkit.inventory.ItemStack;
+import de.erethon.spellbook.spells.vfx.HeldWeapon;
 import de.erethon.papyrus.PDamageType;
 import de.erethon.spellbook.Spellbook;
 import de.erethon.spellbook.aoe.telegraph.Telegraph;
@@ -137,8 +139,10 @@ public class CoupDeGrace extends CutthroatBaseSpell implements Recastable {
         place.setPitch(0);
         trapYaw = place.getYaw();
         trap = model("blood_trap", place, 0.8 * trapScale);
-        // The cuts of the caster are light. Only the trap itself is a body.
-        trap.hide("blade");
+        // The weapon comes down between the jaws.
+        ItemStack weapon = HeldWeapon.of(caster);
+        if (weapon == null) trap.hide("blade");
+        else trap.wield("blade", weapon, 1.6);
     }
 
     private void sinkTrap() {

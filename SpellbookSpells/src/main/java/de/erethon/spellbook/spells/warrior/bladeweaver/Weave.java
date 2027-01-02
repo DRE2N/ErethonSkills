@@ -87,6 +87,8 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
 
     private boolean transformed;
     private int slamAt = -1;
+    /** Share of the time that was left when the slam began. */
+    private double leftAtSlam;
     private Location slamPlace;
     private Telegraph slamArea;
     private Telegraph sigil;
@@ -119,7 +121,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
     @Override
     public boolean onCast() {
         if (!super.onCast()) return false;
-        caster.setEnergy(0);
+        caster.setEnergy(caster.getMaxEnergy());
         transformed = true;
         weapon = HeldWeapon.of(caster);
         world = caster.getWorld();
@@ -225,6 +227,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         super.onTick();
         if (!transformed) return;
         if (slamAt < 0 && currentTicks >= transformDuration) prepareSlam(ground(caster.getLocation()));
+        showTimeLeft();
         if (slamAt >= 0) {
             // The caster hangs in the air for a moment and then comes down with the blade.
             if (currentTicks < slamAt - PLUNGE_TICKS) {
@@ -239,6 +242,12 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
         if (currentTicks >= transformDuration - 60 && currentTicks % 20 == 0) {
             SkillSound.playTo(caster, "bladeweaver/ready", 0.8f, 0.7f);
         }
+    }
+
+    /** The demon gains no energy, so its bar counts down the time. What is left runs out during the slam. */
+    private void showTimeLeft() {
+        double left = slamAt < 0 ? 1 - (double) currentTicks / transformDuration : leftAtSlam * (slamAt - currentTicks) / slamDelay;
+        caster.setEnergy((int) Math.ceil(caster.getMaxEnergy() * Math.clamp(left, 0, 1)));
     }
 
     /* The body of the demon */
@@ -324,6 +333,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
     private void prepareSlam(Location ground) {
         slamPlace = ground;
         slamAt = currentTicks + slamDelay;
+        leftAtSlam = Math.max(0, 1 - (double) currentTicks / transformDuration);
         keepAliveTicks = slamAt + 2;
         if (sigil != null) sigil.close();
         slamArea = telegraphCircle(ground, slamRadius()).volume(TelegraphVolume.HELLFIRE).charge(slamDelay).show();
@@ -375,6 +385,7 @@ public class Weave extends BladeweaverBaseSpell implements Recastable {
     private void exitDemonForm() {
         if (!transformed) return;
         transformed = false;
+        caster.setEnergy(0);
         caster.getTags().remove(DEMON_FORM_TAG);
         for (Attribute attribute : List.of(Attribute.ADVANTAGE_PHYSICAL, Attribute.MOVEMENT_SPEED,
                 Attribute.RESISTANCE_PHYSICAL, Attribute.RESISTANCE_MAGICAL, Attribute.SCALE)) {

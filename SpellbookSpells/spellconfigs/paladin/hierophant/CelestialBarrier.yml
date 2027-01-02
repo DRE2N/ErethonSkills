@@ -7,14 +7,15 @@ range: 14
 radius: 4.5
 duration: 6
 explosionRadius: 5.5
-reflectDamageMultiplier: 0.5
-bonusReflectDamageMultiplier: 0.7
+reflectDamageMultiplier: 0.7
+bonusReflectDamageMultiplier: 1.0
+magicalShare: 0.2
 baseHealing: 14
 healingPowerCoefficient: 0.3
-baseAbsorb: 50
+baseAbsorb: 24
 resistanceCoefficient: 0.2
-empoweredAbsorb: 25
-playerCombatMultiplier: 0.65
+empoweredAbsorb: 14
+playerCombatMultiplier: 0.55
 perfectDamage: 1.6
 playerDamageLimit: 0.25
 courageTicks: 100
@@ -22,44 +23,6 @@ powerStacks: 5
 furyStacks: 1
 steadyTicks: 100
 gearShare: 0.3
-description:
-  en:
-  - '<!i><#757575>Hierophant'
-  - ' '
-  - '<!i><#C8C8BF>Heal yourself and an aimed ally and close two wings around the'
-  - '<!i><#C8C8BF>place. Everyone inside gets 1 Stability, and the wings take'
-  - '<!i><#C8C8BF>their damage.'
-  - '<!i><#C8C8BF>Press again to burst them: they give back 50% of what they took.'
-  - '<!i><#C8C8BF>Right after a hit it is a perfect burst: 60% stronger, allies'
-  - '<!i><#C8C8BF>inside get Power and Fury, and their weapon is ready at once.'
-  - '<!i><#C8C8BF>Wings that break or run out burst on their own, without that.'
-  - '<!i><#C8C8BF>Kindled: they walk with the ally, take <arg:20> more and give back'
-  - '<!i><#C8C8BF>70%.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Heal: <arg:23> (14–44 <#2ECC71>✚<#C8C8BF>), at most 25% health'
-  - '<!i><#C8C8BF>Takes <arg:29> damage (50–70 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), at most 40% health'
-  - '<!i><#C8C8BF>Power: +10% damage; Fury: faster attacks; 5 s each'
-  - '<!i><#C8C8BF>Radius: <arg:2> blocks; lasts <arg:3> s; burst: <arg:4> blocks'
-  de:
-  - '<!i><#757575>Hierophant'
-  - ' '
-  - '<!i><#C8C8BF>Heile dich und einen anvisierten Verbündeten und schließe zwei'
-  - '<!i><#C8C8BF>Flügel um den Ort. Alle darin bekommen 1 Stabilität, und die'
-  - '<!i><#C8C8BF>Flügel fangen ihren Schaden ab.'
-  - '<!i><#C8C8BF>Drücke erneut, um sie zu sprengen: Sie geben 50% zurück.'
-  - '<!i><#C8C8BF>Direkt nach einem Treffer ist es ein perfekter Ausbruch: 60%'
-  - '<!i><#C8C8BF>stärker, Verbündete darin bekommen Macht und Raserei, und ihre'
-  - '<!i><#C8C8BF>Waffe ist sofort bereit.'
-  - '<!i><#C8C8BF>Zerbrechen sie oder laufen sie ab, bersten sie ohne all das.'
-  - '<!i><#C8C8BF>Entfacht: Sie begleiten den Verbündeten, fangen <arg:20> mehr ab'
-  - '<!i><#C8C8BF>und geben 70% zurück.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Heilung: <arg:23> (14–44 <#2ECC71>✚<#C8C8BF>), höchstens 25% Leben'
-  - '<!i><#C8C8BF>Fängt <arg:29> Schaden ab (50–70 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>), max. 40% Leben'
-  - '<!i><#C8C8BF>Macht: +10% Schaden; Raserei: schnellere Angriffe; je 5 s'
-  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke; hält <arg:3> s; Explosion: <arg:4> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -104,3 +67,71 @@ availablePlaceholders:
   '37': tooltip.launchPhysicalGuard
   '38': tooltip.launchMagicalGuard
   '39': tooltip.celestialMagicBonus
+  '40': magicalShare
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  reach: range
+  text:
+    en:
+    - Heal yourself and the targeted ally for {heal} and close two _wings_ that _absorb_ up to {absorb}
+      damage.
+    - '**Recast:** Burst the _wings_, dealing {reflectDamageMultiplier:percent} of the damage _absorbed_.'
+    - '**Kindled:** The _wings_ follow the ally, _absorb_ {empoweredAbsorb} more and return {bonusReflectDamageMultiplier:percent}
+      of the damage.'
+    de:
+    - Heile dich und den anvisierten Verbündeten um {heal} und schließe zwei _Flügel_, die bis zu {absorb}
+      Schaden _absorbieren_.
+    - '**Reaktivieren:** Die _Flügel_ bersten und verursachen {reflectDamageMultiplier:percent} des _absorbierten_
+      Schadens.'
+    - '**Entfacht:** Die _Flügel_ folgen dem Verbündeten, _absorbieren_ {empoweredAbsorb} mehr und geben
+      {bonusReflectDamageMultiplier:percent} des Schadens zurück.'
+  advanced:
+    en:
+    - Allies inside get 1 Stability.
+    - Right after a hit, the _wings_ deal {perfectDamage:more} more, give allies inside Power and Fury
+      and ready their weapons.
+    de:
+    - Verbündete darin erhalten 1 Stabilität.
+    - Direkt nach einem Treffer verursachen die _Flügel_ {perfectDamage:more} mehr Schaden, Verbündete
+      darin erhalten Macht und Raserei, und ihre Waffe ist sofort bereit.
+  details:
+  - label:
+      de: Radius
+      en: Radius
+    value:
+      de: '{radius} Blöcke'
+      en: '{radius} blocks'
+  - label:
+      de: Explosionsradius
+      en: Explosion
+    value:
+      de: '{explosionRadius} Blöcke'
+      en: '{explosionRadius} blocks'
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{duration} s'
+  - label:
+      de: Max. Absorption
+      en: Max. absorption
+    value:
+      de: 40 % Leben
+      en: 40% health
+  - label:
+      de: Stärke gegen Spieler
+      en: Strength against players
+    value: '{playerCombatMultiplier:percent}'
+  - label:
+      de: Max. Schaden an Spielern
+      en: Max. damage to players
+    value:
+      de: '{playerDamageLimit:percent} Leben'
+      en: '{playerDamageLimit:percent} health'
+  - label:
+      de: Macht und Raserei
+      en: Power and Fury
+    value:
+      de: '{courageTicks:seconds} s'
+      en: '{courageTicks:seconds} s'

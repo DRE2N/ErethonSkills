@@ -7,52 +7,23 @@ energyCost: 80
 range: 12
 leapTicks: 12
 leaps: 3
+woundBonus: 0.25
+playerWoundBonus: 0.15
+maximumWounds: 3
 againTicks: 80
-bleedingBonusMin: 1
-bleedingBonusMax: 8
 executionThreshold: 0.25
 executionMultiplier: 1.5
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 2.4
+      minecraft:advantage_physical: 1.9
     bleedingBonus:
-      minecraft:advantage_magical: 0.03
+      minecraft:advantage_magical: 0.06
   entities:
     damage:
       minecraft:advantage_physical: 2.8
     bleedingBonus:
-      minecraft:advantage_magical: 0.12
-description:
-  en:
-  - <!i><#757575>Cutthroat | Ultimate
-  - ' '
-  - <!i><#C8C8BF>Leap at an enemy for a finishing cut.
-  - <!i><#C8C8BF>If it kills, press again within <arg:13> s to leap at the
-  - <!i><#C8C8BF>next one, even while still in the air. Up to <arg:4> leaps.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:14>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.8 mobs / ×2.4 players'
-  - '<!i><#C8C8BF>Range: <arg:2> blocks'
-  - '<!i><#C8C8BF>Each Wound: +40% mobs / +20% players, up to 3'
-  - '<!i><#C8C8BF>Also <arg:12> damage for every Wound (mobs, <#9B59B6>✨<#C8C8BF>)'
-  - '<!i><#C8C8BF>Mobs below 25% health: ×<arg:9>'
-  de:
-  - <!i><#757575>Halsabschneider | Ultimative Fähigkeit
-  - ' '
-  - <!i><#C8C8BF>Springe einen Feind für den letzten Schnitt an.
-  - <!i><#C8C8BF>Tötet er, drücke innerhalb von <arg:13> s erneut, um den
-  - <!i><#C8C8BF>nächsten anzuspringen, auch noch in der Luft. Bis zu
-  - <!i><#C8C8BF><arg:4> Sprünge.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:14>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.8 Kreaturen / ×2.4 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Je Wunde: +40% Kreaturen / +20% Spieler, bis zu 3'
-  - '<!i><#C8C8BF>Dazu <arg:12> Schaden für jede Wunde (Kreaturen, <#9B59B6>✨<#C8C8BF>)'
-  - '<!i><#C8C8BF>Kreaturen unter 25% Leben: ×<arg:9>'
+      minecraft:advantage_magical: 0.15
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -92,3 +63,44 @@ availablePlaceholders:
   '32': tooltip.launchPhysicalGuard
   '33': tooltip.launchMagicalGuard
   '34': tooltip.celestialMagicBonus
+  '35': woundBonus
+  '36': playerWoundBonus
+  '37': maximumWounds
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Leap at an enemy, dealing {damage} damage. Each _Wound_ on the target increases the damage.
+    - If the target dies, you can leap to another enemy within {againSeconds} s, even in mid-air, up to
+      {leaps} times.
+    de:
+    - Spring auf einen Gegner und füge ihm {damage} Schaden zu. Jede _Wunde_ auf dem Ziel erhöht den Schaden.
+    - Stirbt das Ziel, kannst du innerhalb von {againSeconds} s zum nächsten Gegner springen, auch aus
+      der Luft, bis zu {leaps}-mal.
+  details:
+  - scaling: damage
+  - scaling: bleedingBonus
+    label:
+      de: Pro Wunde
+      en: Per Wound
+  - label:
+      de: Pro Wunde, Kreaturen
+      en: Per Wound, creatures
+    value: +{woundBonus:percent}
+  - label:
+      de: Pro Wunde, Spieler
+      en: Per Wound, players
+    value: +{playerWoundBonus:percent}
+  - label:
+      de: Kreaturen unter {executionThreshold:percent} Leben
+      en: Creatures below {executionThreshold:percent} health
+    value: '{executionMultiplier:bonus}'
+  - label:
+      de: Gezählte Wunden
+      en: Counted Wounds
+    value:
+      de: bis zu {maximumWounds}
+      en: up to {maximumWounds}

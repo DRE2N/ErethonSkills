@@ -141,7 +141,16 @@ def symbols():
         lambda d: (d.ellipse(p((2, 2), (22, 22)), outline=255, width=30), d.line(p((12, 6.5), (12, 12.5), (16, 15)), 255, 28)),
         lambda d: d.polygon(p((14, 1), (4, 14), (11, 14), (9, 23), (20, 9), (13, 9)), fill=255),
         lambda d: (d.line(p((3, 12), (21, 12)), 255, 28), d.line(p((8, 6.5), (2.5, 12), (8, 17.5)), 255, 28), d.line(p((16, 6.5), (21.5, 12), (16, 17.5)), 255, 28)),
+        lambda d: mouse(d, False),
+        lambda d: mouse(d, True),
     ]
+    def mouse(d, right):
+        """A computer mouse with one of its two buttons filled."""
+        d.rounded_rectangle(p((4.5, 1.5), (19.5, 22.5)), 7 * scale, outline=255, width=24)
+        d.line(p((4.5, 11), (19.5, 11)), 255, 22)
+        d.line(p((12, 2), (12, 11)), 255, 22)
+        d.pieslice(p((4.5, 1.5), (19.5, 16.5)), 270 if right else 180, 360 if right else 270, fill=255)
+        d.rectangle(p((12, 9), (19.5, 11)) if right else p((4.5, 9), (12, 11)), fill=255)
     def p(*points):
         return [(round(x * scale), round(y * scale)) for x, y in points]
     sheet = Image.new("RGBA", (cell * len(shapes), cell), (255, 255, 255, 0))

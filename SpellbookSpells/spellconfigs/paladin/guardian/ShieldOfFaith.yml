@@ -17,49 +17,10 @@ gearShare: 0.3
 coefficients:
   players:
     bash:
-      minecraft:advantage_physical: 1.0
+      minecraft:advantage_physical: 0.9
   entities:
     bash:
-      minecraft:advantage_physical: 1.0
-description:
-  en:
-  - '<!i><#757575>Guardian'
-  - ' '
-  - '<!i><#C8C8BF>Hold right click to block hits from the front. Let go to charge'
-  - '<!i><#C8C8BF>ahead and carry enemies along.'
-  - '<!i><#C8C8BF>Raise the shield just before a hit for a perfect block: nothing'
-  - '<!i><#C8C8BF>gets through, the attacker is off balance, shots fly back and'
-  - '<!i><#C8C8BF>you can raise it again at once. You and allies close by get'
-  - '<!i><#C8C8BF>1 Stability.'
-  - '<!i><#C8C8BF>Each block lights a star, a perfect one all three. Three stars'
-  - '<!i><#C8C8BF>make the bash a finisher that heals allies.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Bash: <arg:27> (×1.0 <#95A5A6>⚔<#C8C8BF>); each star: +20%'
-  - '<!i><#C8C8BF>Heal: <arg:19> (14–26 <#2ECC71>✚<#C8C8BF>) within <arg:5> blocks'
-  - '<!i><#C8C8BF>Stability: 4 s, within <arg:9> blocks'
-  - '<!i><#C8C8BF>Blocks 65% of the damage, for up to 3 s'
-  - '<!i><#C8C8BF>Burning and Bleeding cannot be blocked'
-  de:
-  - '<!i><#757575>Wächter'
-  - ' '
-  - '<!i><#C8C8BF>Halte Rechtsklick, um Treffer von vorn zu blocken. Loslassen'
-  - '<!i><#C8C8BF>stürmt voran und reißt Feinde mit.'
-  - '<!i><#C8C8BF>Hebe den Schild kurz vor einem Treffer für einen perfekten'
-  - '<!i><#C8C8BF>Block: Nichts kommt durch, der Angreifer wankt, Geschosse'
-  - '<!i><#C8C8BF>fliegen zurück und du kannst ihn sofort wieder heben. Du und'
-  - '<!i><#C8C8BF>Verbündete neben dir bekommen 1 Stabilität.'
-  - '<!i><#C8C8BF>Jeder Block entzündet einen Stern, ein perfekter alle drei.'
-  - '<!i><#C8C8BF>Mit dreien wird der Stoß zum Finisher und heilt Verbündete.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schildstoß: <arg:27> (×1.0 <#95A5A6>⚔<#C8C8BF>); je Stern: +20%'
-  - '<!i><#C8C8BF>Heilung: <arg:19> (14–26 <#2ECC71>✚<#C8C8BF>) in <arg:5> Blöcken'
-  - '<!i><#C8C8BF>Stabilität: 4 s, in <arg:9> Blöcken'
-  - '<!i><#C8C8BF>Blockt 65% des Schadens, bis zu 3 s'
-  - '<!i><#C8C8BF>Brennen und Blutung lassen sich nicht blocken'
+      minecraft:advantage_physical: 1.5
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -97,3 +58,60 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  reach: counterRange
+  text:
+    en:
+    - '**Hold:** _Block_ 65% of the damage from the front. Each _block_ lights a star on your shield.'
+    - '**Release:** Charge ahead for {bash} damage and carry enemies along. With three stars, it also
+      heals allies for {shieldHeal}.'
+    - '**Perfect block:** Raise your shield right before a hit to take no damage, throw the attacker off
+      balance and reflect projectiles.'
+    de:
+    - '**Halten:** _Blocke_ 65 % des Schadens von vorne. Jeder _Block_ entzündet einen Stern auf deinem
+      Schild.'
+    - '**Loslassen:** Stürme nach vorne, verursache {bash} Schaden und reiß Gegner mit. Mit drei Sternen
+      heilst du dabei Verbündete um {shieldHeal}.'
+    - '**Perfekter Block:** Hebst du den Schild kurz vor einem Treffer, erleidest du keinen Schaden, der
+      Angreifer verliert das Gleichgewicht und Projektile fliegen zurück.'
+  advanced:
+    en:
+    - A _perfect block_ lights all stars and gives you and allies nearby 1 _Stability_.
+    de:
+    - Ein _perfekter Block_ entzündet alle Sterne und gibt dir und Verbündeten in der Nähe 1 _Stabilität_.
+  details:
+  - scaling: bash
+    label:
+      de: Schildschlag
+      en: Bash
+  - label:
+      de: Max. Dauer
+      en: Max. duration
+    value: '{maximumHoldTicks:seconds} s'
+  - label:
+      de: Heilradius
+      en: Heal radius
+    value:
+      de: '{healRange} Blöcke'
+      en: '{healRange} blocks'
+  - label:
+      de: Pro Stern
+      en: Per star
+    value:
+      de: +20 % Schaden
+      en: +20% damage
+  - label:
+      de: Stabilität
+      en: Stability
+    value:
+      de: '{steadyTicks:seconds} s, bis {steadyRange} Blöcke'
+      en: '{steadyTicks:seconds} s, within {steadyRange} blocks'
+  - label:
+      de: Nicht blockbar
+      en: Cannot be blocked
+    value:
+      de: Brennen und Blutung
+      en: Burning and Bleeding

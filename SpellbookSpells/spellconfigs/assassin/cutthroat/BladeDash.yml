@@ -16,43 +16,12 @@ coefficients:
     damage:
       minecraft:advantage_physical: 0.4
     woundDuration:
-      minecraft:advantage_magical: 0.08
+      minecraft:advantage_magical: 0.002
   entities:
     damage:
       minecraft:advantage_physical: 0.6
     woundDuration:
-      minecraft:advantage_magical: 0.08
-description:
-  en:
-  - <!i><#757575>Cutthroat
-  - ' '
-  - <!i><#C8C8BF>Cut through everyone in your way. Their Wounds open when you
-  - <!i><#C8C8BF>stop. Press again while walking another way to turn once.
-  - <!i><#C8C8BF>Evades blows for a moment, but not on every dash in a row.
-  - <!i><#C8C8BF>After a kill, your next dash is free for 4 s and always evades.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:12>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.6 mobs / ×0.4 players'
-  - '<!i><#C8C8BF>Dash: <arg:2> blocks, the way you walk'
-  - '<!i><#C8C8BF>Wound: <arg:11> s (5–10 <#9B59B6>✨<#C8C8BF>)'
-  - '<!i><#C8C8BF>Energy back: <arg:5> per hit, up to <arg:6>'
-  de:
-  - <!i><#757575>Halsabschneider
-  - ' '
-  - <!i><#C8C8BF>Schneide durch alle Feinde im Weg. Ihre Wunden klaffen auf,
-  - <!i><#C8C8BF>wenn du anhältst. Drücke erneut und lauf anders, um einmal
-  - <!i><#C8C8BF>abzubiegen.
-  - <!i><#C8C8BF>Weicht kurz Schlägen aus, aber nicht bei jedem Sprung in Folge.
-  - <!i><#C8C8BF>Nach einem Kill ist dein nächster Sprung 4 s lang gratis und
-  - <!i><#C8C8BF>weicht immer aus.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:12>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.6 Kreaturen / ×0.4 Spieler'
-  - '<!i><#C8C8BF>Sprung: <arg:2> Blöcke in deine Laufrichtung'
-  - '<!i><#C8C8BF>Wunde: <arg:11> s (5–10 <#9B59B6>✨<#C8C8BF>)'
-  - '<!i><#C8C8BF>Energie zurück: <arg:5> pro Treffer, bis <arg:6>'
+      minecraft:advantage_magical: 0.002
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -90,3 +59,36 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Dash
+    en: Dash
+  reach: distance
+  text:
+    en:
+    - Dash through enemies, dealing {damage} damage and _wounding_ them when you stop. You evade attacks while dashing.
+    - '**Recast:** Turn once while dashing, in the direction you are moving.'
+    - After a _kill_, your next dash within 4 s costs no energy.
+    de:
+    - Dashe durch deine Gegner, füge ihnen {damage} Schaden zu und _verwunde_ sie, wenn du anhältst. Du weichst dabei Angriffen aus.
+    - '**Reaktivieren:** Biege beim Dashen einmal in deine Laufrichtung ab.'
+    - Nach einem _Kill_ kostet der nächste Dash innerhalb von 4 s keine Energie.
+  advanced:
+    en:
+    - Dashes in quick succession do not always evade. The free dash after a _kill_ always does.
+    de:
+    - Bei mehreren Dashes in Folge weichst du nicht jedes Mal aus. Beim kostenlosen Dash nach einem _Kill_ immer.
+  details:
+  - scaling: damage
+  - label:
+      de: Wunde
+      en: Wound
+    value: '{woundDuration} s'
+  - label:
+      de: Energie pro Treffer
+      en: Energy per hit
+    value: +{energyPerTarget}
+  - label:
+      de: Max. Energie
+      en: Max. energy
+    value: +{maximumEnergyReturn}

@@ -7,50 +7,17 @@ energyCost: 45
 range: 9
 strikeDelay: 7
 rearDegrees: 70
-rearMultiplier: 1.7
-markMultiplier: 1.4
+rearMultiplier: 1.3
+markMultiplier: 1.3
 rearEnergy: 0
 echoDamageMultiplier: 0.4
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.4
+      minecraft:advantage_physical: 1.0
   entities:
     damage:
-      minecraft:advantage_physical: 2.6
-description:
-  en:
-  - <!i><#757575>Shadow
-  - ' '
-  - <!i><#C8C8BF>Appear behind an enemy and stab them in the back a moment
-  - <!i><#C8C8BF>later. They hear you coming.
-  - '<!i><#C8C8BF>From behind: ×<arg:5> damage.'
-  - '<!i><#C8C8BF>Uses up the dagger mark: ×<arg:6> damage.'
-  - <!i><#C8C8BF>Your echo stabs from the other side.
-  - <!i><#C8C8BF>A kill gives energy back, and your next strike counts as
-  - <!i><#C8C8BF>from behind.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.6 mobs / ×1.4 players'
-  - '<!i><#C8C8BF>Range: <arg:2> blocks'
-  - <!i><#C8C8BF>Enemies have 0.35 s to turn around or dodge
-  de:
-  - <!i><#757575>Schatten
-  - ' '
-  - <!i><#C8C8BF>Erscheine hinter einem Feind und stich ihm einen Moment
-  - <!i><#C8C8BF>später in den Rücken. Er hört dich kommen.
-  - '<!i><#C8C8BF>Von hinten: ×<arg:5> Schaden.'
-  - '<!i><#C8C8BF>Verbraucht die Dolchmarke: ×<arg:6> Schaden.'
-  - <!i><#C8C8BF>Dein Echo sticht von der anderen Seite zu.
-  - <!i><#C8C8BF>Ein Kill gibt Energie zurück, und dein nächster Treffer zählt
-  - <!i><#C8C8BF>als von hinten.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.6 Kreaturen / ×1.4 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
-  - <!i><#C8C8BF>Feinde haben 0.35 s, um sich umzudrehen oder auszuweichen
+      minecraft:advantage_physical: 1.85
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -85,3 +52,38 @@ availablePlaceholders:
   '27': tooltip.launchPhysicalGuard
   '28': tooltip.launchMagicalGuard
   '29': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Appear behind an enemy and stab them a moment later for {damage} damage.
+    - If you hit _their back_, deal {rearMultiplier:more} more damage. Consumes the _dagger mark_ to deal
+      {markMultiplier:more} more.
+    de:
+    - Erscheine hinter einem Gegner und stich einen Moment später zu. Das verursacht {damage} Schaden.
+    - Triffst du ihn _im Rücken_, verursachst du {rearMultiplier:more} mehr Schaden. Verbraucht die _Dolchmarke_
+      für {markMultiplier:more} mehr.
+  advanced:
+    en:
+    - They hear you coming.
+    - A kill refunds energy, and your next strike counts as a hit in _the back_.
+    de:
+    - Er hört dich kommen.
+    - Ein Kill erstattet Energie, und dein nächster Treffer zählt als Treffer _im Rücken_.
+  details:
+  - scaling: damage
+  - label:
+      de: Echo
+      en: Echo
+    value:
+      de: '{echoDamageMultiplier:percent} Schaden'
+      en: '{echoDamageMultiplier:percent} damage'
+  - label:
+      de: Zeit zum Reagieren
+      en: Time to react
+    value:
+      de: '{strikeDelay:seconds} s'
+      en: '{strikeDelay:seconds} s'

@@ -11,31 +11,6 @@ allyRange: 8
 name:
   de: Feldversorgung
   en: Field Dressing
-description:
-  en:
-  - <!i><#757575>Sharpshooter
-  - ' '
-  - <!i><#C8C8BF>Treat yourself or an aimed ally in four healing
-  - <!i><#C8C8BF>pulses. Sneak to spend extra Focus on a stronger
-  - <!i><#C8C8BF>treatment.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Focus: <arg:1>'
-  - '<!i><#C8C8BF>Healing: <arg:10> (14–42 <#2ECC71>✚); +0.4 per extra Focus'
-  - '<!i><#C8C8BF>Extra Focus: up to <arg:5>; ally range: <arg:7>'
-  - <!i><#C8C8BF>blocks
-  - '<!i><#C8C8BF>Healing in player combat: 65%; max 30% target HP'
-  de:
-  - <!i><#757575>Scharfschütze
-  - ' '
-  - <!i><#C8C8BF>Versorge dich oder einen anvisierten Verbündeten
-  - <!i><#C8C8BF>in vier Heilimpulsen. Schleiche für zusätzliche
-  - <!i><#C8C8BF>Fokus-Heilung.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Fokus: <arg:1>'
-  - '<!i><#C8C8BF>Heilung: <arg:10> (14–42 <#2ECC71>✚); +0,4 je weiterem Fokus'
-  - '<!i><#C8C8BF>Zusatzfokus: bis zu <arg:5>; Verbündete: <arg:7>'
-  - <!i><#C8C8BF>Blöcke
-  - '<!i><#C8C8BF>Heilung im Spielerkampf: 65%; max. 30% Ziel-LP'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -67,3 +42,37 @@ availablePlaceholders:
   '24': tooltip.launchPhysicalGuard
   '25': tooltip.launchMagicalGuard
   '26': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Heal
+    en: Heal
+  reach: allyRange
+  text:
+    en:
+    - Heal yourself or the targeted ally for {heal} over a short time.
+    - Sneak to spend up to {maximumFocusSpend} extra _Focus_ on more healing.
+    de:
+    - Heile dich oder den anvisierten Verbündeten nach und nach um {heal}.
+    - Schleiche, um bis zu {maximumFocusSpend} zusätzlichen _Fokus_ für mehr Heilung
+      zu verbrauchen.
+  details:
+  - label:
+      de: Pro zusätzlichem Fokus
+      en: Per extra Focus
+    value: +{focusHealingPerPoint}
+  - label:
+      de: Zusätzlicher Fokus
+      en: Extra Focus
+    value:
+      de: bis zu {maximumFocusSpend}
+      en: up to {maximumFocusSpend}
+  - label:
+      de: Maximum
+      en: Maximum
+    value:
+      de: 30 % Leben
+      en: 30% health
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerCombatHealingMultiplier:percent}'

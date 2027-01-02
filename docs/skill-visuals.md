@@ -91,7 +91,7 @@ Group fights: at most about 60 bones of skills around one viewer. Beyond that, S
 | Precise Stab | S | One short stab with the own weapon and a thin needle of light through the enemy. From behind a second ring and a star come out on the other side |
 | Mangle | M | One bold, taut thread of blood for each Wound, next to each other from the hand to the enemy. Each rip tears one off and leaves three cuts at another angle, larger every time. The last one is crossed and by far the largest |
 | Blood Craze | M | Eight flat marks around the hips, the first ones in front. Each hit lights one, and all of them throb with the heart. At the end a wall of blood runs to the edge, smaller if it was not full |
-| Whirling Blades | M | Two flat trails of blades, half a turn each, in three hard jerks with a stop in between. Each is wider than the one before, and the last one has a ring |
+| Whirling Blades | M | Two flat trails of blades, half a turn each, in three hard jerks with a stop in between. Each is wider than the one before, and the last one has a ring. The own weapon is at the front of both trails |
 
 ### Shadow (dagger)
 | Skill | Size | Key image |
@@ -99,8 +99,8 @@ Group fights: at most about 60 bones of skills around one viewer. Beyond that, S
 | Shadow Jump | S | The flat shadow of a body, drawn out along the dash until it tears. No trail |
 | Dagger Throw | S | The own weapon flies on a thin line and stays stuck, trembling. The mark is the same weapon over the head, point down. A blow that uses it up drives it into the enemy. The slash after the blink is one cut |
 | Backstab | S | Two upright arcs close around the enemy, then the own weapon goes in between. Only from behind a long needle goes right through. The echo answers with a needle from the other side |
-| Shadow Cloak | M | The shadow of the caster splits in two that part to both sides and tear, while a ring closes on the ground. The blow out of it is one wide level cut |
-| Shadow Echo | M | A flat shadow opens like a door, and the double stands in it. The cross cut is two lines and two cuts that cross. When the double ends, it is black glass for a moment and falls into pieces |
+| Shadow Cloak | M | The shadow of the caster splits in two that part to both sides and tear, while a ring closes on the ground. The blow out of it is one wide level cut. The own weapon goes into the enemy with it |
+| Shadow Echo | M | A flat shadow opens like a door, and the double stands in it. The cross cut is two lines and two cuts that cross. When the double ends, it is black glass for a moment and falls into pieces. The own weapon goes in from both sides with the cross cut |
 
 ### Sharpshooter (seeker)
 | Skill | Size | Key image |
@@ -147,7 +147,7 @@ Group fights: at most about 60 bones of skills around one viewer. Beyond that, S
 | Blade Step | S | A tall narrow portal as high as a body, with a burning rim and a dark swirl, one where the caster leaves and one behind their back. Both snap shut |
 | Blade Slash | S | One upright crescent of fire that leans to the side and grows on its way, with a line of embers behind it. In demon form three |
 | Blade Dash | S | A low burning line that gets wider towards the caster, and an upright cut that rises with the enemy. The blow down puts the own greatsword in the ground, with short burning cracks around it |
-| Blade Whirl | M | A burning sweep around the hips, faster each time. The third turn is wider and its edge burns white |
+| Blade Whirl | M | A burning sweep around the hips, faster each time. The third turn is wider and its edge burns white. The own weapon runs at its front |
 | Blade Chains | M | Chains with blades as links, which glow under tension. A burning ring draws tight around each body they hold. After Blade Step the own greatsword falls out of a flat portal in the sky, many times larger |
 | Blade Gate | M | Two round portals at the edges of the view. They flare up with every blade that comes out, burn white when all are out, and turn backwards when the blades are torn out |
 
@@ -158,7 +158,7 @@ In demon form all of this has the same shapes in black and blood red. They come 
 |---|---|---|
 | Blocking | S | The own sword crosswise, a spark at each block. A perfect block opens a fan of five cuts of light below the eyes |
 | Harpoon | S | A bare hook with three claws on a thin line of light, which gets thicker and brighter when it is tight. The claws snap open when they bite |
-| Charging Slash | M | A pale thin line of wind at the height of the chest, wider out of a sprint. The run ends with a level cut ahead |
+| Charging Slash | M | A pale thin line of wind at the height of the chest, wider out of a sprint. The run ends with a level cut ahead. The own weapon points ahead at the right hand and leads that cut |
 | Rising Cut | M | The own sword shoots up and hovers above the target as long as the follow-up hits count. A small whirlwind turns on the ground below |
 
 ### Vanguard (axe), kept simple

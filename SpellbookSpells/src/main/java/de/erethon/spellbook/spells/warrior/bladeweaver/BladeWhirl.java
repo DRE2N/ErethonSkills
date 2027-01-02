@@ -1,5 +1,8 @@
 package de.erethon.spellbook.spells.warrior.bladeweaver;
 
+import org.bukkit.inventory.ItemStack;
+import de.erethon.spellbook.spells.vfx.HeldWeapon;
+import de.erethon.spellbook.spells.warrior.HeldBlade;
 import de.erethon.spellbook.combat.Combo;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
@@ -31,6 +34,9 @@ import org.joml.Vector3f;
 public class BladeWhirl extends BladeweaverBaseSpell {
 
     private static final int TURNS = 3;
+    private static final float HALF_CIRCLE = 2.6f;
+    /** Where the bright edge of the cut is. */
+    private static final double SWEEP_HEAD = -1.1, GRIP = 0.7;
     private static final float[] TILT = {0.1f, -0.12f, 0.03f};
 
     private final double whirlRadius = data.getDouble("whirlRadius", 4.0);
@@ -51,6 +57,10 @@ public class BladeWhirl extends BladeweaverBaseSpell {
     private int turn;
     private boolean healed;
     private ItemDisplay sweep;
+    /** The weapon at the front of the cut, or null if the caster holds none. */
+    private HeldBlade blade;
+    private int turnedAt;
+    private float turnStart;
     private Telegraph area;
 
     public BladeWhirl(LivingEntity caster, SpellData spellData) {
@@ -69,6 +79,8 @@ public class BladeWhirl extends BladeweaverBaseSpell {
         radius = whirlRadius * (isInDemonForm() ? demonRadiusMultiplier : 1);
         Telegraph circle = telegraphCircle(caster.getLocation(), radius).follow(caster).strike(keepAliveTicks);
         area = (isInDemonForm() ? circle.volume(TelegraphVolume.FLAMES) : circle).show();
+        ItemStack weapon = HeldWeapon.of(caster);
+        if (weapon != null) blade = trackVfx(new HeldBlade(look, middle(), weapon, theme(), "greatsword", 0.01, facing(), 0));
         // The speed of a step right before goes on through the first turn.
         if (!Combo.follows(caster, BladeStep.class, 10)) stride(facing(), stepSpeed);
         turn();
@@ -80,6 +92,10 @@ public class BladeWhirl extends BladeweaverBaseSpell {
         super.onTick();
         if (turn < TURNS && currentTicks >= begins[turn]) turn();
         if (sweep != null && sweep.isValid()) SkillVfx.move(sweep, middle());
+        if (blade != null && currentTicks > turnedAt) {
+            blade.move(middle());
+            swing(currentTicks - turnedAt + 1, 1);
+        }
     }
 
     /** Below the eyes, so that the caster looks over the blade. */
@@ -114,6 +130,19 @@ public class BladeWhirl extends BladeweaverBaseSpell {
         }
     }
 
+    private int halfTurnTicks() {
+        return Math.max(1, (begins[turn] - begins[turn - 1]) / 2);
+    }
+
+    /** The weapon keeps up with the cut. See {@link #showTurn} for its two parts. */
+    private void swing(int age, int ticks) {
+        int half = halfTurnTicks();
+        double first = Math.clamp((age - 1) / (double) half, 0, 1), second = Math.clamp((age - 1 - half) / (half + 1.0), 0, 1);
+        Quaternionf turned = new Quaternionf().rotateZ(TILT[turn - 1]).rotateX(TILT[turn - 1] * 0.6f)
+                .rotateY(turnStart - HALF_CIRCLE * (float) (first + second));
+        blade.ride(turned, SWEEP_HEAD, GRIP, Math.max(0.5, (radius * 0.85 - GRIP) / HeldBlade.TIP), ticks);
+    }
+
     private void showTurn(boolean last) {
         if (sweep != null) sweep.remove();
         // The last one is the widest and burns white at its edge.
@@ -126,12 +155,15 @@ public class BladeWhirl extends BladeweaverBaseSpell {
         sweep = display;
         var plugin = Spellbook.getInstance().getImplementer();
         var scheduler = plugin.getServer().getScheduler();
-        int half = Math.max(1, (begins[turn] - begins[turn - 1]) / 2);
+        int half = halfTurnTicks();
+        turnedAt = currentTicks;
+        turnStart = start;
+        if (blade != null) swing(0, 0);
         // Two parts, because a display takes the shorter way around if it is told to turn by more than half a circle.
         trackVfxTask(scheduler.runTaskLater(plugin, () -> SkillModel.pose(display, new Vector3f(),
-                new Vector3f(size, size * 0.8f, size), new Quaternionf(tilt).rotateY(start - 2.6f), half), 1));
+                new Vector3f(size, size * 0.8f, size), new Quaternionf(tilt).rotateY(start - HALF_CIRCLE), half), 1));
         trackVfxTask(scheduler.runTaskLater(plugin, () -> SkillModel.pose(display, new Vector3f(),
-                new Vector3f(size * 1.06f, 0.01f, size * 1.06f), new Quaternionf(tilt).rotateY(start - 5.2f), half + 1), 1 + half));
+                new Vector3f(size * 1.06f, 0.01f, size * 1.06f), new Quaternionf(tilt).rotateY(start - 2 * HALF_CIRCLE), half + 1), 1 + half));
         caster.swingMainHand();
         SkillSound.play(caster, last ? "bladeweaver/finisher" : "bladeweaver/whirl", 1f, last ? 1f : 0.9f + 0.18f * turn);
         if (last) {

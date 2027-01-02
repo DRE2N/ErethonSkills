@@ -6,45 +6,17 @@ cooldown: 0
 energyCost: 50
 range: 16
 sealTicks: 80
-storedShare: 0.4
-storedLimit: 1.5
+storedShare: 0.3
+storedLimit: 0.6
 splashRadius: 4
 splashMultiplier: 0.5
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 2.0
+      minecraft:advantage_magical: 1.9
   entities:
     damage:
-      minecraft:advantage_magical: 3.5
-description:
-  en:
-  - <!i><#757575>Shadow | Ultimate
-  - ' '
-  - <!i><#C8C8BF>Seal an enemy for <arg:9> s. Then a reaper of shadow rises and
-  - <!i><#C8C8BF>strikes. The blow can be dodged.
-  - <!i><#C8C8BF>The seal stores <arg:10>% of the damage you deal to them
-  - <!i><#C8C8BF>and adds it to the blow. Press again to strike early.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:11>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.5 mobs / ×2.0 players'
-  - <!i><#C8C8BF>Stores up to ×<arg:5> the damage of the seal
-  - '<!i><#C8C8BF>Splash: 50% within <arg:6> blocks'
-  de:
-  - <!i><#757575>Schatten | Ultimative Fähigkeit
-  - ' '
-  - <!i><#C8C8BF>Versiegle einen Feind für <arg:9> s. Dann erhebt sich ein
-  - <!i><#C8C8BF>Schnitter aus Schatten und schlägt zu. Dem Hieb kann man
-  - <!i><#C8C8BF>ausweichen.
-  - <!i><#C8C8BF>Das Siegel speichert <arg:10>% deines Schadens an ihm
-  - <!i><#C8C8BF>und fügt ihn hinzu. Drücke erneut, um früher zuzuschlagen.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:11>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.5 Kreaturen / ×2.0 Spieler'
-  - <!i><#C8C8BF>Speichert höchstens ×<arg:5> des Siegelschadens
-  - '<!i><#C8C8BF>Umkreis: 50% innerhalb von <arg:6> Blöcken'
+      minecraft:advantage_magical: 3.2
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -80,3 +52,36 @@ availablePlaceholders:
   '28': tooltip.launchPhysicalGuard
   '29': tooltip.launchMagicalGuard
   '30': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Place a _seal_ on an enemy. After {sealSeconds} s a reaper strikes for {damage} damage plus {storedPercent}%
+      of the damage you dealt to the target in that time.
+    - '**Recast:** Break the _seal_ immediately.'
+    de:
+    - Belege einen Gegner mit einem _Siegel_. Nach {sealSeconds} s schlägt ein Schnitter zu und verursacht
+      {damage} Schaden sowie {storedPercent} % des Schadens, den du dem Ziel in dieser Zeit zugefügt hast.
+    - '**Reaktivieren:** Das _Siegel_ bricht sofort auf.'
+  advanced:
+    en:
+    - The blow can be dodged.
+    de:
+    - Dem Hieb kann man ausweichen.
+  details:
+  - scaling: damage
+  - label:
+      de: Max. gespeichert
+      en: Max. stored
+    value:
+      de: '{storedLimit:percent} des Schadens'
+      en: '{storedLimit:percent} of the damage'
+  - label:
+      de: AoE-Radius
+      en: AoE radius
+    value:
+      de: '{splashMultiplier:percent} in {splashRadius} Blöcken'
+      en: '{splashMultiplier:percent} within {splashRadius} blocks'

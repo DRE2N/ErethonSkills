@@ -17,6 +17,21 @@
     },
     {
       "type": "bitmap",
+      "file": "hecate:font/combat_frame_wide.png",
+      "ascent": -15,
+      "height": 50,
+      "chars": [
+        "\ue350\ue351\ue352\ue353",
+        "\ue354\ue355\ue356\ue357",
+        "\ue358\ue359\ue35a\ue35b",
+        "\ue35c\ue35d\ue35e\ue35f",
+        "\ue360\ue361\ue362\ue363",
+        "\ue364\ue365\ue366\ue367",
+        "\ue368\ue369\ue36a\ue36b"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "hecate:font/combat_sockets.png",
       "ascent": -41,
       "height": 22,
