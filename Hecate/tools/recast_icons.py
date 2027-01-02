@@ -50,8 +50,14 @@ def write(path, content):
 for source in sorted(SPELLS.rglob("*.java")):
     text = source.read_text(encoding="utf-8")
     name = source.stem.lower()
+    # Skills that share their class name with another one have their discipline in front.
+    if (ASSETS / f"textures/item/spellbook_icon/{source.parent.name}{name}.png").exists():
+        name = source.parent.name + name
     icon = ASSETS / f"textures/item/spellbook_icon/{name}.png"
-    if "Recast recastState()" not in text or not icon.exists():
+    if "Recast recastState()" not in text or source.stem == "Recastable":
+        continue
+    if not icon.exists():
+        print("No icon for", source.relative_to(SPELLS))
         continue
     strip = Image.new("RGBA", (64, 64 * FRAMES))
     for index, frame in enumerate(frames(Image.open(icon))):
