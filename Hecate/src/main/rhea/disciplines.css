@@ -3,9 +3,14 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: transparent; }
 #rhea-page { position: relative; width: 700px; height: 360px; overflow: hidden; color: #f1ece2;
-  font: 15px/17px Alegreya, sans-serif; background: linear-gradient(#0b1013c0, #0b1013e0), url('assets/paint-backdrop.png') 0 0 / 100% 100%; }
+  font: 15px/17px Alegreya, sans-serif; background: url('assets/paint-wide.png') 0 0 / 100% 100%; }
 i { display: none; }
 #rhea-page > *, .abilities > * { position: absolute; }
+/* Painted surfaces: a stroke of color, and on top of it a torn sheet with the picture or the dark color. */
+.card, .hero, .ability, .gear, .tab, .path, .state { isolation: isolate; }
+.card::before, .hero::before, .ability::before, .gear::before, .tab::before, .path::before, .state::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--rim); mask: var(--sheet) center / 100% 100%; transform: translate(1.5px, 2px); }
+.card::after, .hero::after, .ability::after, .gear::after, .tab::after, .path::after, .state::after { content: ''; position: absolute; inset: 0 2px 2px 0; z-index: -1; mask: var(--sheet) center / 100% 100%; }
+
 
 .back { left: 14px; top: 8px; width: 28px; height: 28px; cursor: pointer; background: url('assets/paint-back.png') center / 26px 20px no-repeat; }
 .title { left: 50px; top: 6px; width: 150px; height: 32px; align-content: center; font-size: 23px; line-height: 27px; font-weight: 700; color: #fff; }
@@ -16,27 +21,35 @@ i { display: none; }
 .tab { top: 9px; width: 106px; height: 27px; cursor: pointer; }
 .tab span { position: absolute; inset: 0 2px 2px; text-align: center; align-content: center; font-size: 16px; line-height: 20px; font-weight: 700; }
 .t0 { left: 206px; } .t1 { left: 316px; } .t2 { left: 426px; }
+/* Ink keeps the words readable on the painted sky. */
+.tab, .path, .state { --sheet: url('assets/paint-sheet-tab.png'); --rim: transparent; --fill: #10171ae0; }
+.path::after, .state::after { left: 84px; right: -10px; }
+.path::after { left: 24px; }
+.tab::after, .gear::after, .path::after, .state::after { background: url('assets/paint-grain.png') center / 482px 152px, var(--fill); }
 [data-rhea-selected="warlock"].selected ~ .t0, [data-rhea-selected="paladin"].selected ~ .t1, [data-rhea-selected="warrior"].selected ~ .t2 {
-  border-bottom: 2px solid var(--color); background: linear-gradient(transparent, color-mix(in srgb, var(--color) 24%, transparent)); }
+  --rim: color-mix(in srgb, var(--color) 45%, #0a0d0f); --fill: color-mix(in srgb, var(--color) 78%, #10161a); }
 .path { left: 548px; top: 9px; width: 138px; height: 26px; cursor: pointer; }
 .path span { position: absolute; inset: 0; text-align: right; align-content: center; font-size: 15px; line-height: 18px; font-weight: 700; }
 
 /* The disciplines of the class, each in its own color. */
-.card { left: 12px; width: 186px; height: 98px; cursor: pointer; border: 1px solid #0a0d0f; outline: 1px solid color-mix(in srgb, var(--own) 55%, #0a0d0f); outline-offset: -3px;
-  background-position: center; background-size: 100% 100%, cover; box-shadow: 0 0 6px #000c; }
+.card { left: 12px; width: 186px; height: 98px; cursor: pointer; --sheet: url('assets/paint-sheet-card.png'); --rim: color-mix(in srgb, var(--own) 60%, #0a0d0f); }
+.card::after { background: linear-gradient(transparent 22%, color-mix(in srgb, var(--own-deep) 94%, transparent) 78%), var(--own-pic) center / cover; }
 .c0 { top: 44px; } .c1 { top: 148px; } .c2 { top: 252px; }
 .name { position: absolute; left: 11px; top: 53px; width: 164px; height: 21px; align-content: center; font-size: 18px; line-height: 21px; font-weight: 700; }
 .status { position: absolute; left: 11px; top: 74px; width: 164px; height: 16px; align-content: center; font-size: 13px; line-height: 16px; }
 
-.hero { left: 206px; top: 44px; width: 482px; height: 152px; border: 1px solid #0a0d0f; outline: 1px solid var(--color); outline-offset: -3px; box-shadow: 0 0 7px #000c;
-  background-position: center, center, right center; background-size: 100% 100%, 100% 100%, 300px auto; background-repeat: no-repeat; background-color: var(--deep); }
+.hero { left: 206px; top: 44px; width: 482px; height: 152px; --sheet: url('assets/paint-sheet-hero.png'); --rim: var(--color); }
+.hero::after { background: linear-gradient(90deg, var(--deep) 39%, color-mix(in srgb, var(--deep) 60%, transparent) 56%, transparent 78%),
+  linear-gradient(transparent 60%, color-mix(in srgb, var(--deep) 60%, transparent)), var(--pic) right center / 300px auto no-repeat, url('assets/paint-grain.png'), var(--deep); }
 .detail-title { left: 220px; top: 52px; width: 300px; height: 29px; align-content: center; font-size: 25px; line-height: 29px; font-weight: 700; }
 .detail-description { left: 220px; top: 83px; width: 286px; height: 106px; font-size: 14px; line-height: 15px; }
 
 .abilities-heading { left: 208px; top: 200px; width: 300px; height: 18px; align-content: center; font-size: 15px; line-height: 18px; font-weight: 700; }
 .abilities { left: 206px; top: 220px; width: 482px; height: 93px; }
-.ability { width: 157px; height: 44px; cursor: help; border: 1px solid #0a0d0f; outline: 1px solid color-mix(in srgb, var(--color) 60%, #0a0d0f); outline-offset: -3px;
-  background: linear-gradient(100deg, var(--deep), #0d1214 85%); }
+.ability { width: 157px; height: 44px; cursor: help; --sheet: url('assets/paint-sheet-ability.png'); --rim: color-mix(in srgb, var(--color) 62%, #0a0d0f); }
+.ability::after { background: url('assets/paint-grain.png') center / 482px 152px, linear-gradient(100deg, color-mix(in srgb, var(--color) 16%, var(--deep)), color-mix(in srgb, var(--deep) 70%, #10161a) 90%); }
+.a1, .a3, .a5 { --sheet: url('assets/paint-sheet-ability.png'); }
+.a1::before, .a1::after, .a3::before, .a3::after, .a5::before, .a5::after { transform: scaleY(-1); }
 .ability b { position: absolute; left: 8px; top: 7px; width: 28px; height: 28px; }
 .ability span { position: absolute; left: 39px; top: 3px; width: 116px; height: 36px; align-content: center; font-size: 13px; line-height: 14px; }
 .a0, .a3 { left: 0; } .a1, .a4 { left: 162px; } .a2, .a5 { left: 325px; }
@@ -49,7 +62,7 @@ i { display: none; }
 [data-rhea-selected="free"].selected ~ .abilities :is(.a3, .a4, .a5) { top: 38px; }
 
 .gear-label { left: 208px; top: 294px; width: 86px; height: 23px; align-content: center; font-size: 15px; line-height: 18px; font-weight: 700; }
-.gear { top: 295px; width: 94px; height: 22px; cursor: pointer; background: linear-gradient(#0d1214, var(--deep)); border: 1px solid color-mix(in srgb, var(--color) 45%, #0a0d0f); }
+.gear { top: 295px; width: 94px; height: 22px; cursor: pointer; --sheet: url('assets/paint-sheet-tab.png'); --rim: color-mix(in srgb, var(--color) 50%, #0a0d0f); --fill: color-mix(in srgb, var(--color) 20%, var(--deep)); }
 .gear span { position: absolute; inset: 0 1px 1px; text-align: center; align-content: center; font-size: 14px; line-height: 17px; }
 .g0 { left: 297px; } .g1 { left: 396px; } .g2 { left: 495px; } .g3 { left: 594px; }
 
@@ -63,41 +76,34 @@ i { display: none; }
 .equip::before { background: linear-gradient(var(--color), var(--color)), url('assets/paint-button.png') center / 100% 100%;
   background-blend-mode: color; mask: url('assets/paint-button.png') center / 100% 100%; filter: brightness(1.15) saturate(1.15); }
 
-[data-rhea-selected="warrior"].selected ~ .c0 { --own: #d08a4e; background-image: linear-gradient(transparent 25%, #2c1a0fee 85%), url('assets/discipline-vanguard.webp'); }
-[data-rhea-selected="warrior"].selected ~ .c1 { --own: #8fc4dc; background-image: linear-gradient(transparent 25%, #13232cee 85%), url('assets/discipline-swordstorm.webp'); }
-[data-rhea-selected="warrior"].selected ~ .c2 { --own: #e8892f; background-image: linear-gradient(transparent 25%, #2f1a08ee 85%), url('assets/discipline-bladeweaver.webp'); }
-[data-rhea-selected="paladin"].selected ~ .c0 { --own: #3fb8dc; background-image: linear-gradient(transparent 25%, #0c2530ee 85%), url('assets/discipline-guardian.webp'); }
-[data-rhea-selected="paladin"].selected ~ .c1 { --own: #e0505f; background-image: linear-gradient(transparent 25%, #300f15ee 85%), url('assets/discipline-inquisitor.webp'); }
-[data-rhea-selected="paladin"].selected ~ .c2 { --own: #ecc04a; background-image: linear-gradient(transparent 25%, #2e2409ee 85%), url('assets/discipline-hierophant.webp'); }
-[data-rhea-selected="warlock"].selected ~ .c0 { --own: #dc3d4c; background-image: linear-gradient(transparent 25%, #2e0c11ee 85%), url('assets/discipline-cutthroat.webp'); }
-[data-rhea-selected="warlock"].selected ~ .c1 { --own: #4aa8ec; background-image: linear-gradient(transparent 25%, #0c1f33ee 85%), url('assets/discipline-sharpshooter.webp'); }
-[data-rhea-selected="warlock"].selected ~ .c2 { --own: #9a7cf0; background-image: linear-gradient(transparent 25%, #1b1433ee 85%), url('assets/discipline-shadow.webp'); }
-[data-rhea-selected="vanguard"].selected ~ * { --color: #d08a4e; --deep: #2c1a0f; }
-[data-rhea-selected="vanguard"].selected ~ .hero { background-image: linear-gradient(90deg, #2c1a0f 40%, #2c1a0fb0 56%, transparent 80%), linear-gradient(transparent 60%, #2c1a0fa0), url('assets/discipline-vanguard.webp'); }
-[data-rhea-selected="vanguard"].selected ~ .c0 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="swordstorm"].selected ~ * { --color: #8fc4dc; --deep: #13232c; }
-[data-rhea-selected="swordstorm"].selected ~ .hero { background-image: linear-gradient(90deg, #13232c 40%, #13232cb0 56%, transparent 80%), linear-gradient(transparent 60%, #13232ca0), url('assets/discipline-swordstorm.webp'); }
-[data-rhea-selected="swordstorm"].selected ~ .c1 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="bladeweaver"].selected ~ * { --color: #e8892f; --deep: #2f1a08; }
-[data-rhea-selected="bladeweaver"].selected ~ .hero { background-image: linear-gradient(90deg, #2f1a08 40%, #2f1a08b0 56%, transparent 80%), linear-gradient(transparent 60%, #2f1a08a0), url('assets/discipline-bladeweaver.webp'); }
-[data-rhea-selected="bladeweaver"].selected ~ .c2 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="guardian"].selected ~ * { --color: #3fb8dc; --deep: #0c2530; }
-[data-rhea-selected="guardian"].selected ~ .hero { background-image: linear-gradient(90deg, #0c2530 40%, #0c2530b0 56%, transparent 80%), linear-gradient(transparent 60%, #0c2530a0), url('assets/discipline-guardian.webp'); }
-[data-rhea-selected="guardian"].selected ~ .c0 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="inquisitor"].selected ~ * { --color: #e0505f; --deep: #300f15; }
-[data-rhea-selected="inquisitor"].selected ~ .hero { background-image: linear-gradient(90deg, #300f15 40%, #300f15b0 56%, transparent 80%), linear-gradient(transparent 60%, #300f15a0), url('assets/discipline-inquisitor.webp'); }
-[data-rhea-selected="inquisitor"].selected ~ .c1 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="hierophant"].selected ~ * { --color: #ecc04a; --deep: #2e2409; }
-[data-rhea-selected="hierophant"].selected ~ .hero { background-image: linear-gradient(90deg, #2e2409 40%, #2e2409b0 56%, transparent 80%), linear-gradient(transparent 60%, #2e2409a0), url('assets/discipline-hierophant.webp'); }
-[data-rhea-selected="hierophant"].selected ~ .c2 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="cutthroat"].selected ~ * { --color: #dc3d4c; --deep: #2e0c11; }
-[data-rhea-selected="cutthroat"].selected ~ .hero { background-image: linear-gradient(90deg, #2e0c11 40%, #2e0c11b0 56%, transparent 80%), linear-gradient(transparent 60%, #2e0c11a0), url('assets/discipline-cutthroat.webp'); }
-[data-rhea-selected="cutthroat"].selected ~ .c0 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="sharpshooter"].selected ~ * { --color: #4aa8ec; --deep: #0c1f33; }
-[data-rhea-selected="sharpshooter"].selected ~ .hero { background-image: linear-gradient(90deg, #0c1f33 40%, #0c1f33b0 56%, transparent 80%), linear-gradient(transparent 60%, #0c1f33a0), url('assets/discipline-sharpshooter.webp'); }
-[data-rhea-selected="sharpshooter"].selected ~ .c1 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="shadow"].selected ~ * { --color: #9a7cf0; --deep: #1b1433; }
-[data-rhea-selected="shadow"].selected ~ .hero { background-image: linear-gradient(90deg, #1b1433 40%, #1b1433b0 56%, transparent 80%), linear-gradient(transparent 60%, #1b1433a0), url('assets/discipline-shadow.webp'); }
-[data-rhea-selected="shadow"].selected ~ .c2 { outline: 2px solid var(--color); outline-offset: -4px; box-shadow: 0 0 8px var(--color); }
-[data-rhea-selected="other"].selected ~ * { --color: #c9a45c; --deep: #1b2226; }
-[data-rhea-selected="other"].selected ~ .card { --own: #c9a45c; background-image: linear-gradient(#1b2226, #0d1214); }
+[data-rhea-selected="warrior"].selected ~ .c0 { --own: #d08a4e; --own-deep: #2c1a0f; --own-pic: url('assets/discipline-vanguard.webp'); }
+[data-rhea-selected="warrior"].selected ~ .c1 { --own: #8fc4dc; --own-deep: #13232c; --own-pic: url('assets/discipline-swordstorm.webp'); }
+[data-rhea-selected="warrior"].selected ~ .c2 { --own: #e8892f; --own-deep: #2f1a08; --own-pic: url('assets/discipline-bladeweaver.webp'); }
+[data-rhea-selected="paladin"].selected ~ .c0 { --own: #3fb8dc; --own-deep: #0c2530; --own-pic: url('assets/discipline-guardian.webp'); }
+[data-rhea-selected="paladin"].selected ~ .c1 { --own: #e0505f; --own-deep: #300f15; --own-pic: url('assets/discipline-inquisitor.webp'); }
+[data-rhea-selected="paladin"].selected ~ .c2 { --own: #ecc04a; --own-deep: #2e2409; --own-pic: url('assets/discipline-hierophant.webp'); }
+[data-rhea-selected="warlock"].selected ~ .c0 { --own: #dc3d4c; --own-deep: #2e0c11; --own-pic: url('assets/discipline-cutthroat.webp'); }
+[data-rhea-selected="warlock"].selected ~ .c1 { --own: #4aa8ec; --own-deep: #0c1f33; --own-pic: url('assets/discipline-sharpshooter.webp'); }
+[data-rhea-selected="warlock"].selected ~ .c2 { --own: #9a7cf0; --own-deep: #1b1433; --own-pic: url('assets/discipline-shadow.webp'); }
+[data-rhea-selected="vanguard"].selected ~ * { --color: #d08a4e; --deep: #2c1a0f; --pic: url('assets/discipline-vanguard.webp'); }
+[data-rhea-selected="swordstorm"].selected ~ * { --color: #8fc4dc; --deep: #13232c; --pic: url('assets/discipline-swordstorm.webp'); }
+[data-rhea-selected="bladeweaver"].selected ~ * { --color: #e8892f; --deep: #2f1a08; --pic: url('assets/discipline-bladeweaver.webp'); }
+[data-rhea-selected="guardian"].selected ~ * { --color: #3fb8dc; --deep: #0c2530; --pic: url('assets/discipline-guardian.webp'); }
+[data-rhea-selected="inquisitor"].selected ~ * { --color: #e0505f; --deep: #300f15; --pic: url('assets/discipline-inquisitor.webp'); }
+[data-rhea-selected="hierophant"].selected ~ * { --color: #ecc04a; --deep: #2e2409; --pic: url('assets/discipline-hierophant.webp'); }
+[data-rhea-selected="cutthroat"].selected ~ * { --color: #dc3d4c; --deep: #2e0c11; --pic: url('assets/discipline-cutthroat.webp'); }
+[data-rhea-selected="sharpshooter"].selected ~ * { --color: #4aa8ec; --deep: #0c1f33; --pic: url('assets/discipline-sharpshooter.webp'); }
+[data-rhea-selected="shadow"].selected ~ * { --color: #9a7cf0; --deep: #1b1433; --pic: url('assets/discipline-shadow.webp'); }
+[data-rhea-selected="other"].selected ~ * { --color: #c9a45c; --deep: #1b2226; --pic: none; }
+[data-rhea-selected="other"].selected ~ .card { --own: #c9a45c; --own-deep: #1b2226; --own-pic: none; }
+/* The chosen discipline glows, and more of its color shows around it. */
+[data-rhea-selected="vanguard"].selected ~ .c0::before,
+[data-rhea-selected="swordstorm"].selected ~ .c1::before,
+[data-rhea-selected="bladeweaver"].selected ~ .c2::before,
+[data-rhea-selected="guardian"].selected ~ .c0::before,
+[data-rhea-selected="inquisitor"].selected ~ .c1::before,
+[data-rhea-selected="hierophant"].selected ~ .c2::before,
+[data-rhea-selected="cutthroat"].selected ~ .c0::before,
+[data-rhea-selected="sharpshooter"].selected ~ .c1::before,
+[data-rhea-selected="shadow"].selected ~ .c2::before {
+  background: var(--color); inset: -3px -2px -2px -3px; filter: drop-shadow(0 0 3px var(--color)); }
