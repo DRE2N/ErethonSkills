@@ -15,12 +15,12 @@ coefficients:
     secondaryDamageRadius:
       minecraft:advantage_physical: 1.2
     secondaryDamageMultiplier:
-      minecraft:advantage_physical: 1.5
+      minecraft:advantage_physical: 0.03
   entities:
     secondaryDamageRadius:
       minecraft:advantage_physical: 2.5
     secondaryDamageMultiplier:
-      minecraft:advantage_physical: 1.8
+      minecraft:advantage_physical: 0.036
 name:
   de: Klingenwirbel
   en: Blade Dance

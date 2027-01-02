@@ -7,51 +7,23 @@ energyCost: 45
 radius: 3.5
 charge: 3
 hitInterval: 5
-bleedingShare: 1.0
-playerBleedingShare: 1.0
 maxWoundSpread: 3
 bleedingSpreadRadius: 3.0
 bleedingMinDuration: 5
 bleedingMaxDuration: 10
+bleedingShare: 1.0
+playerBleedingShare: 1.0
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.5
+      minecraft:advantage_physical: 0.9
     bleedingDuration:
-      minecraft:advantage_magical: 0.08
+      minecraft:advantage_magical: 0.002
   entities:
     damage:
-      minecraft:advantage_physical: 2.1
+      minecraft:advantage_physical: 1.8
     bleedingDuration:
-      minecraft:advantage_magical: 0.08
-description:
-  en:
-  - <!i><#757575>Cutthroat
-  - ' '
-  - <!i><#C8C8BF>Spin three times while you move or dash, faster and wider
-  - <!i><#C8C8BF>each time. The last turn throws enemies back.
-  - '<!i><#C8C8BF>It tears Wounds open instead: all they would still bleed'
-  - <!i><#C8C8BF>comes at once, and up to <arg:7> enemies nearby are Wounded.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:11> / players <arg:14>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.1 mobs / ×1.5 players'
-  - '<!i><#C8C8BF>Radius: <arg:2> blocks'
-  - '<!i><#C8C8BF>New Wounds: <arg:13> s (5–10 <#9B59B6>✨<#C8C8BF>)'
-  de:
-  - <!i><#757575>Halsabschneider
-  - ' '
-  - <!i><#C8C8BF>Wirble dreimal, auch im Laufen und Springen, jedes Mal
-  - <!i><#C8C8BF>schneller und weiter. Die letzte Drehung wirft Feinde zurück.
-  - '<!i><#C8C8BF>Hat ein Feind Wunden, reißt sie diese auf: Ihr ganzer Rest-'
-  - <!i><#C8C8BF>schaden kommt sofort, und bis zu <arg:7> Feinde daneben werden
-  - <!i><#C8C8BF>verwundet.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:11> / Spieler <arg:14>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.1 Kreaturen / ×1.5 Spieler'
-  - '<!i><#C8C8BF>Radius: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Neue Wunden: <arg:13> s (5–10 <#9B59B6>✨<#C8C8BF>)'
+      minecraft:advantage_magical: 0.002
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -91,3 +63,31 @@ availablePlaceholders:
   '32': tooltip.launchPhysicalGuard
   '33': tooltip.launchMagicalGuard
   '34': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: radius
+  text:
+    en:
+    - Spin three times with your blades, dealing a total of {damage} damage to nearby enemies. You can
+      move and dash while spinning.
+    - The last turn knocks enemies back. It tears open their _Wounds_, dealing the damage they had left
+      at once, and _wounds_ up to {maxWoundSpread} others.
+    de:
+    - Wirble dreimal mit deinen Klingen und füge Gegnern in der Nähe insgesamt {damage} Schaden zu. Du
+      kannst dabei laufen und springen.
+    - Die letzte Drehung stößt Gegner zurück. Sie reißt ihre _Wunden_ auf, fügt deren restlichen Schaden
+      sofort zu und _verwundet_ bis zu {maxWoundSpread} weitere.
+  details:
+  - scaling: damage
+  - label:
+      de: Neue Wunden
+      en: New Wounds
+    value: '{bleedingDuration} s'
+  - label:
+      de: Restschaden der Wunden
+      en: Remaining Wound damage
+    value:
+      de: '{bleedingShare:percent}, gegen Spieler {playerBleedingShare:percent}'
+      en: '{bleedingShare:percent}, against players {playerBleedingShare:percent}'

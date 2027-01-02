@@ -51,16 +51,21 @@ public final class CombatHud {
     private static final String ENERGY_CHANGE = "\ue323";
     private static final String COOLDOWN = "\ue324";
     private static final String CHARGE = "\ue325";
+    private static final String CHARGE_WIDE = "\ue326";
 
     /** The console plate, cut into tiles because the client drops glyphs wider than its atlas. */
     private static final Key FRAME_FONT = Key.key("hecate:combat_frame");
     private static final int FRAME_TILES = 4;
     private static final int FRAME_TILE_WIDTH = 57;
     private static final int FRAME_HALF = FRAME_TILES * FRAME_TILE_WIDTH / 2;
+    /** With an offhand item the plate is wider, because the client draws that slot next to the hotbar. */
+    private static final int WIDE_TILE_WIDTH = 61;
+    private static final int WIDE_HALF = FRAME_TILES * WIDE_TILE_WIDTH / 2;
     /** Unfold stages of the plate; the last one is the finished console. */
     public static final int FRAME_COUNT = 7;
     public static final int FRAME_FULL = FRAME_COUNT - 1;
-    private static final Component[] FRAMES = frames();
+    private static final Component[] FRAMES = frames(0xE300, FRAME_HALF);
+    private static final Component[] WIDE_FRAMES = frames(0xE350, WIDE_HALF);
     /** Sockets: the plate has a window over every hotbar slot so the items show through it. */
     private static final int SOCKET_LEFT = -89;
     private static final int SOCKET_STEP = 20;
@@ -110,6 +115,7 @@ public final class CombatHud {
      */
     public static Component render(Player player, Traitline traitline, DodgeState dodge, DodgeConfig config,
                                    int frame, int slots, int planned, int ultimate, Component notice, Live live) {
+        live.wide = !player.getInventory().getItemInOffHand().isEmpty();
         List<Object> shown = shown(player, traitline, dodge, config, frame, slots, planned, ultimate, notice, live);
         if (!shown.equals(live.shown)) {
             live.shown = shown;
@@ -132,6 +138,7 @@ public final class CombatHud {
         int maxEnergy = Math.max(0, player.getMaxEnergy());
         List<Object> shown = new ArrayList<>(48);
         shown.add(painted);
+        shown.add(live.wide);
         shown.add(frame);
         shown.add(slots | planned << 8 | (ultimate + 1) << 16);
         shown.add(notice);
@@ -199,8 +206,8 @@ public final class CombatHud {
     }
 
     /** Only the console plate at one unfold stage, for the closing animation after combat mode ends. */
-    public static Component plate(int frame) {
-        return FRAMES[Math.clamp(frame, 0, FRAME_FULL)];
+    public static Component plate(int frame, Live live) {
+        return (live.wide ? WIDE_FRAMES : FRAMES)[Math.clamp(frame, 0, FRAME_FULL)];
     }
 
     /** Whether the player has the merged Erethon pack with the painted HUD fonts. */
@@ -232,7 +239,7 @@ public final class CombatHud {
                     .append(EffectStrip.fallback(player.getEffects()));
         }
 
-        Component line = Component.empty().append(plate(frame)).append(sockets);
+        Component line = Component.empty().append(plate(frame, live)).append(sockets);
         if (frame >= FRAME_FULL) {
             long now = player.getWorld().getGameTime();
             line = line.append(live.charge(now, energyColor));
@@ -328,17 +335,17 @@ public final class CombatHud {
         return result;
     }
 
-    private static Component[] frames() {
+    private static Component[] frames(int firstGlyph, int half) {
         Component[] result = new Component[FRAME_COUNT];
         for (int frame = 0; frame < FRAME_COUNT; frame++) {
-            Component plate = Component.empty().append(space(-FRAME_HALF));
+            Component plate = Component.empty().append(space(-half));
             for (int tile = 0; tile < FRAME_TILES; tile++) {
                 // Each tile advances one pixel past its art; step back so the tiles meet.
-                plate = plate.append(Component.text(String.valueOf((char) (0xE300 + frame * FRAME_TILES + tile)))
+                plate = plate.append(Component.text(String.valueOf((char) (firstGlyph + frame * FRAME_TILES + tile)))
                                 .font(FRAME_FONT).shadowColor(ShadowColor.none()))
                         .append(space(-1));
             }
-            result[frame] = plate.append(space(-FRAME_HALF));
+            result[frame] = plate.append(space(-half));
         }
         return result;
     }
@@ -407,16 +414,16 @@ public final class CombatHud {
         /** The shader's burst, or its fading pieces, after a charge ends. */
         private static final int CHARGE_END_TICKS = 16;
         private static final int CHARGE_MAX = 63;
-        private static final int CHARGE_ADVANCE = 2 * FRAME_HALF + 1;
 
-        private final Track health = new Track();
-        private final Track energy = new Track();
+        private final Track health = new Track(0);
+        private final Track energy = new Track(STEADY_LOSS);
         private final long[] cooldownEnd = new long[COOLDOWN_SLOTS];
         private final int[] cooldownSteps = new int[COOLDOWN_SLOTS];
         /** The last line and what it was drawn from. */
         private List<Object> shown;
         private Component line;
         private Component sent;
+        private boolean wide;
         private int sentAt;
         private Component castName;
         private long castUntil;
@@ -463,7 +470,8 @@ public final class CombatHud {
             int hue = (int) (hsv.h() * 64) & 63;
             int saturation = broken ? 0 : Math.clamp(Math.round(hsv.s() * 7), 1, 7);
             int data = (dayTick(chargeTick) & 127) << 17 | amount << 11 | hue << 5 | saturation << 2;
-            return Component.empty().append(space(-FRAME_HALF)).append(live(CHARGE, data)).append(space(FRAME_HALF - CHARGE_ADVANCE));
+            int half = wide ? WIDE_HALF : FRAME_HALF;
+            return Component.empty().append(space(-half)).append(live(wide ? CHARGE_WIDE : CHARGE, data)).append(space(-half - 1));
         }
 
         /**
@@ -534,6 +542,11 @@ public final class CombatHud {
         private int value = -1;
         private int before;
         private long changedAt;
+        private final int steadyLoss;
+
+        Track(int steadyLoss) {
+            this.steadyLoss = steadyLoss;
+        }
 
         void update(int next, long now) {
             if (value < 0) {
@@ -543,7 +556,10 @@ public final class CombatHud {
             }
             if (next != value) {
                 // A loss keeps draining from where the shader shows it now.
-                before = next < value ? Math.max(value, shownBefore(now)) : value;
+                int lost = Math.max(value, shownBefore(now));
+                // One that runs out bit by bit would otherwise drag everything it lost behind it.
+                boolean steady = lost == value && value - next <= steadyLoss;
+                before = next >= value ? value : steady ? next : lost;
                 value = next;
                 changedAt = now;
             } else if (before != value && now - changedAt > CHANGE_TICKS_LIMIT) {
@@ -575,6 +591,8 @@ public final class CombatHud {
         }
     }
 
+    /** Losses up to this share of the bar, as a byte, are not shown as a blow. */
+    private static final int STEADY_LOSS = 6;
     /** The shader stops drawing a bar change this long after it. */
     private static final int CHANGE_TICKS_LIMIT = 40;
 }

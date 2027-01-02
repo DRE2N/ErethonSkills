@@ -3,54 +3,22 @@ name:
   en: Gravity Snare
   de: Gravitationsfalle
 cooldown: 12
+energyCost: 15
 range: 32
 projectileSpeed: 1.4
 snareRadius: 4.5
 snareDuration: 3.5
 pullStrength: 0.2
-burstMultiplier: 1.5
+burstMultiplier: 0.7
+fullBurstMultiplier: 1.4
 burstYank: 0.7
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 0.8
+      minecraft:advantage_magical: 0.9
   entities:
     damage:
-      minecraft:advantage_magical: 1.0
-description:
-  en:
-  - <!i><#757575>Sharpshooter
-  - ' '
-  - <!i><#C8C8BF>Fire a core that opens a gravity field. It slows enemies and
-  - <!i><#C8C8BF>pulls them in, harder over time. Press again to open it in
-  - '<!i><#C8C8BF>flight. Shoot the core to burst it: a full shot doubles the'
-  - <!i><#C8C8BF>burst. Once it glows brightly, a full shot throws everyone up.
-  - <!i><#C8C8BF>Allied shots count too.
-  - '<!i><#C8C8BF>Together: stabs hit enemies in the field from behind.'
-  - <!i><#C8C8BF>Dodging enemies are not pulled.
-  - ' '
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.0 mobs / ×0.8 players'
-  - '<!i><#C8C8BF>Burst: ×<arg:6>; full shot ×3'
-  - '<!i><#C8C8BF>Field: <arg:3> blocks for <arg:4> s'
-  de:
-  - <!i><#757575>Scharfschütze
-  - ' '
-  - <!i><#C8C8BF>Schieße einen Kern, der ein Gravitationsfeld öffnet. Es
-  - <!i><#C8C8BF>verlangsamt Feinde und zieht sie immer stärker zur Mitte.
-  - <!i><#C8C8BF>Drücke erneut, um es im Flug zu öffnen.
-  - '<!i><#C8C8BF>Schieße auf den Kern, um ihn zu sprengen: Ein voller Schuss'
-  - <!i><#C8C8BF>verdoppelt den Schaden. Leuchtet der Kern hell, wirft ein
-  - <!i><#C8C8BF>voller Schuss alle in die Luft. Verbündete können das auch.
-  - '<!i><#C8C8BF>Gemeinsam: Stiche treffen Feinde im Feld von hinten.'
-  - <!i><#C8C8BF>Wer ausweicht, wird nicht gezogen.
-  - ' '
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.0 Kreaturen / ×0.8 Spieler'
-  - '<!i><#C8C8BF>Sprengung: ×<arg:6>; voller Schuss ×3'
-  - '<!i><#C8C8BF>Feld: <arg:3> Blöcke für <arg:4> s'
+      minecraft:advantage_magical: 1.5
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -84,3 +52,46 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+  '29': energyCost
+  '30': fullBurstMultiplier
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: range
+  text:
+    en:
+    - Fire an _orb_ that opens a _gravity field_, dealing {damage} damage, slowing enemies and pulling
+      them in harder and harder.
+    - '**Recast:** Open the _field_ in mid-flight.'
+    - The _orb_ explodes when you or an ally shoots it.
+    de:
+    - Schieße eine _Kugel_, die ein _Gravitationsfeld_ öffnet. Es verursacht {damage} Schaden, slowt Gegner
+      und zieht sie immer stärker in die Mitte.
+    - '**Reaktivieren:** Öffne das _Feld_ schon im Flug.'
+    - Schießt du oder ein Verbündeter auf die _Kugel_, explodiert sie.
+  advanced:
+    en:
+    - Dodging enemies are not pulled.
+    - Once the _orb_ glows brightly, a fully charged shot also throws everyone up.
+    - '**Combo:** Stabs always hit enemies in the _field_ from behind.'
+    de:
+    - Wer ausweicht, wird nicht gezogen.
+    - Leuchtet die _Kugel_ hell, wirft ein voll aufgeladener Schuss alle in die Luft.
+    - '**Combo:** Stiche treffen Gegner im _Feld_ immer von hinten.'
+  details:
+  - scaling: damage
+  - label:
+      de: Explosion
+      en: Explosion
+    value: ×{burstMultiplier}
+  - label:
+      de: Explosion, voll aufgeladen
+      en: Explosion, fully charged
+    value: ×{fullBurstMultiplier}
+  - label:
+      de: Feld
+      en: Field
+    value:
+      de: '{snareRadius} Blöcke, {snareDuration} s'
+      en: '{snareRadius} blocks, {snareDuration} s'

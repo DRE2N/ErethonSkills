@@ -19,52 +19,12 @@ slamEdge: 0.5
 slamGrowth: 0.06
 slamGrowthAttacks: 8
 coefficients:
-  players:
-    slamDamage:
-      minecraft:advantage_physical: 4.2
   entities:
     slamDamage:
-      minecraft:advantage_physical: 8.0
-description:
-  en:
-  - <!i><#757575>Bladeweaver | Ultimate
-  - ' '
-  - <!i><#C8C8BF>Become the sword demon for 10 s. All your skills are at
-  - <!i><#C8C8BF>their strongest, and you hit harder and run faster.
-  - <!i><#C8C8BF>Every third attack also cuts everyone in front of you.
-  - <!i><#C8C8BF>Each attack makes the slam at the end stronger.
-  - <!i><#C8C8BF>Press again to leap to where you aim and end it with
-  - <!i><#C8C8BF>a slam. It also comes when the time is up.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Demon energy: <arg:2>'
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - <!i><#C8C8BF>+25% damage, +12% speed, +15% resistances
-  - '<!i><#C8C8BF>Slam: mobs <arg:16> / players <arg:17>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×8 mobs / ×4.2 players'
-  - '<!i><#C8C8BF>Slam: <arg:9> blocks around, up to <arg:8> away'
-  - '<!i><#C8C8BF>Full damage within 2.5 blocks, half at the edge'
-  - '<!i><#C8C8BF>Per attack: +6% slam damage, up to +48%'
-  - '<!i><#C8C8BF>Third attack: 60% damage within 5 blocks'
-  de:
-  - <!i><#757575>Klingenweber | Ultimative Fähigkeit
-  - ' '
-  - <!i><#C8C8BF>Werde 10 s lang zum Schwertdämon. Deine Fähigkeiten sind am
-  - <!i><#C8C8BF>stärksten, du triffst härter und läufst schneller.
-  - <!i><#C8C8BF>Jeder dritte Angriff trifft alle vor dir.
-  - <!i><#C8C8BF>Mit jedem Angriff wird der Hieb am Ende stärker.
-  - <!i><#C8C8BF>Drücke erneut, um an den anvisierten Ort zu springen
-  - <!i><#C8C8BF>und mit einem Hieb zu enden. Er kommt auch, wenn die Zeit
-  - <!i><#C8C8BF>abläuft.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Dämonenenergie: <arg:2>'
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - <!i><#C8C8BF>+25% Schaden, +12% Tempo, +15% Widerstände
-  - '<!i><#C8C8BF>Hieb: Kreaturen <arg:16> / Spieler <arg:17>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×8 Kreaturen / ×4.2 Spieler'
-  - '<!i><#C8C8BF>Hieb: <arg:9> Blöcke Umkreis, bis <arg:8> entfernt'
-  - '<!i><#C8C8BF>Voller Schaden in 2,5 Blöcken, am Rand die Hälfte'
-  - '<!i><#C8C8BF>Je Angriff: +6% Schaden des Hiebs, bis zu +48%'
-  - '<!i><#C8C8BF>Dritter Angriff: 60% Schaden in 5 Blöcken'
+      minecraft:advantage_physical: 3.6
+  players:
+    slamDamage:
+      minecraft:advantage_physical: 2.1
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -106,3 +66,68 @@ availablePlaceholders:
   '34': tooltip.launchPhysicalGuard
   '35': tooltip.launchMagicalGuard
   '36': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Buff
+    en: Buff
+  text:
+    en:
+    - Transform into a _demon_ for {transformDuration:seconds} s. You deal more damage, move faster and
+      all your skills are empowered.
+    - '**Recast:** Leap to the target location and end the transformation with a _slam_ that deals {slamDamage}
+      damage.'
+    de:
+    - Verwandle dich {transformDuration:seconds} s lang in einen _Dämon_. Du verursachst mehr Schaden,
+      bist schneller und verstärkst alle deine Fähigkeiten.
+    - '**Reaktivieren:** Spring zum Zielort und beende die Verwandlung mit einem _Hieb_, der {slamDamage}
+      Schaden verursacht.'
+  advanced:
+    en:
+    - Every third attack strikes all enemies in front of you.
+    - The _slam_ also comes when the time is up.
+    - Each attack makes the _slam_ stronger.
+    de:
+    - Jeder dritte Angriff trifft alle Gegner vor dir.
+    - Der _Hieb_ kommt auch, wenn die Zeit abläuft.
+    - Jeder Angriff macht den _Hieb_ stärker.
+  details:
+  - label:
+      de: Schaden
+      en: Damage
+    value: +{damageBonus:percent}
+  - label:
+      de: Lauftempo
+      en: Movement speed
+    value: +{speedBonus:percent}
+  - label:
+      de: Resistenzen
+      en: Resistances
+    value: +{resistanceBonus:percent}
+  - label:
+      de: Benötigt
+      en: Requires
+    value:
+      de: '{energyRequired} Dämonenenergie'
+      en: '{energyRequired} demon energy'
+  - scaling: slamDamage
+    label:
+      de: Schaden
+      en: Slam
+  - label:
+      de: Radius
+      en: Radius
+    value:
+      de: '{slamRadius} Blöcke, bis {slamRange} weit'
+      en: '{slamRadius} blocks, up to {slamRange} away'
+  - label:
+      de: Hieb pro Angriff
+      en: Slam per attack
+    value:
+      de: +{slamGrowth:percent}, bis zu {slamGrowthAttacks} Angriffe
+      en: +{slamGrowth:percent}, up to {slamGrowthAttacks} attacks
+  - label:
+      de: Hieb am Rand
+      en: Slam at the edge
+    value:
+      de: '{slamEdge:percent}, voll bis {slamCore} Blöcke'
+      en: '{slamEdge:percent}, full within {slamCore} blocks'

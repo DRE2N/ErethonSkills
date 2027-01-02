@@ -16,47 +16,14 @@ bladeLaunch: 0.6
 coefficients:
   players:
     chainHitDamage:
-      minecraft:advantage_physical: 0.9
+      minecraft:advantage_physical: 0.4
     bladeDamage:
-      minecraft:advantage_physical: 2.3
+      minecraft:advantage_physical: 0.9
   entities:
     chainHitDamage:
-      minecraft:advantage_physical: 1.5
+      minecraft:advantage_physical: 0.8
     bladeDamage:
-      minecraft:advantage_physical: 4.5
-description:
-  en:
-  - <!i><#757575>Bladeweaver
-  - ' '
-  - <!i><#C8C8BF>Chain up to <arg:4> enemies in front of you. Press again to pull
-  - '<!i><#C8C8BF>them to where you look: to your feet, to a side or up.'
-  - <!i><#C8C8BF>Enemies who crash into each other are off balance.
-  - <!i><#C8C8BF>After Blade Step, the demon’s blade falls where they land.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Chains: mobs <arg:11> / players <arg:13>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.5 mobs / ×0.9 players'
-  - '<!i><#C8C8BF>Demon’s blade: mobs <arg:12> / players <arg:14>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×4.5 mobs / ×2.3 players'
-  - '<!i><#C8C8BF>Range: <arg:2> blocks; blade: <arg:8> blocks'
-  - '<!i><#C8C8BF>Demon form: always calls the blade'
-  de:
-  - <!i><#757575>Klingenweber
-  - ' '
-  - <!i><#C8C8BF>Kette bis zu <arg:4> Feinde vor dir an. Drücke erneut, um sie dorthin
-  - '<!i><#C8C8BF>zu reißen, wohin du schaust: vor dich, zur Seite oder hoch.'
-  - <!i><#C8C8BF>Wer dabei zusammenstößt, gerät aus dem Gleichgewicht.
-  - <!i><#C8C8BF>Nach Klingenschritt fällt dort die Dämonenklinge herab.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Ketten: Kreaturen <arg:11> / Spieler <arg:13>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.5 Kreaturen / ×0.9 Spieler'
-  - '<!i><#C8C8BF>Dämonenklinge: Kreaturen <arg:12> / Spieler <arg:14>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×4.5 Kreaturen / ×2.3 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; Klinge: <arg:8> Blöcke'
-  - '<!i><#C8C8BF>Dämonenform: ruft immer die Klinge'
+      minecraft:advantage_physical: 1.5
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -95,3 +62,40 @@ availablePlaceholders:
   '31': tooltip.launchPhysicalGuard
   '32': tooltip.launchMagicalGuard
   '33': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Pull
+    en: Pull
+  reach: chainRange
+  text:
+    en:
+    - Chain up to {maxTargets} enemies in front of you, dealing {chainHitDamage} damage.
+    - '**Recast:** Pull them where you look: to your feet, to a side or up.'
+    - After _Blade Step_, the _demon blade_ falls where they land, dealing {bladeDamage} damage.
+    - '**Demon form:** The _demon blade_ always strikes.'
+    de:
+    - Kette bis zu {maxTargets} Gegner vor dir an und verursache {chainHitDamage} Schaden.
+    - '**Reaktivieren:** Reiß sie dorthin, wohin du schaust: vor dich, zur Seite oder nach oben.'
+    - Nach _Klingenschritt_ fällt dort zusätzlich die _Dämonenklinge_ herab und verursacht {bladeDamage}
+      Schaden.
+    - '**Dämonenform:** Die _Dämonenklinge_ schlägt immer ein.'
+  advanced:
+    en:
+    - Enemies who crash into each other lose their balance.
+    de:
+    - Wer zusammenstößt, verliert das Gleichgewicht.
+  details:
+  - scaling: chainHitDamage
+    label:
+      de: Ketten
+      en: Chains
+  - scaling: bladeDamage
+    label:
+      de: Klinge
+      en: Blade
+  - label:
+      de: Radius der Dämonenklinge
+      en: Demon blade radius
+    value:
+      de: '{bladeRadius} Blöcke'
+      en: '{bladeRadius} blocks'

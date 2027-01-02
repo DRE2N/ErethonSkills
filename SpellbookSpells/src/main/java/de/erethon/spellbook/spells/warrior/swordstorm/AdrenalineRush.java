@@ -1,5 +1,8 @@
 package de.erethon.spellbook.spells.warrior.swordstorm;
 
+import org.bukkit.inventory.ItemStack;
+import de.erethon.spellbook.spells.vfx.HeldWeapon;
+import de.erethon.spellbook.spells.warrior.HeldBlade;
 import java.util.Arrays;
 import org.joml.Vector3f;
 import org.joml.Quaternionf;
@@ -65,6 +68,9 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
     private ItemDisplay[] cuts;
     private World world;
     private double roll;
+    private ItemStack weapon;
+    /** The own sword on every cut that is lit. */
+    private final HeldBlade[] swords = new HeldBlade[CUTS];
     private final boolean[] lit = new boolean[CUTS];
     private final int[] litAt = new int[CUTS];
     private int litCount;
@@ -109,6 +115,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         rushArea = telegraphCircle(caster.getLocation(), 1.15).volume(TelegraphVolume.TEMPEST).aura().follow(caster)
                 .lasting(activeTicks).timer().show();
         world = caster.getWorld();
+        weapon = HeldWeapon.of(caster);
         cuts = new ItemDisplay[CUTS];
         for (int i = 0; i < CUTS; i++) {
             cuts[i] = trackVfx(SkillModel.spawn(look, hips(), THEME, "crescent", new Vector3f(0.05f), new Quaternionf()));
@@ -136,6 +143,9 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
             SkillVfx.move(cuts[i], center);
             SkillModel.pose(cuts[i], offset.toVector3f(), new Vector3f(size * 0.8f, size * (lit[i] ? 1 : 0.5f), size * 1.15f),
                     SkillVfx.projectileRotation(out), 1);
+            if (swords[i] == null) continue;
+            swords[i].move(center);
+            swords[i].pose(offset.multiply(0.75), age < LIGHT_TICKS ? 1.05 : 0.75, out, 0, 1);
         }
     }
 
@@ -155,6 +165,8 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         litCount = 0;
         Arrays.fill(lit, false);
         for (ItemDisplay cut : cuts) cut.setItemStack(SkillModel.item(THEME, "crescent"));
+        for (HeldBlade sword : swords) if (sword != null) sword.remove();
+        Arrays.fill(swords, null);
     }
 
     /** The cut that is not lit yet and nearest to the front. */
@@ -234,6 +246,7 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         litAt[next] = currentTicks;
         litCount++;
         cuts[next].setItemStack(SkillModel.item(THEME, "slash"));
+        if (weapon != null) swords[next] = trackVfx(new HeldBlade(look, hips(), weapon, THEME, "shard", 0.2, facing().rotateAroundY(roll + Math.PI * 2 * next / CUTS), 0));
         trail(litCount % 2 == 0 ? 65 : 115, 3.3);
         if (litCount == CUTS) SkillSound.playTo(caster, "swordstorm/rush", 0.7f, 1.8f);
         // At the feet, because this comes with every hit and must not stand in the view.
@@ -252,6 +265,12 @@ public class AdrenalineRush extends SwordstormBaseSpell implements Listener {
         SkillModel.pop(look, middle, THEME, "star", 0.8f, 2.6f, 5);
         for (int i = 0; i < CUTS; i++) {
             Vector out = facing().rotateAroundY(Math.PI * 2 * i / CUTS);
+            if (weapon != null) {
+                HeldBlade sword = new HeldBlade(look, middle, weapon, THEME, "shard", out.clone().multiply(0.5), 0.9, out, 0);
+                Vector end = out.clone().multiply(burstRadius - 1.5);
+                after(1, () -> sword.pose(end, 1.2, end, 0, 5));
+                sword.removeAfter(8);
+            }
             SkillModel.fly(look, middle.clone().add(out), out.multiply(burstRadius - 1.5), THEME, "slash", 2f, 2.6f, 7);
         }
         for (LivingEntity enemy : enemies(burstPlace, burstRadius, 3)) {

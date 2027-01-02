@@ -8,47 +8,16 @@ range: 4
 strikeDelay: 8
 maximumWounds: 4
 bonusDamagePerStack: 0.2
-playerBonusPerStack: 0.1
 bleedingShare: 1.0
-playerBleedingShare: 1.0
+playerBleedingShare: 0.5
+playerBonusPerStack: 0.1
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.6
+      minecraft:advantage_physical: 0.8
   entities:
     damage:
       minecraft:advantage_physical: 1.8
-description:
-  en:
-  - <!i><#757575>Cutthroat
-  - ' '
-  - <!i><#C8C8BF>Sink hooks into an enemy and rip after a moment, once for
-  - <!i><#C8C8BF>each Wound, up to <arg:4>. What they would still bleed comes at
-  - <!i><#C8C8BF>once. Interrupts a Wounded enemy.
-  - '<!i><#C8C8BF>With all <arg:4> you kick off: walk forward to land behind them.'
-  - <!i><#C8C8BF>A kill gives the energy back. Whoever gets away before the
-  - <!i><#C8C8BF>first rip costs you only half.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.8 mobs / ×1.6 players'
-  - '<!i><#C8C8BF>Last rip, per Wound: +20% mobs / +10% players'
-  - '<!i><#C8C8BF>Reach: <arg:2> blocks'
-  de:
-  - <!i><#757575>Halsabschneider
-  - ' '
-  - <!i><#C8C8BF>Schlag Haken in einen Feind und reiß sie nach einem Moment
-  - <!i><#C8C8BF>heraus, einmal pro Wunde, bis zu <arg:4>. Ihr Restschaden kommt
-  - <!i><#C8C8BF>sofort. Unterbricht verwundete Feinde.
-  - '<!i><#C8C8BF>Mit allen <arg:4> stößt du dich ab: Lauf vorwärts, um hinter dem'
-  - <!i><#C8C8BF>Feind zu landen. Ein Kill gibt die Energie zurück. Entkommt
-  - <!i><#C8C8BF>er vor dem ersten Riss, kostet es nur die Hälfte.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.8 Kreaturen / ×1.6 Spieler'
-  - '<!i><#C8C8BF>Letzter Riss, je Wunde: +20% Kreaturen / +10% Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -83,3 +52,51 @@ availablePlaceholders:
   '27': tooltip.launchPhysicalGuard
   '28': tooltip.launchMagicalGuard
   '29': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Sink hooks into an enemy and rip them out, dealing {damage} damage. Interrupts _wounded_ enemies.
+    - Rips once for each _Wound_, up to {maximumWounds} times. Each one increases the damage and deals
+      the damage it had left at once.
+    de:
+    - Schlag Haken in einen Gegner und reiß sie heraus. Das verursacht {damage} Schaden und unterbricht
+      _verwundete_ Gegner.
+    - Reißt einmal pro _Wunde_, bis zu {maximumWounds}-mal. Jede erhöht den Schaden und fügt ihren restlichen
+      Schaden sofort zu.
+  advanced:
+    en:
+    - With {maximumWounds} _Wounds_ you kick off the enemy. Walk forward to land behind them. A kill refunds
+      the energy.
+    de:
+    - Bei {maximumWounds} _Wunden_ stößt du dich vom Gegner ab. Lauf nach vorne, um hinter ihm zu landen.
+      Ein Kill erstattet die Energie.
+  details:
+  - scaling: damage
+  - label:
+      de: Restschaden der Wunden
+      en: Remaining Wound damage
+    value:
+      de: '{bleedingShare:percent}, gegen Spieler {playerBleedingShare:percent}'
+      en: '{bleedingShare:percent}, against players {playerBleedingShare:percent}'
+  - label:
+      de: Pro Wunde, Kreaturen
+      en: Per Wound, creatures
+    value:
+      de: +{bonusDamagePerStack:percent}
+      en: +{bonusDamagePerStack:percent}
+  - label:
+      de: Pro Wunde, Spieler
+      en: Per Wound, players
+    value:
+      de: +{playerBonusPerStack:percent}
+      en: +{playerBonusPerStack:percent}
+  - label:
+      de: Ziel entkommt vorher
+      en: Target escapes early
+    value:
+      de: halbe Energie zurück
+      en: half the energy back

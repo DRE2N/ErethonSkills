@@ -33,11 +33,35 @@ class SkillTooltipTest {
         assertEquals(SkillTooltip.ITEM_WIDTH, width(row), 1);
     }
 
+    @Test
+    void advancedTextIsOnlyShownOnDemand() throws Exception {
+        assertTrue(lines(SkillTooltip.Hint.KEY, true).stream().anyMatch(line -> text(line).contains("heartbeat")));
+        List<Component> lines = lines(SkillTooltip.Hint.KEY, false);
+        assertTrue(lines.stream().noneMatch(line -> text(line).contains("heartbeat")));
+        assertTrue(text(lines.getLast()).contains("Details"));
+    }
+
+    @Test
+    void finishedTextsAreWrappedAndKeepTheirColors() {
+        TextColor blue = TextColor.color(0x027DCA);
+        Component text = Component.text("Hold right click to raise your shield. It stops ").append(Component.text("60%", blue))
+                .append(Component.text(" of damage from the front, but less if many hits come in a row."));
+        List<Component> lines = SkillTooltip.wrapTexts(List.of(text, text), java.util.Locale.US, true);
+        assertEquals(5, lines.size());
+        assertEquals(SkillTooltip.WEAPON_WIDTH, width(SkillTooltip.attackHeading(java.util.Locale.GERMANY, true)), 1);
+        lines.forEach(line -> assertTrue(width(line) <= SkillTooltip.WEAPON_WIDTH, () -> width(line) + ": " + text(line)));
+        assertTrue(lines.stream().flatMap(line -> line.children().stream()).anyMatch(part -> blue.equals(part.color()) && text(part).equals("60%")));
+    }
+
     private static Component row(List<Component> lines, String label) {
         return lines.stream().filter(line -> text(line).startsWith(label)).findFirst().orElseThrow();
     }
 
     private static List<Component> lines(SkillTooltip.Hint hint) throws Exception {
+        return lines(hint, true);
+    }
+
+    private static List<Component> lines(SkillTooltip.Hint hint, boolean details) throws Exception {
         YamlConfiguration skill = new YamlConfiguration();
         skill.loadFromString("""
                 energyCost: 35
@@ -48,6 +72,9 @@ class SkillTooltipTest {
                     en:
                     - Enter a _blood craze_, healing for {heal} and gaining movement speed for {duration} s.
                     - For {duration} s, your sword hits heal you for {heal} and also strike enemies next to your target.
+                  advanced:
+                    en:
+                    - Each hit is a _heartbeat_.
                   details:
                   - label: Duration
                     value: '{duration} s'
@@ -57,7 +84,7 @@ class SkillTooltipTest {
                     value: This value is far too long for one line and has to continue on the next one
                 """);
         List<Component> lines = SkillTooltip.build(skill, SkillText.read(skill), new SkillValues(skill, List.of(), List.of(), false, false), List.of(),
-                "Cutthroat", false, TextColor.color(0xFFFFFF), false, new SkillTooltip.Look(true, false, true, hint));
+                "Cutthroat", false, TextColor.color(0xFFFFFF), false, new SkillTooltip.Look(details, false, true, hint));
         for (Component line : lines) {
             assertFalse(text(line).endsWith(" "), () -> text(line));
         }

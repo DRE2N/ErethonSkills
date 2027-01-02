@@ -7,42 +7,14 @@ energyCost: 40
 duration: 8
 sendRange: 12
 maxReturnRange: 24
+crossMultiplier: 1.4
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 0.35
+      minecraft:advantage_physical: 0.5
   entities:
     damage:
-      minecraft:advantage_physical: 0.7
-description:
-  en:
-  - <!i><#757575>Shadow
-  - ' '
-  - <!i><#C8C8BF>Send your echo to where you aim, or behind an enemy. It
-  - <!i><#C8C8BF>strikes when you do and copies Dagger Throw and Backstab.
-  - <!i><#C8C8BF>Press again to swap places, as often as you like. Swap right
-  - '<!i><#C8C8BF>before or after a hit: you both cut through the enemy. The'
-  - <!i><#C8C8BF>first time, they are thrown off balance.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Echo hits: mobs <arg:5> / players <arg:6>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.7 mobs / ×0.35 players'
-  - <!i><#C8C8BF>Lasts <arg:2> s; swap within <arg:4> blocks
-  - <!i><#C8C8BF>Enemies destroy it with two hits
-  de:
-  - <!i><#757575>Schatten
-  - ' '
-  - <!i><#C8C8BF>Sende dein Echo an den anvisierten Ort oder hinter einen
-  - <!i><#C8C8BF>Feind. Es schlägt mit dir zu und kopiert Dolchwurf und
-  - <!i><#C8C8BF>Hinterhalt. Drücke erneut, um zu tauschen, so oft du willst.
-  - '<!i><#C8C8BF>Tausche kurz vor oder nach einem Treffer: Ihr schneidet beide'
-  - <!i><#C8C8BF>durch den Feind. Beim ersten Mal verliert er das Gleichgewicht.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Echotreffer: Kreaturen <arg:5> / Spieler <arg:6>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.7 Kreaturen / ×0.35 Spieler'
-  - <!i><#C8C8BF>Hält <arg:2> s; Tausch bis <arg:4> Blöcke
-  - <!i><#C8C8BF>Feinde zerstören es mit zwei Treffern
+      minecraft:advantage_physical: 1.0
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -73,3 +45,48 @@ availablePlaceholders:
   '23': tooltip.launchPhysicalGuard
   '24': tooltip.launchMagicalGuard
   '25': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Buff
+    en: Buff
+  reach: sendRange
+  text:
+    en:
+    - Send an _echo_ to the target location or behind an enemy for {duration} s. It attacks with you for
+      {damage} damage per hit and copies _Dagger Throw_ and _Backstab_.
+    - '**Recast:** Swap places with your _echo_, as often as you like.'
+    de:
+    - Schicke für {duration} s ein _Echo_ an den Zielort oder hinter einen Gegner. Es greift mit dir an,
+      verursacht {damage} Schaden pro Treffer und kopiert _Dolchwurf_ und _Hinterhalt_.
+    - '**Reaktivieren:** Tausche mit deinem _Echo_ den Platz, so oft du willst.'
+  advanced:
+    en:
+    - Right before or after a hit, a swap makes you both cut through the enemy. The first time throws
+      them off balance.
+    de:
+    - Kurz vor oder nach einem Treffer schneidet ihr beim Tausch beide durch den Gegner. Beim ersten Mal
+      verliert er das Gleichgewicht.
+  details:
+  - scaling: damage
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{duration} s'
+  - label:
+      de: Max. Distanz zum Tauschen
+      en: Max. swap distance
+    value:
+      de: '{maxReturnRange} Blöcke'
+      en: '{maxReturnRange} blocks'
+  - label:
+      de: Leben des Echos
+      en: Echo health
+    value:
+      de: 2 Treffer
+      en: 2 hits
+  - label:
+      de: Schnitt beim Tausch
+      en: Cut on a swap
+    value:
+      de: '{crossMultiplier:percent} eines Echo-Treffers'
+      en: '{crossMultiplier:percent} of an echo hit'

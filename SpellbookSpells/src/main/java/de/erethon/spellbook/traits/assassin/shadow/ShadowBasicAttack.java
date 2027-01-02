@@ -160,7 +160,9 @@ public class ShadowBasicAttack extends SpellTrait implements Listener {
             Vector way = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
             Vector blow = way.lengthSquared() < 0.01 ? caster.getEyeLocation().getDirection() : way;
             SkillSound.play(target, "shadow/backstab", 0.5f, 1.35f);
-            ShadowBaseSpell.needle(look, target.getLocation().add(0, target.getHeight() * 0.65, 0), blow, 1.8, 0.22f, 5);
+            Location wound = target.getLocation().add(0, target.getHeight() * 0.65, 0);
+            ShadowBaseSpell.stab(look, caster, wound, blow, 1);
+            ShadowBaseSpell.needle(look, wound, blow, 1.8, 0.22f, 5);
             if (sign != null && signOn == target) {
                 sign.burst();
                 sign = null;

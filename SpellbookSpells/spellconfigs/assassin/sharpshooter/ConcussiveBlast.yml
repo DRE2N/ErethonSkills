@@ -3,49 +3,24 @@ name:
   en: Concussive Blast
   de: Erschütternde Druckwelle
 cooldown: 9
+energyCost: 10
 coneRange: 5.5
 coneAngle: 75
 knockback: 1.1
 wallDistance: 4
-slamReach: 1.5
 wallDamageMultiplier: 0.75
 wallSlowTicks: 30
+regenerationTicks: 80
 selfLaunch: 1.15
 groundReach: 3.5
+slamReach: 1.5
 coefficients:
-  players:
-    damage:
-      minecraft:advantage_physical: 1.4
   entities:
     damage:
-      minecraft:advantage_physical: 2.0
-description:
-  en:
-  - <!i><#757575>Sharpshooter
-  - ' '
-  - <!i><#C8C8BF>Blast enemies away in a line, and yourself the other way.
-  - <!i><#C8C8BF>Sneak to stand firm. Enemies thrown against a wall take
-  - <!i><#C8C8BF>damage again, are slowed and off balance. Fire at the ground
-  - <!i><#C8C8BF>or in the air to launch yourself. Also throws your Gravity
-  - <!i><#C8C8BF>Snare.
-  - ' '
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:10> / players <arg:11>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×1.4 players'
-  - '<!i><#C8C8BF>Cone: <arg:1> blocks; wall hit: 75% damage'
-  de:
-  - <!i><#757575>Scharfschütze
-  - ' '
-  - <!i><#C8C8BF>Schleudere Feinde geradeaus weg und dich selbst zurück.
-  - <!i><#C8C8BF>Schleiche, um stehen zu bleiben. Prallen Feinde gegen eine
-  - <!i><#C8C8BF>Wand, erleiden sie erneut Schaden, werden langsamer und
-  - <!i><#C8C8BF>verlieren das Gleichgewicht. Auf den Boden oder in der Luft
-  - <!i><#C8C8BF>schleuderst du dich weit. Wirft auch deine Gravitationsfalle.
-  - ' '
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:10> / Spieler <arg:11>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×1.4 Spieler'
-  - '<!i><#C8C8BF>Kegel: <arg:1> Blöcke; Aufprall: 75% Schaden'
+      minecraft:advantage_physical: 2.1
+  players:
+    damage:
+      minecraft:advantage_physical: 1.25
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -81,3 +56,44 @@ availablePlaceholders:
   '28': tooltip.launchPhysicalGuard
   '29': tooltip.launchMagicalGuard
   '30': tooltip.celestialMagicBonus
+  '31': energyCost
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: coneRange
+  text:
+    en:
+    - Fire a blast that deals {damage} damage, _knocks enemies back_ and pushes you the other way.
+    - Enemies that hit a _wall_ take {wallDamageMultiplier:percent} of the damage again, are slowed and
+      lose their balance.
+    - Aim at the ground or fire in the air to launch yourself.
+    - Hitting an enemy gives you Regeneration.
+    de:
+    - Feuere eine Druckwelle ab, die {damage} Schaden verursacht, Gegner zurückstößt und dich in die Gegenrichtung
+      schiebt.
+    - Prallen Gegner gegen eine _Wand_, erleiden sie erneut {wallDamageMultiplier:percent} des Schadens,
+      werden geslowt und verlieren das Gleichgewicht.
+    - Ziele auf den Boden oder feuere in der Luft, um dich selbst zu schleudern.
+    - Triffst du einen Gegner, erhältst du Regeneration.
+  advanced:
+    en:
+    - Sneak to stand firm.
+    - '**Combo:** Also throws your _Gravity Snare_.'
+    de:
+    - Schleiche, um stehen zu bleiben.
+    - '**Combo:** Wirft auch deine _Gravitationsfalle_.'
+  details:
+  - scaling: damage
+  - label:
+      de: Breite
+      en: Width
+    value: '{coneAngle}°'
+  - label:
+      de: Slow
+      en: Slow
+    value: '{wallSlowTicks:seconds} s'
+  - label:
+      de: Regeneration
+      en: Regeneration
+    value: '{regenerationTicks:seconds} s'

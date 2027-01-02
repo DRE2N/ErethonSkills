@@ -9,35 +9,10 @@ projectileSpeed: 2.5
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 0.8
+      minecraft:advantage_physical: 0.7
   entities:
     damage:
-      minecraft:advantage_physical: 0.8
-description:
-  en:
-  - <!i><#757575>Swordstorm
-  - ' '
-  - <!i><#C8C8BF>Throw a hook that tears an enemy to the side you turn to, or to
-  - <!i><#C8C8BF>you if you keep looking at them.
-  - <!i><#C8C8BF>Thrown in the air or while sneaking, it pulls you to them.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:4> / players <arg:5>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×0.8 mobs / ×0.8 players'
-  - '<!i><#C8C8BF>Range: <arg:2> blocks; slows by 20% for 1 s'
-  de:
-  - <!i><#757575>Schwertsturm
-  - ' '
-  - <!i><#C8C8BF>Wirf einen Haken, der einen Feind zu der Seite reißt, zu der du
-  - <!i><#C8C8BF>dich drehst. Schaust du ihn weiter an, kommt er zu dir.
-  - <!i><#C8C8BF>In der Luft oder beim Schleichen zieht er dich zum Feind.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:4> / Spieler <arg:5>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×0.8 Kreaturen / ×0.8 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:2> Blöcke; verlangsamt 1 s um 20%'
+      minecraft:advantage_physical: 1.5
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -67,3 +42,28 @@ availablePlaceholders:
   '22': tooltip.launchPhysicalGuard
   '23': tooltip.launchMagicalGuard
   '24': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: range
+  text:
+    en:
+    - Throw a hook that deals {damage} damage and slows the target. Turn to pull the enemy to that side,
+      or keep looking at them to pull them to you.
+    de:
+    - Wirf einen Haken, der {damage} Schaden verursacht und das Ziel slowt. Dreh dich, um den Gegner zu
+      dieser Seite zu reißen, oder schau ihn weiter an, um ihn zu dir zu ziehen.
+  advanced:
+    en:
+    - In the air or while sneaking, the hook pulls you to the enemy instead.
+    de:
+    - In der Luft oder beim Schleichen zieht der Haken stattdessen dich zum Gegner.
+  details:
+  - scaling: damage
+  - label:
+      de: Slow
+      en: Slow
+    value:
+      de: 20 % für 1 s
+      en: 20% for 1 s

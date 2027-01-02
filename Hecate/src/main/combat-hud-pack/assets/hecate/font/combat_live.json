@@ -26,6 +26,15 @@
       "chars": [
         "\ue325"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "hecate:font/combat_live_charge_wide.png",
+      "ascent": -5,
+      "height": 60,
+      "chars": [
+        "\ue326"
+      ]
     }
   ]
 }

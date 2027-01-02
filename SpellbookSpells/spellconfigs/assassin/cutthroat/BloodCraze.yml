@@ -7,56 +7,23 @@ energyCost: 35
 duration: 8
 cleavingRange: 3.0
 cleavingDamageMultiplier: 0.45
-castHealBase: 8.0
-hitHealBase: 1.5
-playerHealingMultiplier: 0.55
+castHealBase: 4.0
+hitHealBase: 1
+playerHealingMultiplier: 0.5
 bloodAuraRadius: 3.0
+speedDurationMin: 5
+speedDurationMax: 8
 fullHeartTicks: 40
 burstWindup: 4
 playerBleedingShare: 1.0
-speedDurationMin: 5
-speedDurationMax: 8
+maximumBeats: 8
 coefficients:
   players:
     speedDuration:
-      minecraft:advantage_magical: 0.5
+      minecraft:advantage_magical: 0.002
   entities:
     speedDuration:
-      minecraft:advantage_magical: 0.5
-description:
-  en:
-  - <!i><#757575>Cutthroat
-  - ' '
-  - <!i><#C8C8BF>Gives Speed. Each hit makes your heart beat, makes you
-  - <!i><#C8C8BF>faster and heals you. Sword hits also cut enemies beside.
-  - '<!i><#C8C8BF>Press again to burst: all Wounds around you open at once and'
-  - <!i><#C8C8BF>heal you. After eight beats your heart stays full for 2 s,
-  - <!i><#C8C8BF>then bursts on its own. Everyone hears it.
-  - <!i><#C8C8BF>If the time runs out before that, it is only half as strong.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>At once: <arg:20> health (8–32 <#2ECC71>✚<#C8C8BF>; max 20% HP)'
-  - '<!i><#C8C8BF>Per hit: <arg:21> health (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
-  - '<!i><#C8C8BF>Beside the target: <arg:3> blocks, 45% of the hit'
-  - <!i><#C8C8BF>Lasts <arg:15> s (5–8 <#9B59B6>✨<#C8C8BF>)
-  - '<!i><#C8C8BF>Healing against players: 55%'
-  de:
-  - <!i><#757575>Halsabschneider
-  - ' '
-  - <!i><#C8C8BF>Gibt Tempo. Jeder Treffer lässt dein Herz schlagen, macht dich
-  - <!i><#C8C8BF>schneller und heilt dich. Schwerttreffer schneiden auch
-  - <!i><#C8C8BF>Feinde daneben.
-  - '<!i><#C8C8BF>Drücke erneut, damit es zerspringt: Alle Wunden um dich'
-  - <!i><#C8C8BF>reißen auf und heilen dich. Nach acht Schlägen bleibt es 2 s
-  - <!i><#C8C8BF>voll und zerspringt dann von selbst. Jeder hört es.
-  - <!i><#C8C8BF>Läuft die Zeit vorher ab, ist es nur halb so stark.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Sofort: <arg:20> Leben (8–32 <#2ECC71>✚<#C8C8BF>; max. 20% LP)'
-  - '<!i><#C8C8BF>Pro Treffer: <arg:21> Leben (1.5–9.5 <#2ECC71>✚<#C8C8BF>)'
-  - '<!i><#C8C8BF>Neben dem Ziel: <arg:3> Blöcke, 45% des Treffers'
-  - <!i><#C8C8BF>Hält <arg:15> s (5–8 <#9B59B6>✨<#C8C8BF>)
-  - '<!i><#C8C8BF>Heilung gegen Spieler: 55%'
+      minecraft:advantage_magical: 0.002
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -97,3 +64,70 @@ availablePlaceholders:
   '33': tooltip.launchPhysicalGuard
   '34': tooltip.launchMagicalGuard
   '35': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Buff
+    en: Buff
+  text:
+    en:
+    - Enter a _blood craze_, healing for {castHeal} and gaining movement speed for {speedDuration} s.
+    - For {duration} s, sword hits heal you for {hitHeal}, make you faster and also strike enemies next
+      to your target. Each one is a _heartbeat_.
+    - '**Recast:** Burst your _heart_. It tears open all _Wounds_ around you and heals you, more for every
+      _heartbeat_.'
+    de:
+    - 'Verfalle in einen _Blutrausch_: Du heilst dich sofort um {castHeal} und erhältst {speedDuration}
+      s lang Lauftempo.'
+    - '{duration} s lang heilen dich Schwerttreffer um {hitHeal}, machen dich schneller und treffen auch
+      Gegner neben deinem Ziel. Jeder Treffer ist ein _Herzschlag_.'
+    - '**Reaktivieren:** Dein _Herz_ zerspringt, reißt alle _Wunden_ um dich auf und heilt dich, mit jedem
+      _Herzschlag_ stärker.'
+  details:
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{duration} s'
+  - label:
+      de: Lauftempo
+      en: Movement speed
+    value: '{speedDuration} s'
+  - label:
+      de: Schaden neben dem Ziel
+      en: Damage next to the target
+    value:
+      de: '{cleavingDamageMultiplier:percent} des Treffers'
+      en: '{cleavingDamageMultiplier:percent} of the hit'
+  - label:
+      de: AoE-Radius
+      en: AoE radius
+    value:
+      de: '{cleavingRange} Blöcke'
+      en: '{cleavingRange} blocks'
+  - label:
+      de: Max. Sofortheilung
+      en: Max. instant heal
+    value:
+      de: 20 % Leben
+      en: 20% health
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerHealingMultiplier:percent}'
+  - label:
+      de: Volles Herz
+      en: Full heart
+    value:
+      de: '{maximumBeats} Herzschläge, zerspringt nach {fullHeartTicks:seconds} s'
+      en: '{maximumBeats} heartbeats, bursts after {fullHeartTicks:seconds} s'
+  - label:
+      de: Wenn die Zeit abläuft
+      en: If the time runs out
+    value:
+      de: halb so stark
+      en: half as strong
+  - label:
+      de: Aufgerissene Wunden gegen Spieler
+      en: Opened Wounds against players
+    value:
+      de: '{playerBleedingShare:percent}'
+      en: '{playerBleedingShare:percent}'

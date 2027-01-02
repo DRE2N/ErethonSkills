@@ -18,7 +18,7 @@ gearShare: 0.3
 coefficients:
   players:
     blast:
-      minecraft:advantage_magical: 1.5
+      minecraft:advantage_magical: 1.8
     heal:
       minecraft:stat_healingpower: 1.8
   entities:
@@ -26,41 +26,6 @@ coefficients:
       minecraft:advantage_magical: 3.0
     heal:
       minecraft:stat_healingpower: 1.8
-description:
-  en:
-  - '<!i><#757575>Guardian | Ultimate'
-  - ' '
-  - '<!i><#C8C8BF>Raise a sanctuary for 8 s. It throws enemies out, stops all'
-  - '<!i><#C8C8BF>projectiles and heals allies. As long as the halo hangs in the'
-  - '<!i><#C8C8BF>middle, it saves one ally from death.'
-  - '<!i><#C8C8BF>All it stops charges a final blast that throws enemies back.'
-  - '<!i><#C8C8BF>Press again to end it early.'
-  - '<!i><#C8C8BF>Together: allies who whirl in here heal everyone near them.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Blast: mobs <arg:13> / players <arg:16>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×1.5 players'
-  - '<!i><#C8C8BF>Each stop: +12%, up to +120%'
-  - '<!i><#C8C8BF>Heal: <arg:15> (40–100 <#2ECC71>✚<#C8C8BF>); a quarter again every 2 s'
-  - '<!i><#C8C8BF>Healing within <arg:2> blocks, dome <arg:3> blocks'
-  de:
-  - '<!i><#757575>Wächter | Ultimative Fähigkeit'
-  - ' '
-  - '<!i><#C8C8BF>Errichte 8 s lang ein Heiligtum. Es wirft Feinde hinaus, stoppt'
-  - '<!i><#C8C8BF>alle Geschosse und heilt Verbündete. Solange der Lichtkranz in'
-  - '<!i><#C8C8BF>der Mitte hängt, rettet es einen Verbündeten vor dem Tod.'
-  - '<!i><#C8C8BF>Alles, was es stoppt, lädt eine Explosion am Ende auf, die'
-  - '<!i><#C8C8BF>Feinde zurückwirft. Drücke erneut, um es früher zu beenden.'
-  - '<!i><#C8C8BF>Gemeinsam: Wirbel von Verbündeten heilen hier alle um sie.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:13> / Spieler <arg:16>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×1.5 Spieler'
-  - '<!i><#C8C8BF>Je Stopp: +12%, bis zu +120%'
-  - '<!i><#C8C8BF>Heilung: <arg:15> (40–100 <#2ECC71>✚<#C8C8BF>); alle 2 s erneut ein Viertel'
-  - '<!i><#C8C8BF>Heilung in <arg:2> Blöcken, Kuppel <arg:3> Blöcke'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -102,3 +67,55 @@ availablePlaceholders:
   '34': tooltip.launchPhysicalGuard
   '35': tooltip.launchMagicalGuard
   '36': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  reach: outerRadius
+  text:
+    en:
+    - Create a sanctuary for {sanctuaryDuration:seconds} s that throws enemies out, _blocks_ projectiles
+      and heals allies for {heal}. While its halo lasts, it saves one ally from death.
+    - It then explodes for {blast} damage, increased by everything it _blocked_, and throws enemies back.
+    - '**Recast:** Detonate it immediately.'
+    de:
+    - Erschaffe {sanctuaryDuration:seconds} s lang ein Heiligtum, das Gegner hinauswirft, Projektile _blockt_
+      und Verbündete um {heal} heilt. Solange der Lichtkranz hängt, bewahrt es einen Verbündeten vor dem
+      Tod.
+    - Danach explodiert es, verursacht {blast} Schaden und wirft Gegner zurück. Alles _Geblockte_ macht
+      es stärker.
+    - '**Reaktivieren:** Lass es sofort explodieren.'
+  advanced:
+    en:
+    - '**Combo:** Whirls of allies heal everyone near them in here.'
+    de:
+    - '**Combo:** Wirbel von Verbündeten heilen hier alle in ihrer Nähe.'
+  details:
+  - scaling: blast
+    label:
+      de: Explosion
+      en: Explosion
+  - label:
+      de: Pro geblocktem Angriff
+      en: Per attack blocked
+    value: +{chargePerStop:percent}
+  - label:
+      de: Maximum
+      en: Maximum
+    value: +{maximumCharge:percent}
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{sanctuaryDuration:seconds} s'
+  - label:
+      de: Heilung alle 2 s
+      en: Healing every 2 s
+    value:
+      de: 25 % der Heilung
+      en: 25% of the heal
+  - label:
+      de: Heilradius
+      en: Heal radius
+    value:
+      de: '{innerRadius} Blöcke'
+      en: '{innerRadius} blocks'

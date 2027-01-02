@@ -58,6 +58,18 @@ public final class HeldBlade {
         SkillModel.pose(display, (own ? offset : shifted(offset, size, way)).toVector3f(), scale(size), rotation(way, roll), ticks);
     }
 
+    /**
+     * Puts the blade on a cut of the skill pack that turns around its place, at the edge that runs ahead.
+     *
+     * @param turn how the cut is turned
+     * @param head where that edge is in the shape, in radians from +X to +Z
+     * @param grip how far the grip is from the middle
+     */
+    public void ride(@NotNull Quaternionf turn, double head, double grip, double size, int ticks) {
+        Vector way = Vector.fromJOML(turn.transform(new Vector3f((float) Math.cos(head), 0, (float) Math.sin(head))));
+        pose(way.clone().multiply(grip), size, way, 0, ticks);
+    }
+
     private Vector3f scale(double size) {
         return new Vector3f((float) size * (own ? 1 : SHAPE_LENGTH));
     }

@@ -6,31 +6,6 @@ cooldown: 1
 energyCost: 40
 kindleTicks: 120
 refund: 0.5
-description:
-  en:
-  - <!i><#757575>Hierophant
-  - ' '
-  - <!i><#C8C8BF>Set your Wrath on fire. Your next skill takes the fire and
-  - '<!i><#C8C8BF>becomes something else: read its tooltip. You can also kindle a'
-  - <!i><#C8C8BF>skill that is already running.
-  - <!i><#C8C8BF>Right after a glaive hit the fire jumps to the enemy and gives
-  - <!i><#C8C8BF>back some Wrath.
-  - ' '
-  - '<!i><#C8C8BF>🔥 Wrath: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - <!i><#C8C8BF>Burns for 6 s; half the Wrath returns if you do not use it
-  de:
-  - <!i><#757575>Hierophant
-  - ' '
-  - <!i><#C8C8BF>Entfache deinen Zorn. Deine nächste Fähigkeit nimmt das Feuer
-  - '<!i><#C8C8BF>auf und wird zu etwas anderem: Lies ihre Beschreibung. Auch eine'
-  - <!i><#C8C8BF>laufende Fähigkeit kannst du noch entfachen.
-  - <!i><#C8C8BF>Direkt nach einem Glevenhieb springt das Feuer auf den Feind
-  - <!i><#C8C8BF>über und gibt etwas Zorn zurück.
-  - ' '
-  - '<!i><#C8C8BF>🔥 Zorn: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - <!i><#C8C8BF>Brennt 6 s; ungenutzt kehrt der halbe Zorn zurück
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -58,3 +33,33 @@ availablePlaceholders:
   '20': tooltip.launchPhysicalGuard
   '21': tooltip.launchMagicalGuard
   '22': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Buff
+    en: Buff
+  text:
+    en:
+    - _Kindle_ the next skill you use within {kindleTicks:seconds} s, giving it an additional effect.
+    - If you use no skill, {refund:percent} of the Wrath is refunded.
+    de:
+    - _Entfache_ deine nächste Fähigkeit innerhalb von {kindleTicks:seconds} s. Sie erhält einen zusätzlichen
+      Effekt.
+    - Setzt du keine Fähigkeit ein, erhältst du {refund:percent} des Zorns zurück.
+  advanced:
+    en:
+    - _Kindling_ also works on a skill that is already active.
+    - Right after a weapon hit, the fire jumps to the enemy and refunds some Wrath.
+    de:
+    - _Entfachen_ geht auch bei einer Fähigkeit, die schon läuft.
+    - Direkt nach einem Waffentreffer springt das Feuer auf den Gegner über und erstattet etwas Zorn.
+  details:
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{kindleTicks:seconds} s'
+  - label:
+      de: Erstattung
+      en: Refund
+    value:
+      de: '{refund:percent} des Zorns'
+      en: '{refund:percent} of the Wrath'

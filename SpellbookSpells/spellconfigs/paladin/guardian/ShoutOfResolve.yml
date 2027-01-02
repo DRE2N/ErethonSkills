@@ -9,38 +9,10 @@ leapRange: 16
 activeTicks: 100
 basePrevented: 25
 resistanceCoefficient: 0.4
+playerCombatMultiplier: 0.6
 steadyStacks: 2
 steadyTicks: 100
 gearShare: 0.3
-description:
-  en:
-  - '<!i><#757575>Guardian'
-  - ' '
-  - '<!i><#C8C8BF>Leap to the ally or the place you aim at. Jump to land earlier.'
-  - '<!i><#C8C8BF>The landing throws enemies back, and those about to strike are'
-  - '<!i><#C8C8BF>off balance.'
-  - '<!i><#C8C8BF>Your shout guards everyone around you against hits and gives'
-  - '<!i><#C8C8BF>them <arg:7> Stability. Monsters turn to you.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Devotion: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Leap: <arg:3> blocks; shout: <arg:2> blocks'
-  - '<!i><#C8C8BF>Takes 70% of each hit, up to <arg:20> damage (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
-  - '<!i><#C8C8BF>Guard and Stability last 5 s'
-  de:
-  - '<!i><#757575>Wächter'
-  - ' '
-  - '<!i><#C8C8BF>Springe zu dem Verbündeten oder Ort, auf den du zielst. Springen'
-  - '<!i><#C8C8BF>lässt dich früher landen.'
-  - '<!i><#C8C8BF>Die Landung wirft Feinde zurück, und wer gerade ausholt, wankt.'
-  - '<!i><#C8C8BF>Dein Ruf schützt alle um dich vor Treffern und gibt ihnen'
-  - '<!i><#C8C8BF><arg:7> Stabilität. Kreaturen wenden sich dir zu.'
-  - ' '
-  - '<!i><#C8C8BF>⚡ Hingabe: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Sprung: <arg:3> Blöcke; Ruf: <arg:2> Blöcke'
-  - '<!i><#C8C8BF>Fängt 70% jedes Treffers ab, bis zu <arg:20> Schaden (25–65 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
-  - '<!i><#C8C8BF>Schutz und Stabilität halten 5 s'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -74,3 +46,52 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+  '29': playerCombatMultiplier
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  reach: range
+  text:
+    en:
+    - Leap to the ally or place you aim at.
+    - Your shout _shields_ you and nearby allies for {activeTicks:seconds} s, absorbing up to {prevented}
+      damage, and gives them {steadyStacks} _Stability_. Creatures in range are _taunted_.
+    de:
+    - Spring zu dem Verbündeten oder Ort, auf den du zielst.
+    - Dein Ruf gibt dir und Verbündeten in der Nähe {activeTicks:seconds} s lang einen _Schild_, der bis
+      zu {prevented} Schaden absorbiert, und {steadyStacks} _Stabilität_. Kreaturen in Reichweite werden
+      _getaunted_.
+  advanced:
+    en:
+    - Jump to land earlier. The landing knocks enemies back and throws those about to strike off balance.
+    de:
+    - Mit Springen landest du früher. Die Landung stößt Gegner zurück, und wer gerade ausholt, verliert
+      das Gleichgewicht.
+  details:
+  - label:
+      de: Absorbiert
+      en: Absorbs
+    value:
+      de: 70 % jedes Treffers
+      en: 70% of each hit
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{activeTicks:seconds} s'
+  - label:
+      de: Sprungweite
+      en: Leap range
+    value:
+      de: '{leapRange} Blöcke'
+      en: '{leapRange} blocks'
+  - label:
+      de: Schild gegen Spieler
+      en: Shield against players
+    value: '{playerCombatMultiplier:percent}'
+  - label:
+      de: Stabilität
+      en: Stability
+    value:
+      de: '{steadyTicks:seconds} s'
+      en: '{steadyTicks:seconds} s'

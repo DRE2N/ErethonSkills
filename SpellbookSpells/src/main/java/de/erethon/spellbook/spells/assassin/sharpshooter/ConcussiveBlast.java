@@ -30,7 +30,7 @@ import org.joml.Vector3f;
 /**
  * A wave of pressure that goes off at once where the caster looks. It throws enemies away in a line, and the caster the other
  * way: a bit on the ground, far if they aim at the ground or are in the air. Sneaking holds them in place. Enemies who hit a
- * wall are hurt again, slowed and off balance. A Gravity Snare in front is thrown as a whole.
+ * wall are hurt again, slowed and off balance. A Gravity Snare in front is thrown as a whole. A hit gives the caster Regeneration.
  */
 @Controls({Control.KNOCKBACK, Control.SLOW})
 public class ConcussiveBlast extends SharpshooterBaseSpell {
@@ -51,7 +51,9 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
     private final double wallDamageMultiplier = data.getDouble("wallDamageMultiplier", 0.75);
     private final double slamReach = data.getDouble("slamReach", 1.5);
     private final int wallSlowTicks = data.getInt("wallSlowTicks", 30);
+    private final int regenerationTicks = data.getInt("regenerationTicks", 80);
     private final EffectData slow = Spellbook.getEffectData("Slow");
+    private final EffectData regeneration = Spellbook.getEffectData("Regeneration");
 
     public ConcussiveBlast(LivingEntity caster, SpellData spellData) {
         super(caster, spellData);
@@ -65,9 +67,11 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
         Location eye = caster.getEyeLocation();
         Vector direction = eye.getDirection();
         show(SharpshooterBasicAttack.seekerTip(caster), direction);
+        boolean struck = false;
         for (LivingEntity target : eye.getNearbyLivingEntities(coneRange + 1)) {
-            if (Spellbook.canAttack(caster, target) && isInBlast(target, eye, direction)) hit(target, direction);
+            if (Spellbook.canAttack(caster, target) && isInBlast(target, eye, direction)) struck |= hit(target, direction);
         }
+        if (struck && regeneration != null) caster.addEffect(caster, regeneration, regenerationTicks, 1);
         for (SpellbookSpell spell : List.copyOf(caster.getActiveSpells())) {
             if (spell instanceof GravitySnare snare) snare.blast(eye, direction, coneRange, coneAngle / 2);
         }
@@ -82,9 +86,10 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
         return distance < 1.8 || Math.toDegrees(way.angle(direction)) <= coneAngle / 2;
     }
 
-    private void hit(LivingEntity target, Vector direction) {
-        if (!damage(target, 1)) return;
-        if (BossControl.apply(caster, target, 45)) return;
+    /** @return whether the target lost health */
+    private boolean hit(LivingEntity target, Vector direction) {
+        if (!damage(target, 1)) return false;
+        if (BossControl.apply(caster, target, 45)) return true;
         // Along the blast, and only a little to the side, so that the caster decides where they fly.
         Vector side = target.getLocation().toVector().subtract(caster.getLocation().toVector()).setY(0);
         Vector ahead = direction.clone().setY(0);
@@ -92,13 +97,14 @@ public class ConcussiveBlast extends SharpshooterBaseSpell {
         if (side.lengthSquared() > 0.01) push.add(side.normalize().multiply(MOST_SIDEWAYS)).normalize();
         boolean thrown = Spellbook.push(caster, target, push.clone().multiply(knockback).setY(0.34));
         impact(target, push, Impact.HEAVY);
-        if (!thrown) return;
+        if (!thrown) return true;
         Location middle = target.getLocation().add(0, target.getHeight() / 2, 0);
         RayTraceResult wall = middle.getWorld().rayTraceBlocks(middle, push, wallDistance, FluidCollisionMode.NEVER, true);
-        if (wall == null || wall.getHitBlockFace() == null) return;
+        if (wall == null || wall.getHitBlockFace() == null) return true;
         Location impact = wall.getHitPosition().toLocation(middle.getWorld());
         Vector face = wall.getHitBlockFace().getDirection();
         awaitSlam(target, impact, face, push, LATEST_SLAM);
+        return true;
     }
 
     /** How long the flight takes depends on the connection of a player. Whoever never gets to the wall is not hurt by it. */

@@ -392,6 +392,7 @@
       "slamReach": {"hint": "How close to the wall a thrown enemy must get within half a second to slam into it, in blocks. Default: 1.5.", "kind": "blocks", "default": 1.5},
       "wallDamageMultiplier": {"hint": "Share of the blast damage that is dealt a second time when an enemy slams into a wall, 1 = the full damage again.", "kind": "multiplier"},
       "wallSlowTicks": {"hint": "How long an enemy that slammed into a wall is slowed, in ticks (20 ticks = 1 second). Shortened by the target's tenacity.", "kind": "ticks"},
+      "regenerationTicks": {"hint": "How long the caster has 1 stack of Regeneration after the blast hit at least one enemy, in ticks (20 ticks = 1 second). Default: 80.", "kind": "ticks", "default": 80},
       "selfLaunch": {"hint": "Strength with which the caster is thrown against the direction they look (velocity). Only happens in the air, or when firing steeply at ground within groundReach.", "kind": "number"},
       "groundReach": {"hint": "How far away the ground may be, in blocks, for a shot aimed steeply down to launch a caster who stands on the ground.", "kind": "blocks"},
       "energyCost": {"hint": "Focus needed to cast (whole number), taken when the blast goes off. Default: 0.", "kind": "energy", "default": 0},

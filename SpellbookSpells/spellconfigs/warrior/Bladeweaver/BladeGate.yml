@@ -14,45 +14,10 @@ tearWarnTicks: 5
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 0.45
+      minecraft:advantage_physical: 0.27
   entities:
     damage:
-      minecraft:advantage_physical: 1.0
-description:
-  en:
-  - <!i><#757575>Bladeweaver
-  - ' '
-  - <!i><#C8C8BF>Two gates open beside you and strike at once. For 7 seconds,
-  - <!i><#C8C8BF>each hit with your weapon or a skill leaves a blade stuck in
-  - <!i><#C8C8BF>the enemy.
-  - '<!i><#C8C8BF>Press again: the blades shake, then tear out of everyone near'
-  - <!i><#C8C8BF>you and in sight. They cut once more and drag enemies to you.
-  - <!i><#C8C8BF>A full set throws them up.
-  - <!i><#C8C8BF>Blade Step takes you to an enemy with a blade in them.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Demon energy: +<arg:1>'
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Blade, in and out: mobs <arg:9> / players <arg:10>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1 mobs / ×0.45 players'
-  - '<!i><#C8C8BF>Blades: <arg:3>; tear out within 16 blocks'
-  - '<!i><#C8C8BF>Demon form: twice as many, two with each hit'
-  de:
-  - <!i><#757575>Klingenweber
-  - ' '
-  - <!i><#C8C8BF>Zwei Pforten öffnen sich neben dir und schlagen sofort zu.
-  - <!i><#C8C8BF>7 Sekunden lang lässt jeder Treffer mit Waffe oder Fähigkeit
-  - <!i><#C8C8BF>eine Klinge im Feind stecken.
-  - '<!i><#C8C8BF>Drücke erneut: Die Klingen beben und reißen dann bei allen'
-  - <!i><#C8C8BF>heraus, die nah und in Sicht sind. Sie schneiden noch einmal
-  - <!i><#C8C8BF>und ziehen Feinde zu dir. Sind es alle, fliegen sie hoch.
-  - <!i><#C8C8BF>Klingenschritt bringt dich zu Feinden, in denen eine steckt.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Dämonenenergie: +<arg:1>'
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Klinge, rein und raus: Kreaturen <arg:9> / Spieler <arg:10>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1 Kreaturen / ×0.45 Spieler'
-  - '<!i><#C8C8BF>Klingen: <arg:3>; herausreißen bis 16 Blöcke'
-  - '<!i><#C8C8BF>Dämonenform: doppelt so viele, zwei je Treffer'
+      minecraft:advantage_physical: 0.45
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -87,3 +52,42 @@ availablePlaceholders:
   '27': tooltip.launchPhysicalGuard
   '28': tooltip.launchMagicalGuard
   '29': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Buff
+    en: Buff
+  text:
+    en:
+    - Open two gates for {activeTicks:seconds} s. They strike at once, and each of your hits leaves a
+      _blade_ in the enemy for {damage} damage, up to {blades} times.
+    - '**Recast:** The _blades_ tear out of all enemies near you, dealing their damage again and dragging
+      them to you.'
+    - '**Demon form:** Two _blades_ per hit and twice as many in total.'
+    de:
+    - Öffne {activeTicks:seconds} s lang zwei Pforten. Sie schlagen sofort zu, und jeder deiner Treffer
+      lässt für {damage} Schaden eine _Klinge_ im Gegner stecken, bis zu {blades}-mal.
+    - '**Reaktivieren:** Die _Klingen_ reißen bei allen Gegnern in der Nähe heraus, verursachen ihren
+      Schaden erneut und ziehen sie zu dir.'
+    - '**Dämonenform:** Zwei _Klingen_ pro Treffer und doppelt so viele insgesamt.'
+  advanced:
+    en:
+    - A full set of _blades_ also throws them up.
+    - '**Combo:** _Blade Step_ takes you to an enemy with a _blade_ in them.'
+    de:
+    - Sind alle _Klingen_ gesetzt, fliegen Gegner hoch.
+    - '**Combo:** _Klingenschritt_ bringt dich zu einem Gegner, in dem eine _Klinge_ steckt.'
+  details:
+  - scaling: damage
+    label:
+      de: Klinge
+      en: Blade
+  - label:
+      de: Klingen
+      en: Blades
+    value: '{blades}'
+  - label:
+      de: Klingen reißen heraus bis
+      en: Blades tear out within
+    value:
+      de: '{tearRange} Blöcke'
+      en: '{tearRange} blocks'

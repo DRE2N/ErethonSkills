@@ -14,41 +14,10 @@ spinDistance: 5
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 0.9
+      minecraft:advantage_magical: 0.65
   entities:
     damage:
-      minecraft:advantage_magical: 1.4
-description:
-  en:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>Throw your weapon through everyone in its way. It stays where it'
-  - '<!i><#C8C8BF>lands. Press again to call it back: it hits everyone once more and'
-  - '<!i><#C8C8BF>drags them to you. Each hit gives 1 Judgement.'
-  - '<!i><#C8C8BF>Press as it arrives to catch it: you can throw again after'
-  - '<!i><#C8C8BF><arg:7> s, and from far enough away it spins around you.'
-  - '<!i><#C8C8BF>Together: the chain of a Hierophant takes hold on the spear.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:9> / players <arg:10>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×1.4 mobs / ×0.9 players'
-  - '<!i><#C8C8BF>Spin: 70%, if it flew back at least <arg:8> blocks'
-  - '<!i><#C8C8BF>Range: <arg:1> blocks; comes back by itself after 5 s'
-  de:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>Wirf deine Waffe durch alle auf ihrem Weg. Sie bleibt stecken.'
-  - '<!i><#C8C8BF>Drücke erneut, um sie zurückzurufen: Sie trifft alle noch einmal'
-  - '<!i><#C8C8BF>und reißt sie zu dir. Jeder Treffer gibt 1 Urteil.'
-  - '<!i><#C8C8BF>Drücke, wenn sie ankommt, um sie zu fangen: Du kannst nach'
-  - '<!i><#C8C8BF><arg:7> s wieder werfen, und von weit genug her wirbelt sie um dich.'
-  - '<!i><#C8C8BF>Gemeinsam: Die Kette eines Hierophanten greift am Speer.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:9> / Spieler <arg:10>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×1.4 Kreaturen / ×0.9 Spieler'
-  - '<!i><#C8C8BF>Wirbel: 70%, ab <arg:8> Blöcken Rückflug'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; kehrt nach 5 s selbst zurück'
+      minecraft:advantage_magical: 1.1
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -83,3 +52,40 @@ availablePlaceholders:
   '27': tooltip.launchPhysicalGuard
   '28': tooltip.launchMagicalGuard
   '29': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: range
+  text:
+    en:
+    - Throw your _spear_ through all enemies in its way, dealing {damage} damage and applying 1 stack
+      of _Judgement_. It stays where it lands.
+    - '**Recast:** Call the _spear_ back. It hits again and drags enemies along.'
+    de:
+    - Wirf deinen _Speer_ durch alle Gegner auf seinem Weg. Er verursacht {damage} Schaden, belegt sie
+      mit 1 Stack _Urteil_ und bleibt stecken.
+    - '**Reaktivieren:** Ruf den _Speer_ zurück. Er trifft erneut und zieht Gegner mit sich.'
+  advanced:
+    en:
+    - '**Recast as it arrives:** Catch the _spear_ to throw again after {catchCooldown} s. From far enough
+      away, it also spins around you.'
+    - '**Combo:** The chain of a Hierophant can fly on from the _spear_.'
+    de:
+    - '**Reaktivieren, wenn er ankommt:** Fang den _Speer_ und wirf ihn nach {catchCooldown} s wieder.
+      Kommt er von weit genug her, wirbelt er dabei um dich.'
+    - '**Combo:** Die Kette eines Hierophanten kann am _Speer_ weiterfliegen.'
+  details:
+  - scaling: damage
+  - label:
+      de: Automatische Rückkehr
+      en: Returns after
+    value:
+      de: nach {stayTicks:seconds} s
+      en: after {stayTicks:seconds} s
+  - label:
+      de: Wirbel
+      en: Spin
+    value:
+      de: '{catchDamage:percent} Schaden, ab {spinDistance} Blöcken'
+      en: '{catchDamage:percent} damage, from {spinDistance} blocks'

@@ -227,6 +227,7 @@ public class ShadowCloak extends ShadowBaseSpell implements Listener {
 
     private void strikeFromCloak(LivingEntity enemy) {
         Vector way = middle(enemy).subtract(caster.getEyeLocation()).toVector();
+        stab(look, caster, middle(enemy), way, 1.5);
         SkillModel.cut(look, middle(enemy), way, THEME, "slash", 3.4f, 0, 7);
         SkillModel.ring(look, middle(enemy), way, THEME, 0.2f, 2.6f, 7);
         SkillSound.play(enemy, "shadow/backstab", 1f, 1.1f);

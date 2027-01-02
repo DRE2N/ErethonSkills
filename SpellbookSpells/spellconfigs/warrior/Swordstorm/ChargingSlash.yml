@@ -5,51 +5,19 @@ name:
 cooldown: 10
 energyCost: 20
 range: 4.5
-laneHalfWidth: 0.8
+laneHalfWidth: 0.75
 haltDistance: 1
 coefficients:
   players:
     normalDamage:
-      minecraft:advantage_physical: 1.2
+      minecraft:advantage_physical: 1.0
     sprintingDamage:
-      minecraft:advantage_physical: 2.0
+      minecraft:advantage_physical: 1.3
   entities:
     normalDamage:
-      minecraft:advantage_physical: 1.2
-    sprintingDamage:
       minecraft:advantage_physical: 2.0
-description:
-  en:
-  - <!i><#757575>Swordstorm
-  - ' '
-  - <!i><#C8C8BF>Run through everyone in line, sword first, and end behind them.
-  - <!i><#C8C8BF>Out of a sprint you go further and cut much deeper. A single
-  - <!i><#C8C8BF>enemy then stops you right in front of them, unless you sneak.
-  - <!i><#C8C8BF>Each enemy you hit brings the skill back 1 s sooner.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Rage: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:5> / players <arg:7>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.2 mobs / ×1.2 players'
-  - '<!i><#C8C8BF>Sprinting: mobs <arg:6> / players <arg:8>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.0 mobs / ×2.0 players'
-  - '<!i><#C8C8BF>Run: <arg:2> blocks, 2 more out of a sprint'
-  de:
-  - <!i><#757575>Schwertsturm
-  - ' '
-  - <!i><#C8C8BF>Stürme mit dem Schwert voran durch alle in der Linie, bis hinter
-  - <!i><#C8C8BF>sie. Aus dem Sprint kommst du weiter und triffst viel stärker.
-  - <!i><#C8C8BF>Bei einem einzelnen Feind bleibst du dann vor ihm stehen, außer
-  - <!i><#C8C8BF>du schleichst.
-  - <!i><#C8C8BF>Jeder getroffene Feind verkürzt die Abklingzeit um 1 s.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Wut: <arg:1>'
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:5> / Spieler <arg:7>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.2 Kreaturen / ×1.2 Spieler'
-  - '<!i><#C8C8BF>Im Sprint: Kreaturen <arg:6> / Spieler <arg:8>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.0 Kreaturen / ×2.0 Spieler'
-  - '<!i><#C8C8BF>Weite: <arg:2> Blöcke, aus dem Sprint 2 mehr'
+    sprintingDamage:
+      minecraft:advantage_physical: 2.6
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -82,3 +50,31 @@ availablePlaceholders:
   '25': tooltip.launchPhysicalGuard
   '26': tooltip.launchMagicalGuard
   '27': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: range
+  text:
+    en:
+    - Run through all enemies in a line, dealing {normalDamage} damage.
+    - If you are _sprinting_, go further and deal {sprintingDamage} damage instead.
+    de:
+    - Stürme durch alle Gegner in einer Linie und füge ihnen {normalDamage} Schaden zu.
+    - Aus dem _Sprint_ kommst du weiter und verursachst stattdessen {sprintingDamage} Schaden.
+  advanced:
+    en:
+    - Each enemy hit reduces the cooldown by 1 s.
+    - You stop in front of a single enemy unless you sneak.
+    de:
+    - Jeder getroffene Gegner verringert den Cooldown um 1 s.
+    - Vor einem einzelnen Gegner bleibst du stehen, außer du schleichst.
+  details:
+  - scaling: normalDamage
+    label:
+      de: Schaden
+      en: Damage
+  - scaling: sprintingDamage
+    label:
+      de: Im Sprint
+      en: Sprinting

@@ -49,14 +49,41 @@ vec3 normalAt(ivec2 pixel, ivec2 size, vec3 here) {
     return normalize(cross(dx, dy));
 }
 
-bool isMarkedAt(ivec2 pixel) {
-    return isMarked(texelFetch(MainDepthSampler, pixel, 0).r, pixel);
+const int MARK_CREATURE = 1;
+const int MARK_VEIL = 2;
+
+int markAt(ivec2 pixel) {
+    float depth = texelFetch(MainDepthSampler, pixel, 0).r;
+    return isMarked(depth, pixel) ? MARK_CREATURE : isVeiled(depth, pixel) ? MARK_VEIL : 0;
 }
 
 // Any pixel of the terrain can look marked by chance, but its neighbours hardly ever do too.
-bool isCreature(ivec2 pixel) {
-    return isMarkedAt(pixel) && int(isMarkedAt(pixel + ivec2(1, 0))) + int(isMarkedAt(pixel - ivec2(1, 0)))
-            + int(isMarkedAt(pixel + ivec2(0, 1))) + int(isMarkedAt(pixel - ivec2(0, 1))) >= 2;
+int surfaceMark(ivec2 pixel) {
+    int mark = markAt(pixel);
+    if (mark == 0) return 0;
+    int around = min(markAt(pixel + ivec2(1, 0)), 1) + min(markAt(pixel - ivec2(1, 0)), 1)
+            + min(markAt(pixel + ivec2(0, 1)), 1) + min(markAt(pixel - ivec2(0, 1)), 1);
+    return around >= 2 ? mark : 0;
+}
+
+// These only hang in the air.
+bool isAirborne(Telegraph t) {
+    return t.volume == VOLUME_SWING || t.volume == VOLUME_FOCUS || t.volume == VOLUME_REAP || t.volume == VOLUME_SERAPH
+            || t.volume == VOLUME_CURTAIN && t.shape == SHAPE_RECTANGLE;
+}
+
+// Which area counts where several lie on top of each other: threats first, then the smaller one.
+float rankOf(Telegraph t) {
+    float area = t.shape == SHAPE_RECTANGLE ? 4.0 * t.size.x * t.size.y
+            : t.size.x * t.size.x * (t.shape == SHAPE_CONE ? t.halfAngle : PI);
+    return (has(t, FLAG_DANGER) ? 100.0 : 0.0) - log2(max(area, 0.01));
+}
+
+// How much an area asks the ones below it to step back at p. It reaches a bit over its edge, so that the edge stands out.
+float claim(Telegraph t, vec3 p) {
+    if (isAirborne(t) || t.volume == VOLUME_CRACK || abs(p.y) > t.halfHeight + 0.5) return 0.0;
+    float here = 1.0 - smoothstep(0.05, 0.40, shapeDistance(t, toLocal(p.xz, t.yaw)));
+    return here * t.visible * smoothstep(0.0, 3.0, t.age) * (has(t, FLAG_STRIKE) ? exp(-t.age * 0.25) : 1.0);
 }
 
 // What the light wall is made of. h runs from 0 on the ground to 1 at its top.
@@ -178,7 +205,8 @@ float curtain(Telegraph t, vec3 direction, float limit, float seconds) {
 }
 
 // Light and darkness on the ground at p, relative to the centre. x: primary, y: secondary, z: darkness.
-vec3 groundPaint(Telegraph t, vec3 p, float facing, float distance, float beat, float charging, float seconds) {
+// calm: how much of the filling is left. The edge always stays.
+vec3 groundPaint(Telegraph t, vec3 p, float facing, float distance, float beat, float charging, float seconds, float calm) {
     vec2 q = toLocal(p.xz, t.yaw);
     float d = shapeDistance(t, q);
     if (d > 3.0) {
@@ -196,7 +224,7 @@ vec3 groundPaint(Telegraph t, vec3 p, float facing, float distance, float beat, 
             : rectangle ? max(abs(q.x) / t.size.x, abs(q.y) / t.size.y) : length(q) / t.size.x;
     float span = directional ? 2.0 * t.size.y : rectangle ? min(t.size.x, t.size.y) : t.size.x;
 
-    vec3 fill = inside > 0.0 ? pattern(t, q, d, seconds, footprint) : vec3(0.0);
+    vec3 fill = inside > 0.0 ? pattern(t, q, d, seconds, footprint) * calm : vec3(0.0);
     float edge = outline(t, q, d, seconds, footprint);
     float spill = (1.0 - inside) * exp(-max(d, 0.0) * 2.4) * 0.20;
     // The ring that runs past the edge when a charge lands.
@@ -221,11 +249,11 @@ vec3 groundPaint(Telegraph t, vec3 p, float facing, float distance, float beat, 
     float front = span * (has(t, FLAG_GATHER) ? charging - 1.0 + progress : charging - progress);
     float filled = armed ? 1.0 : smoothstep(-footprint, footprint, front);
     float lead = armed ? 0.0 : inside * exp(-abs(front) * 5.0);
-    float solid = (armed ? 0.10 : 0.05 + 0.17 * filled) * (danger ? 1.7 : 1.0) * (0.8 + 0.4 * beat);
+    float solid = (armed ? 0.10 : 0.05 + 0.17 * filled) * (danger ? 1.7 : 1.0) * (0.8 + 0.4 * beat) * calm;
     float body = mix(0.34, 1.0, filled);
     vec3 paint = vec3(inside * (fill.x * body + solid) + edge * (0.85 + 0.5 * beat) + spill * (0.7 + 0.6 * beat) + lead * 0.45,
             inside * fill.y * body + lead * 0.55 + stroke(d + 0.05, 0.022, footprint) * 0.75,
-            inside * max(fill.z * mix(0.6, 1.0, body), danger ? 0.85 : 0.0));
+            inside * max(fill.z * mix(0.6, 1.0, body), danger ? 0.85 * calm : 0.0));
 
     if (has(t, FLAG_TIMER) && armed && t.total < 100000.0) {
         // A second line inside the edge that runs down like a clock.
@@ -312,6 +340,15 @@ vec3 moved(ivec2 size, int top) {
     return mix(below, above, part.y);
 }
 
+// Areas that can push others back at one place. More hardly ever overlap.
+const int MAX_FRONTS = 6;
+
+// How far away the ground of an area is along the view, or -1.
+float veilDistance(Telegraph t, vec3 direction) {
+    float reach = direction.y < -0.01 ? t.center.y / direction.y : -1.0;
+    return reach > 0.0 && reach < 64.0 ? reach : -1.0;
+}
+
 void main() {
     texCoord = pane;
     ivec2 size = textureSize(MainSampler, 0);
@@ -343,27 +380,55 @@ void main() {
     vec3 direction = normalize(sceneOffset(inverseView, texCoord, 0.01) - near);
     bool solid = depth > 0.0000001;
     // Creatures stand on the paint, they do not wear it.
-    bool creature = solid && isCreature(pixel);
-    bool ground = solid && !creature;
+    int mark = solid ? surfaceMark(pixel) : 0;
+    bool creature = mark == MARK_CREATURE;
+    // Light of a skill in front of everything. The ground behind it is not known, so each area takes its own height.
+    bool veil = mark == MARK_VEIL;
+    bool ground = solid && mark == 0;
     vec3 offset = solid ? sceneOffset(inverseView, texCoord, depth) : direction * 1000.0;
     float limit = length(offset);
     vec3 normal = vec3(0.0);
     float surface = clearWater(direction, limit);
     if (surface > 0.0) {
         creature = false;
+        veil = false;
         ground = true;
         limit = surface;
         offset = direction * surface;
         normal = vec3(0.0, 1.0, 0.0);
     }
     // The hand is closer than anything in the world and keeps its look.
-    float world = smoothstep(0.4, 1.2, limit);
+    float world = veil ? 1.0 : smoothstep(0.4, 1.2, limit);
     float seconds = GameTime * 1200.0;
 
     float shade = 0.0;
     // How much of the scene is hidden behind something solid.
     float cover = 0.0;
-    vec3 light = vec3(0.0);
+    float hidden = 0.0, smoke = 0.0;
+    // They are only mixed at the end, so that the order of the areas does not matter.
+    vec3 marks = vec3(0.0), air = vec3(0.0), body = vec3(0.0);
+
+    // First who lies on top here.
+    int fronts = 0;
+    float frontRank[MAX_FRONTS], frontClaim[MAX_FRONTS];
+    for (int i = 0; i < MAX_TELEGRAPHS && (ground || veil) && fronts < MAX_FRONTS; i++) {
+        uint left = blocks >> i;
+        if (left == 0u) break;
+        if ((left & 1u) == 0u) continue;
+        Telegraph t;
+        readPlace(i, t);
+        float reach = veil ? veilDistance(t, direction) : limit;
+        if (reach < 0.0) continue;
+        vec3 p = (veil ? direction * reach : offset) - t.center;
+        if (length(p.xz) > (t.shape == SHAPE_RECTANGLE ? length(t.size) : t.size.x) + 0.5) continue;
+        readTime(i, t);
+        readLook(i, t);
+        float claimed = claim(t, p);
+        if (claimed > 0.01) {
+            frontRank[fronts] = rankOf(t);
+            frontClaim[fronts++] = claimed;
+        }
+    }
 
     for (int i = 0; i < MAX_TELEGRAPHS; i++) {
         uint left = blocks >> i;
@@ -377,7 +442,10 @@ void main() {
         readPlace(i, t);
         float reach = (t.shape == SHAPE_RECTANGLE ? length(t.size) : t.size.x) + 3.0;
         // Closest approach seen from above, where the area is a disc.
-        float along = clamp(dot(t.center.xz, direction.xz) / max(dot(direction.xz, direction.xz), 0.000001), 0.0, limit);
+        float floorAt = veil ? veilDistance(t, direction) : limit;
+        // How far the view goes. Behind the light of a skill it goes on.
+        float sight = veil ? max(limit, floorAt > 0.0 ? floorAt : limit + 12.0) : limit;
+        float along = clamp(dot(t.center.xz, direction.xz) / max(dot(direction.xz, direction.xz), 0.000001), 0.0, sight);
         if (length(t.center.xz - direction.xz * along) > reach) {
             continue;
         }
@@ -391,12 +459,19 @@ void main() {
         float beat = since < 0.0 ? 0.5 + 0.5 * sin(charging * charging * t.charge * 0.55) : 0.5;
         float shown = t.visible * world;
 
-        vec3 p = offset - t.center;
-        // These only hang in the air.
-        bool airborne = t.volume == VOLUME_SWING || t.volume == VOLUME_FOCUS || t.volume == VOLUME_REAP || t.volume == VOLUME_SERAPH
-                || t.volume == VOLUME_CURTAIN && t.shape == SHAPE_RECTANGLE;
-        if (ground && !airborne && abs(p.y) < t.halfHeight + 0.5) {
-            if (normal == vec3(0.0)) {
+        float below = 0.0;
+        if (fronts > 1) {
+            float rank = rankOf(t) + 0.3;
+            for (int k = 0; k < fronts; k++) below = max(below, frontRank[k] > rank ? frontClaim[k] : 0.0);
+        }
+        // Its own marks lie under its own body.
+        bool bodied = isSolid(t.volume) || t.volume == VOLUME_SMOKE;
+        vec3 p = (veil ? direction * floorAt : offset) - t.center;
+        bool airborne = isAirborne(t);
+        if ((ground || veil && floorAt > 0.0) && !airborne && abs(p.y) < t.halfHeight + 0.5) {
+            if (veil) {
+                normal = vec3(0.0, 1.0, 0.0);
+            } else if (normal == vec3(0.0)) {
                 normal = normalAt(pixel, size, offset);
             }
             // Walls and plants only catch the light near the ground.
@@ -404,8 +479,8 @@ void main() {
             float catching = mix(mix(0.62, 0.10, smoothstep(0.2, 1.7, p.y)), 1.0, upward);
             catching *= 1.0 - smoothstep(t.halfHeight - 0.1, t.halfHeight + 0.5, abs(p.y));
             float facing = abs(dot(normal, direction));
-            vec3 paint = (t.volume == VOLUME_CRACK ? crackPaint(t, toLocal(p.xz, t.yaw), limit * 0.0016 / max(facing, 0.12))
-                    : groundPaint(t, p, facing, limit, beat, charging, seconds)) * catching * shown;
+            vec3 paint = (t.volume == VOLUME_CRACK ? crackPaint(t, toLocal(p.xz, t.yaw), sight * 0.0016 / max(facing, 0.12))
+                    : groundPaint(t, p, facing, sight, beat, charging, seconds, 1.0 - 0.8 * below)) * catching * shown;
             // Skills that are used often keep their mark dark.
             if (t.volume == VOLUME_SOULS || t.volume == VOLUME_BLOODTIDE) paint.xy *= 0.45;
             // Only its edge stays, which shows the time that is left.
@@ -415,24 +490,29 @@ void main() {
             // Smoke hides its middle. What counts is where it ends.
             if (t.volume == VOLUME_SMOKE) paint *= mix(0.10, 0.60, smoothstep(-0.45, -0.10, length(p.xz) - t.size.x));
             if (t.volume == VOLUME_BLOODTIDE) paint *= 1.0 - smoothstep(3.0, 10.0, since);
-            light += t.primary * paint.x + t.secondary * paint.y;
+            vec3 painted = t.primary * paint.x + t.secondary * paint.y;
+            if (bodied) air += painted;
+            else marks += painted;
             shade = max(shade, paint.z);
         }
 
         float strength = strike ? exp(-t.age * 0.22) * 0.5
                 : (0.55 + 0.35 * beat) * smoothstep(0.0, 4.0, t.age) + (since >= 0.0 ? exp(-since * 0.28) * 0.9 : 0.0);
-        if (!airborne && t.volume != VOLUME_CRACK) light += mix(t.primary, t.secondary, 0.18) * curtain(t, direction, limit, seconds) * strength * shown * (t.volume == VOLUME_SMOKE ? 0.35 : t.volume == VOLUME_DARKFIRE ? 0.0 : t.volume == VOLUME_HELLFIRE ? 0.3 : 1.0);
+        // Light in the air steps back as well, or it would wash out the marks it is seen in front of.
+        shown *= 1.0 - 0.5 * below;
+        if (!airborne && t.volume != VOLUME_CRACK) air += mix(t.primary, t.secondary, 0.18) * curtain(t, direction, sight, seconds) * strength * shown * (t.volume == VOLUME_SMOKE ? 0.35 : t.volume == VOLUME_DARKFIRE ? 0.0 : t.volume == VOLUME_HELLFIRE ? 0.3 : 1.0);
         if (t.volume == 0) {
             continue;
         }
-        vec3 standing = volume(t, direction, limit, seconds) * shown * clarity(t, size);
+        vec3 standing = volume(t, direction, sight, seconds) * shown * clarity(t, size);
         if (creature) {
             // Targets stay readable behind the light.
             standing *= vec3(0.45, 0.45, 0.2);
         }
         if (isSolid(t.volume)) {
             float solidity = smoothstep(0.75, 0.85, standing.z);
-            light *= 1.0 - 0.94 * solidity;
+            body *= 1.0 - 0.94 * solidity;
+            hidden = max(hidden, solidity);
             cover = max(cover, solidity);
         }
         if (t.volume == VOLUME_SMOKE) {
@@ -440,13 +520,17 @@ void main() {
             float day = daylight(pixel, size);
             t.primary = vec3(0.10, 0.09, 0.14) * day;
             t.secondary = vec3(0.48, 0.44, 0.58) * day;
-            light *= 1.0 - 0.6 * standing.z;
+            smoke = max(smoke, standing.z);
             cover = max(cover, 0.95 * standing.z);
         }
-        light += t.primary * standing.x + t.secondary * standing.y;
+        vec3 standingLight = t.primary * standing.x + t.secondary * standing.y;
+        if (bodied) body += standingLight;
+        else air += standingLight;
         shade = max(shade, min(standing.z, 1.0));
     }
 
+    // Marks on the ground still shine through what stands on them.
+    vec3 light = marks * (1.0 - 0.5 * hidden) * (1.0 - 0.3 * smoke) + air * (1.0 - 0.94 * hidden) * (1.0 - 0.6 * smoke) + body;
     color *= (1.0 - 0.72 * shade) * (1.0 - 0.80 * cover);
     // Screen blending keeps the hue where many lights meet.
     light = 1.0 - exp(-light * 1.25);

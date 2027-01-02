@@ -4,45 +4,15 @@ name:
   de: Läuternder Schlag
 cooldown: 14
 range: 4.5
-stoppedDamage: 1.6
+stoppedDamage: 1.15
 weaknessTicks: 60
 coefficients:
   players:
     damage:
-      minecraft:advantage_physical: 1.2
+      minecraft:advantage_physical: 1.7
   entities:
     damage:
-      minecraft:advantage_physical: 1.7
-description:
-  en:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>Hook an enemy, pull them close and tear off one good effect.'
-  - '<!i><#C8C8BF>It flies back to you, heals you and readies your weapon.'
-  - '<!i><#C8C8BF>Stop a skill while it is used: more damage, full Judgement, the'
-  - '<!i><#C8C8BF>enemy is off balance and weakened, and this is ready again'
-  - '<!i><#C8C8BF>sooner.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:4> / players <arg:5>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×1.7 mobs / ×1.2 players'
-  - '<!i><#C8C8BF>Against a skill in use: ×<arg:2>; Weakness: 3 s'
-  - '<!i><#C8C8BF>Reach: <arg:1> blocks; otherwise gives 1 Judgement'
-  de:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>Hake einen Feind ein, zieh ihn heran und reiß ihm einen guten'
-  - '<!i><#C8C8BF>Effekt ab. Er fliegt zu dir, heilt dich und macht deine Waffe'
-  - '<!i><#C8C8BF>sofort bereit.'
-  - '<!i><#C8C8BF>Unterbrich eine laufende Fähigkeit: mehr Schaden, volles Urteil,'
-  - '<!i><#C8C8BF>der Feind wankt, bekommt Schwäche, und du kannst das hier'
-  - '<!i><#C8C8BF>früher wieder nutzen.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:4> / Spieler <arg:5>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×1.7 Kreaturen / ×1.2 Spieler'
-  - '<!i><#C8C8BF>Gegen laufende Fähigkeiten: ×<arg:2>; Schwäche: 3 s'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; sonst gibt es 1 Urteil'
+      minecraft:advantage_physical: 2.8
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -72,3 +42,32 @@ availablePlaceholders:
   '22': tooltip.launchPhysicalGuard
   '23': tooltip.launchMagicalGuard
   '24': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Hook an enemy and pull them close, dealing {damage} damage and applying 1 stack of _Judgement_.
+      Removes one buff, which heals you and readies your weapon.
+    - If this _interrupts_ a skill, it deals {stoppedDamage:more} more damage, applies all stacks of _Judgement_,
+      weakens the enemy and throws them off balance.
+    de:
+    - Hake einen Gegner ein und zieh ihn heran. Das verursacht {damage} Schaden und gibt 1 Stack _Urteil_.
+      Entfernt einen Buff, der dich heilt und deine Waffe sofort bereit macht.
+    - _Unterbrichst_ du damit eine Fähigkeit, verursacht es {stoppedDamage:more} mehr Schaden, gibt alle
+      Stacks _Urteil_, schwächt den Gegner und bringt ihn aus dem Gleichgewicht.
+  advanced:
+    en:
+    - After an _interrupt_ it is ready again sooner.
+    de:
+    - Nach einer _Unterbrechung_ ist es früher wieder bereit.
+  details:
+  - scaling: damage
+  - label:
+      de: Schwäche
+      en: Weakness
+    value:
+      de: '{weaknessTicks:seconds} s'
+      en: '{weaknessTicks:seconds} s'

@@ -6,44 +6,17 @@ cooldown: 14
 radius: 4.5
 delayTicks: 7
 push: 0.7
-kindledDamage: 1.35
+kindledDamage: 1.2
 ringTicks: 80
-ringDamage: 0.2
+ringDamage: 0.12
 ringWidth: 1.6
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 1.3
+      minecraft:advantage_magical: 1.1
   entities:
     damage:
-      minecraft:advantage_magical: 2.1
-description:
-  en:
-  - <!i><#757575>Hierophant
-  - ' '
-  - <!i><#C8C8BF>Fire draws enemies in, then throws them back. Right after your
-  - <!i><#C8C8BF>chain it throws them up instead.
-  - '<!i><#C8C8BF>Kindled: 35% stronger and leaves a burning ring for 4 s. Enemies'
-  - <!i><#C8C8BF>who get into it are off balance.
-  - '<!i><#C8C8BF>Together: allied shots through the ring set enemies on fire.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:8> / players <arg:9>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×2.1 mobs / ×1.3 players'
-  - '<!i><#C8C8BF>Radius: <arg:1> blocks; ring: 20% twice a second'
-  de:
-  - <!i><#757575>Hierophant
-  - ' '
-  - <!i><#C8C8BF>Feuer zieht Feinde an dich und wirft sie dann zurück. Direkt
-  - <!i><#C8C8BF>nach deiner Kette wirft es sie stattdessen hoch.
-  - '<!i><#C8C8BF>Entfacht: 35% stärker und hinterlässt 4 s einen Feuerring. Wer'
-  - <!i><#C8C8BF>hineingerät, wankt.
-  - '<!i><#C8C8BF>Gemeinsam: Schüsse Verbündeter durch den Ring entzünden Feinde.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:8> / Spieler <arg:9>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×2.1 Kreaturen / ×1.3 Spieler'
-  - '<!i><#C8C8BF>Radius: <arg:1> Blöcke; Ring: 20% zweimal pro Sekunde'
+      minecraft:advantage_magical: 1.8
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -77,3 +50,34 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: radius
+  text:
+    en:
+    - Draw enemies in with fire, then knock them back with an explosion that deals {damage} damage.
+    - '**Kindled:** Deals {kindledDamage:more} more damage and leaves a _ring of fire_ for {ringTicks:seconds}
+      s.'
+    de:
+    - Zieh Gegner mit Feuer heran und stoß sie mit einer Explosion zurück, die {damage} Schaden verursacht.
+    - '**Entfacht:** Verursacht {kindledDamage:more} mehr Schaden und hinterlässt {ringTicks:seconds}
+      s lang einen _Feuerring_.'
+  advanced:
+    en:
+    - Right after _Chain of Purification_, it throws enemies up instead.
+    - Enemies who get into the _ring_ lose their balance.
+    - '**Combo:** Shots of allies through the _ring_ set enemies on fire.'
+    de:
+    - Direkt nach _Kette der Reinigung_ wirft sie Gegner stattdessen hoch.
+    - Wer in den _Ring_ gerät, verliert das Gleichgewicht.
+    - '**Combo:** Schüsse von Verbündeten durch den _Ring_ setzen Gegner in Brand.'
+  details:
+  - scaling: damage
+  - label:
+      de: Feuerring
+      en: Burning ring
+    value:
+      de: '{ringDamage:percent}, zweimal pro Sekunde'
+      en: '{ringDamage:percent}, twice a second'

@@ -4,22 +4,6 @@ name:
   de: Schwertblock
 blockDamageMultiplier: 0.5
 movementSpeedReduction: -0.05
-description:
-  en:
-  - <!i><#757575>Swordstorm
-  - ' '
-  - <!i><#C8C8BF>Hold right click to guard with your sword. Hits from the front
-  - <!i><#C8C8BF>deal half damage.
-  - '<!i><#C8C8BF>Raise it right before a hit and nearly nothing gets through: the'
-  - <!i><#C8C8BF>attacker is off balance and your next three hits are storm cuts.
-  de:
-  - <!i><#757575>Schwertsturm
-  - ' '
-  - <!i><#C8C8BF>Halte Rechtsklick, um mit dem Schwert zu blocken. Treffer von
-  - <!i><#C8C8BF>vorn verursachen den halben Schaden.
-  - '<!i><#C8C8BF>Hebst du es kurz vor einem Treffer, kommt fast nichts durch:'
-  - <!i><#C8C8BF>Der Angreifer gerät aus dem Gleichgewicht und deine nächsten
-  - <!i><#C8C8BF>drei Treffer sind Sturmhiebe.
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -45,3 +29,17 @@ availablePlaceholders:
   '18': tooltip.launchPhysicalGuard
   '19': tooltip.launchMagicalGuard
   '20': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  text:
+    en:
+    - '**Hold:** _Block_ with your sword, halving damage from the front.'
+    - '**Perfect block:** Raise your sword right before a hit to take almost no damage and throw the attacker
+      off balance. Your next three hits become storm cuts.'
+    de:
+    - '**Halten:** _Blocke_ mit deinem Schwert und halbiere den Schaden von vorne.'
+    - '**Perfekter Block:** Hebst du das Schwert kurz vor einem Treffer, erleidest du fast keinen Schaden
+      und der Angreifer verliert das Gleichgewicht. Deine nächsten drei Treffer werden zu Sturmhieben.'
+  details: []

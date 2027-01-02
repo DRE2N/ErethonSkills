@@ -15,52 +15,14 @@ powerTicks: 100
 coefficients:
   players:
     normalDamage:
-      minecraft:advantage_physical: 1.7
+      minecraft:advantage_physical: 1.0
     empoweredDamage:
-      minecraft:advantage_magical: 2.0
+      minecraft:advantage_magical: 0.9
   entities:
     normalDamage:
-      minecraft:advantage_physical: 2.4
+      minecraft:advantage_physical: 1.6
     empoweredDamage:
-      minecraft:advantage_magical: 3.1
-description:
-  en:
-  - '<!i><#757575>Hierophant'
-  - ' '
-  - '<!i><#C8C8BF>Leap forward and split the ground, further from a sprint. It'
-  - '<!i><#C8C8BF>weakens everyone in line and strikes down enemies in the air.'
-  - '<!i><#C8C8BF>Kindled: a wall of fire runs on and carries enemies away. Allies'
-  - '<!i><#C8C8BF>it passes get Power. Keep walking forward to ride it, jump to'
-  - '<!i><#C8C8BF>leap off.'
-  - '<!i><#C8C8BF>Together: allied shots through the wall set enemies on fire.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Blow: mobs <arg:10> / players <arg:12>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔<#C8C8BF> ×2.4 mobs / ×1.7 players'
-  - '<!i><#C8C8BF>Fire: mobs <arg:11> / players <arg:13>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.1 mobs / ×2.0 players'
-  - '<!i><#C8C8BF>Fire on those the blow hit: 40%'
-  - '<!i><#C8C8BF>Weakness: 2 s; Power: +10% damage, 5 s'
-  - '<!i><#C8C8BF>Reach: <arg:1> blocks; wall: <arg:4> blocks, <arg:5> wide'
-  de:
-  - '<!i><#757575>Hierophant'
-  - ' '
-  - '<!i><#C8C8BF>Springe vor und spalte den Boden, aus dem Sprint noch weiter.'
-  - '<!i><#C8C8BF>Das schwächt alle in der Linie und schmettert Feinde aus der'
-  - '<!i><#C8C8BF>Luft zu Boden.'
-  - '<!i><#C8C8BF>Entfacht: Eine Feuerwand läuft weiter und reißt Feinde mit.'
-  - '<!i><#C8C8BF>Verbündete, durch die sie läuft, bekommen Macht. Lauf weiter'
-  - '<!i><#C8C8BF>vorwärts, um auf ihr zu reiten, und spring, um abzuspringen.'
-  - '<!i><#C8C8BF>Gemeinsam: Schüsse Verbündeter durch die Wand entzünden Feinde.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schlag: Kreaturen <arg:10> / Spieler <arg:12>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔<#C8C8BF> ×2.4 Kreaturen / ×1.7 Spieler'
-  - '<!i><#C8C8BF>Feuer: Kreaturen <arg:11> / Spieler <arg:13>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.1 Kreaturen / ×2.0 Spieler'
-  - '<!i><#C8C8BF>Feuer bei denen, die der Schlag traf: 40%'
-  - '<!i><#C8C8BF>Schwäche: 2 s; Macht: +10% Schaden, 5 s'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; Wand: <arg:4> Blöcke, <arg:5> breit'
+      minecraft:advantage_magical: 1.5
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -98,3 +60,54 @@ availablePlaceholders:
   '30': tooltip.launchPhysicalGuard
   '31': tooltip.launchMagicalGuard
   '32': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Skillshot
+    en: Skillshot
+  reach: range
+  text:
+    en:
+    - Leap forward and split the ground, dealing {normalDamage} damage and weakening enemies hit.
+    - '**Kindled:** A _wall of fire_ surges forward, dealing {empoweredDamage} damage and carrying enemies
+      with it.'
+    de:
+    - Spring nach vorne und spalte den Boden. Das verursacht {normalDamage} Schaden, schwächt Gegner und
+      holt sie aus der Luft.
+    - '**Entfacht:** Eine _Feuerwand_ rollt weiter, reißt Gegner mit und verursacht {empoweredDamage}
+      Schaden.'
+  advanced:
+    en:
+    - Strikes enemies out of the air and reaches further from a sprint.
+    - Allies the _wall_ passes get Power. Keep walking forward to ride it.
+    - '**Combo:** Shots of allies through the _wall_ set enemies on fire.'
+    de:
+    - Aus dem Sprint reicht es weiter.
+    - Verbündete erhalten von der _Wand_ Macht. Lauf weiter nach vorne, um auf ihr zu reiten.
+    - '**Combo:** Schüsse von Verbündeten durch die _Wand_ setzen Gegner in Brand.'
+  details:
+  - scaling: normalDamage
+    label:
+      de: Schaden
+      en: Damage
+  - scaling: empoweredDamage
+    label:
+      de: Feuer
+      en: Fire
+  - label:
+      de: Feuerwand
+      en: Wall of fire
+    value:
+      de: '{wallRange} Blöcke, {wallWidth} breit'
+      en: '{wallRange} blocks, {wallWidth} wide'
+  - label:
+      de: Feuerschaden nach dem Hieb
+      en: Wall damage after the blow
+    value:
+      de: '{wallShareAfterBlow:percent}'
+      en: '{wallShareAfterBlow:percent}'
+  - label:
+      de: Macht
+      en: Power
+    value:
+      de: '{powerStacks} Stacks, {powerTicks:seconds} s'
+      en: '{powerStacks} stacks, {powerTicks:seconds} s'

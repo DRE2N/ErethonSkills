@@ -1,5 +1,9 @@
 package de.erethon.spellbook.spells.paladin.hierophant;
 
+import org.joml.Vector3f;
+import de.erethon.spellbook.spells.paladin.OwnWeapon;
+import de.erethon.spellbook.spells.vfx.SkillVfx;
+import de.erethon.spellbook.spells.vfx.HeldWeapon;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.combat.Controls;
 import de.erethon.papyrus.PDamageType;
@@ -39,6 +43,9 @@ import java.util.Set;
  */
 @Controls(Control.LAUNCH)
 public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, MovementSkill {
+
+    private static final float WEAPON_LENGTH = 3.2f;
+    private static final int PLANTED_TICKS = 12;
 
     /** The second press counts from here on, so that a double press does not waste the skill. */
     private static final int EARLIEST = 10;
@@ -83,6 +90,8 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
     private Telegraph marker;
     private Telegraph wings;
     private Vector wingsWay = new Vector();
+    /** The own weapon during the dive, or null if the caster holds none. */
+    private OwnWeapon weapon;
     private DashLine trail;
     private boolean braked;
     private int wrath;
@@ -197,6 +206,10 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         marker.move(goal);
         trail = new DashLine(look, world, middle(caster).toVector(), diveWay(), THEME, 1.5f);
         trackVfx(trail.display());
+        if (HeldWeapon.of(caster) != null) {
+            weapon = OwnWeapon.blade(look, caster, weaponPlace(), diveWay(), THEME, WEAPON_LENGTH);
+            trackVfx(weapon.display());
+        }
         caster.setVelocity(diveWay().multiply(-0.15).setY(0.22));
         SafeLanding.grant(caster);
         SkillModel.ring(look, middle(caster), goal.toVector().subtract(caster.getLocation().toVector()), THEME, 0.6f, 3.4f, 8);
@@ -212,6 +225,10 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
             return;
         }
         caster.setFallDistance(0);
+        if (weapon != null) {
+            weapon.move(weaponPlace());
+            weapon.pose(new Vector3f(), diveWay(), 0, WEAPON_LENGTH, 1);
+        }
         if (ticks <= DRAW) return;
         // It gets faster all the way down.
         double speed = Math.min(diveSpeed * (0.9 + 0.08 * (ticks - DRAW)), diveSpeed * 1.5);
@@ -219,6 +236,24 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         Vector head = middle(caster).toVector();
         caster.setVelocity(way.multiply(Math.min(speed, distance) / distance));
         trail.draw(head.clone().subtract(diveWay().multiply(Math.min(TRAIL, speed * (ticks - DRAW)))), head);
+    }
+
+    /** Ahead of the caster, tip first. */
+    private Location weaponPlace() {
+        Location place = middle(caster).add(diveWay().multiply(1.4));
+        place.setRotation(0, 0);
+        return place;
+    }
+
+    /** It stays in the ground for a moment. */
+    private void plantWeapon() {
+        if (weapon == null) return;
+        Location place = level(caster.getLocation()).add(facing().multiply(0.9)).add(0, WEAPON_LENGTH * 0.4, 0);
+        place.setRotation(0, 0);
+        weapon.move(place);
+        weapon.pose(new Vector3f(), new Vector(0, -1, 0), 0, WEAPON_LENGTH, 1);
+        SkillVfx.removeAfter(weapon.display(), PLANTED_TICKS);
+        weapon = null;
     }
 
     private Vector diveWay() {
@@ -240,6 +275,7 @@ public class AvatarOfWrath extends HierophantBaseSpell implements Recastable, Mo
         caster.setFallDistance(0);
         marker.close();
         trail.fade(6);
+        plantWeapon();
         if (!braked) brake();
         blast(level(caster.getLocation()), 1);
         modify(Attribute.ADVANTAGE_MAGICAL, magicDamageBonus, AttributeModifier.Operation.MULTIPLY_SCALAR_1);

@@ -76,18 +76,21 @@ void main() {
     if (color.a < ALPHA_CUTOUT) discard;
 #endif
     color *= vertexColor * ColorModulator;
-    if (isSkill(vertexColor.rgb)) {
+    bool skill = isSkill(vertexColor.rgb);
+    if (skill) {
         color.a *= closeFade();
     }
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
+    float depth = skill ? veiledDepth(gl_FragCoord.z, pixel) : markedDepth(gl_FragCoord.z, pixel);
 #ifdef GLINT
     color.a = max(color.a, GlintAlpha);
 #endif
 #ifdef OIT_ALPHA_ONLY
-    executeAlphaOnlyPhase(markedDepth(gl_FragCoord.z, ivec2(gl_FragCoord.xy)), color.a);
+    executeAlphaOnlyPhase(depth, color.a);
 #else
     fragColor = calculateFinalColor(color);
 #endif
 #ifndef OIT
-    gl_FragDepth = markedDepth(gl_FragCoord.z, ivec2(gl_FragCoord.xy));
+    gl_FragDepth = depth;
 #endif
 }

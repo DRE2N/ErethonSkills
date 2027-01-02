@@ -2,7 +2,7 @@ class: warrior.bladeweaver.BladeStep
 name:
   en: Blade Step
   de: Klingenschritt
-cooldown: 8
+cooldown: 10
 energyBuildUpFromUse: 5
 charges: 2
 teleportDistance: 6
@@ -13,40 +13,10 @@ afterimageDelay: 12
 coefficients:
   players:
     afterimageDamage:
-      minecraft:advantage_physical: 1.8
+      minecraft:advantage_physical: 0.9
   entities:
     afterimageDamage:
-      minecraft:advantage_physical: 3.5
-description:
-  en:
-  - <!i><#757575>Bladeweaver
-  - ' '
-  - <!i><#C8C8BF>Step through a portal the way you walk and keep your speed.
-  - <!i><#C8C8BF>Nothing can hurt, move or stop you for a moment. Holds <arg:2> charges.
-  - ' '
-  - <!i><#C8C8BF>Within 3 s, your next attack becomes a Blade Whirl
-  - '<!i><#C8C8BF>around you: three hits that heal you, pull enemies in and'
-  - <!i><#C8C8BF>throw them up. Blade Chains then call the demon’s blade.
-  - ' '
-  - '<!i><#C8C8BF>Charge: <arg:0> s'
-  - '<!i><#C8C8BF>Demon form: charges faster, your portal bursts'
-  - '<!i><#C8C8BF>Burst: mobs <arg:8> / players <arg:9>'
-  de:
-  - <!i><#757575>Klingenweber
-  - ' '
-  - <!i><#C8C8BF>Tritt durch ein Portal in deine Laufrichtung und behalte den
-  - <!i><#C8C8BF>Schwung. Einen Moment lang kann dich nichts verletzen,
-  - <!i><#C8C8BF>bewegen oder aufhalten.
-  - <!i><#C8C8BF><arg:2> Aufladungen.
-  - ' '
-  - <!i><#C8C8BF>Innerhalb von 3 s wird dein nächster Angriff zum
-  - '<!i><#C8C8BF>Klingenwirbel: drei Treffer, die dich heilen, Feinde'
-  - <!i><#C8C8BF>heranziehen und hochwerfen. Klingenketten rufen dann die
-  - <!i><#C8C8BF>Dämonenklinge.
-  - ' '
-  - '<!i><#C8C8BF>Aufladung: <arg:0> s'
-  - '<!i><#C8C8BF>Dämonenform: lädt schneller, dein Portal explodiert'
-  - '<!i><#C8C8BF>Explosion: Kreaturen <arg:8> / Spieler <arg:9>'
+      minecraft:advantage_physical: 1.6
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -80,3 +50,26 @@ availablePlaceholders:
   '26': tooltip.launchPhysicalGuard
   '27': tooltip.launchMagicalGuard
   '28': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Dash
+    en: Dash
+  reach: teleportDistance
+  text:
+    en:
+    - Teleport in the direction you are moving, keep your speed and become briefly _invulnerable_.
+    - Your next attack within 3 s becomes _Blade Whirl_, and _Blade Chains_ call the demon blade.
+    - '**Demon form:** Recharges faster. Your portal explodes, dealing {afterimageDamage} damage.'
+    de:
+    - Teleportiere dich in deine Laufrichtung, behalte deinen Schwung und werde kurz _unverwundbar_.
+    - Dein nächster Angriff innerhalb von 3 s wird zu _Klingenwirbel_, und _Klingenketten_ rufen die Dämonenklinge.
+    - '**Dämonenform:** Lädt schneller auf. Dein Portal explodiert und verursacht {afterimageDamage} Schaden.'
+  details:
+  - label:
+      de: Aufladungen
+      en: Charges
+    value: '{charges}'
+  - scaling: afterimageDamage
+    label:
+      de: Explosion
+      en: Explosion

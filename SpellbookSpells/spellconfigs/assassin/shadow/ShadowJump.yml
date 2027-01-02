@@ -8,27 +8,6 @@ dashMultiplier: 1.25
 bufferTicks: 20
 baseBufferReduction: 0.1
 resistanceCoefficient: 0.0015
-description:
-  en:
-  - <!i><#757575>Shadow
-  - ' '
-  - <!i><#C8C8BF>Dash the way you walk.
-  - <!i><#C8C8BF>Evades blows for a moment, but not on every dash in a row.
-  - '<!i><#C8C8BF>Go through an enemy: blows hurt you less for 1 s, and your'
-  - <!i><#C8C8BF>next strike on them counts as from behind.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Less damage taken: <arg:18> (0.10–0.25 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
-  de:
-  - <!i><#757575>Schatten
-  - ' '
-  - <!i><#C8C8BF>Husche in deine Laufrichtung.
-  - <!i><#C8C8BF>Weicht kurz Schlägen aus, aber nicht bei jedem Sprung in Folge.
-  - '<!i><#C8C8BF>Durch einen Feind hindurch: Schläge tun dir 1 s lang weniger'
-  - <!i><#C8C8BF>weh, und dein nächster Treffer zählt als von hinten.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Weniger Schaden: <arg:18> (0.10–0.25 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>)'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -58,3 +37,28 @@ availablePlaceholders:
   '22': tooltip.launchPhysicalGuard
   '23': tooltip.launchMagicalGuard
   '24': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Dash
+    en: Dash
+  text:
+    en:
+    - Dash in the direction you are moving and _evade_ attacks.
+    - If you pass through an enemy, take {shadowBuffer:percent} less damage for 1 s, and your next hit
+      on them counts as from behind.
+    de:
+    - Dashe in deine Laufrichtung und _weiche Angriffen aus_.
+    - Durchquerst du dabei einen Gegner, erleidest du 1 s lang {shadowBuffer:percent} weniger Schaden,
+      und dein nächster Treffer bei ihm zählt als von hinten.
+  advanced:
+    en:
+    - Dashes in quick succession do not always evade.
+    de:
+    - Bei mehreren Dashes in Folge weichst du nicht jedes Mal aus.
+  details:
+  - label:
+      de: Schadensreduktion
+      en: Damage reduction
+    value:
+      de: 10–25 %, je nach Resistenz
+      en: 10–25%, by resistance

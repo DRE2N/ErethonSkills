@@ -11,36 +11,6 @@ playerCombatHealingMultiplier: 0.6
 decoyRadius: 16
 glimmerRange: 4
 outlineTicks: 10
-description:
-  en:
-  - <!i><#757575>Shadow
-  - ' '
-  - <!i><#C8C8BF>Turn invisible, heal and gain Speed. Attacking ends it.
-  - <!i><#C8C8BF>Your echo stays behind and draws your enemies.
-  - <!i><#C8C8BF>A hit shows your outline for a moment, and enemies within
-  - <!i><#C8C8BF><arg:7> blocks see you shimmer.
-  - <!i><#C8C8BF>Your first blow out of the cloak is a lunge. It counts as from
-  - <!i><#C8C8BF>behind and throws the enemy off balance.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energy: <arg:1>'
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Healing: <arg:11> (18–46 <#2ECC71>✚<#C8C8BF>) over <arg:2> s'
-  - '<!i><#C8C8BF>Healing when fighting players: 60%'
-  de:
-  - <!i><#757575>Schatten
-  - ' '
-  - <!i><#C8C8BF>Werde unsichtbar, heile dich und erhalte Tempo. Ein Angriff
-  - <!i><#C8C8BF>beendet es.
-  - <!i><#C8C8BF>Dein Echo bleibt zurück und lockt deine Feinde an.
-  - <!i><#C8C8BF>Ein Treffer zeigt kurz deinen Umriss, und Feinde im Umkreis
-  - <!i><#C8C8BF>von <arg:7> Blöcken sehen dich schimmern.
-  - <!i><#C8C8BF>Dein erster Schlag aus dem Umhang ist ein Satz nach vorn. Er
-  - <!i><#C8C8BF>zählt als von hinten und bringt den Feind aus dem Gleichgewicht.
-  - ' '
-  - '<!i><#C8C8BF>⚡ Energie: <arg:1>'
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Heilung: <arg:11> (18–46 <#2ECC71>✚<#C8C8BF>) über <arg:2> s'
-  - '<!i><#C8C8BF>Heilung im Kampf gegen Spieler: 60%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -73,3 +43,37 @@ availablePlaceholders:
   '25': tooltip.launchPhysicalGuard
   '26': tooltip.launchMagicalGuard
   '27': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Heal
+    en: Heal
+  text:
+    en:
+    - Turn _invisible_ for {duration} s, gain movement speed and heal for {heal}. Attacking or using a
+      skill ends it. Your _echo_ stays behind and draws aggro.
+    - Your first weapon hit is a lunge. It counts as a hit from behind and throws the enemy off balance.
+    de:
+    - Werde {duration} s lang _unsichtbar_, erhalte Lauftempo und heile dich um {heal}. Ein Angriff oder
+      Skill beendet es. Dein _Echo_ bleibt zurück und zieht die Aggro auf sich.
+    - Dein erster Waffentreffer ist ein Satz nach vorne. Er zählt als von hinten und bringt den Gegner
+      aus dem Gleichgewicht.
+  advanced:
+    en:
+    - Enemies close to you see you shimmer, and getting hit reveals your outline.
+    de:
+    - Gegner in deiner Nähe sehen dich schimmern, und Treffer zeigen kurz deinen Umriss.
+  details:
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{duration} s'
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerCombatHealingMultiplier:percent}'
+  - label:
+      de: Schimmern sichtbar bis
+      en: Shimmer visible within
+    value:
+      de: '{glimmerRange} Blöcke'
+      en: '{glimmerRange} blocks'

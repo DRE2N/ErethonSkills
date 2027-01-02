@@ -6,6 +6,7 @@ import de.erethon.spellbook.api.SpellbookSpell;
 import de.erethon.spellbook.combat.Control;
 import de.erethon.spellbook.spells.SpellbookBaseSpell;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -23,8 +24,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * The description of a skill: discipline, cost and one or two sentences. Everything that has to be calculated or looked
- * up comes below, but only for players who asked for details.
+ * The description of a skill: discipline, cost and one or two sentences. The finer points and everything that has to be
+ * calculated or looked up come below, but only for players who asked for details.
  */
 public final class SkillTooltip {
 
@@ -32,6 +33,8 @@ public final class SkillTooltip {
     static final int WIDTH = 166;
     /** On items, where {@link SpellTooltip} turns that off. Wide enough for the longest rows of the details. */
     static final int ITEM_WIDTH = 200;
+    /** On the weapon, which describes the attack and the skill on right click below each other. */
+    static final int WEAPON_WIDTH = 280;
     private static final TextColor TEXT = TextColor.color(0xC8C8BF);
     private static final TextColor STRONG = TextColor.color(0xFFFFFF);
     private static final TextColor TERM = TextColor.color(0xEBCB8B);
@@ -39,6 +42,8 @@ public final class SkillTooltip {
     /** For skills without a discipline. Each discipline has its own color for its energy. */
     private static final TextColor ENERGY = TextColor.color(0x6CB8F0);
     private static final TextColor ULTIMATE = TextColor.color(0xF0C878);
+    private static final TextColor SECTION = TextColor.color(0xE8BE6C);
+    private static final TextColor RULE = TextColor.color(0x80602F);
     private static final TextColor CONTROL = TextColor.color(0x6EC8FF);
 
     /** Stars around a trigger or an underscore at the edge of a term. Values can have underscores in their names. */
@@ -54,8 +59,13 @@ public final class SkillTooltip {
     /**
      * @param players whether the numbers are for a fight against players
      * @param painted whether the player has the resource pack with the symbols
+     * @param weapon  whether it is shown on the weapon, which has wider lines
      */
-    public record Look(boolean details, boolean players, boolean painted, @NotNull Hint hint) {
+    public record Look(boolean details, boolean players, boolean painted, @NotNull Hint hint, boolean weapon) {
+
+        public Look(boolean details, boolean players, boolean painted, @NotNull Hint hint) {
+            this(details, players, painted, hint, false);
+        }
     }
 
     private final boolean german;
@@ -68,7 +78,7 @@ public final class SkillTooltip {
         this.german = german;
         this.look = look;
         this.energyColor = energyColor;
-        this.width = look.painted() && look.hint() == Hint.KEY ? ITEM_WIDTH : WIDTH;
+        this.width = look.painted() && look.hint() == Hint.KEY ? look.weapon() ? WEAPON_WIDTH : ITEM_WIDTH : WIDTH;
     }
 
     /** @return the lines below the name, in the language of the player */
@@ -85,6 +95,44 @@ public final class SkillTooltip {
                 disciplineName, discipline != null && data.equals(discipline.getUltimate()), energyColor, german, look);
     }
 
+    /** @return the heading for what the weapon does on its own */
+    public static @NotNull Component attackHeading(@NotNull Locale locale, boolean painted) {
+        return section(locale.getLanguage().equals("de") ? "Angriff & Passiv" : "Attack & Passive", TooltipFont.Symbol.LEFT_CLICK, painted);
+    }
+
+    /** @return the heading for the skill on right click */
+    public static @NotNull Component rightClickHeading(@NotNull Locale locale, boolean painted) {
+        return section(locale.getLanguage().equals("de") ? "Rechtsklick" : "Right Click", TooltipFont.Symbol.RIGHT_CLICK, painted);
+    }
+
+    /** A heading, with a line to the right edge. */
+    private static Component section(String label, TooltipFont.Symbol symbol, boolean painted) {
+        if (!painted) return Component.text(label, SECTION).decoration(TextDecoration.ITALIC, false);
+        String heading = symbol.glyph + " " + label;
+        int rest = (int) (WEAPON_WIDTH - TooltipFont.width(heading)) - 6;
+        return Component.text(heading, SECTION).decoration(TextDecoration.ITALIC, false)
+                .append(TooltipFont.space(6))
+                .append(TooltipFont.space(rest).color(RULE).decorate(TextDecoration.STRIKETHROUGH));
+    }
+
+    /** @return finished texts, as wide as the other lines on the weapon and with a gap between them */
+    public static @NotNull List<Component> wrapTexts(@NotNull List<Component> texts, @NotNull Locale locale, boolean painted) {
+        SkillTooltip tooltip = new SkillTooltip(false, new Look(false, false, painted, Hint.KEY, true), ENERGY);
+        for (Component text : texts) {
+            List<Piece> pieces = new ArrayList<>();
+            collect(pieces, GlobalTranslator.render(text, locale), TEXT);
+            if (!tooltip.lines.isEmpty()) tooltip.lines.add(Component.empty());
+            tooltip.lines.addAll(tooltip.wrap(pieces));
+        }
+        return tooltip.lines;
+    }
+
+    private static void collect(List<Piece> pieces, Component component, TextColor inherited) {
+        TextColor color = component.color() == null ? inherited : component.color();
+        if (component instanceof TextComponent text) words(pieces, text.content(), color);
+        component.children().forEach(child -> collect(pieces, child, color));
+    }
+
     static List<Component> build(ConfigurationSection skill, SkillText text, SkillValues values, List<Control> controls, String discipline,
                                  boolean ultimate, TextColor energyColor, boolean german, Look look) {
         SkillTooltip tooltip = new SkillTooltip(german, look, energyColor);
@@ -95,16 +143,21 @@ public final class SkillTooltip {
             words(pieces, "◆ " + controls.stream().map(control -> control.label(german)).collect(Collectors.joining(", ")), CONTROL);
             tooltip.lines.addAll(tooltip.wrap(pieces));
         }
-        for (String paragraph : text.paragraphs(german)) {
-            tooltip.lines.add(Component.empty());
-            tooltip.wrap(tooltip.pieces(paragraph, values)).forEach(tooltip.lines::add);
-        }
+        tooltip.paragraphs(text.paragraphs(german), values);
+        if (look.details()) tooltip.paragraphs(text.advanced(german), values);
         if (look.details() && !text.details().isEmpty()) {
             tooltip.lines.add(Component.empty());
             text.details().forEach(detail -> tooltip.detail(skill, detail, values));
         }
-        if (!text.details().isEmpty()) tooltip.hint();
+        if (!text.details().isEmpty() || !text.advanced(german).isEmpty()) tooltip.hint();
         return tooltip.lines;
+    }
+
+    private void paragraphs(List<String> paragraphs, SkillValues values) {
+        for (String paragraph : paragraphs) {
+            lines.add(Component.empty());
+            lines.addAll(wrap(pieces(paragraph, values)));
+        }
     }
 
     private void heading(SkillText text, String discipline, boolean ultimate) {

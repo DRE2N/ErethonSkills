@@ -2,38 +2,13 @@ class: assassin.sharpshooter.KineticLauncher
 name:
   en: Kinetic Launcher
   de: Kinetischer Werfer
-cooldown: 12
+cooldown: 10
 range: 28
 pullSpeed: 1.5
 steering: 0.3
 arrivalDistance: 1.9
 arrivalHop: 0.6
 kickDamage: 1.0
-description:
-  en:
-  - <!i><#757575>Sharpshooter
-  - ' '
-  - <!i><#C8C8BF>Shoot an anchor into a block or enemy and swing towards it.
-  - <!i><#C8C8BF>Look to the side to curve. Jump or press again to let go and
-  - <!i><#C8C8BF>keep your speed, with more of it at the lowest point.
-  - <!i><#C8C8BF>Fly into an enemy to kick them off balance and bounce up.
-  - <!i><#C8C8BF>You take no fall damage.
-  - ' '
-  - '<!i><#C8C8BF>Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Range: <arg:1> blocks'
-  - '<!i><#C8C8BF>Kick: <arg:7> damage (×1.0 <#95A5A6>⚔<#C8C8BF>)'
-  de:
-  - <!i><#757575>Scharfschütze
-  - ' '
-  - <!i><#C8C8BF>Schieße einen Anker in einen Block oder Feind und schwing
-  - <!i><#C8C8BF>dich hin. Schau zur Seite, um zu lenken. Spring oder drücke
-  - <!i><#C8C8BF>erneut, um mit vollem Tempo loszulassen, am tiefsten Punkt
-  - <!i><#C8C8BF>mit noch mehr. Fliegst du in einen Feind, trittst du ihn aus
-  - <!i><#C8C8BF>dem Gleichgewicht und prallst nach oben ab. Kein Fallschaden.
-  - ' '
-  - '<!i><#C8C8BF>Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke'
-  - '<!i><#C8C8BF>Tritt: <arg:7> Schaden (×1.0 <#95A5A6>⚔<#C8C8BF>)'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -65,3 +40,27 @@ availablePlaceholders:
   '24': tooltip.launchPhysicalGuard
   '25': tooltip.launchMagicalGuard
   '26': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Dash
+    en: Dash
+  reach: range
+  text:
+    en:
+    - Fire a _grappling hook_ into a block or enemy and swing towards it. Look to the side to steer. You
+      take no fall damage.
+    - '**Jump or recast:** Let go and keep your _momentum_.'
+    de:
+    - Schieße einen _Greifhaken_ in einen Block oder Gegner und schwing dich zum Ziel. Schau zur Seite,
+      um zu lenken. Du erleidest keinen Fallschaden.
+    - '**Springen oder reaktivieren:** Lass los und behalte deinen _Schwung_.'
+  advanced:
+    en:
+    - At the lowest point, letting go gives even more _momentum_.
+    - If you fly into an enemy, you kick them for {kickDamage:percent} of your physical advantage, throw
+      them off balance and bounce up.
+    de:
+    - Am tiefsten Punkt gibt Loslassen noch mehr _Schwung_.
+    - Fliegst du in einen Gegner, trittst du ihn für {kickDamage:percent} deines physischen Vorteils,
+      bringst ihn aus dem Gleichgewicht und prallst nach oben ab.
+  details: []

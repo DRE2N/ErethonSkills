@@ -9,29 +9,6 @@ baseHealing: 16
 healingPowerCoefficient: 0.3
 baseGuard: 10
 resistanceCoefficient: 0.18
-description:
-  en:
-  - <!i><#757575>Vanguard
-  - ' '
-  - <!i><#C8C8BF>Recover health and raise plates that take 30% of each hit until
-  - <!i><#C8C8BF>they break.
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Heal: <arg:9> (16–46 <#2ECC71>✚<#C8C8BF>); at most 25% health'
-  - <!i><#C8C8BF>Plates take <arg:16> damage (10–28 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>);
-    at most 20% health
-  - '<!i><#C8C8BF>They last 3 s; healing against players: 65%'
-  de:
-  - <!i><#757575>Vorhut
-  - ' '
-  - <!i><#C8C8BF>Erhole dich und hebe Platten, die 30% jedes Treffers abfangen,
-  - <!i><#C8C8BF>bis sie brechen.
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Heilung: <arg:9> (16–46 <#2ECC71>✚<#C8C8BF>); höchstens 25% Leben'
-  - <!i><#C8C8BF>Platten fangen <arg:16> Schaden ab (10–28 <#95A5A6>⚔<#C8C8BF> <#9B59B6>✨<#C8C8BF>);
-    max. 20% LP
-  - '<!i><#C8C8BF>Sie halten 3 s; Heilung gegen Spieler: 65%'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -62,3 +39,43 @@ availablePlaceholders:
   '23': tooltip.launchPhysicalGuard
   '24': tooltip.launchMagicalGuard
   '25': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Defensiv
+    en: Defensive
+  text:
+    en:
+    - Heal for {heal} and gain a _shield_ for {guardTicks:seconds} s. It absorbs 30%
+      of each hit, up to {guard} damage.
+    de:
+    - Heile dich um {heal} und erhalte {guardTicks:seconds} s lang einen _Schild_.
+      Er absorbiert 30 % jedes Treffers, bis zu {guard} Schaden.
+  details:
+  - label:
+      de: Absorbiert
+      en: Absorbs
+    value:
+      de: 30 % jedes Treffers
+      en: 30% of each hit
+  - label:
+      de: Dauer
+      en: Duration
+    value: '{guardTicks:seconds} s'
+  - label:
+      de: Max. Schild
+      en: Max. shield
+    value:
+      de: 20 % Leben
+      en: 20% health
+  - label:
+      de: Max. Heilung
+      en: Max. heal
+    value:
+      de: 25 % Leben
+      en: 25% health
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value:
+      de: 65 %
+      en: 65%

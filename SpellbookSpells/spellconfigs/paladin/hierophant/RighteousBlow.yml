@@ -13,33 +13,6 @@ coefficients:
 name:
   de: Gerechter Schlag
   en: Righteous Blow
-description:
-  en:
-  - <!i><#757575>Hierophant
-  - ' '
-  - <!i><#C8C8BF>Strike with your glaive to gain Wrath. Spend 40
-  - <!i><#C8C8BF>Wrath for a radiant cleave through nearby foes.
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Normal hit: mobs <arg:4> / players <arg:6>'
-  - '<!i><#C8C8BF>Scaling: <#95A5A6>⚔ ×1.7 mobs / ×1.25 players'
-  - '<!i><#C8C8BF>Empowered hit: mobs <arg:5> / players <arg:7>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨ ×2.0 mobs / ×1.35 players'
-  - '<!i><#C8C8BF>Reach: <arg:1> blocks; gain <arg:2> Wrath'
-  - '<!i><#C8C8BF>Empowered: up to 2 extra targets; 20/25 boss control'
-  de:
-  - <!i><#757575>Hierophant
-  - ' '
-  - <!i><#C8C8BF>Triff mit der Glefe und erhalte Zorn. Verbrauche
-  - <!i><#C8C8BF>40 Zorn für einen Lichtschlag auf nahe Feinde.
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Normaler Treffer: Kreaturen <arg:4> / Spieler <arg:6>'
-  - '<!i><#C8C8BF>Skalierung: <#95A5A6>⚔ ×1.7 Kreaturen / ×1.25 Spieler'
-  - '<!i><#C8C8BF>Verstärkter Treffer: Kreaturen <arg:5> / Spieler <arg:7>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨ ×2.0 Kreaturen / ×1.35 Spieler'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; +<arg:2> Zorn'
-  - '<!i><#C8C8BF>Verstärkt: bis zu 2 weitere Ziele; 20/25 Boss-Kontrolle'
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -71,3 +44,34 @@ availablePlaceholders:
   '24': tooltip.launchPhysicalGuard
   '25': tooltip.launchMagicalGuard
   '26': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: Single Target
+    en: Single target
+  reach: range
+  text:
+    en:
+    - Strike with your glaive, dealing {physical} damage and gaining {wrathOnHit}
+      _Wrath_.
+    - At {empoweredCost} _Wrath_, spend it on a cleave of light that deals {magical}
+      damage to several enemies.
+    de:
+    - Schlag mit deiner Glefe zu, verursache {physical} Schaden und erhalte {wrathOnHit}
+      _Zorn_.
+    - Ab {empoweredCost} _Zorn_ verbrauchst du ihn für einen Lichtschlag, der mehreren
+      Gegnern {magical} Schaden zufügt.
+  details:
+  - scaling: physical
+    label:
+      de: Schaden
+      en: Damage
+  - scaling: magical
+    label:
+      de: Lichtschlag
+      en: Light
+  - label:
+      de: Weitere Ziele
+      en: Extra targets
+    value:
+      de: bis zu 2
+      en: up to 2

@@ -6,11 +6,11 @@ cooldown: 9
 range: 16
 impactRadius: 2.5
 delayTicks: 12
-bonusPerStack: 0.35
+bonusPerStack: 0.2
 healPerJudgement: 5
 healingPowerCoefficient: 0.08
 mostHealedStacks: 6
-playerCombatMultiplier: 0.65
+playerCombatMultiplier: 0.52
 quickTicks: 4
 lockedTicks: 6
 weaknessTicks: 80
@@ -20,49 +20,10 @@ powerRadius: 6
 coefficients:
   players:
     damage:
-      minecraft:advantage_magical: 2.1
+      minecraft:advantage_magical: 1.0
   entities:
     damage:
-      minecraft:advantage_magical: 3.0
-description:
-  en:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>A hammer falls on the enemy you aim at and spends all Judgement'
-  - '<!i><#C8C8BF>below it for damage and healing. The more there is, the larger'
-  - '<!i><#C8C8BF>and slower the hammer.'
-  - '<!i><#C8C8BF>With 3 Judgement the enemy gets Weakness, and allies near the'
-  - '<!i><#C8C8BF>hammer get Power.'
-  - '<!i><#C8C8BF>Aim at your planted spear and it drags everyone around under'
-  - '<!i><#C8C8BF>the hammer first.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Cooldown: <arg:0> s'
-  - '<!i><#C8C8BF>Damage: mobs <arg:15> / players <arg:17>'
-  - '<!i><#C8C8BF>Scaling: <#9B59B6>✨<#C8C8BF> ×3.0 mobs / ×2.1 players'
-  - '<!i><#C8C8BF>Each Judgement: +35% damage on its bearer'
-  - '<!i><#C8C8BF>Each Judgement also heals you: <arg:16> (5–13 <#2ECC71>✚<#C8C8BF>), up to <arg:7>'
-  - '<!i><#C8C8BF>Judged enemies take 20% more magic damage'
-  - '<!i><#C8C8BF>Weakness: 4 s; Power: +6% damage, 4 s'
-  - '<!i><#C8C8BF>Range: <arg:1> blocks; radius: <arg:2>'
-  de:
-  - '<!i><#757575>Inquisitor'
-  - ' '
-  - '<!i><#C8C8BF>Ein Hammer fällt auf den anvisierten Feind und verbraucht alles'
-  - '<!i><#C8C8BF>Urteil unter ihm für Schaden und Heilung. Je mehr es ist, desto'
-  - '<!i><#C8C8BF>größer und langsamer ist er.'
-  - '<!i><#C8C8BF>Bei 3 Urteil bekommt der Feind Schwäche, und Verbündete in der'
-  - '<!i><#C8C8BF>Nähe des Hammers bekommen Macht.'
-  - '<!i><#C8C8BF>Ziele auf deinen steckenden Speer und er zieht vorher alle'
-  - '<!i><#C8C8BF>unter den Hammer.'
-  - ' '
-  - '<!i><#C8C8BF>⌚ Abklingzeit: <arg:0> s'
-  - '<!i><#C8C8BF>Schaden: Kreaturen <arg:15> / Spieler <arg:17>'
-  - '<!i><#C8C8BF>Skalierung: <#9B59B6>✨<#C8C8BF> ×3.0 Kreaturen / ×2.1 Spieler'
-  - '<!i><#C8C8BF>Je Urteil: +35% Schaden am Träger'
-  - '<!i><#C8C8BF>Je Urteil Heilung für dich: <arg:16> (5–13 <#2ECC71>✚<#C8C8BF>), bis zu <arg:7>'
-  - '<!i><#C8C8BF>Wer Urteil trägt, erleidet 20% mehr magischen Schaden'
-  - '<!i><#C8C8BF>Schwäche: 4 s; Macht: +6% Schaden, 4 s'
-  - '<!i><#C8C8BF>Reichweite: <arg:1> Blöcke; Radius: <arg:2>'
+      minecraft:advantage_magical: 1.7
 # This list contains all placeholders that can be used in this spell.
 # You can use those placeholders in the description with
 # <arg:(index of placeholder)>. Example: <arg:1> for the first placeholder.
@@ -104,3 +65,52 @@ availablePlaceholders:
   '34': tooltip.launchPhysicalGuard
   '35': tooltip.launchMagicalGuard
   '36': tooltip.celestialMagicBonus
+tooltip:
+  kind:
+    de: AoE
+    en: AoE
+  reach: range
+  text:
+    en:
+    - A hammer falls on your target, dealing {damage} damage.
+    - Consumes all _Judgement_ stacks in the area. Each _stack_ increases the damage by {bonusPerStack:percent},
+      heals you for {healPerStack} and makes the hammer larger and slower.
+    de:
+    - Ein Hammer fällt auf dein Ziel und verursacht {damage} Schaden.
+    - Verbraucht alle Stacks _Urteil_ im Radius. Jeder _Stack_ erhöht den Schaden um {bonusPerStack:percent},
+      heilt dich um {healPerStack} und macht den Hammer größer und langsamer.
+  advanced:
+    en:
+    - Aim at your planted spear to drag enemies under the hammer first.
+    - At 3 _stacks_, the enemy is weakened and allies near the hammer get Power.
+    de:
+    - Ziele auf deinen steckenden Speer, um Gegner vorher unter den Hammer zu ziehen.
+    - Bei 3 _Stacks_ wird der Gegner geschwächt, und Verbündete in der Nähe des Hammers erhalten Macht.
+  details:
+  - scaling: damage
+  - label:
+      de: Radius
+      en: Radius
+    value:
+      de: '{impactRadius} Blöcke'
+      en: '{impactRadius} blocks'
+  - label:
+      de: Max. Stacks für Heilung
+      en: Max. stacks for healing
+    value: '{mostHealedStacks}'
+  - label:
+      de: Heilung gegen Spieler
+      en: Healing against players
+    value: '{playerCombatMultiplier:percent}'
+  - label:
+      de: Schwäche
+      en: Weakness
+    value:
+      de: '{weaknessTicks:seconds} s'
+      en: '{weaknessTicks:seconds} s'
+  - label:
+      de: Macht
+      en: Power
+    value:
+      de: '{powerStacks} Stacks, {powerTicks:seconds} s, bis {powerRadius} Blöcke'
+      en: '{powerStacks} stacks, {powerTicks:seconds} s, within {powerRadius} blocks'
